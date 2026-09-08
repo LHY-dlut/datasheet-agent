@@ -1,0 +1,51 @@
+[project]
+name = "datasheet-agent"
+version = "0.1.0"
+description = "Evidence-grounded question answering for component datasheets"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0,<1.0",
+    "httpx>=0.28.0,<1.0",
+    "pydantic>=2.10.0,<3.0",
+    "pydantic-settings>=2.7.0,<3.0",
+    "uvicorn[standard]>=0.34.0,<1.0",
+]
+
+[project.scripts]
+datasheet-agent = "datasheet_agent.main:run"
+datasheet-agent-health = "datasheet_agent.healthcheck:run"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.14.0,<2.0",
+    "pytest>=8.3.0,<9.0",
+    "pytest-asyncio>=0.25.0,<1.0",
+    "ruff>=0.9.0,<1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/datasheet_agent"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+exclude = ["dataset", "resources"]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "SIM", "UP"]
+
+[tool.mypy]
+files = ["src/datasheet_agent"]
+mypy_path = "src"
+python_version = "3.10"
+strict = true

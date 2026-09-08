@@ -1,0 +1,61 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, HttpUrl, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime configuration loaded from environment variables or a local .env file."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_prefix="DATASHEET_",
+        extra="ignore",
+    )
+
+    app_name: str = "datasheet-agent"
+    app_version: str = "0.1.0"
+    environment: Literal["development", "test", "production"] = "development"
+    log_level: str = "INFO"
+    host: str = "127.0.0.1"
+    port: int = Field(default=8001, ge=1, le=65535)
+    health_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
+
+    mineru_url: HttpUrl | None = HttpUrl("http://your-mineru-host:8000")
+    mineru_health_path: str = "/health"
+    mineru_api_key: SecretStr | None = None
+
+    elasticsearch_url: HttpUrl | None = None
+    elasticsearch_health_path: str = "/"
+    elasticsearch_username: str | None = None
+    elasticsearch_password: SecretStr | None = None
+    elasticsearch_license: str | None = None
+    elasticsearch_rrf_supported: bool | None = None
+
+    embedding_url: HttpUrl | None = None
+    embedding_health_path: str = "/health"
+    embedding_api_key: SecretStr | None = None
+    embedding_model: str | None = None
+    embedding_dimension: int | None = Field(default=None, gt=0)
+    embedding_max_batch_size: int | None = Field(default=None, gt=0)
+    embedding_max_input_tokens: int | None = Field(default=None, gt=0)
+
+    rerank_url: HttpUrl | None = None
+    rerank_health_path: str = "/health"
+    rerank_api_key: SecretStr | None = None
+    rerank_model: str | None = None
+    rerank_max_candidates: int | None = Field(default=None, gt=0)
+    rerank_max_input_tokens: int | None = Field(default=None, gt=0)
+
+    llm_url: HttpUrl | None = None
+    llm_health_path: str = "/health"
+    llm_api_key: SecretStr | None = None
+    llm_model: str | None = None
+    llm_context_window: int | None = Field(default=None, gt=0)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
