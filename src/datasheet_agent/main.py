@@ -1,23 +1,139 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI
+from llama_index.llms.openai_like import OpenAILike
 
+from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
+from datasheet_agent.adapters.mineru import MinerUClient
+from datasheet_agent.adapters.xinference import XinferenceClient
+from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
+from datasheet_agent.api.qa import router as qa_router
 from datasheet_agent.config import Settings, get_settings
 from datasheet_agent.errors import register_error_handlers
+from datasheet_agent.indexing import DocumentPipeline
+from datasheet_agent.ingestion import DocumentRepository, DocumentStorage, IngestionService
 from datasheet_agent.observability import configure_logging, register_request_logging
+from datasheet_agent.qa import DatasheetQAService
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        repository = DocumentRepository(resolved_settings.database_path)
+        pipeline = None
+        if (
+            resolved_settings.elasticsearch_url
+            and resolved_settings.embedding_url
+            and resolved_settings.embedding_model
+            and resolved_settings.embedding_dimension
+        ):
+            model_key = (
+                resolved_settings.embedding_api_key.get_secret_value()
+                if resolved_settings.embedding_api_key
+                else None
+            )
+            models = XinferenceClient(str(resolved_settings.embedding_url), api_key=model_key)
+            store = ElasticsearchChunkStore(
+                str(resolved_settings.elasticsearch_url),
+                index_name=resolved_settings.elasticsearch_index_name,
+                alias=resolved_settings.elasticsearch_index_alias,
+                dimension=resolved_settings.embedding_dimension,
+                username=resolved_settings.elasticsearch_username,
+                password=(
+                    resolved_settings.elasticsearch_password.get_secret_value()
+                    if resolved_settings.elasticsearch_password
+                    else None
+                ),
+                timeout_seconds=resolved_settings.elasticsearch_request_timeout_seconds,
+            )
+            pipeline = DocumentPipeline(resolved_settings, repository, store, models)
+            await pipeline.start()
+            app.state.document_pipeline = pipeline
+            if (
+                resolved_settings.rerank_model
+                and resolved_settings.llm_url
+                and resolved_settings.llm_model
+            ):
+                llm = OpenAILike(
+                    model=resolved_settings.llm_model,
+                    api_base=str(resolved_settings.llm_url).rstrip("/"),
+                    api_key=(
+                        resolved_settings.llm_api_key.get_secret_value()
+                        if resolved_settings.llm_api_key
+                        else "not-required"
+                    ),
+                    context_window=resolved_settings.llm_context_window or 32_768,
+                    max_tokens=resolved_settings.llm_max_tokens,
+                    additional_kwargs={"response_format": {"type": "json_object"}},
+                    timeout=resolved_settings.llm_request_timeout_seconds,
+                    is_chat_model=True,
+                )
+                app.state.qa_service = DatasheetQAService(
+                    store=store,
+                    models=models,
+                    llm=llm,
+                    embedding_model=resolved_settings.embedding_model,
+                    rerank_model=resolved_settings.rerank_model,
+                    bm25_top_k=resolved_settings.retrieval_bm25_top_k,
+                    vector_top_k=resolved_settings.retrieval_vector_top_k,
+                    num_candidates=resolved_settings.retrieval_num_candidates,
+                    rrf_window=resolved_settings.retrieval_rrf_window,
+                    rank_constant=resolved_settings.retrieval_rrf_rank_constant,
+                    rerank_top_n=resolved_settings.rerank_top_n,
+                )
+        else:
+            app.state.document_pipeline = None
+            app.state.qa_service = None
+
+        service = None
+        if resolved_settings.mineru_url is not None:
+            mineru = MinerUClient(
+                resolved_settings.mineru_url,
+                timeout_seconds=resolved_settings.mineru_request_timeout_seconds,
+                api_key=resolved_settings.mineru_api_key,
+                backend=resolved_settings.mineru_backend,
+                parse_method=resolved_settings.mineru_parse_method,
+                effort=resolved_settings.mineru_effort,
+                language=resolved_settings.mineru_language,
+            )
+            service = IngestionService(
+                resolved_settings,
+                repository,
+                DocumentStorage(
+                    resolved_settings.storage_root,
+                    max_upload_bytes=resolved_settings.upload_max_bytes,
+                    max_pages=resolved_settings.upload_max_pages,
+                ),
+                mineru,
+                downstream=pipeline,
+            )
+            app.state.ingestion_service = service
+            await service.start()
+        try:
+            yield
+        finally:
+            if service is not None:
+                await service.close()
+            if pipeline is not None:
+                await pipeline.close()
+
     app = FastAPI(
         title="Datasheet Agent",
         version=resolved_settings.app_version,
+        lifespan=lifespan,
     )
     app.state.settings = resolved_settings
     register_request_logging(app)
     register_error_handlers(app)
     app.include_router(health_router)
+    app.include_router(documents_router)
+    app.include_router(qa_router)
     return app
 
 

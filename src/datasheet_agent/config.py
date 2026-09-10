@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, HttpUrl, SecretStr
@@ -23,6 +24,26 @@ class Settings(BaseSettings):
     port: int = Field(default=8001, ge=1, le=65535)
     health_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
 
+    storage_root: Path = Path("runtime/datasheet-agent")
+    database_path: Path = Path("runtime/datasheet-agent/metadata.sqlite3")
+    upload_max_bytes: int = Field(default=100 * 1024 * 1024, gt=0)
+    upload_max_pages: int = Field(default=2000, gt=0)
+    ingestion_poll_interval_seconds: float = Field(default=3.0, gt=0, le=300)
+    ingestion_retry_delay_seconds: float = Field(default=5.0, ge=0, le=3600)
+    ingestion_max_attempts: int = Field(default=3, ge=1, le=20)
+    ingestion_max_concurrency: int = Field(default=3, ge=1, le=32)
+    mineru_request_timeout_seconds: float = Field(default=60.0, gt=0, le=1800)
+    mineru_backend: Literal[
+        "pipeline",
+        "vlm-engine",
+        "hybrid-engine",
+        "vlm-http-client",
+        "hybrid-http-client",
+    ] = "hybrid-engine"
+    mineru_parse_method: Literal["auto", "txt", "ocr"] = "auto"
+    mineru_effort: Literal["medium", "high"] = "medium"
+    mineru_language: str = "ch"
+
     mineru_url: HttpUrl | None = HttpUrl("http://your-mineru-host:8000")
     mineru_health_path: str = "/health"
     mineru_api_key: SecretStr | None = None
@@ -33,6 +54,9 @@ class Settings(BaseSettings):
     elasticsearch_password: SecretStr | None = None
     elasticsearch_license: str | None = None
     elasticsearch_rrf_supported: bool | None = None
+    elasticsearch_index_name: str = "datasheet-agent-chunks-v1"
+    elasticsearch_index_alias: str = "datasheet-agent-chunks-current"
+    elasticsearch_request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
 
     embedding_url: HttpUrl | None = None
     embedding_health_path: str = "/health"
@@ -41,6 +65,7 @@ class Settings(BaseSettings):
     embedding_dimension: int | None = Field(default=None, gt=0)
     embedding_max_batch_size: int | None = Field(default=None, gt=0)
     embedding_max_input_tokens: int | None = Field(default=None, gt=0)
+    embedding_batch_size: int = Field(default=32, ge=1, le=256)
 
     rerank_url: HttpUrl | None = None
     rerank_health_path: str = "/health"
@@ -48,12 +73,20 @@ class Settings(BaseSettings):
     rerank_model: str | None = None
     rerank_max_candidates: int | None = Field(default=None, gt=0)
     rerank_max_input_tokens: int | None = Field(default=None, gt=0)
+    rerank_top_n: int = Field(default=10, ge=1, le=50)
 
     llm_url: HttpUrl | None = None
     llm_health_path: str = "/health"
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
     llm_context_window: int | None = Field(default=None, gt=0)
+    llm_max_tokens: int = Field(default=2048, ge=256, le=16384)
+    llm_request_timeout_seconds: float = Field(default=120.0, gt=0, le=1800)
+    retrieval_bm25_top_k: int = Field(default=50, ge=1, le=200)
+    retrieval_vector_top_k: int = Field(default=50, ge=1, le=200)
+    retrieval_num_candidates: int = Field(default=300, ge=1, le=2000)
+    retrieval_rrf_window: int = Field(default=60, ge=1, le=200)
+    retrieval_rrf_rank_constant: int = Field(default=60, ge=1, le=1000)
 
 
 @lru_cache

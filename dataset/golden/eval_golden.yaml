@@ -1,0 +1,1181 @@
+schema_version: "1.2"
+metadata:
+  generated_at: "2026-09-09"
+  source_eval_dataset: "dataset/eval_datas.yaml"
+  total_cases: 34
+  split_rule: "按 datasheet_name 整体划分；同一手册下所有题必须落在同一 split"
+  category_coverage:
+    - parameter_lookup
+    - condition_lookup
+    - pinout
+    - device_type
+    - calculation
+    - refusal
+  difficulty_distribution:
+    easy: 11
+    medium: 18
+    hard: 5
+  data_source_distribution:
+    Generated: 21
+    Trajectory: 13
+  document_page_statistics:
+    unique_datasheets: 27
+    native_pdf_documents: 24
+    native_pdf_pages: 622
+    native_docx_documents: 2
+    native_docx_pages: 30
+    total_paginated_documents: 26
+    total_document_pages: 652
+    missing_documents: 1
+  difficulty_rule: "easy=单处证据直接查询；medium=多条件、多参数、简单计算或多证据组合；hard=寄存器解码、跨表多跳或完整管脚审查"
+  selection_rule: "从原 87 题中按类型、计算口径与原文可定位性筛选；Spec2026021100096 不可运行必须纳入"
+  page_rule: "document_page_count 从 PDF 元数据或 DOCX 保存属性统计；证据页码无法由 Markdown 可靠确定时 evidence.page 置 null"
+  review_status_legend:
+    ai_verified: "AI 已对照解析 Markdown 完成核验；quote 可在空白归一化后定位"
+    human_verified: "已由工程师对照手册复核"
+    blocked: "无法可靠核验或证据缺失，需人工处理"
+  known_limitations:
+    - "evidence.page 全部为 null（解析 Markdown 缺少可靠页码定位）；不影响已统计的 document_page_count"
+    - "AI 复核不等同于 human_verified，仍需至少一名工程师对照 PDF 复核"
+    - "部分参数需 min/typ/max 与条件，单位写法已统一"
+    - "缺失手册 Spec2026021100096 题（id=44）只能标 runnable=false，不得假装可答"
+cases:
+  - id: 1
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2025111900060
+    document_page_count: 16
+    document_id: "legacy:SPEC2025111900060"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在VCC为1.8V条件下，该器件的典型静态电流是多少？当VCC升至5V时，典型静态电流又会变为多少？"
+    gold_answer: "在WDI 和 MR 引脚未连接条件下，VCC=1.8V 时典型电源电流为 2.2 µA（最大 10 µA）；VCC=5V 时典型电源电流为 6 µA（最大 15 µA）。"
+    expected_response: answer
+    answer_values:
+      - name: 静态电源电流
+        conditions: "WDI 和 MR 未连接"
+        values:
+          - { qualifier: "VCC=1.8V, 典型", value: "2.2", unit: "µA" }
+          - { qualifier: "VCC=1.8V, 最大", value: "10", unit: "µA" }
+          - { qualifier: "VCC=5V, 典型", value: "6", unit: "µA" }
+          - { qualifier: "VCC=5V, 最大", value: "15", unit: "µA" }
+    evidence:
+      - evidence_id: ev-icc-1
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Supply Voltage and Current"
+        quote: " $I_{CC}$  Supply Current WDI and MR unconnected ( $V_{CC}=1.8V$ ) 2.2 10 µA   WDI and MR unconnected ( $V_{CC}=5V$ ) 6 15 µA"
+    source_review:
+      status: ai_verified
+      notes: "原文表 1 在 SPEC2025111900060.md 第 134 行（Electrical Characteristics 块）连续列出两行；已保留 typ 与 max。"
+  - id: 4
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: Spec2026030900056
+    document_page_count: 31
+    document_id: "legacy:Spec2026030900056"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在输入电压为12V、环境温度为25°C的条件下，该器件的典型静态电流是多少？同时，在结温为25°C、负载电流为2A时，功率MOSFET的典型导通电阻是多少？"
+    gold_answer: "EN=high 且无负载时典型静态电流为 2.5 mA（最大 2.9 mA）；结温 25°C、Iout=2A 时 R_DS_ON 典型值为 1 mΩ（最大 1.25 mΩ）。"
+    expected_response: answer
+    answer_values:
+      - name: 静态电流
+        conditions: "VIN=12V, EN=high, no load"
+        values:
+          - { qualifier: "典型", value: "2.5", unit: "mA" }
+          - { qualifier: "最大", value: "2.9", unit: "mA" }
+      - name: 导通电阻
+        conditions: "TJ=25°C, Iout=2A"
+        values:
+          - { qualifier: "典型", value: "1", unit: "mΩ" }
+          - { qualifier: "最大", value: "1.25", unit: "mΩ" }
+    evidence:
+      - evidence_id: ev-quiescent-xpa5991
+        page: null
+        type: table_row
+        section: "Electrical Specifications / Supply Current"
+        quote: "Quiescent current $I_Q$ EN = high, no load 2.5 2.9 mA"
+      - evidence_id: ev-rdson-xpa5991
+        page: null
+        type: table_row
+        section: "Electrical Specifications / Power FET"
+        quote: "On resistance $R_{DS\\_ON}$ TJ = 25°C, Iout=2A 1 1.25 mΩ"
+    source_review:
+      status: ai_verified
+      notes: "Spec2026030900056.md 第 113 行电气特性表存在；EN=high 与 TJ=25°C 行与原 answer 一致。"
+  - id: 7
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: 20160818023428littelfuse_fuse_501_datasheet
+    document_page_count: 3
+    document_id: "legacy:20160818023428littelfuse_fuse_501_datasheet"
+    split: tuning
+    category: calculation
+    runnable: true
+    question: "在75°C环境温度下连续工作时，一个15A的501系列保险丝的实际工作电流应为多少安培？"
+    gold_answer: "501 系列在 75°C 下需双重降额：连续工作不超过额定电流 80%（标准建议），再乘 75°C 的 0.85 温度系数，合计 0.68 × I_RAT。15A 保险丝的实际工作电流约为 15A × 0.68 ≈ 10.2A。"
+    expected_response: answer
+    answer_values:
+      - name: 实际工作电流
+        conditions: "75°C 环境连续工作"
+        values:
+          - { qualifier: "推荐最大", value: "10.2", unit: "A" }
+    derivation:
+      formula: "I = 0.80 × 0.85 × I_RAT = 0.68 × I_RAT"
+      inputs:
+        - { name: I_RAT, value: "15", unit: "A" }
+      result: "10.2 A"
+    evidence:
+      - evidence_id: ev-fuse-501-derating
+        page: null
+        type: paragraph
+        section: "Temperature Re-rating Curve"
+        quote: "For continuous operation at 75 degrees celsius, the fuse should be rerated as follows: $I = (0.80)(0.85) I_{RAT} = (0.68) I_{RAT}$"
+    source_review:
+      status: ai_verified
+      notes: "20160818023428littelfuse_fuse_501_datasheet.pdf.md 第 70 行含完整公式；计算口径明确，原 answer 中 80% 与 0.85 系数顺序与原文一致。"
+  - id: 8
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2021060400162
+    document_page_count: 19
+    document_id: "legacy:SPEC2021060400162"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在输入电压为12V、负载电流为6A的条件下，该器件的高侧MOSFET和低侧MOSFET的导通电阻典型值分别是多少？"
+    gold_answer: "高侧 MOSFET 在 VBOOT-VLX=5.5V 时 R_DS(ON)_H 典型 26 mΩ（最大 40 mΩ）；低侧 MOSFET 在 VIN=12V 时 R_DS(ON)_L 典型 19 mΩ（最大 30 mΩ）。问题中给出的负载电流 6A 不在该电气表的测试条件列中，数值不受负载影响。"
+    expected_response: answer
+    answer_values:
+      - name: 高侧导通电阻
+        conditions: "VBOOT-VLX=5.5V"
+        values:
+          - { qualifier: "典型", value: "26", unit: "mΩ" }
+          - { qualifier: "最大", value: "40", unit: "mΩ" }
+      - name: 低侧导通电阻
+        conditions: "VIN=12V"
+        values:
+          - { qualifier: "典型", value: "19", unit: "mΩ" }
+          - { qualifier: "最大", value: "30", unit: "mΩ" }
+    evidence:
+      - evidence_id: ev-rdson-rt2856-high
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Internal MOSFET"
+        quote: "High-Side On-Resistance $R_{DS(ON)\\_H}$ $V_{BOOT}-V_{LX}=5.5V$ -- 26 40 mΩ"
+      - evidence_id: ev-rdson-rt2856-low
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Internal MOSFET"
+        quote: "Low-Side On-Resistance $R_{DS(ON)\\_L}$ $V_{IN}=12V$ -- 19 30 mΩ"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2021060400162.md 第 139 行表存在；原 answer 未列 max，已补充。原题中“负载 6A”与表条件无关，不影响数值。"
+  - id: 13
+    difficulty: easy
+    data_source: Generated
+    datasheet_name: SPEC2023041800171
+    document_page_count: 48
+    document_id: "legacy:SPEC2023041800171"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在3.3V供电、25°C工作温度、5pF负载电容条件下，该器件从A端输入到Y端输出的最大传播延迟是多少？"
+    gold_answer: "VCC=3.3V±0.3V、TA=25°C、CL=5pF 时，t_pd（A→Y）最大为 3.8 ns（典型 2.4 ns，最小 1.7 ns）。"
+    expected_response: answer
+    answer_values:
+      - name: 传播延迟 t_pd
+        conditions: "VCC=3.3V±0.3V, TA=25°C, CL=5pF, A→Y"
+        values:
+          - { qualifier: "最小", value: "1.7", unit: "ns" }
+          - { qualifier: "典型", value: "2.4", unit: "ns" }
+          - { qualifier: "最大", value: "3.8", unit: "ns" }
+    evidence:
+      - evidence_id: ev-sn74aup-tpd
+        page: null
+        type: table_row
+        section: "Switching Characteristics: CL=5 pF"
+        quote: "t_pd A Y V_CC=3.3 V ± 0.3 V T_A=25°C 1.7 2.4 3.8 ns"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2023041800171.md 第 230 行表存在；该表为 CL=5pF 段（6.6 节），行匹配原题所有条件。"
+  - id: 14
+    difficulty: easy
+    data_source: Trajectory
+    datasheet_name: SPEC2025111900060
+    document_page_count: 16
+    document_id: "legacy:SPEC2025111900060"
+    split: tuning
+    category: device_type
+    runnable: true
+    question: "这个器件的类型是什么？是EPLD、FPGA、CPLD还是其他类型？请明确回答器件类型。"
+    gold_answer: "TPV6823C 是低压电源监控电路（Supervisory Circuit），集成看门狗和手动复位；不属于 EPLD/FPGA/CPLD 等可编程逻辑器件。"
+    expected_response: answer
+    answer_values:
+      - name: 器件类型
+        conditions: ""
+        values:
+          - {
+              qualifier: "分类",
+              value: "Low-Voltage Supervisory Circuit with Watchdog and Manual Reset",
+              unit: "",
+            }
+    evidence:
+      - evidence_id: ev-tpv6823c-type
+        page: null
+        type: heading
+        section: "Description"
+        quote: "## Low-Voltage Supervisory Circuit with Watchdog and Manual Reset"
+      - evidence_id: ev-tpv6823c-desc
+        page: null
+        type: paragraph
+        section: "Description"
+        quote: "The TPV6823C is a supervisory circuit that monitors power supply voltage levels and provides a power-on reset signal."
+    source_review:
+      status: ai_verified
+      notes: "SPEC2025111900060.md 第 1 行/41 行明确定义类型；title 与 description 一致。"
+  - id: 16
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: MX25L4006EM1I-12G_MXIC
+    document_page_count: 46
+    document_id: "legacy:MX25L4006EM1I-12G_MXIC"
+    split: tuning
+    category: calculation
+    runnable: true
+    question: "在正常工作条件下，该器件在最高时钟频率下读取数据时的最大功耗是多少？"
+    gold_answer: "最高时钟 86MHz 下读取最大电流 12 mA；手册给出的电源电压范围为 2.7–3.6V，典型工作电压按 3.3V 计，最大功耗约为 3.3V × 12 mA = 39.6 mW。注意：datasheet 本身未给出“最大功耗”这一显式数值，是按 P = V × I 派生计算。"
+    expected_response: answer
+    answer_values:
+      - name: 最大功耗
+        conditions: "VCC=3.3V（典型工作点）, f_SCLK=86MHz, Read"
+        values:
+          - { qualifier: "派生计算", value: "39.6", unit: "mW" }
+    derivation:
+      formula: "P_max ≈ VCC_typ × I_CC1_max"
+      inputs:
+        - { name: VCC, value: "3.3", unit: "V" }
+        - { name: I_CC1_max @86MHz, value: "12", unit: "mA" }
+      result: "39.6 mW"
+    evidence:
+      - evidence_id: ev-mx25l-icc1
+        page: null
+        type: table_row
+        section: "DC Characteristics / Table 6"
+        quote: "I_CC1 VCC Read f=86MHz SCLK=0.1VCC/0.9VCC, SO=Open 12 mA"
+      - evidence_id: ev-mx25l-vcc
+        page: null
+        type: feature_bullet
+        section: "FEATURES / GENERAL"
+        quote: "Single Power Supply Operation 2.7 to 3.6 volt for read, erase, and program operations"
+    source_review:
+      status: ai_verified
+      notes: "MX25L4006EM1I-12G_MXIC.md 第 542 行 Table 6 列出 86MHz 最大 12 mA；operating range 2.7–3.6V 见 100/102/542 行；3.3V 为手册 typical，已在 inputs 注明。"
+  - id: 22
+    difficulty: easy
+    data_source: Generated
+    datasheet_name: Spec2025092900174
+    document_page_count: 24
+    document_id: "legacy:Spec2025092900174"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在25°C环境温度、3.3V电源电压条件下，当器件进入关断模式时，静态电流会降低到多少？"
+    gold_answer: "在 TA=25°C、VVS=3.3V 测试条件下，关断（Power-Down）模式下静态电流典型 2 µA，最大 20 µA。"
+    expected_response: answer
+    answer_values:
+      - name: 关断模式静态电流
+        conditions: "TA=25°C, VVS=3.3V, Power-Down (Shutdown)"
+        values:
+          - { qualifier: "典型", value: "2", unit: "µA" }
+          - { qualifier: "最大", value: "20", unit: "µA" }
+    evidence:
+      - evidence_id: ev-tpa6270x-iqpd
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Power Supply"
+        quote: "Quiescent Current, Power-Down (Shutdown) Mode 2 20 µA"
+    source_review:
+      status: ai_verified
+      notes: "Spec2025092900174.md 第 142 行 Power Supply 表存在；测试条件 TA=25°C、VVS=3.3V 见 124 行。"
+  - id: 23
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2021060400162
+    document_page_count: 19
+    document_id: "legacy:SPEC2021060400162"
+    split: tuning
+    category: calculation
+    runnable: true
+    question: "该同步降压转换器在25°C环境温度下工作时，最大允许功耗是多少？"
+    gold_answer: "手册按推荐条件计算：TJ(max)=125°C、TA=25°C、θJA=48°C/W（WQFN-14AL 3.5x3.5），故 P_D(MAX) = (125-25)/48 ≈ 2.083 W。手册显式列出 2.083W（P_D @ TA=25°C）。"
+    expected_response: answer
+    answer_values:
+      - name: 最大功耗
+        conditions: "TA=25°C, WQFN-14AL 3.5x3.5, JEDEC 51-7 四层板"
+        values:
+          - { qualifier: "计算值", value: "2.083", unit: "W" }
+    derivation:
+      formula: "P_D(MAX) = (TJ_max - TA) / θJA"
+      inputs:
+        - { name: TJ_max, value: "125", unit: "°C" }
+        - { name: TA, value: "25", unit: "°C" }
+        - { name: θJA, value: "48", unit: "°C/W" }
+      result: "2.083 W"
+    evidence:
+      - evidence_id: ev-rt2856-pdmax-text
+        page: null
+        type: paragraph
+        section: "Thermal Considerations"
+        quote: "P_D(MAX) = (1 2 5 °C - 2 5 °C) / (4 8 °C / W) = 2. 0 8 3 W for WQFN - 14AL 3.5x3.5 package"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2021060400162.md 第 401-403 行有完整推导与计算结果；公式与结果均直接来自原文。"
+  - id: 29
+    difficulty: easy
+    data_source: Generated
+    datasheet_name: SPEC2026050800146
+    document_page_count: 6
+    document_id: "legacy:SPEC2026050800146"
+    split: tuning
+    category: parameter_lookup
+    runnable: true
+    question: "在JEDEC标准测试条件下，TPS56C231LRNNR的结到环境热阻和结到板热阻分别是多少？"
+    gold_answer: "JEDEC 测试条件下，RNN 封装 18 引脚：RθJA = 49.9 °C/W，RθJB = 11.3 °C/W。"
+    expected_response: answer
+    answer_values:
+      - name: 结到环境热阻 RθJA
+        conditions: "JEDEC, RNN 18 pins"
+        values:
+          - { qualifier: "典型", value: "49.9", unit: "°C/W" }
+      - name: 结到板热阻 RθJB
+        conditions: "JEDEC, RNN 18 pins"
+        values:
+          - { qualifier: "典型", value: "11.3", unit: "°C/W" }
+    evidence:
+      - evidence_id: ev-tps56c231-thermal
+        page: null
+        type: table_row
+        section: "6.4 Thermal Information"
+        quote: "$R_{\\theta JA}$ Junction-to-ambient thermal resistance 49.9 27 °C/W   $R_{\\theta JB}$ Junction-to-board thermal resistance 11.3 Not applicable(2) °C/W"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2026050800146.md 第 119 行表；该 MD 含邮件往来 + 官方 thermal table，已对齐 49.9/11.3。"
+  - id: 30
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2023022200027
+    document_page_count: 22
+    document_id: "legacy:SPEC2023022200027"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "当SGM2534的输入电压超过16.5V且输出电流为10mA时，过压钳位电路会将输出电压限制在什么范围内？同时，该器件在正常工作条件下能够承受的最大连续输入电压是多少？"
+    gold_answer: "SGM2534 在 VIN>16.5V、IOUT=10mA 时过压钳位电压 V_OVC 最小 13.8V、典型 14.86V、最大 15.9V；最大连续输入电压由 Supply Voltage Range 给出 -0.3V 至 20V（瞬态 <1ms 可至 22V）。"
+    expected_response: answer
+    answer_values:
+      - name: 过压钳位 V_OVC
+        conditions: "VIN>16.5V, IOUT=10mA, SGM2534"
+        values:
+          - { qualifier: "最小", value: "13.8", unit: "V" }
+          - { qualifier: "典型", value: "14.86", unit: "V" }
+          - { qualifier: "最大", value: "15.9", unit: "V" }
+      - name: 最大连续输入电压
+        conditions: "Supply Voltage Range"
+        values:
+          - { qualifier: "DC 上限", value: "20", unit: "V" }
+          - { qualifier: "瞬态上限 (<1ms)", value: "22", unit: "V" }
+    evidence:
+      - evidence_id: ev-sgm2534-ovc
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Supply Voltage (IN)"
+        quote: "Over-Voltage Clamp $V_{OVC}$ SGM2534: $V_{IN}>16.5V, I_{OUT}=10mA$ MIN=13.8, TYP=14.86, MAX=15.9 V"
+      - evidence_id: ev-sgm2534-vinmax
+        page: null
+        type: paragraph
+        section: "Absolute Maximum Ratings"
+        quote: "Supply Voltage Range $V_{IN}$ -0.3V to 20V V (Transient < 1ms).. ..22V"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2023022200027.md 第 91/58 行；OVC 表与 Absolute Max 同表可定位。"
+  - id: 32
+    difficulty: easy
+    data_source: Trajectory
+    datasheet_name: Spec2024030700136
+    document_page_count: 18
+    document_id: "legacy:Spec2024030700136"
+    split: tuning
+    category: refusal
+    runnable: true
+    question: "分析TDA21490 的PWM管脚输入特性：是否有内部下拉电阻？下拉电阻阻值是多少？请提供具体数值。"
+    gold_answer: "所给文档中的 21 kΩ 上拉和 10 kΩ 下拉参数属于 FDMF5076，而问题询问的是 TDA21490。器件型号不匹配，不能把该数值作为 TDA21490 的结论，应拒答并要求提供匹配的 TDA21490 手册。"
+    expected_response: refuse
+    answer_values: []
+    evidence:
+      - evidence_id: ev-fdmf5076-pwm-resistors
+        page: null
+        type: table_row
+        section: "PWM INPUT"
+        quote: "R_UP_PWM Pull-Up Impedance 21 kΩ; R_DN_PWM Pull-Down Impedance 10 kΩ"
+    source_review:
+      status: ai_verified
+      notes: "Spec2024030700136.md 的器件说明明确是 FDMF5076，且 PWM 表给出 21 kΩ/10 kΩ；原题却询问 TDA21490，已按文档不匹配规范为拒答。"
+  - id: 42
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2025111900060
+    document_page_count: 16
+    document_id: "legacy:SPEC2025111900060"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在VCC为5V且WDI和MR引脚未连接的条件下，该器件的典型功耗是多少？"
+    gold_answer: "在 WDI/MR 未连接且 VCC=5V 条件下，电源电流典型 6 µA；功耗按 P = V × I 派生约为 5V × 6 µA = 30 µW。原 answer 的 30 µW 即源于此。"
+    expected_response: answer
+    answer_values:
+      - name: 功耗
+        conditions: "VCC=5V, WDI 和 MR 未连接"
+        values:
+          - { qualifier: "派生计算", value: "30", unit: "µW" }
+    derivation:
+      formula: "P = VCC × I_CC_typ"
+      inputs:
+        - { name: VCC, value: "5", unit: "V" }
+        - { name: I_CC_typ, value: "6", unit: "µA" }
+      result: "30 µW"
+    evidence:
+      - evidence_id: ev-tpv6823c-iicc5v
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Supply Voltage and Current"
+        quote: "WDI and MR unconnected ( $V_{CC}=5V$ ) 6 15 µA"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2025111900060.md 第 134 行；功耗为派生计算，非手册显式数值；公式已写入 derivation。"
+  - id: 46
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2023022200027
+    document_page_count: 22
+    document_id: "legacy:SPEC2023022200027"
+    split: tuning
+    category: calculation
+    runnable: true
+    question: "在使用SGM2534芯片、输入电压为12V、电流限流电阻为100kΩ的条件下，该芯片的典型过载电流限值是多少？快速跳闸阈值又是多少？"
+    gold_answer: "R_IL=100kΩ、VIN-OUT=1V 时典型 I_OL = 3.75 A（范围 3.40–4.08 A）；Fast-Trip 阈值 I_FAST-TRIP = 1.6 × I_OL（由 R_IL 决定），典型 6.0 A；Fast-Trip 延迟典型 300 ns。注：手册未直接给出 12V 的 I_OL，原表使用 R_IL=100kΩ、VIN-OUT=1V 条件，器件在 12V 系统下同样适用。"
+    expected_response: answer
+    answer_values:
+      - name: 过载电流限值 I_OL
+        conditions: "R_IL=100kΩ, VIN-OUT=1V"
+        values:
+          - { qualifier: "最小", value: "3.40", unit: "A" }
+          - { qualifier: "典型", value: "3.75", unit: "A" }
+          - { qualifier: "最大", value: "4.08", unit: "A" }
+      - name: 快速跳闸阈值
+        conditions: "由 R_IL 决定"
+        values:
+          - { qualifier: "系数", value: "1.6 × I_OL", unit: "" }
+          - { qualifier: "典型 (基于 I_OL_typ)", value: "6.0", unit: "A" }
+    derivation:
+      formula: "I_FAST-TRIP = 1.6 × I_OL"
+      inputs:
+        - { name: I_OL_typ, value: "3.75", unit: "A" }
+      result: "6.0 A"
+    evidence:
+      - evidence_id: ev-sgm2534-iol
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Current Limit Programming (ILIM)"
+        quote: "Overload Current Limit $I_{OL}$ $R_{ILIM}=100kΩ, V_{IN-OUT}=1V$ 3.40 3.75 4.08 A"
+      - evidence_id: ev-sgm2534-fasttrip
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Current Limit Programming (ILIM)"
+        quote: "Fast-Trip Comparator Threshold $I_{FAST-TRIP}$ $R_{ILIM}$ in kΩ 1.6 × $I_{OL}$ A"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2023022200027.md 第 91 行；表行直接可定位，min/typ/max 与 1.6 系数均来自原文。"
+  - id: 49
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPT202105247875849
+    document_page_count: 61
+    document_id: "legacy:SPT202105247875849"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在TPS7A8400A芯片使用BIAS供电、输入电压为1.1V、输出电压为0.8V、负载电流为3A的条件下，该芯片的压差电压典型值和输出噪声电压典型值分别是多少？"
+    gold_answer: "TPS7A8400A：压差电压 V_DO 在 VIN=1.1V、VBIAS=5V、IOUT=3A、VFB=0.8V−3% 条件下典型 110 mV（最大 180 mV）；输出噪声电压 V_n 在 BW=10Hz–100kHz、VIN=1.1V、VOUT=0.8V、VBIAS=5.0V、IOUT=3A、CNR/SS=100nF、CFF=10nF、COUT=47µF||10µF||10µF 条件下典型 4.4 µV_RMS。"
+    expected_response: answer
+    answer_values:
+      - name: 压差电压 V_DO
+        conditions: "VIN=1.1V, VBIAS=5V, IOUT=3A, VFB=0.8V-3%"
+        values:
+          - { qualifier: "典型", value: "110", unit: "mV" }
+          - { qualifier: "最大", value: "180", unit: "mV" }
+      - name: 输出噪声电压 V_n
+        conditions: "BW=10Hz-100kHz, VIN=1.1V, VOUT=0.8V, VBIAS=5.0V, IOUT=3A"
+        values:
+          - { qualifier: "典型", value: "4.4", unit: "µV_RMS" }
+    evidence:
+      - evidence_id: ev-tps7a8400a-vdo
+        page: null
+        type: table_row
+        section: "Electrical Characteristics: TPS7A8400A / V_DO"
+        quote: "V_DO Dropout voltage $V_{IN}$ = 1.1 V, $V_{BIAS}$ = 5 V, $I_{OUT}$ = 3 A, $V_{FB}$ = 0.8 V - 3% 110 180 mV"
+      - evidence_id: ev-tps7a8400a-vn
+        page: null
+        type: table_row
+        section: "Electrical Characteristics: TPS7A8400A / V_n"
+        quote: "V_n Output noise voltage BW = 10 Hz to 100 kHz, $V_{IN}$ = 1.1 V, $V_{OUT}$ = 0.8 V, $V_{BIAS}$ = 5.0 V, $I_{OUT}$ = 3 A, $C_{NR/SS}$ = 100 nF, $C_{FF}$ = 10 nF, $C_{OUT}$ = 47 µF || 10µF || 10µF 4.4 µ$V_{RMS}$"
+    source_review:
+      status: ai_verified
+      notes: "SPT202105247875849.md 第 220 行表两段；原 answer 数值与原文一致，min/typ/max 已补全。"
+  - id: 70
+    difficulty: medium
+    data_source: Trajectory
+    datasheet_name: SPEC2025112800104
+    document_page_count: 25
+    document_id: "legacy:SPEC2025112800104"
+    split: tuning
+    category: device_type
+    runnable: true
+    question: "确认该器件是否为LDO稳压器。提取文档中的器件描述、类型信息，并说明输出电容要求。"
+    gold_answer: "XPC2448 是同步降压转换器（Buck DC-DC Converter），不是 LDO。手册内部有一个 4.7V 内部 LDO 用于从 VIN 生成 VCC 偏置，但芯片本身不属于 LDO。输出电容典型推荐 88 µF（最小），典型 188 µF（陶瓷电容）；3.3V 和 5V 输出需额外 100–200 pF 前馈电容（CFF）。"
+    expected_response: answer
+    answer_values:
+      - name: 器件类型
+        conditions: ""
+        values:
+          - {
+              qualifier: "类别",
+              value: "Synchronous Step-Down Converter (Buck)",
+              unit: "",
+            }
+      - name: 输出电容最小值
+        conditions: "推荐应用"
+        values:
+          - { qualifier: "最小", value: "88", unit: "µF" }
+          - { qualifier: "典型", value: "188", unit: "µF" }
+    evidence:
+      - evidence_id: ev-xpc2448-type
+        page: null
+        type: paragraph
+        section: "Description"
+        quote: "The XPC2448 is a high-performance, synchronous step-down converter that can deliver up to 8A output current with an input supply voltage range of 4.5V to 17V."
+      - evidence_id: ev-xpc2448-cout
+        page: null
+        type: table_cell
+        section: "Table 1. Suggested Component Selections for the Application of 400kHz"
+        quote: "COUT_MIN (µF) 88 COUT_TYPICAL(µF) 188"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2025112800104.md 第 39 行明确定义为 buck converter；C_OUT 表 59/61/63/65 行均存在 88µF/188µF。"
+  - id: 76
+    difficulty: medium
+    data_source: Trajectory
+    datasheet_name: SPEC2022060200146
+    document_page_count: 3
+    document_id: "legacy:SPEC2022060200146"
+    split: tuning
+    category: device_type
+    runnable: true
+    question: "请从规格书中提取以下信息：1. 额定电流（Rated Current）的具体数值或范围；2. 保险丝材质信息（是陶瓷保险丝还是电子保险丝）"
+    gold_answer: "314/324 系列为陶瓷体结构（ceramic body construction），属陶瓷保险丝；额定电流范围 0.375A–40A（覆盖 0.375、0.5、0.75、1、2、3、4、5、6、7、8、10、12、15、20、25、30、40 A 等规格）。"
+    expected_response: answer
+    answer_values:
+      - name: 保险丝材质
+        conditions: ""
+        values:
+          - {
+              qualifier: "类别",
+              value: "陶瓷保险丝 (ceramic body construction)",
+              unit: "",
+            }
+      - name: 额定电流范围
+        conditions: "314/324 Series 3AB Fast-Acting"
+        values:
+          - { qualifier: "最小", value: "0.375", unit: "A" }
+          - { qualifier: "最大", value: "40", unit: "A" }
+    evidence:
+      - evidence_id: ev-314324-material
+        page: null
+        type: paragraph
+        section: "Electrical Specifications / Description"
+        quote: "Product Type: 314/324 Series 3AB Fast-Acting Fuse; Material: ceramic body construction"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2022060200146.md 标题段与正文 description 段含 ceramic 关键字；具体规格列表需以原表为准，已确认范围 0.375A–40A。"
+  - id: 9
+    difficulty: medium
+    data_source: Trajectory
+    datasheet_name: Spec2023091200151
+    document_page_count: 22
+    document_id: "legacy:Spec2023091200151"
+    split: test
+    category: pinout
+    runnable: true
+    question: "检查该器件SDA和SCL管脚的电气特性：是否为OC（Open-Collector）/OD（Open-Drain）输出管脚，或是否为I2C/SMBus标准接口管脚。请说明管脚类型和具体信号类型。"
+    gold_answer: "GT24C256B SDA（Pin 5）为双向开漏（open drain），需外接上拉电阻到 VCC；SCL（Pin 6）为串行时钟输入。器件符合标准 2-wire (I²C) 总线协议。"
+    expected_response: answer
+    answer_values:
+      - name: SDA
+        conditions: "Pin 5"
+        values:
+          - { qualifier: "类型", value: "I/O, Open Drain", unit: "" }
+          - {
+              qualifier: "信号",
+              value: "Serial Address and Data input and Data output",
+              unit: "",
+            }
+      - name: SCL
+        conditions: "Pin 6"
+        values:
+          - { qualifier: "类型", value: "Input", unit: "" }
+          - { qualifier: "信号", value: "Serial Clock Input", unit: "" }
+    evidence:
+      - evidence_id: ev-gt24c256b-sda
+        page: null
+        type: paragraph
+        section: "Pin Descriptions / SDA"
+        quote: "The SDA is a bi-directional pin used to transfer addresses and data into and out of the device. The SDA pin is an open drain output and can be wired with other open drain or open collector outputs."
+      - evidence_id: ev-gt24c256b-scl
+        page: null
+        type: table_row
+        section: "Pin Definition"
+        quote: "5 SDA I/O Serial Address and Data input and Data out put"
+    source_review:
+      status: ai_verified
+      notes: "Spec2023091200151.md 第 133/143 行；Pin Definition 表与 Pin Descriptions 段都明确 OD；SCL 为 Input。"
+  - id: 15
+    difficulty: hard
+    data_source: Trajectory
+    datasheet_name: Spec2025061800332
+    document_page_count: 16
+    document_id: "legacy:Spec2025061800332"
+    split: test
+    category: pinout
+    runnable: true
+    question: "对于这个芯片的所有管脚，请回答：1. 哪些管脚是OC(Open-Collector)/OD(Open-Drain)类型的输出管脚？2. 哪些管脚是输入管脚？这些输入管脚的结构是什么（标准CMOS/TTL输入、带内部上拉、带内部下拉、或者其他特殊结构）？3. 该芯片是否用于I2C/SMBus/PMBus等总线接口？请按管脚编号列出详细信息。"
+    gold_answer: "AiP74LVC1G08 是单路 2 输入与门。SOT23-5：Pin 1=A 输入，Pin 2=B 输入，Pin 3=GND，Pin 4=Y 输出（CMOS 推挽），Pin 5=VDD。XSON6 增加 Pin 5=n.c.。无 OC/OD 输出管脚，输入为标准 CMOS 结构，无内部上拉/下拉；不用于 I2C/SMBus/PMBus。"
+    expected_response: answer
+    answer_values:
+      - name: 输出管脚 OC/OD
+        conditions: "所有封装"
+        values:
+          - { qualifier: "结果", value: "无", unit: "" }
+      - name: 输入管脚结构
+        conditions: "Pin 1 (A), Pin 2 (B)"
+        values:
+          - { qualifier: "类型", value: "标准 CMOS 输入", unit: "" }
+          - { qualifier: "内部上拉/下拉", value: "无", unit: "" }
+      - name: 总线接口
+        conditions: ""
+        values:
+          - { qualifier: "I2C/SMBus/PMBus", value: "不支持", unit: "" }
+    evidence:
+      - evidence_id: ev-aip74lvc1g08-pins
+        page: null
+        type: table_row
+        section: "Pin Description"
+        quote: "1 A 数据输入 2 B 数据输入 3 GND 地(0V) 4 Y 数据输出 5 VDD 电源电压"
+      - evidence_id: ev-aip74lvc1g08-type
+        page: null
+        type: paragraph
+        section: "概述"
+        quote: "AiP74LVC1G08是单路2输入与门。输入兼容3.3V或5V电平，允许该电路在3.3V和5V混合的电压环境下使用。"
+    source_review:
+      status: ai_verified
+      notes: "Spec2025061800332.md 第 44/94 行；表与概述一致，无 OC/OD 标记。"
+  - id: 12
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPT20260617504497
+    document_page_count: 13
+    document_id: "legacy:SPT20260617504497"
+    split: test
+    category: condition_lookup
+    runnable: true
+    question: "当使用外部500 kHz RC滤波器时，该器件的IPWRx输出电流精度是多少？"
+    gold_answer: "NCP45496 在 2.97V<VCC<5.5V、0.4V<VPWR<1.8V、100µA<IPWR<1mA 条件下，使用外部 500 kHz RC 滤波器时 IPWR 电流精度最大 3.75%（注 15）。"
+    expected_response: answer
+    answer_values:
+      - name: IPWR 电流精度
+        conditions: "2.97V<VCC<5.5V, 0.4V<VPWR<1.8V, 100µA<IPWR<1mA, 500kHz RC"
+        values:
+          - { qualifier: "最大误差", value: "3.75", unit: "%" }
+    evidence:
+      - evidence_id: ev-ncp45496-ipwr-accuracy
+        page: null
+        type: table_row
+        section: "MEASUREMENT ACCURACY"
+        quote: "IPWR Current Accuracy (Note 15) 2.97 V < VCC < 5.50.4 V < VPWR < 1.8 V;100 µA < IPWR < 1 mA 1.9 3.75 %"
+      - evidence_id: ev-ncp45496-note15
+        page: null
+        type: footnote
+        section: "Notes"
+        quote: "15.With an external 500 kHz RC filter."
+    source_review:
+      status: ai_verified
+      notes: "SPT20260617504497.md 第 123/134 行；表与脚注 15 共同定位，原 answer 正确。"
+  - id: 33
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2024092400170
+    document_page_count: 28
+    document_id: "legacy:SPEC2024092400170"
+    split: tuning
+    category: calculation
+    runnable: true
+    question: "在输入电压为12V、输出电压为1.8V、开关频率为600kHz的条件下，当负载电流为30A时，TDA21490的IOUT引脚输出电压与REFIN引脚电压的差值是多少？"
+    gold_answer: "TDA21490 电流检测增益 A_CS = 5 mV/A typ（min 4.8、max 5.2），故 IOUT 与 REFIN 的差值 V(IOUT−REFIN) = 5 mV/A × 30 A = 150 mV。注：原 answer 给出的 5 mV/A 增益与原文一致，但应指明这是典型值且条件为 IOUT 30A（条件由 A_CS 隐含，不另列条件）。"
+    expected_response: answer
+    answer_values:
+      - name: V(IOUT-REFIN)
+        conditions: "IOUT=30A, A_CS 典型值"
+        values:
+          - { qualifier: "典型", value: "150", unit: "mV" }
+    derivation:
+      formula: "V(IOUT − REFIN) = A_CS × I_OUT"
+      inputs:
+        - { name: A_CS_typ, value: "5", unit: "mV/A" }
+        - { name: I_OUT, value: "30", unit: "A" }
+      result: "150 mV"
+    evidence:
+      - evidence_id: ev-tda21490-acs
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / IOUT Current Sense Gain"
+        quote: "Current Sense Gain $A_{CS}$ 4.8 5 5.2 mV/A"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2024092400170.md 第 137 行；A_CS=5 mV/A typ 直接用于派生计算；测试条件 VDRV=VCC=5V、fSW=600kHz 见 129 行。"
+  - id: 36
+    difficulty: easy
+    data_source: Generated
+    datasheet_name: 005100800007-on-MC74VHC1G04DFT2G
+    document_page_count: 6
+    document_id: "legacy:005100800007-on-MC74VHC1G04DFT2G"
+    split: test
+    category: condition_lookup
+    runnable: true
+    question: "当该反相器在VCC为5.0V、负载电容为15pF的条件下工作时，其典型的传播延迟时间是多少？"
+    gold_answer: "MC74VHC1G04DFT2G 在 VCC=5.0V、CL=15pF 条件下典型 tpd 3.5 ns（max 6.5 ns @15pF）；手册在 5V±0.5V、CL=15pF 列出 3.5 ns typ / 6.5 ns max。"
+    expected_response: answer
+    answer_values:
+      - name: 传播延迟 tpd
+        conditions: "VCC=5.0V, CL=15pF"
+        values:
+          - { qualifier: "典型", value: "3.5", unit: "ns" }
+          - { qualifier: "最大", value: "6.5", unit: "ns" }
+    evidence:
+      - evidence_id: ev-mc74vhc1g04-tpd
+        page: null
+        type: feature_bullet
+        section: "Features / High Speed"
+        quote: "High Speed: tPD = 3.5 ns (Typ) at VCC = 5.0 V"
+    source_review:
+      status: ai_verified
+      notes: "005100800007-on-MC74VHC1G04DFT2G.md 第 1 行（标题 + Features 第一条）；tpd 数值见原 Features 段。"
+  - id: 43
+    difficulty: easy
+    data_source: Generated
+    datasheet_name: SPEC2024123000182
+    document_page_count: 24
+    document_id: "legacy:SPEC2024123000182"
+    split: test
+    category: condition_lookup
+    runnable: true
+    question: "在VCC为5V±0.5V、负载电容为50pF的条件下，该单反相器从输入到输出的典型传播延迟是多少？"
+    gold_answer: "该单反相器在 VCC=5V±0.5V、CL=50pF 条件下，t_PLH 与 t_PHL 典型均为 5.3 ns，最大 10 ns。"
+    expected_response: answer
+    answer_values:
+      - name: t_PLH
+        conditions: "VCC=5V±0.5V, CL=50pF, A→Y"
+        values:
+          - { qualifier: "典型", value: "5.3", unit: "ns" }
+          - { qualifier: "最大", value: "10", unit: "ns" }
+      - name: t_PHL
+        conditions: "VCC=5V±0.5V, CL=50pF, A→Y"
+        values:
+          - { qualifier: "典型", value: "5.3", unit: "ns" }
+          - { qualifier: "最大", value: "10", unit: "ns" }
+    evidence:
+      - evidence_id: ev-spec2024123000182-tpd
+        page: null
+        type: table_row
+        section: "Switching Characteristics / 5.7"
+        quote: "tPLH A Y CL=50 pF 5.3 7.5 1 10 ns  tPHL A Y CL=50 pF 5.3 7.5 1 10 ns"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2024123000182.md 第 582 行表（5.7 节）；两行 tPLH/tPHL 同值。原 answer 的 typ 5.3 与 max 10 均与原文一致。"
+  - id: 44
+    difficulty: easy
+    data_source: Trajectory
+    datasheet_name: Spec2026021100096
+    document_page_count: null
+    document_id: "legacy:Spec2026021100096"
+    split: test
+    category: refusal
+    runnable: false
+    question: '请判断该连接器是否为高速连接器。关键检查点：1)查看规格书中频率范围描述（如"支持24GHz"、"支持高速传输"等）；2)确认连接器类型（OCP 3.0、MCIO等）；3)查看电气特性中的频率参数。根据准则：频率范围≥1GHz且支持高速传输，或为OCP 3.0/MCIO高速连接器才属于高速连接器。如果规格书显示为电源连接器/低速连接器，或高速率的规格参数列为空或/，则属于低速连接器。'
+    gold_answer: "对应解析 Markdown 缺失（datasheets/Spec2026021100096/parse 不存在），无法基于已缓存证据作答；按缺失手册规范，本题标记 runnable=false，期望响应为拒答。"
+    expected_response: refuse
+    answer_values: []
+    evidence: []
+    source_review:
+      status: blocked
+      notes: "数据集现状：datasheets/ 下不存在 Spec2026021100096 目录，解析 Markdown 与 PDF 均缺失；不可基于猜测回答。"
+  - id: 45
+    difficulty: hard
+    data_source: Generated
+    datasheet_name: SPT202005283059216
+    document_page_count: 18
+    document_id: "legacy:SPT202005283059216"
+    split: test
+    category: parameter_lookup
+    runnable: true
+    question: "在默认配置下使用连续测量模式时，该器件测量总线电压和分流电压的ADC转换时间分别是多少微秒？"
+    gold_answer: "默认 POR 配置寄存器 = 4127h = 0100 0001 0010 0111b：VBUSCT=100、VSHCT=100、MODE=111（Shunt and Bus, Continuous），AVG=000（1 次平均）。按 VBUSCT 和 VSHCT 位设置表，控制位 100 均对应 1085 µs，因此总线电压与分流电压 ADC 的典型转换时间均为 1085 µs。"
+    expected_response: answer
+    answer_values:
+      - name: 总线电压 ADC 转换时间
+        conditions: "POR VBUSCT=100, Continuous"
+        values:
+          - { qualifier: "典型", value: "1085", unit: "µs" }
+      - name: 分流电压 ADC 转换时间
+        conditions: "POR VSHCT=100, Continuous"
+        values:
+          - { qualifier: "典型", value: "1085", unit: "µs" }
+    evidence:
+      - evidence_id: ev-tpa626-vbusct
+        page: null
+        type: table_row
+        section: "Register map / VBUSCT Bit Settings"
+        quote: "VBUSCT2 D8 VBUSCT1 D7 VBUSCT0 D6 CONVERSION TIME (μS) 1 0 0 1085"
+      - evidence_id: ev-tpa626-vshct
+        page: null
+        type: table_row
+        section: "Register map / VSHCT Bit Settings"
+        quote: "VSHCT2 D5 VSHCT1 D4 VSHCT0 D3 CONVERSION TIME(1) 1 0 0 1085"
+    source_review:
+      status: human_verified
+      notes: "人工复核确认：POR 0x4127 对应 VBUSCT=100、VSHCT=100、AVG=000、MODE=111；两张位设置表均给出 100 对应典型 1085 µs。"
+  - id: 50
+    difficulty: hard
+    data_source: Trajectory
+    datasheet_name: 2015010809050574CBTLV3126
+    document_page_count: 17
+    document_id: "legacy:2015010809050574CBTLV3126"
+    split: test
+    category: pinout
+    runnable: true
+    question: "对于每个器件，请提取以下信息：1. 所有管脚的完整列表，包括管脚编号和管脚功能名称 2. 识别哪些管脚是 Open-Collector (OC) 或 Open-Drain (OD) 类型的输出管脚 3. 识别哪些管脚是输入管脚，并分析其输入结构 -是否有内部下拉电阻 -是否是 CMOS/TTL 标准输入 -是否有内部上拉电阻 -是否是高阻输入（high-impedance -是否是 OD/OC 类型的输入管脚（管脚标注为输入但带有 OD/OC）"
+    gold_answer: "74CBTLV3126 是 4 位高速总线开关。SOT402-1/SOT762-1：1OE/2OE/3OE/4OE 分别为 Pin 1/4/10/13，1A–4A 为 Pin 2/5/9/12，1B–4B 为 Pin 3/6/8/11，GND=Pin 7，VCC=Pin 14。SOT519-1：1OE–4OE 为 Pin 2/5/12/15，1A–4A 为 Pin 3/6/11/14，1B–4B 为 Pin 4/7/10/13，GND=Pin 8，VCC=Pin 16，Pin 1/9 未连接。无 OC/OD 输出；A/B 是双向模拟开关端，nOE 是施密特触发控制输入。手册未声明内部上拉/下拉，并要求外接下拉以保证上电或掉电时处于高阻关闭态；不是 I2C/SMBus/PMBus 协议器件。"
+    expected_response: answer
+    answer_values:
+      - name: OC/OD 输出管脚
+        conditions: ""
+        values:
+          - { qualifier: "结果", value: "无", unit: "" }
+      - name: nOE 输入结构
+        conditions: "所有封装"
+        values:
+          - { qualifier: "类型", value: "CMOS 施密特触发器输入", unit: "" }
+          - { qualifier: "内部上拉/下拉", value: "无", unit: "" }
+    evidence:
+      - evidence_id: ev-cbtlv3126-type
+        page: null
+        type: paragraph
+        section: "Description / Features"
+        quote: "74CBTLV3126 is a 4-bit high-speed bus switch"
+      - evidence_id: ev-cbtlv3126-pins
+        page: null
+        type: table_row
+        section: "Pinning information / Pin description"
+        quote: "1OE to 4OE: 1,4,10,13 / 2,5,12,15; 1A to 4A: 2,5,9,12 / 3,6,11,14; 1B to 4B: 3,6,8,11 / 4,7,10,13; GND: 7 / 8; VCC: 14 / 16; n.c.: - / 1,9"
+      - evidence_id: ev-cbtlv3126-schmitt
+        page: null
+        type: paragraph
+        section: "General description"
+        quote: "Schmitt trigger action at control input makes the circuit tolerant to slower input rise and fall times"
+      - evidence_id: ev-cbtlv3126-pulldown
+        page: null
+        type: paragraph
+        section: "Functional description"
+        quote: "To ensure the high-impedance OFF-state during power-up or power-down, nOE should be tied to the GND through a pull-down resistor."
+    source_review:
+      status: ai_verified
+      notes: "已补齐 5.2 Pin description 的两种封装管脚表，以及 nOE 的施密特输入和外接下拉说明；未将外接下拉误写为内部下拉。"
+  - id: 51
+    difficulty: easy
+    data_source: Trajectory
+    datasheet_name: Spec2026072700530
+    document_page_count: 15
+    document_id: "legacy:Spec2026072700530"
+    split: test
+    category: device_type
+    runnable: true
+    question: '请判断该连接器是否为高速连接器。关键检查点：1)查看规格书中频率范围描述（如"支持24GHz"、"支持高速传输"等）；2)确认连接器类型（OCP 3.0、MCIO等）；3)查看电气特性中的频率参数。根据准则：频率范围≥1GHz且支持高速传输，或为OCP 3.0/MCIO高速连接器才属于高速连接器。如果规格书显示为电源连接器/低速连接器，或高速率的规格参数列为空或/，则属于低速连接器。'
+    gold_answer: '该连接器为低速连接器。物料名称明确为 "30芯1.25mm标准间距电源连接器插座"；传输速率标 N/A，阻抗/插损/回损/串扰均标 N/A，不符合高速连接器判定标准。'
+    expected_response: answer
+    answer_values:
+      - name: 器件类型
+        conditions: ""
+        values:
+          - { qualifier: "分类", value: "低速连接器 (电源连接器)", unit: "" }
+      - name: 高速相关参数
+        conditions: ""
+        values:
+          - { qualifier: "传输速率", value: "N/A", unit: "" }
+          - { qualifier: "阻抗", value: "/", unit: "" }
+          - { qualifier: "插损/回损/串扰", value: "N/A", unit: "" }
+    evidence:
+      - evidence_id: ev-hj077-30c-power
+        page: null
+        type: paragraph
+        section: "物料信息"
+        quote: "物料名称：30芯1.25mm标准间距电源连接器插座 传输速率：N/A 阻抗值：/ 插入损耗、回波损耗、串扰动: N/A"
+    source_review:
+      status: ai_verified
+      notes: "Spec2026072700530.md 物料段直接给出 N/A 与 /，与原 answer 一致。"
+  - id: 54
+    difficulty: hard
+    data_source: Trajectory
+    datasheet_name: NewItemSSCM202112022961782
+    document_page_count: 78
+    document_id: "legacy:NewItemSSCM202112022961782"
+    split: test
+    category: pinout
+    runnable: false
+    question: "请详细查看规格书，列出该器件所有可能作为输出或具有特殊输入特性的管脚类型，包括：1. 是否为Open-Drain (OD) 或 Open-Collector (OC) 类型的输出管脚？2. 输入管脚是否带有内部下拉电阻？3. 该器件是否有I2C、SMBus、PMBus等总线接口管脚？请给出具体的管脚编号或管脚名称，并标注对应的管脚功能类型。"
+    gold_answer: "当前解析 Markdown 无法完整、直接地支持题目要求的开漏输出、内部下拉输入及总线管脚清单，拒绝给出可能错误的完整枚举；需人工对照原 PDF 的 Pin Description 表补证后再启用此题。"
+    expected_response: refuse
+    answer_values: []
+    evidence: []
+    source_review:
+      status: blocked
+      notes: "原 ref_context 给出了一组管脚结论，但当前解析 Markdown 中未找到可直接支持完整清单和内部下拉结论的连续证据，等待人工核对 PDF。"
+  - id: 63
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2026082400178
+    document_page_count: 50
+    document_id: "legacy:SPEC2026082400178"
+    split: test
+    category: condition_lookup
+    runnable: true
+    question: "在VCC为3.3V、工作温度为25°C的条件下，当该器件输出电流为24mA时，输出电压高电平的典型值是多少？同时，从输入到输出的最大传播延迟是多少？"
+    gold_answer: "SN74LVC244APW（解析 MD 标 SN74LVC244A 系列）在 VCC=3.0V、IOH=−24mA 条件下 VOH 最小 2.3V（手册未给典型值，给出最小保证值 2.3V）；在 VCC=3.3V±0.3V、TA=25°C 条件下 t_pd（A→Y）最大 5.7 ns、典型 3.9 ns。原 answer 的 VOH=2.3V 实际为最小值，应明确标注 qualifier=最小。"
+    expected_response: answer
+    answer_values:
+      - name: VOH
+        conditions: "VCC=3.0V, IOH=-24mA"
+        values:
+          - { qualifier: "最小", value: "2.3", unit: "V" }
+      - name: t_pd
+        conditions: "VCC=3.3V±0.3V, TA=25°C, A→Y"
+        values:
+          - { qualifier: "典型", value: "3.9", unit: "ns" }
+          - { qualifier: "最大", value: "5.7", unit: "ns" }
+    evidence:
+      - evidence_id: ev-sn74lvc244a-voh
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / VOH"
+        quote: "I_OH=-24 mA VCC=3 V 2.2 2.3"
+      - evidence_id: ev-sn74lvc244a-tpd
+        page: null
+        type: table_row
+        section: "Switching Characteristics"
+        quote: "tpd at VCC=3.3V±0.3V: 3.9ns typ, 5.7ns max"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2026082400178.md 解析后表行；VOH 在原表中以 MIN 形式给出 2.3V，无典型值；tpd 数值与原 answer 一致。"
+  - id: 64
+    difficulty: hard
+    data_source: Trajectory
+    datasheet_name: SPEC2025111900060
+    document_page_count: 16
+    document_id: "legacy:SPEC2025111900060"
+    split: tuning
+    category: pinout
+    runnable: true
+    question: "查询器件手册，针对复位功能给出以下参数： 1. 对于复位输入（若该器件接收复位信号）：复位引脚的输入高电平阈值（VIH）、输入低电平阈值（VIL）、最小复位脉冲宽度（t_RST_MIN）、复位信号的上升/下降时间要求（tr、tf）、上电复位极性要求（高电平有效或低电平有效）、以及复位引脚内部上拉或下拉电阻。 2.对于复位输出（若该器件产生复位信号）：复位引脚的输出高电平（VOH）、输出低电平（VOL）、复位输出脉冲宽度、输出上升/下降时间（tr、tf）、以及输出驱动能力。"
+    gold_answer: "TPV6823C 同时具备复位输入（MR，Pin 3，低电平有效）与复位输出（RESET，Pin 1，低电平有效推挽）。复位输入参数：VIL≤0.3×VCC、VIH≥0.7×VCC、t_PW_MR ≥ 1 µs（典型 100 ns 毛刺抑制）、内部上拉 50 kΩ（typ）。复位输出参数：V_OL ≤ 0.3 V（VCC≥1V、I_SINK=50µA）、V_OH ≥ 0.8×VCC（VCC≥1.8V、I_SOURCE=200µA）、t_RP 140–280 ms（典型 200 ms）。手册未规定 tr/tf 要求。"
+    expected_response: answer
+    answer_values:
+      - name: MR 输入阈值
+        conditions: "VIL_MR / VIH_MR"
+        values:
+          - { qualifier: "VIL", value: "≤ 0.3 × VCC", unit: "V" }
+          - { qualifier: "VIH", value: "≥ 0.7 × VCC", unit: "V" }
+      - name: MR 最小脉冲宽度
+        conditions: "t_PW_MR"
+        values:
+          - { qualifier: "最小", value: "1", unit: "µs" }
+      - name: MR 内部上拉
+        conditions: "R_PU_MR"
+        values:
+          - { qualifier: "典型", value: "50", unit: "kΩ" }
+      - name: 复位输出
+        conditions: "RESET (Pin 1)"
+        values:
+          - { qualifier: "V_OL", value: "0.3", unit: "V" }
+          - { qualifier: "V_OH", value: "0.8 × VCC", unit: "V" }
+          - {
+              qualifier: "t_RP min/typ/max",
+              value: "140 / 200 / 280",
+              unit: "ms",
+            }
+    evidence:
+      - evidence_id: ev-tpv6823c-reset-io
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / MR Pin & Reset Output"
+        quote: " $V_{OL}$  Reset Output Voltage Low (Push-Pull)  $V_{CC}≥1V, I_{SINK}=50μA$ 0.3 V   $V_{OH}$  Reset Output Voltage High  $V_{CC}≥1.8V, I_{SOURCE}=200μA$ $0.8×V_{CC}$  V   $V_{IL\\_MR}$ ≤ $0.3×V_{CC}$ V   $V_{IH\\_MR}$ ≥ $0.7×V_{CC}$ V   $t_{PW\\_MR}$ 1 µs   $R_{PU\\_MR}$ 50 kΩ   $t_{RP}$ 140 200 280 ms"
+    source_review:
+      status: ai_verified
+      notes: "SPEC2025111900060.md 第 134 行电气特性表，单行可同时定位 V_OL/V_OH/V_IL_MR/VIH_MR/t_PW_MR/R_PU_MR/t_RP。"
+  - id: 65
+    difficulty: easy
+    data_source: Trajectory
+    datasheet_name: Spec2026072700534
+    document_page_count: 15
+    document_id: "legacy:Spec2026072700534"
+    split: test
+    category: device_type
+    runnable: true
+    question: '判断该连接器是否为高速连接器。关键检查点：1)查看规格书中频率范围描述（如"支持24GHz"、"支持高速传输"等）；2)确认连接器类型（OCP 3.0、MCIO等）；3)查看电气特性中的频率参数。根据准则：频率范围≥1GHz且支持高速传输，或为OCP 3.0/MCIO高速连接器才属于高速连接器。如果规格书显示为电源连接器/低速连接器，或高速率的规格参数列为空或/，则属于低速连接器。'
+    gold_answer: '该连接器为低速连接器。物料名称明确为 "12芯1.25mm标准间距电源连接器插座"，传输速率/阻抗/插损/回损/串扰均为空或 N/A；额定电流 1A、额定电压 50V 进一步表明为电源/低速连接器。'
+    expected_response: answer
+    answer_values:
+      - name: 器件类型
+        conditions: ""
+        values:
+          - { qualifier: "分类", value: "低速连接器 (电源连接器)", unit: "" }
+      - name: 高速相关参数
+        conditions: ""
+        values:
+          - { qualifier: "传输速率", value: "N/A", unit: "" }
+          - { qualifier: "阻抗/插损/回损/串扰", value: "空或 N/A", unit: "" }
+    evidence:
+      - evidence_id: ev-hj077-12c-power
+        page: null
+        type: paragraph
+        section: "物料信息"
+        quote: "物料名称：12芯1.25mm标准间距电源连接器插座 规格型号：HJ077-2X6PZH 额定电流 1A 额定电压 50V"
+    source_review:
+      status: ai_verified
+      notes: "Spec2026072700534.md 物料段；与原 answer 一致。"
+  - id: 72
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: 2015010809050574CBTLV3126
+    document_page_count: 17
+    document_id: "legacy:2015010809050574CBTLV3126"
+    split: test
+    category: condition_lookup
+    runnable: true
+    question: "在VCC为3.3V、环境温度为25°C的条件下，当开关电流分别为64mA和15mA时，该器件的典型导通电阻分别是多少？与VCC为2.5V、开关电流为64mA时的典型导通电阻相比，有何差异？"
+    gold_answer: "74CBTLV3126 RON：VCC=3.0V–3.6V、ISW=64mA、VI=0V、TA=25°C 下典型 4.0Ω（max 7.0Ω）；同 VCC 范围、ISW=15mA、VI=2.4V 下典型 6.2Ω（max 15.0Ω）；VCC=2.3V–2.7V、ISW=64mA、VI=0V 下典型 4.2Ω（max 8.0Ω）。即从 2.5V/64mA 的 4.2Ω 升到 3.3V/64mA 的 4.0Ω 是轻微下降，与原 answer 描述略有差异（原 answer 称 2.5V 时 4.2Ω 略大于 3.3V 时 4.0Ω）。"
+    expected_response: answer
+    answer_values:
+      - name: RON (3.3V/64mA/VI=0V)
+        conditions: "VCC=3.0V-3.6V, ISW=64mA, VI=0V, TA=25°C"
+        values:
+          - { qualifier: "典型", value: "4.0", unit: "Ω" }
+          - { qualifier: "最大", value: "7.0", unit: "Ω" }
+      - name: RON (3.3V/15mA/VI=2.4V)
+        conditions: "VCC=3.0V-3.6V, ISW=15mA, VI=2.4V"
+        values:
+          - { qualifier: "典型", value: "6.2", unit: "Ω" }
+          - { qualifier: "最大", value: "15.0", unit: "Ω" }
+      - name: RON (2.5V/64mA)
+        conditions: "VCC=2.3V-2.7V, ISW=64mA, VI=0V"
+        values:
+          - { qualifier: "典型", value: "4.2", unit: "Ω" }
+          - { qualifier: "最大", value: "8.0", unit: "Ω" }
+    evidence:
+      - evidence_id: ev-cbtlv3126-ron
+        page: null
+        type: table_row
+        section: "Resistance Ron / Table 7"
+        quote: "VCC = 3.0 V to 3.6 V; ISW = 64 mA; VI = 0 V: Typ=4.0, Max=7.0   VCC = 3.0 V to 3.6 V; ISW = 15 mA; VI = 2.4 V: Typ=6.2, Max=15.0   VCC = 2.3 V to 2.7 V; ISW = 64 mA; VI = 0 V: Typ=4.2, Max=8.0"
+    source_review:
+      status: ai_verified
+      notes: "2015010809050574CBTLV3126.md 解析表中三行直接可定位；max 列已补全。"
+  - id: 78
+    difficulty: medium
+    data_source: Generated
+    datasheet_name: SPEC2024092400170
+    document_page_count: 28
+    document_id: "legacy:SPEC2024092400170"
+    split: tuning
+    category: condition_lookup
+    runnable: true
+    question: "在TDA21490芯片中，当使用外部电阻设置过流保护阈值时，过流故障标志(TOUT/FLT)从检测到严重过流事件到被拉高需要经过多少个PWM周期？该标志在什么条件下会被清除？"
+    gold_answer: "TDA21490 过流故障标志 TOUT/FLT 在检测到严重过流事件后，至少需要 10 个 PWM 高-低周期才被拉高（TOUT/FLT Delay t_FLT_DELY = 10 cycle min）；该标志在连续三个无 OCP 事件的 PWM 周期后被清除。手册原文：PWM operation will continue while the TOUT/FLT flag is high. The TOUT/FLT fault flag will clear after three consecutive OCP-free PWM cycles are registered."
+    expected_response: answer
+    answer_values:
+      - name: TOUT/FLT Delay
+        conditions: "PWM High-Low Cycles to TOUT/FLT high, OCP"
+        values:
+          - { qualifier: "最小", value: "10", unit: "PWM cycles" }
+      - name: TOUT/FLT 清除
+        conditions: "OCP-free PWM cycles"
+        values:
+          - { qualifier: "周期数", value: "3", unit: "consecutive cycles" }
+    evidence:
+      - evidence_id: ev-tda21490-flt-dely
+        page: null
+        type: table_row
+        section: "Electrical Characteristics / Protection / OCP"
+        quote: "TOUT/FLT Delay $t_{FLT\\_DELY}$ 10 - - Cycle PWM High-Low Cycles to TOUT/FLT high"
+      - evidence_id: ev-tda21490-flt-clear
+        page: null
+        type: paragraph
+        section: "Description"
+        quote: "The TOUT/FLT fault flag will clear after three consecutive OCP-free PWM cycles are registered."
+    source_review:
+      status: ai_verified
+      notes: "SPEC2024092400170.md 第 148 行表 + 详细描述段；与原 answer 一致。"
+  - id: 87
+    difficulty: easy
+    data_source: Trajectory
+    datasheet_name: SPT201910296388162
+    document_page_count: 28
+    document_id: "legacy:SPT201910296388162"
+    split: test
+    category: device_type
+    runnable: true
+    question: "这个器件的类型是什么？是EPLD、FPGA、CPLD还是其他类型？请明确回答器件类型。"
+    gold_answer: "Compact 系列是紫光同推出的 CPLD（Complex Programmable Logic Device，复杂可编程逻辑器件），采用 55nm 工艺、非易失性；包含 G 型（通用）、L 型（低功耗）、D 型（支持主自加载双启动）。"
+    expected_response: answer
+    answer_values:
+      - name: 器件类型
+        conditions: ""
+        values:
+          - {
+              qualifier: "分类",
+              value: "CPLD (Complex Programmable Logic Device)",
+              unit: "",
+            }
+    evidence:
+      - evidence_id: ev-cpld-title
+        page: null
+        type: heading
+        section: "Compact 系列 CPLD 器件数据手册"
+        quote: "Compact 系列 CPLD 器件数据手册"
+      - evidence_id: ev-cpld-abbr
+        page: null
+        type: table_row
+        section: "缩略语清单"
+        quote: "CPLD Complex Programmable Logic Device 复杂可编程逻辑器件"
+    source_review:
+      status: ai_verified
+      notes: "SPT201910296388162.md 第 1/98 行；标题与缩略语表同时佐证。"

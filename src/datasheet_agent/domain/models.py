@@ -10,15 +10,19 @@ class StrictModel(BaseModel):
 
 
 class DocumentStatus(str, Enum):
+    LEGACY = "legacy"
     UPLOADED = "uploaded"
     PARSING = "parsing"
+    PARSED = "parsed"
     NORMALIZING = "normalizing"
+    NORMALIZED = "normalized"
     INDEXING = "indexing"
     READY = "ready"
     FAILED = "failed"
 
 
 class ElementType(str, Enum):
+    HEADING = "heading"
     PARAGRAPH = "paragraph"
     TABLE_ROW = "table_row"
     FIGURE = "figure"
@@ -71,6 +75,7 @@ class Document(StrictModel):
     source_name: str = Field(min_length=1)
     source_path: Path
     source_type: str = Field(min_length=1)
+    page_count: int | None = Field(default=None, ge=1)
     status: DocumentStatus = DocumentStatus.UPLOADED
     manufacturer: str | None = None
     mpn: list[str] = Field(default_factory=list)
@@ -78,6 +83,12 @@ class Document(StrictModel):
     revision: str | None = None
     markdown_path: Path | None = None
     artifact_path: Path | None = None
+    middle_json_path: Path | None = None
+    content_list_path: Path | None = None
+    images_path: Path | None = None
+    chunks_path: Path | None = None
+    chunk_count: int | None = Field(default=None, ge=0)
+    is_legacy: bool = False
     created_at: datetime
     updated_at: datetime
     error: str | None = None

@@ -1,0 +1,600 @@
+"""Normalize MinerU artifacts into stable, evidence-addressable chunks."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, cast
+
+from llama_index.core.schema import TextNode
+
+from datasheet_agent.domain import BoundingBox, Chunk, Document, DocumentStatus, ElementType
+from datasheet_agent.normalization.tables import expand_html_table
+
+_WHITESPACE = re.compile(r"\s+")
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?;])\s+")
+_MARKDOWN_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_HTML_TAG = re.compile(r"<[^>]+>")
+
+
+@dataclass(frozen=True)
+class NormalizationResult:
+    chunks: list[Chunk]
+    nodes: list[TextNode]
+
+
+class DatasheetNormalizer:
+    """Convert MinerU ``content_list`` records into domain chunks and LlamaIndex nodes.
+
+    MinerU's content list is authoritative for reading order.  The optional
+    ``middle.json`` is only used to recover the original PDF page geometry.
+    """
+
+    def __init__(self, *, max_text_length: int = 1_200) -> None:
+        self.max_text_length = max_text_length
+
+    def normalize(self, document: Document) -> NormalizationResult:
+        if document.content_list_path and document.content_list_path.is_file():
+            records = self._read_json_list(document.content_list_path)
+            page_sizes = self._page_sizes(document.middle_json_path)
+            chunks = self._normalize_content_list(document, records, page_sizes)
+        elif document.markdown_path and document.markdown_path.is_file():
+            chunks = self._normalize_markdown(document, document.markdown_path)
+        else:
+            raise ValueError("document requires content_list.json or Markdown for normalization")
+
+        chunks = self._with_neighbors(chunks)
+        return NormalizationResult(chunks=chunks, nodes=[self._to_node(chunk) for chunk in chunks])
+
+    def write_jsonl(self, result: NormalizationResult, output_path: Path) -> Path:
+        """Atomically persist chunks in the portable Stage 3 artifact format."""
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
+        with temporary_path.open("w", encoding="utf-8") as stream:
+            for chunk in result.chunks:
+                stream.write(json.dumps(chunk.model_dump(mode="json"), ensure_ascii=False))
+                stream.write("\n")
+        temporary_path.replace(output_path)
+        return output_path
+
+    @staticmethod
+    def _read_json_list(path: Path) -> list[dict[str, Any]]:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(payload, list):
+            raise ValueError("content_list.json must be a JSON array")
+        return [record for record in payload if isinstance(record, dict)]
+
+    @staticmethod
+    def _page_sizes(path: Path | None) -> dict[int, tuple[float, float]]:
+        if path is None or not path.is_file():
+            return {}
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        pages = payload.get("pdf_info", []) if isinstance(payload, dict) else []
+        sizes: dict[int, tuple[float, float]] = {}
+        for page in pages:
+            if not isinstance(page, dict):
+                continue
+            index, size = page.get("page_idx"), page.get("page_size")
+            if (
+                isinstance(index, int)
+                and isinstance(size, list)
+                and len(size) == 2
+                and all(isinstance(value, (int, float)) and value > 0 for value in size)
+            ):
+                sizes[index] = (float(size[0]), float(size[1]))
+        return sizes
+
+    def _normalize_content_list(
+        self,
+        document: Document,
+        records: list[dict[str, Any]],
+        page_sizes: dict[int, tuple[float, float]],
+    ) -> list[Chunk]:
+        excluded = self._repeated_margin_text(records)
+        headings: list[tuple[int, str]] = []
+        chunks: list[Chunk] = []
+        previous_table_title: str | None = None
+
+        for ordinal, record in enumerate(records):
+            raw_type = str(record.get("type", "")).lower()
+            text = self._record_text(record)
+            page_index = record.get("page_idx")
+            page = page_index + 1 if isinstance(page_index, int) and page_index >= 0 else None
+            bbox = self._bbox(record.get("bbox"), page_index, page_sizes)
+
+            if raw_type in {"title", "heading"} or (
+                raw_type == "text" and isinstance(record.get("text_level"), int)
+            ):
+                if text:
+                    level = int(record.get("text_level", record.get("level", 1)))
+                    self._append_heading(headings, max(level, 1), text)
+                    chunks.extend(
+                        self._text_chunks(
+                            document,
+                            text,
+                            ElementType.HEADING,
+                            headings,
+                            page,
+                            bbox,
+                            ordinal,
+                        )
+                    )
+                    previous_table_title = text
+                continue
+
+            if raw_type == "table":
+                table = self._parse_table(str(record.get("table_body", "")))
+                caption = self._joined(record.get("table_caption")) or previous_table_title
+                footnotes = self._as_text_list(record.get("table_footnote"))
+                chunks.extend(
+                    self._table_chunks(
+                        document,
+                        table,
+                        headings,
+                        caption,
+                        footnotes,
+                        page,
+                        bbox,
+                        ordinal,
+                    )
+                )
+                previous_table_title = None
+                continue
+
+            if raw_type in {"image", "figure", "chart"}:
+                captions = self._as_text_list(
+                    record.get("image_caption") or record.get("chart_caption")
+                )
+                notes = self._as_text_list(
+                    record.get("image_footnote") or record.get("chart_footnote")
+                )
+                text = " ".join([*captions, *notes]).strip()
+                if text:
+                    chunks.extend(
+                        self._text_chunks(
+                            document,
+                            text,
+                            ElementType.FIGURE,
+                            headings,
+                            page,
+                            bbox,
+                            ordinal,
+                        )
+                    )
+                continue
+
+            if not text or (raw_type == "text" and (page_index, text) in excluded):
+                continue
+            element_type = self._element_type(raw_type, text)
+            chunks.extend(
+                self._text_chunks(
+                    document,
+                    text,
+                    element_type,
+                    headings,
+                    page,
+                    bbox,
+                    ordinal,
+                )
+            )
+        return chunks
+
+    def _normalize_markdown(self, document: Document, path: Path) -> list[Chunk]:
+        headings: list[tuple[int, str]] = []
+        chunks: list[Chunk] = []
+        paragraphs: list[str] = []
+        ordinal = 0
+
+        def flush() -> None:
+            nonlocal ordinal
+            text = _clean_text(" ".join(paragraphs))
+            if text:
+                chunks.extend(
+                    self._text_chunks(
+                        document, text, ElementType.PARAGRAPH, headings, None, None, ordinal
+                    )
+                )
+                ordinal += 1
+            paragraphs.clear()
+
+        lines = path.read_text(encoding="utf-8").splitlines()
+        line_index = 0
+        while line_index < len(lines):
+            raw_line = lines[line_index]
+            heading = _MARKDOWN_HEADING.match(raw_line)
+            if heading:
+                flush()
+                heading_text = _clean_text(heading.group(2))
+                self._append_heading(headings, len(heading.group(1)), heading_text)
+                chunks.extend(
+                    self._text_chunks(
+                        document,
+                        heading_text,
+                        ElementType.HEADING,
+                        headings,
+                        None,
+                        None,
+                        line_index,
+                    )
+                )
+            elif "<table" in raw_line.lower():
+                flush()
+                table_lines = [raw_line]
+                while "</table>" not in table_lines[-1].lower() and line_index + 1 < len(lines):
+                    line_index += 1
+                    table_lines.append(lines[line_index])
+                table = self._parse_table("\n".join(table_lines))
+                chunks.extend(
+                    self._table_chunks(
+                        document,
+                        table,
+                        headings,
+                        headings[-1][1] if headings else None,
+                        [],
+                        None,
+                        None,
+                        ordinal,
+                    )
+                )
+                ordinal += 1
+            elif not raw_line.strip():
+                flush()
+            elif not raw_line.lstrip().startswith("!"):
+                paragraphs.append(raw_line)
+            line_index += 1
+        flush()
+        return chunks
+
+    @staticmethod
+    def _repeated_margin_text(records: Iterable[dict[str, Any]]) -> set[tuple[int, str]]:
+        occurrences: dict[str, list[tuple[int, list[float]]]] = {}
+        for record in records:
+            if str(record.get("type", "")).lower() != "text":
+                continue
+            page_idx, bbox = record.get("page_idx"), record.get("bbox")
+            text = _clean_text(str(record.get("text", "")))
+            if not isinstance(page_idx, int) or not _valid_bbox(bbox) or len(text) < 2:
+                continue
+            occurrences.setdefault(text, []).append((page_idx, cast(list[float], bbox)))
+
+        excluded: set[tuple[int, str]] = set()
+        for text, hits in occurrences.items():
+            pages = {page for page, _ in hits}
+            if len(pages) < 2:
+                continue
+            for page, bbox in hits:
+                # MinerU content-list coordinates are normalized to 0..1000.
+                if bbox[1] <= 80 or bbox[3] >= 920:
+                    excluded.add((page, text))
+        return excluded
+
+    @staticmethod
+    def _append_heading(headings: list[tuple[int, str]], level: int, text: str) -> None:
+        while headings and headings[-1][0] >= level:
+            headings.pop()
+        headings.append((level, text))
+
+    def _table_chunks(
+        self,
+        document: Document,
+        table: list[list[str]],
+        headings: list[tuple[int, str]],
+        title: str | None,
+        footnotes: list[str],
+        page: int | None,
+        bbox: BoundingBox | None,
+        ordinal: int,
+    ) -> list[Chunk]:
+        if not table:
+            return []
+        headers, data_rows = self._table_header_and_rows(table)
+        result: list[Chunk] = []
+        parent_id = self._section_id(document.document_id, headings, page)
+        for row_index, row in enumerate(data_rows):
+            row_text = " | ".join(
+                f"{headers[index] if index < len(headers) else f'column_{index + 1}'}: {value}"
+                for index, value in enumerate(row)
+                if value
+            )
+            if not row_text:
+                continue
+            parts = [*self._heading_path(headings)]
+            if title:
+                parts.append(f"Table: {title}")
+            if headers:
+                parts.append("Columns: " + " | ".join(headers))
+            parts.append(row_text)
+            if footnotes:
+                parts.append("Notes: " + " ".join(footnotes))
+            retrieval_text = "\n".join(parts)
+            chunk_id = self._chunk_id(
+                document.document_id, "table_row", page, headings, row_text, ordinal, row_index
+            )
+            result.append(
+                Chunk(
+                    chunk_id=chunk_id,
+                    document_id=document.document_id,
+                    parent_id=parent_id,
+                    element_type=ElementType.TABLE_ROW,
+                    heading_path=self._heading_path(headings),
+                    table_title=title,
+                    column_headers=headers,
+                    row_text=row_text,
+                    footnotes=footnotes,
+                    manufacturer=document.manufacturer,
+                    mpn=document.mpn,
+                    page=page,
+                    bbox=bbox,
+                    text=row_text,
+                    retrieval_text=retrieval_text,
+                )
+            )
+        return result
+
+    def _text_chunks(
+        self,
+        document: Document,
+        text: str,
+        element_type: ElementType,
+        headings: list[tuple[int, str]],
+        page: int | None,
+        bbox: BoundingBox | None,
+        ordinal: int,
+    ) -> list[Chunk]:
+        parent_id = self._section_id(document.document_id, headings, page)
+        result: list[Chunk] = []
+        for part_index, part in enumerate(self._split_text(text)):
+            path = self._heading_path(headings)
+            retrieval_text = "\n".join([*path, part]) if path else part
+            result.append(
+                Chunk(
+                    chunk_id=self._chunk_id(
+                        document.document_id,
+                        element_type.value,
+                        page,
+                        headings,
+                        part,
+                        ordinal,
+                        part_index,
+                    ),
+                    document_id=document.document_id,
+                    parent_id=parent_id,
+                    element_type=element_type,
+                    heading_path=path,
+                    manufacturer=document.manufacturer,
+                    mpn=document.mpn,
+                    page=page,
+                    bbox=bbox,
+                    text=part,
+                    retrieval_text=retrieval_text,
+                )
+            )
+        return result
+
+    def _split_text(self, text: str) -> list[str]:
+        text = _clean_text(text)
+        if len(text) <= self.max_text_length:
+            return [text]
+        parts: list[str] = []
+        current = ""
+        for sentence in _SENTENCE_BREAK.split(text):
+            if current and len(current) + len(sentence) + 1 > self.max_text_length:
+                parts.append(current)
+                current = sentence
+            else:
+                current = f"{current} {sentence}".strip()
+        if current:
+            parts.append(current)
+        return parts
+
+    @staticmethod
+    def _record_text(record: dict[str, Any]) -> str:
+        return _clean_text(
+            str(record.get("text") or record.get("content") or record.get("equation") or "")
+        )
+
+    @staticmethod
+    def _element_type(raw_type: str, text: str) -> ElementType:
+        if raw_type in {"list", "list_item"} or text.startswith(("-", "*", "•")):
+            return ElementType.LIST
+        if raw_type in {"figure", "image"}:
+            return ElementType.FIGURE
+        if raw_type in {"caption", "table_caption"}:
+            return ElementType.CAPTION
+        if raw_type in {"footnote", "table_footnote"}:
+            return ElementType.FOOTNOTE
+        return ElementType.PARAGRAPH
+
+    @staticmethod
+    def _parse_table(html: str) -> list[list[str]]:
+        return expand_html_table(html)
+
+    @staticmethod
+    def _table_header_and_rows(rows: list[list[str]]) -> tuple[list[str], list[list[str]]]:
+        if len(rows) == 1:
+            return [], rows
+        # MinerU does not reliably preserve <th>; the first row is the header in
+        # its table-body output.  Preserve every non-empty header cell verbatim.
+        headers = [value or f"column_{index + 1}" for index, value in enumerate(rows[0])]
+        return headers, rows[1:]
+
+    @staticmethod
+    def _as_text_list(value: Any) -> list[str]:
+        if isinstance(value, str):
+            return [_clean_text(value)] if _clean_text(value) else []
+        if not isinstance(value, list):
+            return []
+        result: list[str] = []
+        for item in value:
+            if isinstance(item, str):
+                text = _clean_text(item)
+            elif isinstance(item, dict):
+                text = _clean_text(str(item.get("text") or item.get("content") or ""))
+            else:
+                text = ""
+            if text:
+                result.append(text)
+        return result
+
+    def _joined(self, value: Any) -> str | None:
+        values = self._as_text_list(value)
+        return " ".join(values) if values else None
+
+    @staticmethod
+    def _bbox(
+        raw_bbox: Any, page_idx: Any, page_sizes: dict[int, tuple[float, float]]
+    ) -> BoundingBox | None:
+        if not isinstance(page_idx, int) or page_idx not in page_sizes or not _valid_bbox(raw_bbox):
+            return None
+        page_width, page_height = page_sizes[page_idx]
+        # content_list uses a 1000 by 1000 normalized page canvas.  Scale it
+        # independently on both axes to the PDF coordinate system in points.
+        x0, y0, x1, y1 = (float(value) for value in raw_bbox)
+        return BoundingBox(
+            x0=max(0.0, min(page_width, x0 * page_width / 1000)),
+            y0=max(0.0, min(page_height, y0 * page_height / 1000)),
+            x1=max(0.0, min(page_width, x1 * page_width / 1000)),
+            y1=max(0.0, min(page_height, y1 * page_height / 1000)),
+            page_width=page_width,
+            page_height=page_height,
+        )
+
+    @staticmethod
+    def _heading_path(headings: list[tuple[int, str]]) -> list[str]:
+        return [text for _, text in headings]
+
+    @staticmethod
+    def _section_id(document_id: str, headings: list[tuple[int, str]], page: int | None) -> str:
+        seed = "\x1f".join(
+            [document_id, "section", str(page or 0), *DatasheetNormalizer._heading_path(headings)]
+        )
+        return "section-" + hashlib.sha256(seed.encode()).hexdigest()[:20]
+
+    @staticmethod
+    def _chunk_id(
+        document_id: str,
+        element_type: str,
+        page: int | None,
+        headings: list[tuple[int, str]],
+        text: str,
+        ordinal: int,
+        part_index: int,
+    ) -> str:
+        seed = "\x1f".join(
+            [
+                document_id,
+                element_type,
+                str(page or 0),
+                *DatasheetNormalizer._heading_path(headings),
+                _clean_text(text),
+                str(ordinal),
+                str(part_index),
+            ]
+        )
+        return "chunk-" + hashlib.sha256(seed.encode()).hexdigest()[:24]
+
+    @staticmethod
+    def _with_neighbors(chunks: list[Chunk]) -> list[Chunk]:
+        result: list[Chunk] = []
+        for index, chunk in enumerate(chunks):
+            neighbors = [
+                candidate.chunk_id
+                for candidate in chunks[max(0, index - 1) : index + 2]
+                if candidate.chunk_id != chunk.chunk_id
+            ]
+            result.append(chunk.model_copy(update={"neighbor_ids": neighbors}))
+        return result
+
+    @staticmethod
+    def _to_node(chunk: Chunk) -> TextNode:
+        metadata = {
+            "chunk_id": chunk.chunk_id,
+            "document_id": chunk.document_id,
+            "parent_id": chunk.parent_id,
+            "neighbor_ids": chunk.neighbor_ids,
+            "element_type": chunk.element_type.value,
+            "heading_path": chunk.heading_path,
+            "page": chunk.page,
+            "bbox": chunk.bbox.model_dump(mode="json") if chunk.bbox else None,
+            "table_title": chunk.table_title,
+            "column_headers": chunk.column_headers,
+            "footnotes": chunk.footnotes,
+            "mpn": chunk.mpn,
+            "retrieval_text": chunk.retrieval_text,
+        }
+        return TextNode(id_=chunk.chunk_id, text=chunk.retrieval_text, metadata=metadata)
+
+
+def _clean_text(text: str) -> str:
+    return _WHITESPACE.sub(" ", _HTML_TAG.sub("", text)).strip()
+
+
+def _valid_bbox(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and len(value) == 4
+        and all(isinstance(item, (int, float)) for item in value)
+        and value[2] > value[0]
+        and value[3] > value[1]
+    )
+
+
+class Normalizer:
+    """Compatibility facade for direct legacy Markdown normalization.
+
+    New pipeline code should call :class:`DatasheetNormalizer` with a Document.
+    Keeping this small facade makes legacy corpus migration independently usable.
+    """
+
+    def __init__(self, document_id: str, sha256: str) -> None:
+        self.document_id = document_id
+        self.sha256 = sha256
+
+    def normalize_legacy_markdown(self, markdown: str) -> list[TextNode]:
+        document = Document(
+            document_id=self.document_id,
+            sha256=self.sha256,
+            source_name="legacy.md",
+            source_path=Path("legacy.md"),
+            source_type="markdown",
+            status=DocumentStatus.LEGACY,
+            is_legacy=True,
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc),
+        )
+        headings: list[tuple[int, str]] = []
+        chunks: list[Chunk] = []
+        paragraphs: list[str] = []
+        ordinal = 0
+        normalizer = DatasheetNormalizer()
+
+        def flush() -> None:
+            nonlocal ordinal
+            text = _clean_text(" ".join(paragraphs))
+            if text:
+                chunks.extend(
+                    normalizer._text_chunks(
+                        document, text, ElementType.PARAGRAPH, headings, None, None, ordinal
+                    )
+                )
+                ordinal += 1
+            paragraphs.clear()
+
+        for line in markdown.splitlines():
+            heading = _MARKDOWN_HEADING.match(line)
+            if heading:
+                flush()
+                normalizer._append_heading(
+                    headings, len(heading.group(1)), _clean_text(heading.group(2))
+                )
+            elif not line.strip():
+                flush()
+            else:
+                paragraphs.append(line)
+        flush()
+        return [normalizer._to_node(chunk) for chunk in normalizer._with_neighbors(chunks)]

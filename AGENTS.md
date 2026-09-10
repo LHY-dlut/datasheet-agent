@@ -30,3 +30,8 @@ mineru服务访问方式见@resources/pdfmanual-to-markdown
 
 # 工程约束
 采用uv管理依赖
+
+# Token节省
+为了节省Token，你可以只做架构判断、决策，任务规划
+将任务执行可以下发给subagent执行，subagent 由 GPT-5.6 Terra Medium模型驱动
+或者你也可以使用本机的claude，将简单任务用 `claude -p <指令>` 交给cladue完成

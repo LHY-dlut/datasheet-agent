@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 class ErrorCode(str, Enum):
     INVALID_REQUEST = "invalid_request"
     NOT_FOUND = "not_found"
+    CONFLICT = "conflict"
+    PAYLOAD_TOO_LARGE = "payload_too_large"
     DEPENDENCY_UNAVAILABLE = "dependency_unavailable"
     CONFIGURATION_ERROR = "configuration_error"
     INTERNAL_ERROR = "internal_error"

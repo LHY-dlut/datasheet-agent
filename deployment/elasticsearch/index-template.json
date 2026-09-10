@@ -1,0 +1,36 @@
+{
+  "index_patterns": ["datasheet-agent-chunks-v*"],
+  "priority": 100,
+  "template": {
+    "settings": {
+      "index": {
+        "number_of_shards": 1
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "chunk_id": {"type": "keyword"},
+        "document_id": {"type": "keyword"},
+        "parent_id": {"type": "keyword"},
+        "neighbor_ids": {"type": "keyword"},
+        "element_type": {"type": "keyword"},
+        "heading_path": {"type": "keyword"},
+        "page": {"type": "integer"},
+        "text": {"type": "text"},
+        "retrieval_text": {"type": "text"},
+        "metadata": {"type": "object", "enabled": false},
+        "text_vector": {
+          "type": "dense_vector",
+          "dims": 1024,
+          "index": true,
+          "similarity": "cosine"
+        }
+      }
+    }
+  },
+  "_meta": {
+    "owner": "datasheet-agent",
+    "schema_version": 1
+  }
+}

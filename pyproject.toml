@@ -5,16 +5,24 @@ description = "Evidence-grounded question answering for component datasheets"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "beautifulsoup4>=4.12,<5",
     "fastapi>=0.115.0,<1.0",
     "httpx>=0.28.0,<1.0",
+    "llama-index-core>=0.14.0,<0.15",
+    "llama-index-llms-openai-like>=0.6.0,<0.7",
     "pydantic>=2.10.0,<3.0",
     "pydantic-settings>=2.7.0,<3.0",
+    "pypdf>=5.0,<7.0",
+    "python-multipart>=0.0.20,<1.0",
+    "pyyaml>=6.0,<7.0",
     "uvicorn[standard]>=0.34.0,<1.0",
 ]
 
 [project.scripts]
 datasheet-agent = "datasheet_agent.main:run"
 datasheet-agent-health = "datasheet_agent.healthcheck:run"
+datasheet-agent-evaluate = "datasheet_agent.evaluation.cli:run"
+datasheet-agent-import-legacy = "datasheet_agent.ingestion.legacy:run"
 
 [dependency-groups]
 dev = [
@@ -22,6 +30,7 @@ dev = [
     "pytest>=8.3.0,<9.0",
     "pytest-asyncio>=0.25.0,<1.0",
     "ruff>=0.9.0,<1.0",
+    "types-pyyaml>=6.0,<7.0",
 ]
 
 [build-system]
@@ -32,7 +41,7 @@ build-backend = "hatchling.build"
 packages = ["src/datasheet_agent"]
 
 [tool.pytest.ini_options]
-addopts = "-q"
+addopts = "-q --import-mode=importlib"
 asyncio_mode = "auto"
 testpaths = ["tests"]
 
@@ -47,5 +56,10 @@ select = ["B", "E", "F", "I", "SIM", "UP"]
 [tool.mypy]
 files = ["src/datasheet_agent"]
 mypy_path = "src"
-python_version = "3.10"
+python_version = "3.12"
 strict = true
+
+[[tool.mypy.overrides]]
+module = ["llama_index.*", "numpy.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
