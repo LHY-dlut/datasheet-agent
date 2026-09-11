@@ -10,6 +10,8 @@ from datasheet_agent.evaluation.models import (
     GoldenCase,
     GoldenDataset,
     GoldenEvidence,
+    JudgeDimension,
+    JudgeResult,
     QuestionCategory,
     ReviewStatus,
     SourceReview,
@@ -133,6 +135,26 @@ class FailingGateway(FakeGateway):
         )
 
 
+class FakeJudge:
+    model = "fake-judge"
+    rubric_version = "test-rubric-v1"
+
+    async def evaluate(self, case: GoldenCase, answer: object) -> JudgeResult:
+        del answer
+        full = JudgeDimension(score=4, reason="Correct and supported.")
+        return JudgeResult(
+            case_id=case.id,
+            verdict="pass",
+            response_correct=True,
+            semantic_correctness=full,
+            citation_groundedness=full,
+            rationale="The candidate matches the reference.",
+            confidence=1,
+            judge_model=self.model,
+            rubric_version=self.rubric_version,
+        )
+
+
 async def test_online_runner_records_every_stage_and_writes_reports(tmp_path: Path) -> None:
     report = await run_online_evaluation(
         _dataset(),
@@ -181,11 +203,19 @@ async def test_online_runner_optionally_evaluates_answers() -> None:
         _map(),
         FakeGateway(),
         OnlineRunConfig(modes=[RetrievalMode.HYBRID], include_answers=True),
+        judge=FakeJudge(),
     )
 
     assert report.answers is not None
+    assert report.judge == {"model": "fake-judge", "rubric_version": "test-rubric-v1"}
+    assert report.answers["pass_rate"] == 1.0
     assert report.answers["response_accuracy"] == 1.0
-    assert [stage.stage for stage in report.cases[0].stages] == ["hybrid", "answer"]
+    assert [stage.stage for stage in report.cases[0].stages] == [
+        "hybrid",
+        "answer",
+        "judge",
+    ]
+    assert report.cases[0].judge_result is not None
 
 
 def test_chunk_metrics_ignore_unmapped_and_cross_document_evidence() -> None:

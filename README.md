@@ -145,13 +145,25 @@ Chunk 覆盖率，避免跨行表证据被单一指标误读。结果文件契�
 
 2026-09-10 首版基线使用 25 份手册、7,915 个 Chunk、50 条 evidence（映射到 83 个
 Chunk）。tuning 集比较后冻结 `hybrid + bge-reranker-v2-m3`、`RERANK_TOP_N=20`：
-Evidence hit@10 为 0.575，保留 20 条后的 hit 为 0.725。独立 test 的首轮 Evidence
-hit@10 为 0.458、MRR 为 0.319；尚未达到实施计划的 90% 验收门槛。可复现报告位于
-`reports/stage6/`。
+Evidence hit@10 为 0.575，保留 20 条后的 hit 为 0.725。最新独立 test 的 Evidence
+hit@10 为 0.458、保留 20 条后的 hit 为 0.583、MRR 为 0.328；尚未达到实施计划的
+90% 验收门槛。可复现报告位于 `reports/stage6/`。
+
+传入 `--answers` 时，答案质量由独立的 LLM Judge 判定，不再使用参数名或字符串完全匹配
+作为在线验收分数。裁判模型由 `JUDGE_LLM_MODEL` 配置，复用 `DATASHEET_LLM_URL` 和
+`DATASHEET_LLM_API_KEY`；当前与问答模型相同，均为 `yjq-minimax-m3-openai`。报告保存每题
+verdict、七个评分
+维度、错误项、简短理由、置信度、裁判模型及 rubric 版本。详细口径见
+`doc/LLM_Judge评分设计.md`。
+
+`reports/stage6/test-end-to-end.json` 和 `test-end-to-end-final.json` 中的答案分数由迁移前的
+规则评分器生成，只作为历史调试记录。当前 Judge 基线为
+`test-end-to-end-judge-final.json`：12/12 完成裁判，4 题通过，pass rate 为 0.333。
 
 ## 当前边界
 
 黄金证据目前是 AI 复核，仍需工程师对照 PDF 终审。复杂全管脚审查、跨行条件表和图中
 曲线仍是主要漏召回来源；图片/曲线只索引标题和脚注，不会从像素推断数值。外部 LLM
-延迟波动明显，首轮 answer P50 约 18 秒、P95 约 71 秒。ES 账号仍需管理员补充模板管理
+延迟波动明显，最新 answer P50 约 9.4 秒、P95 约 71.8 秒，Judge P50 约 8.0 秒、P95
+约 17.7 秒。ES 账号仍需管理员补充模板管理
 权限，或预先安装 `deployment/elasticsearch/index-template.json`。

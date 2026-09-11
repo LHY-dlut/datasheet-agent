@@ -22,10 +22,11 @@ from pydantic import Field
 
 from datasheet_agent.domain import Answer, Evidence
 from datasheet_agent.domain.models import StrictModel
-from datasheet_agent.evaluation.metrics import evaluate_answers
+from datasheet_agent.evaluation.judge import AnswerJudge, aggregate_judgments
 from datasheet_agent.evaluation.models import (
     AnswerPrediction,
     ChunkRetrievalPrediction,
+    Difficulty,
     EvaluationSplit,
     EvidenceMap,
     ExpectedResponse,
@@ -33,6 +34,8 @@ from datasheet_agent.evaluation.models import (
     GoldenDataset,
     GoldenScalarValue,
     GoldenValueGroup,
+    JudgeResult,
+    QuestionCategory,
     RetrievalMetrics,
 )
 from datasheet_agent.retrieval import RetrievalMode
@@ -79,9 +82,13 @@ class OnlineCaseResult(StrictModel):
     id: int = Field(ge=1)
     document_id: str = Field(min_length=1)
     question: str = Field(min_length=1)
+    difficulty: Difficulty
+    category: QuestionCategory
     stages: list[EvaluationStage] = Field(default_factory=list)
     ranked_chunk_ids: dict[str, list[str]] = Field(default_factory=dict)
+    answer: Answer | None = None
     answer_prediction: AnswerPrediction | None = None
+    judge_result: JudgeResult | None = None
     failure: CaseFailure | None = None
 
 
@@ -105,8 +112,9 @@ class OnlineEvaluationReport(StrictModel):
     golden_cases: int = Field(ge=0)
     runnable_cases: int = Field(ge=0)
     mapped_cases: int = Field(ge=0)
+    judge: dict[str, str] | None = None
     mode_metrics: list[ModeMetrics] = Field(default_factory=list)
-    answers: dict[str, float | int] | None = None
+    answers: dict[str, float | int | None] | None = None
     latency_ms: dict[str, dict[str, float | int]] = Field(default_factory=dict)
     cases: list[OnlineCaseResult] = Field(default_factory=list)
 
@@ -217,8 +225,11 @@ async def run_online_evaluation(
     gateway: EvaluationGateway,
     config: OnlineRunConfig | None = None,
     split: EvaluationSplit | None = None,
+    judge: AnswerJudge | None = None,
 ) -> OnlineEvaluationReport:
     settings = config or OnlineRunConfig()
+    if settings.include_answers and judge is None:
+        raise ValueError("include_answers requires an LLM answer judge")
     cases = [
         case for case in dataset.cases if case.runnable and (split is None or case.split is split)
     ]
@@ -226,7 +237,7 @@ async def run_online_evaluation(
 
     async def run_limited(case: GoldenCase) -> OnlineCaseResult:
         async with semaphore:
-            return await _run_case(case, gateway, settings, evidence_map)
+            return await _run_case(case, gateway, settings, evidence_map, judge)
 
     results = await asyncio.gather(*(run_limited(case) for case in cases))
     metrics: list[ModeMetrics] = []
@@ -246,16 +257,22 @@ async def run_online_evaluation(
         )
     answers = None
     if settings.include_answers:
-        answer_predictions = [
-            result.answer_prediction for result in results if result.answer_prediction
-        ]
-        answers = evaluate_answers(dataset, answer_predictions, split).model_dump()
+        judgments = [result.judge_result for result in results if result.judge_result]
+        judge_attempts = sum(
+            any(stage.stage == "judge" for stage in result.stages) for result in results
+        )
+        answers = aggregate_judgments(judgments, attempted_cases=judge_attempts).model_dump()
     return OnlineEvaluationReport(
         generated_at=datetime.now(UTC),
         config=settings,
         golden_cases=len(dataset.cases),
         runnable_cases=len(cases),
         mapped_cases=sum(bool(relevant_chunk_ids(case, evidence_map)) for case in cases),
+        judge=(
+            {"model": judge.model, "rubric_version": judge.rubric_version}
+            if settings.include_answers and judge is not None
+            else None
+        ),
         mode_metrics=metrics,
         answers=answers,
         latency_ms=_latency_summary(results),
@@ -268,8 +285,15 @@ async def _run_case(
     gateway: EvaluationGateway,
     config: OnlineRunConfig,
     evidence_map: EvidenceMap,
+    judge: AnswerJudge | None,
 ) -> OnlineCaseResult:
-    result = OnlineCaseResult(id=case.id, document_id=case.document_id, question=case.question)
+    result = OnlineCaseResult(
+        id=case.id,
+        document_id=case.document_id,
+        question=case.question,
+        difficulty=case.difficulty,
+        category=case.category,
+    )
     for mode in config.modes:
         retrieval_input = _input(case, mode)
         output, stage = await _timed_stage(
@@ -330,7 +354,30 @@ async def _run_case(
                 error=answer_stage.error,
             )
             return result
+        if isinstance(answer, Answer):
+            result.answer = answer
         result.answer_prediction = _as_prediction(case, answer, evidence_map)
+        assert judge is not None
+        judgment, judge_stage = await _timed_stage(
+            "judge", _input(case), judge.evaluate(case, answer)
+        )
+        result.stages.append(judge_stage)
+        if judge_stage.error:
+            result.failure = CaseFailure(
+                stage=judge_stage.stage,
+                input=judge_stage.input,
+                candidates=judge_stage.candidates,
+                error=judge_stage.error,
+            )
+            return result
+        if not isinstance(judgment, JudgeResult):
+            result.failure = CaseFailure(
+                stage="judge",
+                input=_input(case),
+                error="judge returned an invalid result",
+            )
+            return result
+        result.judge_result = judgment
     return result
 
 
@@ -422,6 +469,10 @@ def write_online_report(
             [
                 "",
                 "## Answer Metrics",
+                "",
+                f"Judge: `{report.judge['model']}`; rubric: `{report.judge['rubric_version']}`"
+                if report.judge
+                else "Judge metadata unavailable",
                 "",
                 "| Metric | Value |",
                 "| --- | ---: |",

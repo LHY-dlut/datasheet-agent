@@ -31,6 +31,9 @@ _QA_PROMPT = PromptTemplate(
 若证据不足、型号冲突、版本冲突，answerable 必须为 false。
 计算题必须给出 formula 和 operands；源数值 kind=source，计算结果 kind=derived。
 citations 只能填写证据中给出的 chunk_id。输出纯 JSON，不要 Markdown。
+只要证据足以支持问题要求的结论，answerable 应为 true。citations 应覆盖答案中的关键数值、
+工作条件和分类依据，不要因为不同证据分块分别提供条件和值而拒答。
+读取表格时只组合属于同一参数行或明确共享表头的条件和值，不得混入相邻参数行。
 
 JSON 格式：
 {{
@@ -103,6 +106,7 @@ class DatasheetQAService:
         rrf_window: int,
         rank_constant: int,
         rerank_top_n: int,
+        answer_context_top_n: int = 10,
     ) -> None:
         self.store = store
         self.models = models
@@ -114,6 +118,7 @@ class DatasheetQAService:
         self.num_candidates = num_candidates
         self.rrf_window = rrf_window
         self.rank_constant = rank_constant
+        self.answer_context_top_n = answer_context_top_n
 
     async def search(
         self,
@@ -143,7 +148,12 @@ class DatasheetQAService:
         return nodes[:limit]
 
     async def answer(self, document_id: str, question: str) -> Answer:
-        ranked = await self.search(document_id, question, rerank=True, limit=self.reranker.top_n)
+        ranked = await self.search(
+            document_id,
+            question,
+            rerank=True,
+            limit=min(self.answer_context_top_n, self.reranker.top_n),
+        )
         if not ranked:
             return self._refusal("手册中未检索到足够证据。")
         expanded = await self._expand(document_id, question, ranked)
@@ -171,24 +181,23 @@ class DatasheetQAService:
         cited = [evidence_by_id[item] for item in citation_ids if item in evidence_by_id]
         if not cited:
             return self._refusal("答案没有引用本次提供的有效证据。")
-        try:
-            parameters = [
-                ParameterValue.model_validate(item)
-                for item in payload.get("parameter_values", [])
-                if isinstance(item, dict)
-            ]
-        except ValidationError:
-            return self._refusal("答案中的参数结构无法通过校验。")
-        unsupported = self._unsupported_source_values(parameters, cited)
+        parameters, parameter_warnings = self._validated_parameters(
+            payload.get("parameter_values", [])
+        )
+        context_evidence = list(evidence_by_id.values())
+        unsupported = self._unsupported_source_values(parameters, context_evidence)
+        validation_warnings = list(parameter_warnings)
         if unsupported:
-            return self._refusal("答案中的数值或单位无法由证据支持：" + "、".join(unsupported))
+            validation_warnings.append("以下参数未通过机械证据校验：" + "、".join(unsupported))
         conclusion = str(payload.get("conclusion") or "").strip()
         if not conclusion:
             return self._refusal("模型没有给出可验证结论。")
-        unsupported_conclusion = self._unsupported_conclusion_numbers(conclusion, parameters, cited)
+        unsupported_conclusion = self._unsupported_conclusion_numbers(
+            conclusion, parameters, context_evidence
+        )
         if unsupported_conclusion:
-            return self._refusal(
-                "结论包含证据或合法计算未支持的数值：" + "、".join(unsupported_conclusion)
+            validation_warnings.append(
+                "结论中以下数值未通过机械证据校验：" + "、".join(unsupported_conclusion)
             )
         raw_conditions = payload.get("conditions")
         conditions = raw_conditions if isinstance(raw_conditions, dict) else {}
@@ -200,7 +209,14 @@ class DatasheetQAService:
             conditions={str(key): str(value) for key, value in conditions.items()},
             applicable_mpn=[str(item) for item in applicable_mpn if str(item).strip()],
             evidence=cited,
-            confidence=AnswerConfidence.HIGH if len(cited) >= 2 else AnswerConfidence.MEDIUM,
+            warnings=validation_warnings,
+            confidence=(
+                AnswerConfidence.LOW
+                if unsupported or unsupported_conclusion
+                else AnswerConfidence.HIGH
+                if len(cited) >= 2 and not parameter_warnings
+                else AnswerConfidence.MEDIUM
+            ),
         )
 
     async def _expand(
@@ -209,7 +225,7 @@ class DatasheetQAService:
         related_ids: list[str] = []
         register_parent_ids: list[str] = []
         seen = {item.node.node_id for item in ranked}
-        for item in ranked:
+        for item in ranked[:3]:
             metadata = item.node.metadata
             content = item.node.get_content().casefold()
             parent_id = metadata.get("parent_id")
@@ -299,19 +315,45 @@ class DatasheetQAService:
     @staticmethod
     def _parse_json(text: str) -> dict[str, Any]:
         decoder = json.JSONDecoder()
-        objects: list[dict[str, Any]] = []
+        objects: list[tuple[int, dict[str, Any]]] = []
         for index, character in enumerate(text):
             if character != "{":
                 continue
             try:
-                payload, _ = decoder.raw_decode(text[index:])
+                payload, end = decoder.raw_decode(text[index:])
             except json.JSONDecodeError:
                 continue
             if isinstance(payload, dict):
-                objects.append(payload)
+                objects.append((index + end, payload))
         if not objects:
             raise ValueError("no complete JSON object")
-        return objects[-1]
+        return max(objects, key=lambda item: item[0])[1]
+
+    @staticmethod
+    def _validated_parameters(raw: Any) -> tuple[list[ParameterValue], list[str]]:
+        if not isinstance(raw, list):
+            return [], ["模型返回的 parameter_values 不是数组，已忽略。"]
+        qualifier_aliases = {
+            "minimum": "min",
+            "typical": "typ",
+            "maximum": "max",
+            "nom": "nominal",
+        }
+        parameters: list[ParameterValue] = []
+        warnings: list[str] = []
+        for index, item in enumerate(raw):
+            if not isinstance(item, dict):
+                warnings.append(f"parameter_values[{index}] 不是对象，已忽略。")
+                continue
+            candidate = dict(item)
+            qualifier = candidate.get("qualifier")
+            if isinstance(qualifier, str):
+                candidate["qualifier"] = qualifier_aliases.get(qualifier.casefold(), qualifier)
+            try:
+                parameters.append(ParameterValue.model_validate(candidate))
+            except ValidationError:
+                warnings.append(f"parameter_values[{index}] 结构无效，已忽略。")
+        return parameters, warnings
 
     @staticmethod
     def _unsupported_source_values(

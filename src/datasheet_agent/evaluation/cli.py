@@ -7,10 +7,11 @@ from typing import Any
 import yaml
 from pydantic import TypeAdapter
 
+from datasheet_agent.config import get_settings
+from datasheet_agent.evaluation.judge import OpenAICompatibleJudge
 from datasheet_agent.evaluation.loader import load_golden_dataset
-from datasheet_agent.evaluation.metrics import evaluate_answers, evaluate_retrieval
+from datasheet_agent.evaluation.metrics import evaluate_retrieval
 from datasheet_agent.evaluation.models import (
-    AnswerPrediction,
     EvaluationSplit,
     GoldenDataset,
     RetrievalPrediction,
@@ -35,7 +36,11 @@ def run() -> None:
     parser = argparse.ArgumentParser(description="Evaluate datasheet QA golden-set results")
     parser.add_argument("--golden", type=Path, required=True)
     parser.add_argument("--retrieval-results", type=Path)
-    parser.add_argument("--answer-results", type=Path)
+    parser.add_argument(
+        "--answer-results",
+        type=Path,
+        help="Retired rule-scoring input; use --online-url --answers with an LLM Judge",
+    )
     parser.add_argument("--split", choices=[item.value for item in EvaluationSplit])
     parser.add_argument("--online-url", help="Run cases against a running datasheet-agent API")
     parser.add_argument("--evidence-map", type=Path, help="Stable evidence_id to chunk_id map")
@@ -51,6 +56,12 @@ def run() -> None:
     parser.add_argument("--report-json", type=Path)
     parser.add_argument("--report-markdown", type=Path)
     args = parser.parse_args()
+
+    if args.answer_results:
+        parser.error(
+            "--answer-results rule scoring has been retired; use --online-url --answers "
+            "with JUDGE_LLM_MODEL"
+        )
 
     dataset = load_golden_dataset(args.golden)
     split = EvaluationSplit(args.split) if args.split else None
@@ -93,11 +104,6 @@ def run() -> None:
             _load_prediction_data(args.retrieval_results)
         )
         output["retrieval"] = evaluate_retrieval(dataset, retrieval_predictions, split).model_dump()
-    if args.answer_results:
-        answer_predictions = TypeAdapter(list[AnswerPrediction]).validate_python(
-            _load_prediction_data(args.answer_results)
-        )
-        output["answers"] = evaluate_answers(dataset, answer_predictions, split).model_dump()
     print(json.dumps(output, ensure_ascii=False, indent=2))
 
 
@@ -109,12 +115,22 @@ async def _run_online(
     split: EvaluationSplit | None,
 ) -> OnlineEvaluationReport:
     gateway = HttpEvaluationGateway(online_url)
+    judge = None
     try:
+        if config.include_answers:
+            judge = OpenAICompatibleJudge.from_settings(get_settings())
         return await run_online_evaluation(
-            dataset, load_evidence_map(evidence_map_path), gateway, config, split
+            dataset,
+            load_evidence_map(evidence_map_path),
+            gateway,
+            config,
+            split,
+            judge,
         )
     finally:
         await gateway.aclose()
+        if judge is not None:
+            await judge.aclose()
 
 
 if __name__ == "__main__":

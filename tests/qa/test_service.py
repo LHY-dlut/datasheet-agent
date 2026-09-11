@@ -106,7 +106,25 @@ def test_register_sibling_selection_keeps_only_relevant_bit_families() -> None:
 def test_json_parser_ignores_reasoning_and_earlier_objects() -> None:
     payload = DatasheetQAService._parse_json(
         '<think>format is {"example": true}</think>\n'
-        '{"answerable": true, "conclusion": "1085 us"}'
+        '{"answerable": true, "conclusion": "1085 us", '
+        '"conditions": {"mode": "continuous"}}'
     )
 
-    assert payload == {"answerable": True, "conclusion": "1085 us"}
+    assert payload == {
+        "answerable": True,
+        "conclusion": "1085 us",
+        "conditions": {"mode": "continuous"},
+    }
+
+
+def test_parameter_validation_keeps_valid_items_and_normalizes_qualifier() -> None:
+    parameters, warnings = DatasheetQAService._validated_parameters(
+        [
+            {"name": "delay", "value": "3.5", "unit": "ns", "qualifier": "typical"},
+            {"name": "broken", "value": ""},
+        ]
+    )
+
+    assert len(parameters) == 1
+    assert parameters[0].qualifier.value == "typ"
+    assert warnings == ["parameter_values[1] 结构无效，已忽略。"]

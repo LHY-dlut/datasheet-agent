@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from datasheet_agent.domain.models import StrictModel
 
@@ -213,3 +213,70 @@ class AnswerMetrics(StrictModel):
     qualifier_accuracy: float = Field(ge=0, le=1)
     condition_completeness: float = Field(ge=0, le=1)
     citation_precision: float = Field(ge=0, le=1)
+
+
+class JudgeDimension(StrictModel):
+    """One auditable LLM-judge dimension on a 0-4 ordinal scale."""
+
+    score: int = Field(ge=0, le=4)
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class JudgeResult(StrictModel):
+    case_id: int = Field(ge=1)
+    verdict: Literal["pass", "partial", "fail"]
+    response_correct: bool
+    semantic_correctness: JudgeDimension
+    numeric_correctness: JudgeDimension | None = None
+    unit_correctness: JudgeDimension | None = None
+    qualifier_correctness: JudgeDimension | None = None
+    condition_completeness: JudgeDimension | None = None
+    citation_groundedness: JudgeDimension
+    errors: list[str] = Field(default_factory=list)
+    rationale: str = Field(min_length=1, max_length=1000)
+    confidence: float = Field(ge=0, le=1)
+    judge_model: str = Field(min_length=1)
+    rubric_version: str = Field(min_length=1)
+
+    @field_validator("response_correct", mode="before")
+    @classmethod
+    def coerce_scored_response_correctness(cls, value: Any) -> Any:
+        if isinstance(value, dict) and isinstance(value.get("score"), (int, float)):
+            return value["score"] >= 3
+        return value
+
+    @model_validator(mode="after")
+    def validate_verdict_consistency(self) -> "JudgeResult":
+        applicable = [
+            self.semantic_correctness,
+            self.numeric_correctness,
+            self.unit_correctness,
+            self.qualifier_correctness,
+            self.condition_completeness,
+            self.citation_groundedness,
+        ]
+        if not self.response_correct and self.verdict != "fail":
+            raise ValueError("an incorrect response behavior requires a fail verdict")
+        if self.verdict == "pass" and any(
+            dimension.score < 3 for dimension in applicable if dimension is not None
+        ):
+            raise ValueError("a pass verdict requires every applicable dimension to score >= 3")
+        return self
+
+
+class JudgeMetrics(StrictModel):
+    judge_attempted_cases: int = Field(ge=0)
+    evaluated_cases: int = Field(ge=0)
+    judge_failed_cases: int = Field(ge=0)
+    passed_cases: int = Field(ge=0)
+    partial_cases: int = Field(ge=0)
+    failed_cases: int = Field(ge=0)
+    completion_rate: float = Field(ge=0, le=1)
+    pass_rate: float = Field(ge=0, le=1)
+    response_accuracy: float = Field(ge=0, le=1)
+    semantic_correctness: float = Field(ge=0, le=1)
+    numeric_correctness: float | None = Field(default=None, ge=0, le=1)
+    unit_correctness: float | None = Field(default=None, ge=0, le=1)
+    qualifier_correctness: float | None = Field(default=None, ge=0, le=1)
+    condition_completeness: float | None = Field(default=None, ge=0, le=1)
+    citation_groundedness: float = Field(ge=0, le=1)

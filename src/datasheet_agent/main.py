@@ -86,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     rrf_window=resolved_settings.retrieval_rrf_window,
                     rank_constant=resolved_settings.retrieval_rrf_rank_constant,
                     rerank_top_n=resolved_settings.rerank_top_n,
+                    answer_context_top_n=resolved_settings.qa_context_top_n,
                 )
         else:
             app.state.document_pipeline = None

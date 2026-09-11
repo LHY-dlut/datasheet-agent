@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, HttpUrl, SecretStr
+from pydantic import AliasChoices, Field, HttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -82,6 +82,14 @@ class Settings(BaseSettings):
     llm_context_window: int | None = Field(default=None, gt=0)
     llm_max_tokens: int = Field(default=2048, ge=256, le=16384)
     llm_request_timeout_seconds: float = Field(default=120.0, gt=0, le=1800)
+    judge_llm_model: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("JUDGE_LLM_MODEL", "DATASHEET_JUDGE_LLM_MODEL"),
+    )
+    judge_llm_max_tokens: int = Field(default=2048, ge=256, le=16384)
+    judge_llm_request_timeout_seconds: float = Field(default=120.0, gt=0, le=1800)
+    judge_llm_max_retries: int = Field(default=2, ge=0, le=5)
+    qa_context_top_n: int = Field(default=10, ge=1, le=50)
     retrieval_bm25_top_k: int = Field(default=50, ge=1, le=200)
     retrieval_vector_top_k: int = Field(default=50, ge=1, le=200)
     retrieval_num_candidates: int = Field(default=300, ge=1, le=2000)

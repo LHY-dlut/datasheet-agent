@@ -66,9 +66,7 @@ def _fixture(tmp_path: Path) -> tuple[GoldenDataset, DocumentRepository]:
                 gold_answer="value",
                 expected_response=ExpectedResponse.ANSWER,
                 evidence=[
-                    GoldenEvidence(
-                        evidence_id="ev-a", type="paragraph", section="A", quote="value"
-                    )
+                    GoldenEvidence(evidence_id="ev-a", type="paragraph", section="A", quote="value")
                 ],
                 source_review=SourceReview(status=ReviewStatus.AI_VERIFIED, notes="checked"),
             )
