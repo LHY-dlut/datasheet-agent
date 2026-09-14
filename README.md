@@ -48,6 +48,39 @@ curl -X POST http://127.0.0.1:8001/v1/documents/<document_id>/retry
 `parsed` 后自动规范化、生成向量并写入 ES；`ready` 后才允许检索和问答。相同 SHA-256
 的文件会返回已有文档，不重复解析。
 
+## 从器件代码获取手册
+
+SRM 接入优先沿用调用方身份：请求头传入 `coclaw-empno`、`coclaw-token`，可选传入
+`coclaw-appcode`。服务不会保存凭证。先查询候选文档：
+
+```bash
+curl -H 'coclaw-empno: <employee-number>' \
+  -H 'coclaw-token: <token>' \
+  http://127.0.0.1:8001/v1/components/002010300023/documents
+```
+
+选定 PDF 后下载并进入现有入库状态机；有多个 PDF 时必须指定 `file_name`：
+
+```bash
+curl -X POST \
+  -H 'Content-Type: application/json' \
+  -H 'coclaw-empno: <employee-number>' \
+  -H 'coclaw-token: <token>' \
+  -d '{"component_code":"002010300023","file_name":"manual.pdf"}' \
+  http://127.0.0.1:8001/v1/srm/documents:ingest
+```
+
+SRM 地址、签名地址、租户和超时可分别通过 `DATASHEET_SRM_MATERIAL_SPLIT_URL`、
+`DATASHEET_SRM_SIGNATURE_URL`、`DATASHEET_SRM_TENANT_ID` 和
+`DATASHEET_SRM_REQUEST_TIMEOUT_SECONDS` 覆盖。当前入库解析链仅支持 PDF；DOC/DOCX 会在
+候选列表中展示为不可入库。
+
+本地调试且 `DATASHEET_ENVIRONMENT=development` 时，如果请求没有携带认证头，服务会先
+读取 `coclaw_empno`、`coclaw_token`、`coclaw_appcode` 环境变量；前两个仍缺失时，再访问
+本机 UDS `https://127.0.0.1:19996/requestToken?appId=1000000000` 获取认证。UDS 地址和超时
+可通过 `DATASHEET_LOCAL_SSO_URL`、`DATASHEET_LOCAL_SSO_TIMEOUT_SECONDS` 覆盖。该回退在
+`test` 和 `production` 环境禁用。
+
 运行资产默认保存在：
 
 ```text

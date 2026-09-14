@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="器件手册解读 Agent 汇报方案">
+  <title>器件手册解读 Agent 完整方案</title>
+  <style>
+    :root {
+      --page: #e8edf0; --paper: #fff; --ink: #172a35; --muted: #64727c;
+      --line: #d7e0e4; --teal: #006d77; --teal-soft: #e7f2f2;
+      --green: #2f7d4a; --green-soft: #eaf3ed; --amber: #b2640b;
+      --amber-soft: #fff2df; --navy: #344d6a; --navy-soft: #edf1f6;
+      --shadow: 0 18px 54px rgba(24, 42, 52, .17);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { overflow: hidden; color: var(--ink); background: var(--page); font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; }
+    button { font: inherit; }
+    .deck { display: grid; place-items: center; height: 100%; padding: 24px; }
+    .slide { position: relative; display: none; width: min(100%, 1280px); min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; padding: 44px 56px 48px; background: var(--paper); border: 1px solid #d2dade; box-shadow: var(--shadow); }
+    .slide.active { display: flex; flex-direction: column; gap: 20px; }
+    .slide::before { position: absolute; inset: 0 0 auto; height: 7px; background: var(--teal); content: ""; }
+    .slide::after { position: absolute; top: 0; right: 0; width: 19%; height: 7px; background: var(--amber); content: ""; }
+    h1, h2, h3, p { margin: 0; letter-spacing: 0; }
+    h1 { max-width: 980px; color: #103c42; font-size: 56px; line-height: 1.18; font-weight: 760; }
+    h2 { color: #123f45; font-size: 34px; line-height: 1.22; font-weight: 740; }
+    h3 { color: #203d4b; font-size: 21px; line-height: 1.35; font-weight: 720; }
+    .eyebrow { color: var(--teal); font-size: 18px; line-height: 1.3; font-weight: 760; }
+    .subtitle { max-width: 940px; color: var(--muted); font-size: 23px; line-height: 1.55; }
+    .slide-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; min-width: 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .slide-title h2 { min-width: 0; overflow-wrap: anywhere; }
+    .tag { flex: 0 0 auto; padding: 7px 11px; color: #2d4652; background: #f3f6f7; border: 1px solid var(--line); border-radius: 4px; font-size: 15px; font-weight: 700; }
+    .content { display: flex; flex: 1; flex-direction: column; gap: 18px; min-width: 0; min-height: 0; }
+    .content.centered { justify-content: center; }
+    .title-slide { justify-content: center; padding-left: 82px; }
+    .title-slide .subtitle { margin-top: 22px; }
+    .title-rule { width: 82px; height: 5px; margin: 26px 0 20px; background: var(--amber); }
+    .title-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .title-meta span { padding: 8px 12px; color: #314954; background: #f5f7f8; border: 1px solid var(--line); border-radius: 4px; font-size: 17px; font-weight: 670; }
+    .date { position: absolute; right: 62px; bottom: 54px; color: var(--muted); font-size: 17px; }
+    .agenda { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 18px; min-height: 0; }
+    .agenda-item { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: center; padding: 20px 22px; background: #f7f9fa; border-left: 4px solid var(--teal); }
+    .agenda-num { color: var(--teal); font-size: 28px; line-height: 1; font-weight: 800; }
+    .agenda-item p { margin-top: 5px; color: var(--muted); font-size: 17px; line-height: 1.4; }
+    .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .scenario { min-height: 186px; padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+    .scenario:nth-child(1) { border-top: 5px solid var(--teal); }
+    .scenario:nth-child(2) { border-top: 5px solid var(--green); }
+    .scenario:nth-child(3) { border-top: 5px solid var(--amber); }
+    .scenario .index { margin-bottom: 14px; color: var(--muted); font-size: 15px; font-weight: 760; }
+    .scenario p { margin-top: 12px; color: var(--muted); font-size: 17px; line-height: 1.52; }
+    .claim { padding: 17px 22px; color: #213b47; background: var(--teal-soft); border-left: 5px solid var(--teal); font-size: 22px; line-height: 1.45; font-weight: 650; }
+    .image-box { display: flex; flex: 1; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 0; overflow: hidden; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+    .image-box img { display: block; width: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+    .image-box.zoomable-image { cursor: zoom-in; transition: border-color .16s ease, box-shadow .16s ease; }
+    .image-box.zoomable-image:hover, .image-box.zoomable-image:focus-visible { border-color: #68a7ad; box-shadow: 0 8px 24px rgba(28, 57, 67, .14); outline: none; }
+    .caption { color: var(--muted); font-size: 14px; line-height: 1.35; text-align: center; }
+    .responsibility { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 24px; min-height: 0; }
+    .role { padding: 26px 28px; border-radius: 6px; }
+    .role.agent { background: var(--teal-soft); border-top: 5px solid var(--teal); }
+    .role.kb { background: var(--green-soft); border-top: 5px solid var(--green); }
+    .role h3 { font-size: 27px; }
+    .role .role-line { margin: 8px 0 20px; color: var(--muted); font-size: 17px; font-weight: 650; }
+    .role ul { margin: 0; padding-left: 1.15em; font-size: 20px; line-height: 1.55; }
+    .role li { margin-bottom: 7px; }
+    .contract { padding: 13px 18px; color: #69400e; background: var(--amber-soft); border: 1px solid #ecd0a5; border-radius: 4px; font-size: 19px; line-height: 1.4; text-align: center; font-weight: 700; }
+    .pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: stretch; }
+    .pipe-step { position: relative; min-height: 108px; padding: 18px 12px; color: #26404b; background: #f5f8f9; border-top: 4px solid var(--teal); text-align: center; }
+    .pipe-step::after { position: absolute; top: 44px; right: -10px; z-index: 2; color: var(--amber); font-size: 20px; content: "›"; }
+    .pipe-step:last-child::after { content: ""; }
+    .pipe-step strong { display: block; margin-bottom: 6px; font-size: 18px; }
+    .pipe-step span { color: var(--muted); font-size: 14px; line-height: 1.35; }
+    .foundation { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .foundation div { padding: 15px 16px; color: #334a57; background: var(--navy-soft); border-bottom: 3px solid var(--navy); font-size: 16px; line-height: 1.35; text-align: center; font-weight: 680; }
+    .tool-map { display: grid; flex: 1; grid-template-columns: repeat(2, 1fr); gap: 16px 22px; min-height: 0; }
+    .tool-group { display: grid; grid-template-columns: 130px 1fr; align-items: stretch; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .tool-label { display: grid; place-items: center; padding: 15px; color: #fff; background: var(--teal); font-size: 19px; text-align: center; font-weight: 730; }
+    .tool-group:nth-child(2) .tool-label { background: var(--green); }
+    .tool-group:nth-child(3) .tool-label { background: var(--navy); }
+    .tool-group:nth-child(4) .tool-label { background: var(--amber); }
+    .tool-list { display: flex; flex-wrap: wrap; align-content: center; gap: 8px; padding: 16px; background: #fafbfc; }
+    .tool-list code { padding: 6px 9px; color: #28414e; background: #fff; border: 1px solid var(--line); border-radius: 3px; font-family: "Cascadia Code", Consolas, monospace; font-size: 14px; }
+    .tool-note { color: var(--muted); font-size: 17px; line-height: 1.45; text-align: center; }
+    .evolution { display: grid; grid-template-columns: 1fr 80px 1fr 80px 1fr; align-items: center; gap: 8px; }
+    .evo-block { min-height: 172px; padding: 22px; border-radius: 6px; border: 1px solid var(--line); }
+    .evo-block:nth-child(1) { background: var(--teal-soft); border-top: 5px solid var(--teal); }
+    .evo-block:nth-child(3) { background: var(--green-soft); border-top: 5px solid var(--green); }
+    .evo-block:nth-child(5) { background: var(--amber-soft); border-top: 5px solid var(--amber); }
+    .evo-block p { margin-top: 12px; color: var(--muted); font-size: 17px; line-height: 1.5; }
+    .evo-arrow { color: var(--amber); font-size: 36px; text-align: center; font-weight: 500; }
+    .eval-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .eval-strip div { padding: 13px 10px; color: #354b57; background: #f5f7f8; border-bottom: 3px solid #8495a0; font-size: 15px; text-align: center; font-weight: 680; }
+    .roadmap { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-top: 18px; }
+    .roadmap::before { position: absolute; top: 33px; right: 9%; left: 9%; height: 3px; background: #cbd6db; content: ""; }
+    .milestone { position: relative; z-index: 1; }
+    .dot { width: 32px; height: 32px; margin: 0 auto 16px; background: #fff; border: 8px solid var(--teal); border-radius: 50%; }
+    .milestone:nth-child(2) .dot { border-color: var(--green); }
+    .milestone:nth-child(3) .dot { border-color: var(--navy); }
+    .milestone:nth-child(4) .dot { border-color: var(--amber); }
+    .milestone-body { min-height: 156px; padding: 17px; background: #f7f9fa; border-top: 4px solid var(--teal); }
+    .milestone:nth-child(2) .milestone-body { border-color: var(--green); }
+    .milestone:nth-child(3) .milestone-body { border-color: var(--navy); }
+    .milestone:nth-child(4) .milestone-body { border-color: var(--amber); }
+    .milestone-body h3 { font-size: 19px; }
+    .milestone-body p { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .decision-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .decision-row div { padding: 14px 15px; color: #29424e; background: var(--teal-soft); border-left: 4px solid var(--teal); font-size: 16px; line-height: 1.35; font-weight: 680; }
+    .footer { position: absolute; right: 56px; bottom: 18px; left: 56px; display: flex; align-items: center; justify-content: space-between; color: #7d8991; font-size: 13px; pointer-events: none; }
+    .progress { width: 230px; height: 4px; overflow: hidden; background: #dfe6e9; border-radius: 99px; }
+    .progress span { display: block; width: 0; height: 100%; background: var(--teal); }
+    .nav { position: fixed; right: 22px; bottom: 22px; z-index: 20; display: flex; gap: 8px; }
+    .nav button { display: grid; place-items: center; width: 42px; height: 42px; color: #173f45; background: #fff; border: 1px solid #9ab6ba; border-radius: 6px; box-shadow: 0 7px 18px rgba(27, 46, 56, .15); cursor: pointer; font-size: 25px; line-height: 1; }
+    .nav button:hover { background: var(--teal-soft); }
+    .lightbox { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 32px; background: rgba(12, 27, 34, .84); }
+    .lightbox.open { display: flex; }
+    .lightbox img { display: block; max-width: 96vw; max-height: 92vh; object-fit: contain; background: #fff; border-radius: 4px; box-shadow: 0 22px 65px rgba(0, 0, 0, .4); }
+    .lightbox-close { position: fixed; top: 18px; right: 22px; width: 44px; height: 44px; color: #172a35; background: #fff; border: 1px solid rgba(255, 255, 255, .5); border-radius: 6px; cursor: pointer; font-size: 28px; line-height: 1; }
+    @media (max-width: 900px) {
+      body { width: 100%; overflow-x: hidden; overflow-y: auto; } .deck { width: 100%; min-height: 100%; padding: 10px; }
+      .slide { width: 100%; max-width: 100%; min-height: calc(100vh - 20px); aspect-ratio: auto; padding: 32px 22px 48px; }
+      .title-slide { padding-left: 28px; } h1 { font-size: 38px; } h2 { font-size: 28px; }
+      .slide-title .tag { display: none; }
+      .agenda, .scenario-grid, .responsibility, .pipeline, .foundation, .tool-map, .evolution, .eval-strip, .roadmap, .decision-row { grid-template-columns: 1fr; }
+      .evo-arrow { transform: rotate(90deg); } .roadmap::before { display: none; } .image-box { min-height: 360px; }
+      .footer { right: 22px; left: 22px; } .footer > span:first-child { display: none; } .progress { width: 110px; } .caption { overflow-wrap: anywhere; } .nav { display: none; }
+    }
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { height: auto; overflow: visible; background: #fff; } .deck { display: block; padding: 0; }
+      .slide, .slide.active { display: flex; width: 100vw; height: 100vh; aspect-ratio: auto; border: 0; box-shadow: none; break-after: page; page-break-after: always; }
+      .nav, .lightbox { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <section class="slide title-slide active">
+      <div>
+        <div class="eyebrow">器件研发智能化 · 总体方案</div>
+        <h1>器件手册解读 Agent</h1>
+        <p class="subtitle">让 Agent 负责任务，让知识库负责事实<br>形成从器件代码到可追溯结论的统一能力</p>
+        <div class="title-rule"></div>
+        <div class="title-meta"><span>原理图评审</span><span>手册问答</span><span>配置提取</span><span>结构化参数演进</span></div>
+      </div>
+      <div class="date">方案版本 V1.0 · 2026-09-12</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>汇报主线</h2><div class="tag">AGENDA</div></div>
+      <div class="content"><div class="agenda">
+        <div class="agenda-item"><div class="agenda-num">01</div><div><h3>为什么建设</h3><p>统一支撑评审、问答和全手册分析</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">02</div><div><h3>如何分层</h3><p>Agent 做任务编排，知识库提供可信事实</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">03</div><div><h3>知识库如何设计</h3><p>文档资产、检索证据、章节遍历和 MCP</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">04</div><div><h3>如何演进</h3><p>RAG 与结构化参数并行，由评测决定查询路由</p></div></div>
+      </div></div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>三个核心服务场景</h2><div class="tag">业务目标</div></div>
+      <div class="content">
+        <div class="scenario-grid">
+          <article class="scenario"><div class="index">SCENARIO 01</div><h3>原理图评审</h3><p>根据器件代码找到正确手册，查询关键参数，并执行阈值、单位和条件判断。</p></article>
+          <article class="scenario"><div class="index">SCENARIO 02</div><h3>局部参数问答</h3><p>回答额定值、引脚、封装和工作条件，结论可定位到版本、页码和原文。</p></article>
+          <article class="scenario"><div class="index">SCENARIO 03</div><h3>全手册解读</h3><p>提取软件配置流程、寄存器步骤或关键参数，按章节遍历并检查覆盖范围。</p></article>
+        </div>
+        <div class="claim">统一入口：器件代码 / 上传手册 + 用户问题 → 可验证、可追溯、可复用的结果</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>总体定位：两层解耦，一个稳定契约</h2><div class="tag">总体架构</div></div>
+      <div class="content">
+        <div class="image-box" style="height: 480px;"><img src="assets/agent-solution/agent-kb-architecture.drawio.svg" alt="器件手册 Agent 与知识库服务解耦架构图"></div>
+        <div class="caption">MCP 面向 Agent 暴露工具，REST 继续服务普通业务系统；两者复用同一知识库核心。</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>职责边界：任务与事实分开治理</h2><div class="tag">分层职责</div></div>
+      <div class="content">
+        <div class="responsibility">
+          <section class="role agent"><h3>Agent 层</h3><div class="role-line">理解目标，完成任务</div><ul><li>识别意图、器件和任务范围</li><li>选择文档、规划并循环调用工具</li><li>执行确定性计算与规则判断</li><li>归并结果，检查覆盖度并组织答案</li></ul></section>
+          <section class="role kb"><h3>知识库服务层</h3><div class="role-line">管理资产，提供事实</div><ul><li>SRM 获取、上传、哈希去重与版本管理</li><li>解析、切块、向量化和索引</li><li>混合检索、精排与证据定位</li><li>提供目录、章节、原件和解析产物</li></ul></section>
+        </div>
+        <div class="contract">边界约束：Agent 不直连存储；知识库不替业务做最终合规判断；所有结论绑定实际证据。</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>Agent 按任务范围选择执行策略</h2><div class="tag">任务编排</div></div>
+      <div class="content">
+        <div class="image-box" style="height: 480px;"><img src="assets/agent-solution/agent-task-routing.drawio.svg" alt="局部问题与全文任务分流图"></div>
+        <div class="caption">局部问题追求快速闭环；全量任务以章节覆盖和结果完整性为优先。</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>知识库服务：从文档资产到可信证据</h2><div class="tag">核心设计</div></div>
+      <div class="content centered">
+        <div class="pipeline">
+          <div class="pipe-step"><strong>文档定位</strong><span>器件代码<br>MPN / Revision</span></div><div class="pipe-step"><strong>获取与去重</strong><span>SRM / 上传<br>SHA-256</span></div><div class="pipe-step"><strong>解析规范化</strong><span>MinerU<br>表格 / 页码</span></div><div class="pipe-step"><strong>结构化切块</strong><span>标题 / 条件<br>脚注 / 邻接</span></div><div class="pipe-step"><strong>混合检索</strong><span>BM25 + 向量<br>RRF + Rerank</span></div><div class="pipe-step"><strong>证据交付</strong><span>版本 / 页面<br>bbox / 原文</span></div>
+        </div>
+        <div class="claim">全文任务不直接灌入整本 Markdown，而是通过“目录发现 → 分章节读取 → 覆盖检查”完成。</div>
+        <div class="foundation"><div>文件 / 对象存储<br>原件与解析产物</div><div>元数据数据库<br>文档、版本与任务</div><div>Elasticsearch<br>文本、向量与定位</div><div>外部模型服务<br>解析、Embedding、Rerank</div></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>MCP 工具面：少而稳定，覆盖完整生命周期</h2><div class="tag">服务契约</div></div>
+      <div class="content">
+        <div class="tool-map">
+          <div class="tool-group"><div class="tool-label">文档发现</div><div class="tool-list"><code>resolve_datasheet</code><code>get_document_outline</code></div></div>
+          <div class="tool-group"><div class="tool-label">入库管理</div><div class="tool-list"><code>ingest_datasheet</code><code>get_ingestion_status</code></div></div>
+          <div class="tool-group"><div class="tool-label">证据获取</div><div class="tool-list"><code>search_evidence</code><code>get_evidence</code><code>ask_datasheet</code></div></div>
+          <div class="tool-group"><div class="tool-label">全文读取</div><div class="tool-list"><code>read_document_sections</code><code>list_section_elements</code><code>get_document_artifact</code></div></div>
+        </div>
+        <p class="tool-note">核心服务继续保留 REST；MCP 只负责工具化封装、鉴权透传、结果裁剪和统一错误码。</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>双路长期并行：先异步增强，再按评测结果路由</h2><div class="tag">长期演进</div></div>
+      <div class="content">
+        <div class="image-box" style="height: 410px;"><img src="assets/agent-solution/rag-structured-routing.drawio.svg" alt="混合检索与结构化参数查询双路协同图"></div>
+        <div class="caption">混合检索始终可用；结构化参数先运行影子评测，达到参数类别级门槛后再开放优先路由。</div>
+        <div class="eval-strip"><div>Schema 覆盖率</div><div>已覆盖问题正确率</div><div>证据与条件完整性</div><div>路由 / 双路核验收益</div></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>实施路线：复用现有基础，分三步形成业务闭环</h2><div class="tag">实施建议</div></div>
+      <div class="content">
+        <div class="roadmap">
+          <div class="milestone"><div class="dot"></div><div class="milestone-body"><h3>现有基础</h3><p>入库、MinerU、切块、混合检索、Rerank、简单问答和评测已具备。</p></div></div>
+          <div class="milestone"><div class="dot"></div><div class="milestone-body"><h3>知识库补齐</h3><p>增加 SRM、器件与 Revision 映射、目录/章节读取和 MCP Adapter。</p></div></div>
+          <div class="milestone"><div class="dot"></div><div class="milestone-body"><h3>Agent MVP</h3><p>实现文档选择、任务规划、确定性工具、引用与覆盖自检。</p></div></div>
+          <div class="milestone"><div class="dot"></div><div class="milestone-body"><h3>结构化增强</h3><p>异步抽取、影子评测，按参数类别开放路由和规则判断。</p></div></div>
+        </div>
+        <div class="decision-row"><div>混合检索：长期基础能力与兜底路径</div><div>新文档：RAG 就绪立即可问，结构化后台异步</div><div>已缓存：按覆盖与评测路由，高风险问题双路核验</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="nav" aria-hidden="true"><button type="button" id="prev" title="上一页" aria-label="上一页">‹</button><button type="button" id="next" title="下一页" aria-label="下一页">›</button></div>
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览"><button class="lightbox-close" type="button" id="lightboxClose" aria-label="关闭图片预览">×</button><img id="lightboxImage" src="" alt=""></div>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImage = document.getElementById("lightboxImage");
+    const lightboxClose = document.getElementById("lightboxClose");
+    let index = 0;
+    function render() {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === index);
+        let footer = slide.querySelector(".footer");
+        if (!footer) { footer = document.createElement("div"); footer.className = "footer"; footer.innerHTML = '<span>器件手册解读 Agent 完整方案</span><div class="progress"><span></span></div><span class="page"></span>'; slide.appendChild(footer); }
+        footer.querySelector(".page").textContent = `${i + 1} / ${slides.length}`;
+        footer.querySelector(".progress span").style.width = `${((i + 1) / slides.length) * 100}%`;
+      });
+      const params = new URLSearchParams(window.location.search); params.set("p", String(index + 1)); history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
+    }
+    function go(delta) { index = Math.max(0, Math.min(slides.length - 1, index + delta)); render(); }
+    function openLightbox(src, alt) { lightboxImage.src = src; lightboxImage.alt = alt || "图片预览"; lightbox.classList.add("open"); lightbox.setAttribute("aria-hidden", "false"); lightboxClose.focus(); }
+    function closeLightbox() { lightbox.classList.remove("open"); lightbox.setAttribute("aria-hidden", "true"); lightboxImage.src = ""; }
+    function setupZoomableImages() {
+      document.querySelectorAll(".image-box img").forEach((img) => {
+        const box = img.closest(".image-box"); if (!box || box.dataset.zoomReady === "true") return;
+        box.classList.add("zoomable-image"); box.dataset.zoomReady = "true"; box.dataset.fullImage = img.currentSrc || img.getAttribute("src"); box.setAttribute("role", "button"); box.setAttribute("tabindex", "0"); box.setAttribute("aria-label", `放大${img.alt || "图片"}`);
+        const open = () => openLightbox(box.dataset.fullImage, img.alt); box.addEventListener("click", open); box.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
+      });
+    }
+    function initFromQuery() { const page = Number(new URLSearchParams(window.location.search).get("p")); if (Number.isFinite(page) && page >= 1 && page <= slides.length) index = page - 1; }
+    document.getElementById("prev").addEventListener("click", () => go(-1)); document.getElementById("next").addEventListener("click", () => go(1)); lightboxClose.addEventListener("click", closeLightbox); lightbox.addEventListener("click", (event) => { if (event.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", (event) => { if (lightbox.classList.contains("open")) { if (event.key === "Escape") closeLightbox(); return; } if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); go(1); } if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); go(-1); } if (event.key === "Home") { index = 0; render(); } if (event.key === "End") { index = slides.length - 1; render(); } });
+    initFromQuery(); setupZoomableImages(); render();
+  </script>
+</body>
+</html>

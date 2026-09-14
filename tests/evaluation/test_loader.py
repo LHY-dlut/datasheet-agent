@@ -9,7 +9,7 @@ def test_repository_golden_dataset_loads() -> None:
     dataset = load_golden_dataset(path)
 
     assert 30 <= len(dataset.cases) <= 40
-    assert sum(case.runnable for case in dataset.cases) == 32
+    assert sum(case.runnable for case in dataset.cases) == 33
     assert {case.difficulty for case in dataset.cases} == set(Difficulty)
     assert {case.data_source for case in dataset.cases} == set(DataSource)
     page_counts = {case.datasheet_name: case.document_page_count for case in dataset.cases}

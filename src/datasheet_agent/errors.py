@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 class ErrorCode(str, Enum):
     INVALID_REQUEST = "invalid_request"
+    UNAUTHORIZED = "unauthorized"
     NOT_FOUND = "not_found"
     CONFLICT = "conflict"
     PAYLOAD_TOO_LARGE = "payload_too_large"

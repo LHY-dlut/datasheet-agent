@@ -7,10 +7,13 @@ from llama_index.llms.openai_like import OpenAILike
 
 from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
 from datasheet_agent.adapters.mineru import MinerUClient
+from datasheet_agent.adapters.srm import SRMClient
 from datasheet_agent.adapters.xinference import XinferenceClient
+from datasheet_agent.adapters.zte_sso import LocalUDSSSOClient
 from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
 from datasheet_agent.api.qa import router as qa_router
+from datasheet_agent.api.srm import router as srm_router
 from datasheet_agent.config import Settings, get_settings
 from datasheet_agent.errors import register_error_handlers
 from datasheet_agent.indexing import DocumentPipeline
@@ -26,6 +29,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         repository = DocumentRepository(resolved_settings.database_path)
+        local_sso = None
+        if resolved_settings.environment == "development":
+            local_sso = LocalUDSSSOClient(
+                resolved_settings.local_sso_url,
+                timeout_seconds=resolved_settings.local_sso_timeout_seconds,
+            )
+        app.state.local_sso_client = local_sso
+        srm = None
+        if resolved_settings.srm_material_split_url is not None:
+            srm = SRMClient(
+                resolved_settings.srm_material_split_url,
+                resolved_settings.srm_signature_url,
+                tenant_id=resolved_settings.srm_tenant_id,
+                timeout_seconds=resolved_settings.srm_request_timeout_seconds,
+            )
+        app.state.srm_client = srm
         pipeline = None
         if (
             resolved_settings.elasticsearch_url
@@ -123,6 +142,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 await service.close()
             if pipeline is not None:
                 await pipeline.close()
+            if srm is not None:
+                await srm.close()
+            if local_sso is not None:
+                await local_sso.close()
 
     app = FastAPI(
         title="Datasheet Agent",
@@ -135,6 +158,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(documents_router)
     app.include_router(qa_router)
+    app.include_router(srm_router)
     return app
 
 

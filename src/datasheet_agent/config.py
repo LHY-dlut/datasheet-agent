@@ -48,6 +48,19 @@ class Settings(BaseSettings):
     mineru_health_path: str = "/health"
     mineru_api_key: SecretStr | None = None
 
+    srm_material_split_url: HttpUrl | None = HttpUrl(
+        "http://internal-portal.internal/zte-iscp-unproductive-bff/"
+        "zte-scm-iscp-bff-service/external/item/split"
+    )
+    srm_signature_url: HttpUrl = HttpUrl(
+        "https://internal-portal.internal/zte-iscp-unproductive-bff/"
+        "zte-iscp-procurementcenter-baseconfig/signature/generate"
+    )
+    srm_tenant_id: str = "ifckxwyk"
+    srm_request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+    local_sso_url: HttpUrl = HttpUrl("https://127.0.0.1:19996/requestToken?appId=1000000000")
+    local_sso_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+
     elasticsearch_url: HttpUrl | None = None
     elasticsearch_health_path: str = "/"
     elasticsearch_username: str | None = None
