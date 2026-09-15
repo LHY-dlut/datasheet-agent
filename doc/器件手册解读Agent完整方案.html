@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="器件手册解读 Agent 汇报方案">
-  <title>器件手册解读 Agent 完整方案</title>
+  <meta name="description" content="器件手册知识库服务 汇报方案">
+  <title>器件手册知识库服务 完整方案</title>
   <style>
     :root {
       --page: #e8edf0; --paper: #fff; --ink: #172a35; --muted: #64727c;
@@ -65,6 +65,24 @@
     .role ul { margin: 0; padding-left: 1.15em; font-size: 20px; line-height: 1.55; }
     .role li { margin-bottom: 7px; }
     .contract { padding: 13px 18px; color: #69400e; background: var(--amber-soft); border: 1px solid #ecd0a5; border-radius: 4px; font-size: 19px; line-height: 1.4; text-align: center; font-weight: 700; }
+    .boundary-key { display: flex; gap: 22px; color: var(--muted); font-size: 14px; line-height: 1.3; }
+    .boundary-key span { display: inline-flex; align-items: center; gap: 7px; }
+    .boundary-key i { width: 11px; height: 11px; border-radius: 2px; background: var(--teal); }
+    .boundary-key span:last-child i { background: var(--green); }
+    .boundary-matrix { display: grid; flex: 1; grid-template-columns: 150px 1fr 1fr; align-content: stretch; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
+    .boundary-cell { display: flex; align-items: center; min-width: 0; padding: 10px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.35; }
+    .boundary-cell:nth-child(3n) { border-right: 0; }
+    .boundary-cell:nth-last-child(-n + 3) { border-bottom: 0; }
+    .boundary-head { justify-content: center; color: #fff; font-size: 17px; text-align: center; font-weight: 760; }
+    .boundary-head.scope { background: var(--navy); }
+    .boundary-head.agent { background: var(--teal); }
+    .boundary-head.kb { background: var(--green); }
+    .boundary-topic { color: #2b4653; background: #f5f7f8; font-weight: 740; }
+    .boundary-agent { background: #f4fafa; }
+    .boundary-kb { background: #f6faf7; }
+    .boundary-cell strong { color: #183b47; }
+    .boundary-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .boundary-rule { padding: 11px 14px; color: #69400e; background: var(--amber-soft); border-left: 4px solid var(--amber); font-size: 14px; line-height: 1.35; font-weight: 680; }
     .pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: stretch; }
     .pipe-step { position: relative; min-height: 108px; padding: 18px 12px; color: #26404b; background: #f5f8f9; border-top: 4px solid var(--teal); text-align: center; }
     .pipe-step::after { position: absolute; top: 44px; right: -10px; z-index: 2; color: var(--amber); font-size: 20px; content: "›"; }
@@ -106,6 +124,43 @@
     .milestone-body p { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.45; }
     .decision-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .decision-row div { padding: 14px 15px; color: #29424e; background: var(--teal-soft); border-left: 4px solid var(--teal); font-size: 16px; line-height: 1.35; font-weight: 680; }
+    .structured-overview { display: grid; flex: 1; grid-template-columns: .82fr 1.38fr; gap: 22px; min-height: 0; }
+    .structured-purpose { display: flex; flex-direction: column; gap: 13px; padding: 20px 22px; background: #f7f9fa; border-left: 5px solid var(--teal); }
+    .structured-purpose h3, .query-routing h3 { font-size: 23px; }
+    .purpose-item { display: grid; grid-template-columns: 34px 1fr; gap: 11px; align-items: start; }
+    .purpose-item .num { display: grid; place-items: center; width: 30px; height: 30px; color: #fff; background: var(--teal); border-radius: 4px; font-size: 14px; font-weight: 800; }
+    .purpose-item strong { display: block; color: #203d4b; font-size: 18px; line-height: 1.3; }
+    .purpose-item p { margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .query-routing { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .route-entry { padding: 11px 15px; color: #fff; background: var(--navy); text-align: center; font-size: 17px; font-weight: 740; }
+    .route-options { display: grid; flex: 1; grid-template-columns: repeat(3, 1fr); gap: 11px; min-height: 0; }
+    .route-card { padding: 15px 14px; border: 1px solid var(--line); border-top: 5px solid var(--teal); background: #f8fbfb; }
+    .route-card:nth-child(2) { border-top-color: var(--green); background: #f7faf8; }
+    .route-card:nth-child(3) { border-top-color: var(--amber); background: #fffaf3; }
+    .route-card .route-label { color: var(--muted); font-size: 12px; font-weight: 780; }
+    .route-card h3 { margin-top: 7px; font-size: 19px; }
+    .route-card p { margin-top: 9px; color: var(--muted); font-size: 14px; line-height: 1.42; }
+    .route-result { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); color: #24424d; font-size: 14px; line-height: 1.4; font-weight: 700; }
+    .service-rule { padding: 11px 15px; color: #69400e; background: var(--amber-soft); border-left: 4px solid var(--amber); font-size: 15px; line-height: 1.35; font-weight: 680; }
+    .extract-flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
+    .extract-step { position: relative; min-height: 94px; padding: 14px 10px; background: #f5f8f9; border-top: 4px solid var(--teal); text-align: center; }
+    .extract-step::after { position: absolute; top: 35px; right: -9px; z-index: 2; color: var(--amber); content: "›"; font-size: 20px; }
+    .extract-step:last-child::after { content: ""; }
+    .extract-step strong { display: block; color: #26404b; font-size: 16px; line-height: 1.3; }
+    .extract-step span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .implementation-grid { display: grid; flex: 1; grid-template-columns: 1fr 1.18fr; gap: 20px; min-height: 0; }
+    .quality-panel { padding: 17px 19px; background: var(--teal-soft); border-top: 5px solid var(--teal); }
+    .quality-panel h3, .storage-panel h3 { font-size: 21px; }
+    .quality-panel ul { margin: 12px 0 0; padding-left: 1.15em; color: #29434e; font-size: 15px; line-height: 1.48; }
+    .quality-panel li { margin-bottom: 5px; }
+    .status-line { margin-top: 13px; padding: 10px 11px; color: #334955; background: #fff; border: 1px solid #cddbdd; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.35; text-align: center; }
+    .storage-panel { display: flex; flex-direction: column; gap: 9px; }
+    .storage-layer { display: grid; grid-template-columns: 118px 1fr; min-height: 58px; border: 1px solid var(--line); }
+    .storage-layer strong { display: grid; place-items: center; padding: 9px; color: #fff; background: var(--navy); font-size: 15px; text-align: center; }
+    .storage-layer:nth-child(3) strong { background: var(--green); }
+    .storage-layer:nth-child(4) strong { background: var(--teal); }
+    .storage-layer p { display: flex; align-items: center; padding: 9px 12px; color: var(--muted); background: #fafbfc; font-size: 13px; line-height: 1.35; }
+    .version-key { padding: 9px 12px; color: #69400e; background: var(--amber-soft); border-left: 4px solid var(--amber); font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.35; text-align: center; }
     .footer { position: absolute; right: 56px; bottom: 18px; left: 56px; display: flex; align-items: center; justify-content: space-between; color: #7d8991; font-size: 13px; pointer-events: none; }
     .progress { width: 230px; height: 4px; overflow: hidden; background: #dfe6e9; border-radius: 99px; }
     .progress span { display: block; width: 0; height: 100%; background: var(--teal); }
@@ -121,7 +176,8 @@
       .slide { width: 100%; max-width: 100%; min-height: calc(100vh - 20px); aspect-ratio: auto; padding: 32px 22px 48px; }
       .title-slide { padding-left: 28px; } h1 { font-size: 38px; } h2 { font-size: 28px; }
       .slide-title .tag { display: none; }
-      .agenda, .scenario-grid, .responsibility, .pipeline, .foundation, .tool-map, .evolution, .eval-strip, .roadmap, .decision-row { grid-template-columns: 1fr; }
+      .agenda, .scenario-grid, .responsibility, .pipeline, .foundation, .tool-map, .evolution, .eval-strip, .roadmap, .decision-row, .boundary-bottom, .structured-overview, .route-options, .extract-flow, .implementation-grid { grid-template-columns: 1fr; }
+      .boundary-key { flex-wrap: wrap; } .boundary-matrix { grid-template-columns: 112px minmax(220px, 1fr) minmax(220px, 1fr); overflow-x: auto; }
       .evo-arrow { transform: rotate(90deg); } .roadmap::before { display: none; } .image-box { min-height: 360px; }
       .footer { right: 22px; left: 22px; } .footer > span:first-child { display: none; } .progress { width: 110px; } .caption { overflow-wrap: anywhere; } .nav { display: none; }
     }
@@ -138,7 +194,7 @@
     <section class="slide title-slide active">
       <div>
         <div class="eyebrow">器件研发智能化 · 总体方案</div>
-        <h1>器件手册解读 Agent</h1>
+        <h1>器件手册知识库服务</h1>
         <p class="subtitle">让 Agent 负责任务，让知识库负责事实<br>形成从器件代码到可追溯结论的统一能力</p>
         <div class="title-rule"></div>
         <div class="title-meta"><span>原理图评审</span><span>手册问答</span><span>配置提取</span><span>结构化参数演进</span></div>
@@ -188,6 +244,22 @@
     </section>
 
     <section class="slide">
+      <div class="slide-title"><h2>职责边界：Agent 决策，知识库执行</h2><div class="tag">责任矩阵</div></div>
+      <div class="content">
+        <div class="boundary-key"><span><i></i>Agent：面向用户目标的控制面</span><span><i></i>知识库：面向文档事实的数据面</span></div>
+        <div class="boundary-matrix">
+          <div class="boundary-cell boundary-head scope">关键环节</div><div class="boundary-cell boundary-head agent">器件手册 Agent 负责</div><div class="boundary-cell boundary-head kb">器件手册知识库服务负责</div>
+          <div class="boundary-cell boundary-topic">目标与计划</div><div class="boundary-cell boundary-agent"><strong>理解问题、拆解任务、决定调用顺序与停止条件</strong></div><div class="boundary-cell boundary-kb">不维护会话计划；只执行单次、确定的服务请求</div>
+          <div class="boundary-cell boundary-topic">文档选择</div><div class="boundary-cell boundary-agent">提取器件代码与上下文；遇到多版本时向用户消歧</div><div class="boundary-cell boundary-kb"><strong>维护器件、MPN、Revision 与文档映射，返回候选及状态</strong></div>
+          <div class="boundary-cell boundary-topic">入库与资产</div><div class="boundary-cell boundary-agent">发起获取或上传，轮询任务状态，选择何时继续</div><div class="boundary-cell boundary-kb"><strong>负责 SRM 鉴权下载、哈希去重、解析缓存、版本与权限审计</strong></div>
+          <div class="boundary-cell boundary-topic">检索与读取</div><div class="boundary-cell boundary-agent"><strong>决定查什么、过滤范围、是否补查；全文任务规划章节覆盖</strong></div><div class="boundary-cell boundary-kb">执行 BM25/向量召回、融合精排；提供目录、章节和证据原文</div>
+          <div class="boundary-cell boundary-topic">判断与交付</div><div class="boundary-cell boundary-agent"><strong>执行计算、规则判断、冲突处理、覆盖检查并组织最终答案</strong></div><div class="boundary-cell boundary-kb">返回带版本、页码、bbox 的原始事实；不作最终业务合规结论</div>
+        </div>
+        <div class="boundary-bottom"><div class="boundary-rule">Agent 不越界：不直连 ES / 文件目录，不猜测版本，不用语言推理替代确定性计算。</div><div class="boundary-rule">知识库不越界：不理解跨系统业务目标，不维护长对话，不把相关性分数当事实置信度。</div></div>
+      </div>
+    </section>
+
+    <section class="slide">
       <div class="slide-title"><h2>Agent 按任务范围选择执行策略</h2><div class="tag">任务编排</div></div>
       <div class="content">
         <div class="image-box" style="height: 480px;"><img src="assets/agent-solution/agent-task-routing.drawio.svg" alt="局部问题与全文任务分流图"></div>
@@ -210,12 +282,12 @@
       <div class="slide-title"><h2>MCP 工具面：少而稳定，覆盖完整生命周期</h2><div class="tag">服务契约</div></div>
       <div class="content">
         <div class="tool-map">
-          <div class="tool-group"><div class="tool-label">文档发现</div><div class="tool-list"><code>resolve_datasheet</code><code>get_document_outline</code></div></div>
+          <div class="tool-group"><div class="tool-label">文档发现</div><div class="tool-list"><code>resolve_datasheet</code></div></div>
           <div class="tool-group"><div class="tool-label">入库管理</div><div class="tool-list"><code>ingest_datasheet</code><code>get_ingestion_status</code></div></div>
-          <div class="tool-group"><div class="tool-label">证据获取</div><div class="tool-list"><code>search_evidence</code><code>get_evidence</code><code>ask_datasheet</code></div></div>
-          <div class="tool-group"><div class="tool-label">全文读取</div><div class="tool-list"><code>read_document_sections</code><code>list_section_elements</code><code>get_document_artifact</code></div></div>
+          <div class="tool-group"><div class="tool-label">证据获取</div><div class="tool-list"><code>search_evidence</code><code>get_evidence</code></div></div>
+          <div class="tool-group"><div class="tool-label">全文读取</div><div class="tool-list"><code>get_document_outline</code><code>read_document_sections</code><code>get_document_artifact</code></div></div>
         </div>
-        <p class="tool-note">核心服务继续保留 REST；MCP 只负责工具化封装、鉴权透传、结果裁剪和统一错误码。</p>
+        <p class="tool-note">一期发布 8 个工具，契约统一维护在 doc/mcp-tools.yaml；ask 仅保留为 REST 基线接口。</p>
       </div>
     </section>
 
@@ -240,6 +312,64 @@
         <div class="decision-row"><div>混合检索：长期基础能力与兜底路径</div><div>新文档：RAG 就绪立即可问，结构化后台异步</div><div>已缓存：按覆盖与评测路由，高风险问题双路核验</div></div>
       </div>
     </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>结构化参数库：沉淀可复用、可计算的可信事实</h2><div class="tag">目的与服役策略</div></div>
+      <div class="content">
+        <div class="claim">结构化参数库不替代 RAG：它承接高频标准参数，混合检索继续覆盖长尾内容并提供原文核验。</div>
+        <div class="structured-overview">
+          <div class="structured-purpose">
+            <h3>目的与意义</h3>
+            <div class="purpose-item"><div class="num">01</div><div><strong>一次抽取，多次复用</strong><p>降低重复检索与生成成本，使高频参数查询延迟更稳定。</p></div></div>
+            <div class="purpose-item"><div class="num">02</div><div><strong>统一语义与条件</strong><p>标准化参数名、单位、Min/Typ/Max、测试条件与适用型号。</p></div></div>
+            <div class="purpose-item"><div class="num">03</div><div><strong>支撑确定性业务</strong><p>服务跨器件比较、范围筛选、单位换算和原理图规则评审。</p></div></div>
+          </div>
+          <div class="query-routing">
+            <h3>上线服役：问题级双路查询</h3>
+            <div class="route-entry">问题进入 → 检查 Schema 覆盖、任务状态、条件与审核状态</div>
+            <div class="route-options">
+              <div class="route-card"><div class="route-label">STRUCTURED FIRST</div><h3>标准参数</h3><p>已覆盖、事实就绪、版本一致且条件完整。</p><div class="route-result">结构化事实 + 原始证据</div></div>
+              <div class="route-card"><div class="route-label">RAG FALLBACK</div><h3>长尾与异常</h3><p>描述/流程、Schema 未覆盖、任务失败或事实过期。</p><div class="route-result">混合检索 + 章节补查</div></div>
+              <div class="route-card"><div class="route-label">DUAL VERIFY</div><h3>高风险判断</h3><p>电气边界、容差和原理图合规类问题。</p><div class="route-result">结构化 + RAG + 确定性规则</div></div>
+            </div>
+            <div class="service-rule">按参数类别逐类准入；任何条件不满足即回退 RAG，不用“最接近事实”猜测答案。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-title"><h2>实施思路：异步抽取、分层校验、版本化存储</h2><div class="tag">抽取与存储</div></div>
+      <div class="content">
+        <div class="extract-flow">
+          <div class="extract-step"><strong>RAG 就绪</strong><span>文档立即可问<br>提交低优先级任务</span></div>
+          <div class="extract-step"><strong>候选识别</strong><span>章节 / 表格<br>参数域定向扫描</span></div>
+          <div class="extract-step"><strong>事实抽取</strong><span>LLM/VLM 生成<br>候选参数事实</span></div>
+          <div class="extract-step"><strong>语义归一</strong><span>名称 / 单位<br>条件 / 适用型号</span></div>
+          <div class="extract-step"><strong>校验审核</strong><span>数值关系 / 脚注<br>冲突 / 高风险复核</span></div>
+          <div class="extract-step"><strong>事实发布</strong><span>版本化入库<br>影子评测后准入</span></div>
+        </div>
+        <div class="implementation-grid">
+          <div class="quality-panel">
+            <h3>抽取原则</h3>
+            <ul>
+              <li>先覆盖 Electrical Characteristics、Absolute Maximum、Recommended Conditions 与 Pin Functions。</li>
+              <li>LLM/VLM 只生成候选；规则检查单位、表头继承、条件、型号和证据完整性。</li>
+              <li>不同条件或 Revision 的事实不合并；冲突与低置信度结果进入人工审核。</li>
+              <li><code>partial</code> 仅表示部分参数域可用，不代表整份手册已结构化。</li>
+            </ul>
+            <div class="status-line">pending → running → partial / ready / failed<br>输入或处理版本变化 → stale</div>
+          </div>
+          <div class="storage-panel">
+            <h3>存储分层</h3>
+            <div class="storage-layer"><strong>对象存储</strong><p>原始 PDF、MinerU 产物、Markdown、图片与 Chunk 快照。</p></div>
+            <div class="storage-layer"><strong>证据索引</strong><p>Elasticsearch 保存 BM25 / 向量字段、过滤字段和证据定位。</p></div>
+            <div class="storage-layer"><strong>参数事实库</strong><p>保存条件化参数、Schema、审核、冲突和版本关系；验证期轻量实现，稳定后优先评估 PostgreSQL + JSONB。</p></div>
+            <div class="version-key">document_id + revision + artifact_version<br>+ schema_version + extractor_version</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="nav" aria-hidden="true"><button type="button" id="prev" title="上一页" aria-label="上一页">‹</button><button type="button" id="next" title="下一页" aria-label="下一页">›</button></div>
@@ -254,7 +384,7 @@
       slides.forEach((slide, i) => {
         slide.classList.toggle("active", i === index);
         let footer = slide.querySelector(".footer");
-        if (!footer) { footer = document.createElement("div"); footer.className = "footer"; footer.innerHTML = '<span>器件手册解读 Agent 完整方案</span><div class="progress"><span></span></div><span class="page"></span>'; slide.appendChild(footer); }
+        if (!footer) { footer = document.createElement("div"); footer.className = "footer"; footer.innerHTML = '<span>器件手册知识库服务 完整方案</span><div class="progress"><span></span></div><span class="page"></span>'; slide.appendChild(footer); }
         footer.querySelector(".page").textContent = `${i + 1} / ${slides.length}`;
         footer.querySelector(".progress span").style.width = `${((i + 1) / slides.length) * 100}%`;
       });

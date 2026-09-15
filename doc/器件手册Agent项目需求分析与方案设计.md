@@ -159,9 +159,9 @@ DOCX 上传随知识库正式入库能力开放；Agent 只消费统一的文档
 
 | 编号 | 优先级 | 需求 |
 |---|---|---|
-| FR-010 | P0 | 根据器件代码查询候选文档、类型、Revision 和适用 MPN |
+| FR-010 | P0 | 根据 12 位器件代码查询 SRM 候选文件、类型和可入库标志；一期不依赖 MPN/Revision 查询 |
 | FR-011 | P0 | 只有唯一且可信的文档候选时自动选择，否则请求澄清 |
-| FR-012 | P0 | 文档未入库时发起入库并记录 `task_id` |
+| FR-012 | P0 | 文档未入库时按 `component_code` 和可选 `file_name` 发起入库，记录 `document_id` 和可选 `mineru_task_id` |
 | FR-013 | P0 | 轮询状态时遵守最大时长和退避策略，不占用 Web 请求线程 |
 | FR-014 | P0 | 入库失败时返回失败阶段、稳定错误码和可执行建议 |
 | FR-015 | P1 | 支持 Datasheet、Errata、Application Note 的显式选择和组合策略 |
@@ -409,26 +409,26 @@ Agent 先建立输入槽位，例如“额定上限”“测试温度”“用�
 
 ## 11. 知识库 MCP 契约
 
-### 11.1 P0 工具
+### 11.1 一期核心工具
 
 | 工具 | 用途 | 关键返回 |
 |---|---|---|
-| `resolve_datasheet` | 器件代码到文档候选 | `document_id`、MPN、类型、Revision、状态 |
-| `ingest_datasheet` | 发起上传/SRM 文档入库 | `task_id`、`document_id`、状态、是否复用 |
-| `get_ingestion_status` | 查询异步入库 | 当前阶段、进度、错误、重试信息 |
+| `resolve_datasheet` | 按 12 位器件代码查询 SRM 文档候选 | `item_uuid`、`brand_style`、文件名、类型、大小、是否可入库 |
+| `ingest_datasheet` | 按器件代码和可选文件名发起 SRM PDF 入库 | `document_id`、`mineru_task_id`、状态、是否复用 |
+| `get_ingestion_status` | 按 `document_id` 查询异步入库 | 文档状态、远程状态、尝试次数、产物可用性和错误 |
 | `search_evidence` | 文档内混合检索 | Evidence 列表、各阶段分数、是否截断 |
 | `get_evidence` | 展开单条证据 | 原文、条件、页码、bbox、版本 |
-| `get_document_outline` | 获取目录 | 稳定 `section_id`、层级、页码范围 |
-| `read_document_sections` | 分页读取章节 | 内容块、游标、是否截断、产物版本 |
-| `list_section_elements` | 枚举表格/寄存器/图片 | 元素 ID、类型、章节和页码 |
+| `get_document_outline` | 获取目录 | 稳定 `section_id`、层级、页码范围、元素数量 |
+| `read_document_sections` | 分页读取章节 | 带类型内容块、元素 ID、游标、是否截断、产物版本 |
+| `get_document_artifact` | 获取原始 PDF、Markdown 或受控解析产物引用 | 资源 URI、媒体类型、大小、有效期 |
 
-### 11.2 P1/P2 工具
+### 11.2 不发布和二期能力
 
-| 工具 | 阶段 | 用途 |
+| 能力 | 决策 | 原因 |
 |---|---|---|
-| `get_document_artifact` | P1 | 获取原始 PDF、Markdown 或受控解析产物引用 |
-| `ask_datasheet` | P1 | 简单问答快捷路径和 RAG 基线 |
-| `get_structured_parameters` | P2 | 查询已审核且未过期的结构化事实 |
+| `list_section_elements` | 一期不单独发布 | 元素数量和带类型内容块已合并进目录、章节工具 |
+| `ask_datasheet` | 不发布为 MCP 工具 | 与 `search_evidence` 及 Agent 答案生成重复；REST `/v1/ask` 仅保留为基线和评测接口 |
+| `get_structured_parameters` | 二期再发布 | 待 Schema、审核、版本失效和影子评测机制成熟 |
 
 ### 11.3 契约要求
 
@@ -438,6 +438,7 @@ Agent 先建立输入槽位，例如“额定上限”“测试温度”“用�
 - 错误使用稳定代码，不要求 Agent 解析自然语言错误；
 - `DOCUMENT_NOT_READY`、`AMBIGUOUS_DOCUMENT`、`ACCESS_DENIED`、`STALE_ARTIFACT` 等错误必须可区分；
 - Agent 只依赖公开 Schema，不依赖知识库内部类和数据库字段。
+- MCP 运行时以 `tools/list` 为正式发现结果，[`doc/mcp-tools.yaml`](./mcp-tools.yaml) 是设计、Mock 和契约测试的单一事实来源。
 
 ## 12. Agent 对外接口
 
