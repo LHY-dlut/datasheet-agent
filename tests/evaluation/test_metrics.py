@@ -70,7 +70,7 @@ def _dataset() -> GoldenDataset:
         ],
         source_review=SourceReview(status=ReviewStatus.AI_VERIFIED, notes="checked"),
     )
-    return GoldenDataset(schema_version="1.2", metadata={}, cases=[answer_case, refusal_case])
+    return GoldenDataset(schema_version="1.3", metadata={}, cases=[answer_case, refusal_case])
 
 
 def test_retrieval_metrics_use_binary_relevance_and_rank() -> None:

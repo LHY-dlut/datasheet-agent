@@ -10,13 +10,24 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
 from html import unescape
+from pathlib import Path
 
 import yaml
+
+from datasheet_agent.evaluation.atomic import (
+    load_atomic_dataset,
+    validate_atomic_artifacts,
+    validate_atomic_dataset,
+)
+from datasheet_agent.evaluation.loader import load_golden_dataset
+from datasheet_agent.evaluation.runner import load_evidence_map
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 YAML_PATH = os.path.join(ROOT, "dataset", "golden", "eval_golden.yaml")
 DS_ROOT = os.path.join(ROOT, "dataset", "datasheets")
 EVAL_PATH = os.path.join(ROOT, "dataset", "eval_datas.yaml")
+EVIDENCE_MAP_PATH = os.path.join(ROOT, "dataset", "golden", "evidence_map.yaml")
+ATOMIC_PATH = os.path.join(ROOT, "dataset", "golden", "atomic_retrieval.yaml")
 
 CATEGORIES = {
     "parameter_lookup",
@@ -87,6 +98,7 @@ def main():
         eval_data = yaml.safe_load(fh)
 
     cases = data["cases"]
+    assert data["schema_version"] == "1.3", "golden schema must be 1.3"
     eval_map = {c["id"]: c for c in eval_data}
 
     print(f"Loaded {len(cases)} cases.")
@@ -141,6 +153,20 @@ def main():
         if c["runnable"]:
             assert c["source_review"]["status"] in ("ai_verified", "human_verified")
             assert c["evidence"], f"id={c['id']} runnable case has no evidence"
+        requirements = c.get("retrieval_requirements", [])
+        requirement_ids = [item["requirement_id"] for item in requirements]
+        assert len(requirement_ids) == len(set(requirement_ids)), (
+            f"id={c['id']} has duplicate retrieval requirement IDs"
+        )
+        evidence_ids = {item["evidence_id"] for item in c["evidence"]}
+        for requirement in requirements:
+            assert requirement["scope"] in ("local", "exhaustive")
+            assert requirement["review_status"] in ("ai_verified", "human_verified")
+            assert requirement["query"].strip()
+            assert requirement["required_evidence_ids"]
+            assert set(requirement["required_evidence_ids"]).issubset(evidence_ids), (
+                f"id={c['id']} requirement has unknown evidence"
+            )
 
     # ---- 4. split uniqueness per datasheet ----
     splits_by_ds = {}
@@ -281,6 +307,17 @@ def main():
         for f in failures:
             print("  -", f)
         sys.exit(1)
+
+    # A committed derived benchmark must exactly match the reviewed requirements
+    # and reference mapped chunks in the same frozen document/split.
+    golden = load_golden_dataset(Path(YAML_PATH))
+    evidence_map = load_evidence_map(Path(EVIDENCE_MAP_PATH))
+    atomic = load_atomic_dataset(Path(ATOMIC_PATH))
+    validate_atomic_dataset(golden, evidence_map, atomic, Path(YAML_PATH))
+    # The physical chunks backing the benchmark must exist, parse, and match
+    # the recorded ``chunks_sha256``. Unrelated historical mappings stay
+    # untouched so they cannot block the build.
+    validate_atomic_artifacts(atomic, evidence_map, Path(DS_ROOT))
 
     print("\nAll validations passed.")
 

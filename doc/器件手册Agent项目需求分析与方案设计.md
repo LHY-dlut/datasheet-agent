@@ -366,8 +366,8 @@ warnings, errors, created_at, updated_at
 ### 10.1 局部事实和引脚问题
 
 1. 明确文档与适用型号。
-2. 生成一组包含参数符号、同义词、章节倾向和条件的查询。
-3. 调用 `search_evidence`，必要时展开 `get_evidence`。
+2. 生成一组包含参数符号、同义词、章节倾向和条件的原子查询。
+3. 将最多 8 个查询放入一次 `search_evidence` 调用，按 `query_id` 维护覆盖状态；必要时展开 `get_evidence`。
 4. 校验 qualifier、单位、条件、脚注和版本。
 5. 证据完整后生成答案；最多执行受控次数的补查。
 
@@ -416,7 +416,7 @@ Agent 先建立输入槽位，例如“额定上限”“测试温度”“用�
 | `resolve_datasheet` | 按 12 位器件代码查询 SRM 文档候选 | `item_uuid`、`brand_style`、文件名、类型、大小、是否可入库 |
 | `ingest_datasheet` | 按器件代码和可选文件名发起 SRM PDF 入库 | `document_id`、`mineru_task_id`、状态、是否复用 |
 | `get_ingestion_status` | 按 `document_id` 查询异步入库 | 文档状态、远程状态、尝试次数、产物可用性和错误 |
-| `search_evidence` | 文档内混合检索 | Evidence 列表、各阶段分数、是否截断 |
+| `search_evidence` | 文档内 `queries[1..8]` 批量混合检索 | 按 `query_id` 分组的 Evidence、各阶段分数、是否截断；Agent 负责提供原子查询 |
 | `get_evidence` | 展开单条证据 | 原文、条件、页码、bbox、版本 |
 | `get_document_outline` | 获取目录 | 稳定 `section_id`、层级、页码范围、元素数量 |
 | `read_document_sections` | 分页读取章节 | 带类型内容块、元素 ID、游标、是否截断、产物版本 |

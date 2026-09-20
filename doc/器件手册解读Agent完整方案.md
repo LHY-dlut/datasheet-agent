@@ -438,7 +438,7 @@ MCP 层只做参数校验、鉴权上下文传递、领域错误转换和结果�
 | `resolve_datasheet` | 12 位 `component_code` | SRM 候选文档列表 | 返回现有 `item_uuid`、`brand_style`、文件信息和可入库标志；不支持 MPN/Revision 查询 |
 | `ingest_datasheet` | `component_code`、可选 `file_name` | `document_id`, `mineru_task_id`, `status` | 下载 SRM PDF 并创建或复用任务 |
 | `get_ingestion_status` | `document_id` | 文档状态、产物可用性和错误 | 支持异步轮询 |
-| `search_evidence` | `document_id`, query, filters, limit | Evidence 列表 | 默认混合检索和 Rerank |
+| `search_evidence` | `document_id`, `queries[1..8]` | 按 `query_id` 分组的 Evidence 列表 | 批量并发执行原子查询；默认混合检索和 Rerank，不负责问题分解 |
 | `get_evidence` | `chunk_id` | 完整证据及定位 | 用于展开被裁剪内容 |
 | `get_document_outline` | `document_id` | 目录、章节 ID 和元素数量 | 全文任务入口 |
 | `read_document_sections` | 文档、章节 ID、游标 | 带元素类型的内容块和下一游标 | 支持批量、限额和断点 |
@@ -484,7 +484,7 @@ sequenceDiagram
 
 ### 9.2 已缓存简单问答
 
-Agent 解析问题后首先确认缓存文档的状态和版本，再通过 `search_evidence` 获取证据。知识库 REST `/v1/ask` 仅用于演示、基线和评测，不是 Agent 的生产调用路径。
+Agent 解析问题后首先确认缓存文档的状态和版本，再将一至八个已规划的原子查询放入一次 `search_evidence` 调用获取证据。返回结果按输入 `query_id` 分组，Agent 据此维护证据覆盖状态；检索层不自行分解问题或跨查询合并排名。知识库 REST `/v1/ask` 仅用于演示、基线和评测，不是 Agent 的生产调用路径。
 
 已缓存只表示跳过下载、解析和建索引，不表示一次检索就能覆盖复合问题。以“该器件是不是陶瓷材质？如果是，最大允许电流是否超过 20 A？”为例，Agent 应先检索材质并检查证据是否直接、适用于目标型号且无版本冲突；确认材质为陶瓷后，再检索最大允许电流及温度、封装、测试条件和脚注。若候选证据被裁剪、条件缺失或数值冲突，Agent 根据当前证据暴露的缺口改写查询，按章节、表格、脚注或同义词执行定向补召回，直至证据充分或达到检索预算。最终的单位归一化和 `> 20 A` 判断由确定性规则工具完成。若材质不是陶瓷，或达到预算后仍不能确认，则跳过后续电流判断，并明确给出否定结论或证据不足。
 

@@ -176,11 +176,31 @@ Chunk ID 分开维护：`evidence_review.yaml` 保存 AI 复核决策，`evidenc
 当前 `chunks.jsonl` 指纹的运行时真值。报告同时给出 evidence 任一 Chunk 命中率和全部
 Chunk 覆盖率，避免跨行表证据被单一指标误读。结果文件契约见 `dataset/golden/README.md`。
 
+融合排序为可选开关，默认关闭：`DATASHEET_RERANK_RAW_RANK_WEIGHT`（范围 `[0,1]`，默认
+`0`）设为 `0` 时完全保持 reranker 返回顺序与 score；设为 `>0` 时仅对 reranker 实际
+返回的候选按 reciprocal-rank 融合 raw/rerank 顺序（`fusion = weight/raw_rank +
+(1-weight)/rerank_rank`），metadata 中的 `rerank_score` 始终保留真实值。
+
 2026-09-10 首版基线使用 25 份手册、7,915 个 Chunk、50 条 evidence（映射到 83 个
-Chunk）。tuning 集比较后冻结 `hybrid + bge-reranker-v2-m3`、`RERANK_TOP_N=20`：
-Evidence hit@10 为 0.575，保留 20 条后的 hit 为 0.725。最新独立 test 的 Evidence
-hit@10 为 0.458、保留 20 条后的 hit 为 0.583、MRR 为 0.328；尚未达到实施计划的
-90% 验收门槛。可复现报告位于 `reports/stage6/`。
+Chunk）。当前冻结检索配置为 `hybrid + bge-reranker-v2-m3`、`RERANK_TOP_N=50`、
+`DATASHEET_RERANK_RAW_RANK_WEIGHT=0.40`（raw/rerank 融合），BM25/向量
+`top_k=50`、`num_candidates=300`、RRF `window=60`、`rank_constant=60`，评测
+`candidate_limit=50`。tuning 集（28 条）Exp C 阶段 hybrid+rerank 的 Evidence
+hit@10 与 Requirement success@10 均为 0.9643，报告见
+`reports/atomic/tuning-exp-c-normalization.*`。
+
+冻结配置在黄金集人工修正后的 19 条 test 上的唯一一次正式运行（2026-09-20，
+`v2/frozen-exp-c-corrected-benchmark`，报告见
+`reports/atomic/test-corrected-frozen-exp-c.*`，分析见同名 `-analysis.md`）：
+19 requirements、retrieval failures=0、document isolation=100%；hybrid+rerank
+Evidence hit@5/10/20=0.668/0.811/0.837，Requirement success@5/10/20=0.474/0.737/0.737，
+Chunk recall@10=0.634，MRR=0.699，nDCG@10=0.578。**test 集 Evidence hit@10=81.1%，
+未达 90% 门槛；success@10=73.7%，未达 85% 目标**，与 tuning 0.9643 的差距主要来自穷举类（scope:exhaustive）与表格正文
+混合类问题；5 条未满足 requirement 的 case 为 `9:i2c_pin_electrical_type`、
+`45:adc_conversion_times`、`50:pin_mapping`、`54:bus_interface_pins`、
+`87:device_type`。该结果为一次性冻结运行的事实记录，未据此调参或复跑。
+`reports/atomic/test-frozen-exp-c.*`（15 条 test）因黄金集人工修正后 test 扩充为
+19 条而作废，仅作历史记录。
 
 传入 `--answers` 时，答案质量由独立的 LLM Judge 判定，不再使用参数名或字符串完全匹配
 作为在线验收分数。裁判模型由 `JUDGE_LLM_MODEL` 配置，复用 `DATASHEET_LLM_URL` 和

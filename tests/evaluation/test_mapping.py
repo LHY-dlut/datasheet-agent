@@ -49,7 +49,7 @@ def _fixture(tmp_path: Path) -> tuple[GoldenDataset, DocumentRepository]:
         )
     )
     dataset = GoldenDataset(
-        schema_version="1.2",
+        schema_version="1.3",
         metadata={},
         cases=[
             GoldenCase(

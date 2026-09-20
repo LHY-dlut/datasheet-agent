@@ -10,6 +10,7 @@ from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
 from datasheet_agent.adapters.xinference import XinferenceClient
 from datasheet_agent.domain import Chunk
+from datasheet_agent.normalization.retrieval_text import normalize_query
 
 
 class RetrievalMode(str, Enum):
@@ -51,7 +52,7 @@ class HybridRetriever(BaseRetriever):  # type: ignore[misc]
         raise RuntimeError("HybridRetriever is asynchronous; call aretrieve()")
 
     async def _aretrieve(self, query_bundle: QueryBundle) -> list[NodeWithScore]:
-        question = query_bundle.query_str.strip()
+        question = normalize_query(query_bundle.query_str.strip())
         if not question:
             return []
 

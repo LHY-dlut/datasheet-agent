@@ -40,7 +40,7 @@ def evaluate_retrieval(
 ) -> RetrievalMetrics:
     prediction_by_id = {prediction.id: prediction for prediction in predictions}
     cases = [case for case in _selected_cases(dataset, split) if case.evidence]
-    recalls: dict[int, list[float]] = {5: [], 10: [], 50: []}
+    recalls: dict[int, list[float]] = {5: [], 10: [], 20: []}
     reciprocal_ranks: list[float] = []
     ndcgs: list[float] = []
 
@@ -68,7 +68,7 @@ def evaluate_retrieval(
         evaluated_cases=len(cases),
         recall_at_5=_mean(recalls[5]),
         recall_at_10=_mean(recalls[10]),
-        recall_at_50=_mean(recalls[50]),
+        recall_at_20=_mean(recalls[20]),
         mrr=_mean(reciprocal_ranks),
         ndcg_at_10=_mean(ndcgs),
     )

@@ -9,12 +9,13 @@ opaque text-matching heuristic.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import time
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx
 import yaml
@@ -22,9 +23,15 @@ from pydantic import Field
 
 from datasheet_agent.domain import Answer, Evidence
 from datasheet_agent.domain.models import StrictModel
+from datasheet_agent.evaluation.atomic import atomic_groups
 from datasheet_agent.evaluation.judge import AnswerJudge, aggregate_judgments
 from datasheet_agent.evaluation.models import (
     AnswerPrediction,
+    AtomicCaseOutcome,
+    AtomicRerankComparison,
+    AtomicRetrievalCase,
+    AtomicRetrievalDataset,
+    AtomicRetrievalMetrics,
     ChunkRetrievalPrediction,
     Difficulty,
     EvaluationSplit,
@@ -45,6 +52,10 @@ class EvaluationCandidate(StrictModel):
     chunk_id: str = Field(min_length=1)
     document_id: str = Field(min_length=1)
     score: float | None = None
+    bm25_rank: int | None = Field(default=None, ge=1)
+    vector_rank: int | None = Field(default=None, ge=1)
+    rrf_score: float | None = Field(default=None, ge=0)
+    rerank_score: float | None = None
     page: int | None = Field(default=None, ge=1)
     section_title: str | None = None
     text: str = ""
@@ -57,6 +68,10 @@ class EvaluationCandidate(StrictModel):
             score=evidence.rerank_score
             if evidence.rerank_score is not None
             else evidence.rrf_score,
+            bm25_rank=evidence.bm25_rank,
+            vector_rank=evidence.vector_rank,
+            rrf_score=evidence.rrf_score,
+            rerank_score=evidence.rerank_score,
             page=evidence.page,
             section_title=evidence.section_title,
             text=evidence.text,
@@ -98,6 +113,9 @@ class OnlineRunConfig(StrictModel):
     include_answers: bool = False
     candidate_limit: int = Field(default=50, ge=1, le=200)
     concurrency: int = Field(default=1, ge=1, le=32)
+    # Explicit physical index/build identifier for remote runs.  It is recorded
+    # verbatim, never pretended to be a content hash.
+    index_version: str | None = None
 
 
 class ModeMetrics(StrictModel):
@@ -117,6 +135,33 @@ class OnlineEvaluationReport(StrictModel):
     answers: dict[str, float | int | None] | None = None
     latency_ms: dict[str, dict[str, float | int]] = Field(default_factory=dict)
     cases: list[OnlineCaseResult] = Field(default_factory=list)
+
+
+class AtomicOnlineCaseResult(StrictModel):
+    id: str = Field(min_length=3)
+    document_id: str = Field(min_length=1)
+    query: str = Field(min_length=1)
+    ranked_candidates: dict[str, list[EvaluationCandidate]] = Field(default_factory=dict)
+    failure: CaseFailure | None = None
+
+
+class AtomicStageMetrics(StrictModel):
+    """Per-stage atomic metrics; a run with rerank keeps raw and rerank rows."""
+
+    stage: str = Field(min_length=1)
+    overall: AtomicRetrievalMetrics
+    groups: dict[str, AtomicRetrievalMetrics] = Field(default_factory=dict)
+
+
+class AtomicOnlineEvaluationReport(StrictModel):
+    schema_version: str = "1.2"
+    generated_at: datetime
+    config: OnlineRunConfig
+    source_versions: dict[str, str] = Field(default_factory=dict)
+    mode_metrics: list[AtomicStageMetrics] = Field(default_factory=list)
+    cases: list[AtomicOnlineCaseResult] = Field(default_factory=list)
+    outcomes: list[AtomicCaseOutcome] = Field(default_factory=list)
+    comparisons: list[AtomicRerankComparison] = Field(default_factory=list)
 
 
 class EvaluationGateway(Protocol):
@@ -174,8 +219,10 @@ def evaluate_chunk_retrieval(
         and relevant_chunk_ids(case, evidence_map)
     ]
     prediction_by_id = {prediction.id: prediction for prediction in predictions}
-    recalls: dict[int, list[float]] = {5: [], 10: [], 50: []}
-    evidence_hits: dict[int, list[float]] = {5: [], 10: [], 50: []}
+    # The service returns at most the requested candidate_limit. @20 is the
+    # largest stable comparison cutoff in the frozen benchmark.
+    recalls: dict[int, list[float]] = {5: [], 10: [], 20: []}
+    evidence_hits: dict[int, list[float]] = {5: [], 10: [], 20: []}
     reciprocal_ranks: list[float] = []
     ndcgs: list[float] = []
     for case in selected:
@@ -210,10 +257,10 @@ def evaluate_chunk_retrieval(
         evaluated_cases=len(selected),
         evidence_hit_at_5=_mean(evidence_hits[5]),
         evidence_hit_at_10=_mean(evidence_hits[10]),
-        evidence_hit_at_50=_mean(evidence_hits[50]),
+        evidence_hit_at_20=_mean(evidence_hits[20]),
         recall_at_5=_mean(recalls[5]),
         recall_at_10=_mean(recalls[10]),
-        recall_at_50=_mean(recalls[50]),
+        recall_at_20=_mean(recalls[20]),
         mrr=_mean(reciprocal_ranks),
         ndcg_at_10=_mean(ndcgs),
     )
@@ -278,6 +325,299 @@ async def run_online_evaluation(
         latency_ms=_latency_summary(results),
         cases=results,
     )
+
+
+async def run_atomic_online_evaluation(
+    atomic: AtomicRetrievalDataset,
+    evidence_map: EvidenceMap,
+    gateway: EvaluationGateway,
+    config: OnlineRunConfig | None = None,
+    split: EvaluationSplit | None = None,
+) -> AtomicOnlineEvaluationReport:
+    """Run only atomic queries through /v1/search; no answer generation is involved."""
+    settings = config or OnlineRunConfig()
+    samples = [item for item in atomic.cases if split is None or item.split is split]
+    semaphore = asyncio.Semaphore(settings.concurrency)
+
+    async def run_one(sample: Any) -> AtomicOnlineCaseResult:
+        async with semaphore:
+            result = AtomicOnlineCaseResult(
+                id=sample.id, document_id=sample.document_id, query=sample.query
+            )
+            for mode in settings.modes:
+                raw_stage = _stage_name(mode, False)
+                rerank_stage = _stage_name(mode, True)
+                try:
+                    candidates = await gateway.retrieve(
+                        document_id=sample.document_id,
+                        question=sample.query,
+                        mode=mode,
+                        limit=settings.candidate_limit,
+                    )
+                except Exception as exc:
+                    # Raw retrieval failed before rerank was attempted.  The
+                    # failure must point at the raw stage so downstream reports
+                    # don't mis-attribute it to a rerank that never ran.
+                    result.failure = CaseFailure(
+                        stage=raw_stage,
+                        input={"document_id": sample.document_id, "query": sample.query},
+                        error=f"{type(exc).__name__}: {exc}",
+                    )
+                    break
+                result.ranked_candidates[raw_stage] = [
+                    item for item in candidates if item.document_id == sample.document_id
+                ]
+                if not settings.rerank:
+                    continue
+                try:
+                    reranked = await gateway.rerank(
+                        document_id=sample.document_id,
+                        question=sample.query,
+                        mode=mode,
+                        candidates=candidates,
+                        limit=settings.candidate_limit,
+                    )
+                except Exception as exc:
+                    # Rerank failed but raw candidates are kept so the raw
+                    # stage is still scored against the actual retrieval output.
+                    result.failure = CaseFailure(
+                        stage=rerank_stage,
+                        input={"document_id": sample.document_id, "query": sample.query},
+                        error=f"{type(exc).__name__}: {exc}",
+                    )
+                    break
+                result.ranked_candidates[rerank_stage] = [
+                    item for item in reranked if item.document_id == sample.document_id
+                ]
+            return result
+
+    results = await asyncio.gather(*(run_one(sample) for sample in samples))
+    # One row per (mode, stage); rerank runs additionally keep the raw stage so
+    # rerank deltas stay attributable within a single run.
+    stage_names = [
+        _stage_name(mode, rerank)
+        for mode in settings.modes
+        for rerank in ((False, True) if settings.rerank else (False,))
+    ]
+    mode_metrics: list[AtomicStageMetrics] = []
+    for name in dict.fromkeys(stage_names):
+        predictions = [
+            ChunkRetrievalPrediction(
+                id=item.id,
+                ranked_chunk_ids=[
+                    candidate.chunk_id for candidate in item.ranked_candidates.get(name, [])
+                ],
+            )
+            for item in results
+        ]
+        groups = atomic_groups(atomic, evidence_map, predictions, split)
+        overall = groups.pop("all")
+        mode_metrics.append(AtomicStageMetrics(stage=name, overall=overall, groups=groups))
+    outcomes, comparisons = _atomic_outcomes_and_comparisons(
+        atomic, evidence_map, results, settings
+    )
+    atomic_json = json.dumps(atomic.model_dump(mode="json"), ensure_ascii=False, sort_keys=True)
+    evidence_map_json = json.dumps(
+        evidence_map.model_dump(mode="json"), ensure_ascii=False, sort_keys=True
+    )
+    # index_version is always present; the literal "unspecified" means the
+    # operator didn't pass --index-version and the report must NOT claim the
+    # value was a content hash or auto-detected build identifier.
+    source_versions = {
+        "golden_sha256": atomic.source_golden_sha256,
+        "atomic_sha256": hashlib.sha256(atomic_json.encode()).hexdigest(),
+        "evidence_map_sha256": hashlib.sha256(evidence_map_json.encode()).hexdigest(),
+        "index_version": settings.index_version or "unspecified",
+    }
+    for document_id, details in evidence_map.documents.items():
+        if document_id in {sample.document_id for sample in samples} and isinstance(
+            details.get("chunks_sha256"), str
+        ):
+            source_versions[f"chunks:{document_id}"] = details["chunks_sha256"]
+    return AtomicOnlineEvaluationReport(
+        generated_at=datetime.now(UTC),
+        config=settings,
+        source_versions=source_versions,
+        mode_metrics=mode_metrics,
+        cases=results,
+        outcomes=outcomes,
+        comparisons=comparisons,
+    )
+
+
+def _atomic_outcomes_and_comparisons(
+    atomic: AtomicRetrievalDataset,
+    evidence_map: EvidenceMap,
+    results: Sequence[AtomicOnlineCaseResult],
+    settings: OnlineRunConfig,
+) -> tuple[list[AtomicCaseOutcome], list[AtomicRerankComparison]]:
+    """Compute per-case outcomes and, when rerank ran, per-mode comparisons.
+
+    Outcomes are emitted for every stage the runner *intended* to run so a
+    failed raw stage still surfaces an empty row (failure is kept on the
+    case itself, never silently dropped). Comparisons only exist when a run
+    asked for rerank; classification rules are documented on
+    :class:`AtomicRerankComparison`.
+    """
+    by_sample = {item.id: item for item in atomic.cases}
+    outcomes: list[AtomicCaseOutcome] = []
+    for case_result in results:
+        sample = by_sample.get(case_result.id)
+        if sample is None:
+            continue
+        for stage in _expected_stages(case_result, settings):
+            outcomes.append(_compute_atomic_case_outcome(sample, evidence_map, case_result, stage))
+    comparisons: list[AtomicRerankComparison] = []
+    if settings.rerank:
+        by_case = {item.id: item for item in results}
+        for mode in settings.modes:
+            for sample in atomic.cases:
+                rerank_case = by_case.get(sample.id)
+                if rerank_case is None:
+                    continue
+                comparisons.append(
+                    _compare_atomic_rerank(sample, evidence_map, rerank_case, mode.value)
+                )
+    return outcomes, comparisons
+
+
+def _expected_stages(case_result: AtomicOnlineCaseResult, settings: OnlineRunConfig) -> list[str]:
+    """Return every stage the runner *intended* to run, in stable order.
+
+    ``ranked_candidates`` only records stages that produced candidates, so a
+    failed raw stage leaves no trace; reconstructing the intended list from
+    the configured modes guarantees the failed stage still gets an empty
+    outcome and (when rerank was requested) the comparison stays valid.
+    """
+    rerank = settings.rerank
+    intended = [
+        stage_name
+        for mode in settings.modes
+        for stage_name in (
+            _stage_name(mode, False),
+            _stage_name(mode, True) if rerank else None,
+        )
+        if stage_name is not None
+    ]
+    # Failures mark the stage at which the loop broke, so anything *after*
+    # that stage was never attempted and must not appear in the output.
+    failure_stage = case_result.failure.stage if case_result.failure else None
+    return [stage for stage in intended if failure_stage is None or stage <= failure_stage]
+
+
+def _compute_atomic_case_outcome(
+    sample: AtomicRetrievalCase,
+    evidence_map: EvidenceMap,
+    case_result: AtomicOnlineCaseResult,
+    stage: str,
+) -> AtomicCaseOutcome:
+    """Derive the three-signal outcome for one (case, stage) cell.
+
+    The candidate list is deduplicated by ``chunk_id`` so a reranked order
+    that re-inserts a chunk cannot inflate its rank, and empty stages stay
+    empty (the boolean + null rank travel together).
+    """
+    candidates = case_result.ranked_candidates.get(stage, [])
+    ranked_chunk_ids = list(dict.fromkeys(candidate.chunk_id for candidate in candidates))
+    relevant_by_evidence = _relevant_chunks_by_evidence(sample, evidence_map)
+    top_ten = set(ranked_chunk_ids[:10])
+    if not ranked_chunk_ids:
+        return AtomicCaseOutcome(
+            case_id=sample.id,
+            stage=stage,
+            evidence_hit_at_10=0.0,
+            requirement_success_at_10=0.0,
+            first_relevant_rank=None,
+            empty=True,
+        )
+    coverage = [
+        bool(top_ten.intersection(chunk_ids)) for chunk_ids in relevant_by_evidence.values()
+    ]
+    evidence_hit = sum(coverage) / len(coverage) if coverage else 0.0
+    success = 1.0 if coverage and all(coverage) else 0.0
+    relevant_union = set().union(*relevant_by_evidence.values()) if relevant_by_evidence else set()
+    first_rank = next(
+        (rank for rank, chunk_id in enumerate(ranked_chunk_ids, 1) if chunk_id in relevant_union),
+        None,
+    )
+    return AtomicCaseOutcome(
+        case_id=sample.id,
+        stage=stage,
+        evidence_hit_at_10=evidence_hit,
+        requirement_success_at_10=success,
+        first_relevant_rank=first_rank,
+    )
+
+
+def _compare_atomic_rerank(
+    sample: AtomicRetrievalCase,
+    evidence_map: EvidenceMap,
+    case_result: AtomicOnlineCaseResult,
+    mode: str,
+) -> AtomicRerankComparison:
+    raw = _compute_atomic_case_outcome(
+        sample, evidence_map, case_result, _stage_name_value(mode, False)
+    )
+    rerank = _compute_atomic_case_outcome(
+        sample, evidence_map, case_result, _stage_name_value(mode, True)
+    )
+    return AtomicRerankComparison(
+        case_id=sample.id,
+        mode=mode,
+        classification=_classify_rerank_change(raw, rerank),
+        raw=raw,
+        rerank=rerank,
+    )
+
+
+def _classify_rerank_change(
+    raw: AtomicCaseOutcome, rerank: AtomicCaseOutcome
+) -> Literal["improved", "regressed", "unchanged"]:
+    """Apply the documented priority list to a (raw, rerank) outcome pair."""
+    if rerank.requirement_success_at_10 > raw.requirement_success_at_10:
+        return "improved"
+    if rerank.requirement_success_at_10 < raw.requirement_success_at_10:
+        return "regressed"
+    if rerank.evidence_hit_at_10 > raw.evidence_hit_at_10:
+        return "improved"
+    if rerank.evidence_hit_at_10 < raw.evidence_hit_at_10:
+        return "regressed"
+    raw_rank = raw.first_relevant_rank
+    rerank_rank = rerank.first_relevant_rank
+    if rerank_rank is not None and (raw_rank is None or rerank_rank < raw_rank):
+        return "improved"
+    if raw_rank is not None and (rerank_rank is None or rerank_rank > raw_rank):
+        return "regressed"
+    return "unchanged"
+
+
+def _relevant_chunks_by_evidence(
+    sample: AtomicRetrievalCase, evidence_map: EvidenceMap
+) -> dict[str, set[str]]:
+    """Resolve the sample's required evidence IDs into their chunk sets.
+
+    Cross-document or unmapped evidence is dropped here too, mirroring the
+    evidence map's invariant that mappings only exist for matching documents.
+    """
+    by_evidence = {entry.evidence_id: entry for entry in evidence_map.evidence}
+    relevant: dict[str, set[str]] = {}
+    for evidence_id in sample.required_evidence_ids:
+        entry = by_evidence.get(evidence_id)
+        if entry is None or entry.document_id != sample.document_id:
+            continue
+        relevant[evidence_id] = set(entry.chunk_ids)
+    return relevant
+
+
+def _stage_name_value(mode_value: str, rerank: bool) -> str:
+    """Stage-name helper that mirrors ``_stage_name`` without depending on the enum.
+
+    Outcomes and comparisons live outside the gateway loop, where storing the
+    :class:`RetrievalMode` enum would force a needless import on the read
+    side.  String composition keeps the comparison API identical to the
+    stage names emitted by the runner.
+    """
+    return f"{mode_value}{'+rerank' if rerank else ''}"
 
 
 async def _run_case(
@@ -451,8 +791,11 @@ def write_online_report(
         "",
         f"Generated: {report.generated_at.isoformat()}",
         "",
-        "| Mode | Cases | Evidence hit@5 | Evidence hit@10 | Evidence hit@50 | "
-        "Chunk coverage@5 | Chunk coverage@10 | Chunk coverage@50 | MRR | nDCG@10 |",
+        f"Candidate limit: {report.config.candidate_limit} (metrics are capped at @20; "
+        "candidates above that limit are not retrievable in a single call)",
+        "",
+        "| Mode | Cases | Evidence hit@5 | Evidence hit@10 | Evidence hit@20 | "
+        "Chunk coverage@5 | Chunk coverage@10 | Chunk coverage@20 | MRR | nDCG@10 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for metric_item in report.mode_metrics:
@@ -460,8 +803,8 @@ def write_online_report(
         rows.append(
             f"| {metric_item.mode} | {metric.evaluated_cases} | "
             f"{metric.evidence_hit_at_5:.3f} | {metric.evidence_hit_at_10:.3f} | "
-            f"{metric.evidence_hit_at_50:.3f} | {metric.recall_at_5:.3f} | "
-            f"{metric.recall_at_10:.3f} | {metric.recall_at_50:.3f} | {metric.mrr:.3f} | "
+            f"{metric.evidence_hit_at_20:.3f} | {metric.recall_at_5:.3f} | "
+            f"{metric.recall_at_10:.3f} | {metric.recall_at_20:.3f} | {metric.mrr:.3f} | "
             f"{metric.ndcg_at_10:.3f} |"
         )
     if report.answers is not None:
@@ -504,6 +847,128 @@ def write_online_report(
             f"candidates={[candidate.chunk_id for candidate in failure.candidates]}"
         )
     markdown_path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
+def write_atomic_online_report(
+    report: AtomicOnlineEvaluationReport, json_path: Path, markdown_path: Path
+) -> None:
+    """Persist a full atomic online evaluation report.
+
+    The JSON mirrors :meth:`AtomicOnlineEvaluationReport.model_dump` so callers
+    can replay the report; the Markdown is a compact, fixed-shape summary that
+    makes per-stage overall and group metrics greppable without re-parsing JSON.
+    """
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    markdown_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(
+        json.dumps(report.model_dump(mode="json"), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    index_version = report.source_versions.get("index_version", "unspecified")
+    failures = [item for item in report.cases if item.failure is not None]
+    rows: list[str] = [
+        "# Datasheet Agent Atomic Online Evaluation",
+        "",
+        f"Generated: {report.generated_at.isoformat()}",
+        f"Candidate limit: {report.config.candidate_limit}",
+        f"Index version: {index_version}",
+        f"Failures: {len(failures)}",
+        "",
+        "## Stages",
+        "",
+    ]
+    for stage in report.mode_metrics:
+        rows.append(f"### {stage.stage} — overall ({stage.overall.evaluated_requirements} cases)")
+        rows.append("")
+        rows.append("| Metric | Value |")
+        rows.append("| --- | ---: |")
+        rows.append(f"| Evidence hit@5 | {stage.overall.evidence_hit_at_5:.3f} |")
+        rows.append(f"| Evidence hit@10 | {stage.overall.evidence_hit_at_10:.3f} |")
+        rows.append(f"| Evidence hit@20 | {stage.overall.evidence_hit_at_20:.3f} |")
+        rows.append(f"| Requirement success@5 | {stage.overall.requirement_success_at_5:.3f} |")
+        rows.append(f"| Requirement success@10 | {stage.overall.requirement_success_at_10:.3f} |")
+        rows.append(f"| Requirement success@20 | {stage.overall.requirement_success_at_20:.3f} |")
+        rows.append(f"| Chunk recall@5 | {stage.overall.chunk_recall_at_5:.3f} |")
+        rows.append(f"| Chunk recall@10 | {stage.overall.chunk_recall_at_10:.3f} |")
+        rows.append(f"| Chunk recall@20 | {stage.overall.chunk_recall_at_20:.3f} |")
+        rows.append(f"| MRR | {stage.overall.mrr:.3f} |")
+        rows.append(f"| nDCG@10 | {stage.overall.ndcg_at_10:.3f} |")
+        rows.append("")
+        rows.append(
+            "| Group | Cases | Evidence hit@5/10/20 | "
+            "Requirement success@5/10/20 | Chunk recall@5/10/20 | MRR | nDCG@10 |"
+        )
+        rows.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for group_name, metrics in sorted(stage.groups.items()):
+            rows.append(
+                f"| {group_name} | {metrics.evaluated_requirements} | "
+                f"{metrics.evidence_hit_at_5:.3f}/{metrics.evidence_hit_at_10:.3f}/"
+                f"{metrics.evidence_hit_at_20:.3f} | "
+                f"{metrics.requirement_success_at_5:.3f}/"
+                f"{metrics.requirement_success_at_10:.3f}/"
+                f"{metrics.requirement_success_at_20:.3f} | "
+                f"{metrics.chunk_recall_at_5:.3f}/"
+                f"{metrics.chunk_recall_at_10:.3f}/"
+                f"{metrics.chunk_recall_at_20:.3f} | "
+                f"{metrics.mrr:.3f} | {metrics.ndcg_at_10:.3f} |"
+            )
+        rows.append("")
+    rows.extend(_per_case_rerank_changes_rows(report))
+    if failures:
+        rows.append("## Failures")
+        rows.append("")
+        for failed_case in failures:
+            assert failed_case.failure is not None
+            rows.append(
+                f"- case `{failed_case.id}` stage `{failed_case.failure.stage}`: "
+                f"{failed_case.failure.error}"
+            )
+        rows.append("")
+    markdown_path.write_text("\n".join(rows), encoding="utf-8")
+
+
+def _per_case_rerank_changes_rows(report: AtomicOnlineEvaluationReport) -> list[str]:
+    """Build the Markdown rows for the per-case rerank audit table.
+
+    Even runs without rerank comparisons get a stable "none" footer so the
+    report shape stays predictable; ``unchanged`` rows are still listed for
+    auditing the delta computation, not only the regressed/improved tails.
+    """
+    rows: list[str] = ["## Per-case rerank changes", ""]
+    if not report.comparisons:
+        rows.append("No rerank comparisons (run without --rerank).")
+        rows.append("")
+        return rows
+    counts = {"improved": 0, "regressed": 0, "unchanged": 0}
+    rows.append(
+        "| Case | Mode | Classification | Raw success@10 | Rerank success@10 | "
+        "Raw hit@10 | Rerank hit@10 | Raw first rank | Rerank first rank |"
+    )
+    rows.append("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for comparison in report.comparisons:
+        counts[comparison.classification] += 1
+        rows.append(
+            f"| `{comparison.case_id}` | {comparison.mode} | {comparison.classification} | "
+            f"{comparison.raw.requirement_success_at_10:.3f} | "
+            f"{comparison.rerank.requirement_success_at_10:.3f} | "
+            f"{comparison.raw.evidence_hit_at_10:.3f} | "
+            f"{comparison.rerank.evidence_hit_at_10:.3f} | "
+            f"{_rank_cell(comparison.raw.first_relevant_rank)} | "
+            f"{_rank_cell(comparison.rerank.first_relevant_rank)} |"
+        )
+    rows.append("")
+    rows.append(
+        f"Total comparisons: {len(report.comparisons)} "
+        f"(improved={counts['improved']}, regressed={counts['regressed']}, "
+        f"unchanged={counts['unchanged']})"
+    )
+    rows.append("")
+    return rows
+
+
+def _rank_cell(rank: int | None) -> str:
+    """Render the first-relevant rank as a Markdown cell (``-`` when missing)."""
+    return str(rank) if rank is not None else "—"
 
 
 class HttpEvaluationGateway:

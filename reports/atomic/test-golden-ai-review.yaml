@@ -1,0 +1,484 @@
+generated_at: "2026-09-17"
+reviewer: ai:claude
+review_type: ai_review
+human_verified_claimed: false
+scope:
+  golden: dataset/golden/eval_golden.yaml
+  atomic: dataset/golden/atomic_retrieval.yaml
+  evidence_map: dataset/golden/evidence_map.yaml
+  chunks_root: dataset/datasheets
+  split: test
+source_policy:
+  intended_workflow: datasheet-reader (pcb scan <pdf> -> markdown)
+  pcb_path: ~/.cargo/bin/pcb
+  pcb_scan_result: "失败：所有 10 个 PDF 均返回 'Error: Not authenticated. Run `pcb auth login` to authenticate.'；auth login 为交互式流程，本会话无法完成"
+  docx_only_datasheets:
+    - Spec2026072700530
+    - Spec2026072700534
+  missing_datasheets:
+    - Spec2026021100096
+  fallback: "全部回退到既有 parse/*.md 作为源文档；未读取 raw PDF 二进制；未联网补资料"
+  atomic_hash_check: "atomic_retrieval.yaml#source_golden_sha256 与当前 eval_golden.yaml sha256 一致（c3ac9b58b819cff816a83b17a4ed5247df94ac141c0de911a63d4983cfdb5b56）"
+summary:
+  total_cases: 14
+  case_verdicts: { PASS: 13, NEEDS_FIX: 1, HUMAN_REVIEW_REQUIRED: 0 }
+  total_requirements: 15
+  requirement_verdicts: { PASS: 10, NEEDS_FIX: 5, HUMAN_REVIEW_REQUIRED: 0 }
+  metric_impacting_issues: 6
+  retrieval_difficulty_only_issues: 8
+cases:
+- case_id: 9
+  document_id: legacy:Spec2023091200151
+  datasheet_name: Spec2023091200151
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/Spec2023091200151.md:133 (Pin Definition 表: Pin5 SDA I/O; Pin6 SCL I Serial Clock Input)"
+    - "parse/Spec2023091200151.md:143 (SDA open drain + 上拉电阻)"
+    - "parse/Spec2023091200151.md:164-166 (2-wire/I2C)"
+  findings:
+    - severity: none
+      note: "题面/答案/证据 quote 逐项核对一致；SDA Pin5 开漏双向、SCL Pin6 输入、I2C 均有原文支撑"
+  requirements:
+  - requirement_id: 9:i2c_pin_electrical_type
+    verdict: NEEDS_FIX
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-gt24c256b-sda
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    - evidence_id: ev-gt24c256b-scl
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.5
+      issue: "映射到 chunk-23b3eb29111026d99306cd58（Pin5 SDA 行），并非 SCL 行；错误 chunk 映射"
+    proposed_fix: "ev-gt24c256b-scl.chunk_ids 改为 [chunk-453bfce19494622905be9f8e]（Pin6 SCL 行，已存在于 chunks.jsonl）"
+- case_id: 12
+  document_id: legacy:SPT20260617504497
+  datasheet_name: SPT20260617504497
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/SPT20260617504497.md:123 (MEASUREMENT ACCURACY: IPWR Current Accuracy Note15, 1.9/3.75 %)"
+    - "parse/SPT20260617504497.md:134 (Note 15: With an external 500 kHz RC filter)"
+  findings:
+    - severity: none
+      note: "3.75% 最大误差、条件串、500kHz RC 脚注逐项一致"
+  requirements:
+  - requirement_id: 12:ipwr_accuracy
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-ncp45496-ipwr-accuracy
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    - evidence_id: ev-ncp45496-note15
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: null
+- case_id: 15
+  document_id: legacy:Spec2025061800332
+  datasheet_name: Spec2025061800332
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/Spec2025061800332.md:44 (概述: 单路2输入与门)"
+    - "parse/Spec2025061800332.md:94 (引脚表含 n.c. 行: —|5 n.c. 未连接)"
+    - "parse/Spec2025061800332.md:120 (VOH IO=-24mA VDD=3.0V min 2.3V; VOL IO=24mA max 0.55V)"
+  findings:
+    - severity: info
+      note: "否定性结论（未声明 CMOS/TTL 输入结构、无内部上下拉、无 I2C/SMBus/PMBus）经全文 grep 核实为真，措辞用'手册未声明'，未把推断写成明示"
+    - severity: info
+      note: "case 级证据 ev-aip74lvc1g08-io 不在 evidence_map（不被任何 requirement 引用，无害）"
+  requirements:
+  - requirement_id: 15:pin_function_summary
+    verdict: NEEDS_FIX
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-aip74lvc1g08-pins
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.686
+      issue: "映射 5 个行 chunk 缺 XSON6 Pin5 n.c. 行；chunk-5bea5349fe7f30170745ddcb 存在未映射"
+    - evidence_id: ev-aip74lvc1g08-type
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: "ev-aip74lvc1g08-pins.chunk_ids 追加 chunk-5bea5349fe7f30170745ddcb"
+- case_id: 36
+  document_id: legacy:005100800007-on-MC74VHC1G04DFT2G
+  datasheet_name: 005100800007-on-MC74VHC1G04DFT2G
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/005100800007-on-MC74VHC1G04DFT2G.md:96-99 (AC 表 VCC=5.0±0.5V 行 CL=15pF 子值 3.5/5.5/6.5/8.0)"
+  findings:
+    - severity: none
+      note: "typ/max 与温度范围限定逐项一致；无 typ/max 混淆"
+  requirements:
+  - requirement_id: 36:propagation_delay
+    verdict: NEEDS_FIX
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-mc74vhc1g04-tpd
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.227
+      issue: "映射到 FEATURES bullet chunk-aba28559dcc13a7357fdfc25（仅 typ 3.5ns@5.0V），不含 CL=15pF 条件与 5.5/6.5/8.0；AC 表行 chunk-c3bba55a90f9d26e182866d3 存在未映射"
+    proposed_fix: "ev-mc74vhc1g04-tpd.chunk_ids 改为/追加 chunk-c3bba55a90f9d26e182866d3"
+- case_id: 43
+  document_id: legacy:SPEC2024123000182
+  datasheet_name: SPEC2024123000182
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/SPEC2024123000182.md:1 (SN74AHC1G04-Q1 Automotive Single Inverter Gate)"
+    - "parse/SPEC2024123000182.md:131-133 (5.7 表 VCC=5V±0.5V CL=50pF: 5.3/7.5, MIN 1/MAX 10)"
+  findings:
+    - severity: none
+      note: "区分了 TA=25°C 的 7.5ns 与推荐温度范围 10ns；未误用 5.6 节 3.3V 表"
+  requirements:
+  - requirement_id: 43:propagation_delay
+    verdict: PASS
+    confidence: medium
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-spec2024123000182-tpd
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: null
+    notes: "query 用文档名而非器件型号（SN74AHC1G04-Q1），仅影响检索难度，不影响标注"
+- case_id: 44
+  document_id: legacy:Spec2026021100096
+  datasheet_name: Spec2026021100096
+  verdict: PASS
+  confidence: high
+  source_locations: []
+  findings:
+    - severity: none
+      note: "dataset/datasheets/Spec2026021100096/ 目录整体缺失（已核实）；gold_answer 如实陈述缺源不可答；runnable=false/expected_response=refuse/blocked 与 validate_golden.py 第7节强制约束一致"
+    - severity: info
+      note: "无源文档可核（pcb scan 无对象）；属已知缺失，若未来补源需重新标注"
+  requirements: []
+- case_id: 45
+  document_id: legacy:SPT202005283059216
+  datasheet_name: SPT202005283059216
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/SPT202005283059216.md:166,184 (Configuration Register POR=4127h)"
+    - "parse/SPT202005283059216.md:192 (位表 POR: VBUSCT=100, VSHCT=100, MODE=111, AVG=000)"
+    - "parse/SPT202005283059216.md:196 (Table 6 AVG 000→1)"
+    - "parse/SPT202005283059216.md:202-209 (Table 7/8: 100→1085 µs)"
+    - "parse/SPT202005283059216.md:210-212 (Table 9 MODE 111→Shunt and Bus, Continuous)"
+  findings:
+    - severity: info
+      note: "answer qualifier '典型'：源表仅给单一转换时间值、无 typ 标注，数值与条件正确（轻度措辞增饰）"
+  requirements:
+  - requirement_id: 45:adc_conversion_times
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-tpa626-vbusct
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.95
+      issue: null
+    - evidence_id: ev-tpa626-vshct
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.895
+      issue: null
+    proposed_fix: null
+- case_id: 50
+  document_id: legacy:2015010809050574CBTLV3126
+  datasheet_name: 2015010809050574CBTLV3126
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/2015010809050574CBTLV3126.md:9 (4-bit high-speed bus switch)"
+    - "parse/2015010809050574CBTLV3126.md:11 (外接下拉原句)"
+    - "parse/2015010809050574CBTLV3126.md:13 (Schmitt trigger 原句)"
+    - "parse/2015010809050574CBTLV3126.md:87 (Table 2 两封装完整管脚映射)"
+  findings:
+    - severity: info
+      note: "answer_values 中 'CMOS 施密特触发器输入' 的 CMOS 为推断（原文仅 Schmitt trigger action at control input）；gold_answer 正文措辞准确"
+    - severity: none
+      note: "两封装全部管脚号与 Table 2 逐格一致；否定性结论经全文 grep 核实"
+  requirements:
+  - requirement_id: 50:device_type
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-cbtlv3126-type
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: null
+  - requirement_id: 50:pin_mapping
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-cbtlv3126-pins
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: null
+  - requirement_id: 50:input_structure
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-cbtlv3126-schmitt
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: null
+  - requirement_id: 50:pull_resistor
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-cbtlv3126-pulldown
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: null
+- case_id: 51
+  document_id: legacy:Spec2026072700530
+  datasheet_name: Spec2026072700530
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/Spec2026072700530.md:78 (物料名称: 30芯1.25mm标准间距电源连接器插座)"
+    - "parse/Spec2026072700530.md:115 (4214 表: 传输速率 N/A、阻抗空、插损/回损/串扰 N/A)"
+  findings:
+    - severity: none
+      note: "低速判定所依据的每一项均可逐项定位；'阻抗指标为空'与单元格实际留空一致"
+  requirements:
+  - requirement_id: 51:connector_classification
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-hj077-30c-name
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    - evidence_id: ev-hj077-30c-electrical
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.929
+      issue: null
+    proposed_fix: null
+- case_id: 54
+  document_id: legacy:NewItemSSCM202112022961782
+  datasheet_name: NewItemSSCM202112022961782
+  verdict: NEEDS_FIX
+  confidence: high
+  source_locations:
+    - "parse/NewItemSSCM202112022961782.md:210-212 (Table 3 Pin descriptions)"
+    - "parse/NewItemSSCM202112022961782.md:340 (7.2 Power-up configuration: PWM Hi-Z + board pull-up/pull-down)"
+    - "parse/NewItemSSCM202112022961782.md:870 (8.16 SVID interface)"
+    - "parse/NewItemSSCM202112022961782.md:888 (8.17 SMBus/I2C interface)"
+    - "parse/NewItemSSCM202112022961782.md:912 (8.18 PMBus protocol)"
+  findings:
+    - severity: none
+      note: "标注内容核对全部通过：固定开漏 Pin13/14/16/18/22/23、可配置开漏 Pin15/19/20/24/41、无 OC 管脚、输入内部下拉'未声明'措辞准确、SVID=Pin21/22/23、Pin42 XADDR 外接对地电阻，均与 Table 3 及 7.2/8.16-8.18 原文一致"
+    - severity: high
+      note: "runnable=true 的 test 题无 retrieval_requirements，atomic_retrieval.yaml 无任何 54:* 条目——被静默排除出 atomic 基准（14 个 runnable test case 中仅 13 个参与）"
+    - severity: high
+      note: "parse/ 下无 chunks.jsonl；evidence_map.yaml 无该 document 条目、6 条 ev-xdpe152c4-* 证据全部无 chunk 映射"
+    - severity: medium
+      note: "dataset/golden/README.md:126 仍写 id=54 runnable=false，与当前 YAML（runnable=true）不符，文档过期"
+  requirements: []
+  proposed_fix: "补跑 chunk 生成产出 chunks.jsonl；evidence_map 增加该 document 与 6 条证据映射；为 case 54 派生 requirement（建议 open_drain_pins(exhaustive)/bus_interfaces_smbus_pmbus_svid/internal_pulldown_negative 谨慎处理纯否定项）；同步修正 README:126。若决定暂不纳入 atomic，请在 golden README 记录明确原因"
+- case_id: 63
+  document_id: legacy:SPEC2026082400178
+  datasheet_name: SPEC2026082400178
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/SPEC2026082400178.md:161 (VOH IOH=-24mA VCC=3V: min 2.3@25°C / 2.2@-40..85 / 2@-40..125，无 TYP)"
+    - "parse/SPEC2026082400178.md:169 (tpd A→Y 3.3V±0.3V: typ 3.9 / max 5.7@25°C, 5.9, 7.2)"
+  findings:
+    - severity: none
+      note: "题问 3.3V 典型值，手册实际为 3.0V 条件的最小值 2.3V——gold_answer 明确标注 qualifier=最小并解释，未把最小值冒充典型值"
+    - severity: info
+      note: "ev-sn74lvc244a-tpd 的 quote 为规范化转述而非表行原文，内容一致无失真"
+  requirements:
+  - requirement_id: 63:output_voltage_and_delay
+    verdict: NEEDS_FIX
+    confidence: medium
+    atomicity: violated
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-sn74lvc244a-voh
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    - evidence_id: ev-sn74lvc244a-tpd
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.786
+      issue: null
+    issue: "未原子化：VOH（5.5 电气特性表）与 tpd（5.6 开关特性表）两个检索需求合并为一条；与数据集其余多问 case（1/4/8/30/46/49/78/50）按参数拆分的惯例不一致"
+    proposed_fix: "拆分为 63:output_voltage（[ev-sn74lvc244a-voh]）与 63:propagation_delay（[ev-sn74lvc244a-tpd]）；建议顺带将 tpd quote 改为表行原文"
+- case_id: 65
+  document_id: legacy:Spec2026072700534
+  datasheet_name: Spec2026072700534
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/Spec2026072700534.md:78 (物料名称: 12芯1.25mm标准间距电源连接器插座)"
+    - "parse/Spec2026072700534.md:80 (规格型号: HJ077-2X6PZH)"
+    - "parse/Spec2026072700534.md:115 (4214 表: 传输速率 N/A、阻抗空、插损/回损/串扰 N/A、额定电流 1.0A/AC、额定电压 50V)"
+  findings:
+    - severity: none
+      note: "低速判定各项（含 1A/50V 佐证）逐项可定位"
+  requirements:
+  - requirement_id: 65:connector_classification
+    verdict: NEEDS_FIX
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-hj077-12c-name
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.462
+      issue: "quote 含 '规格型号：HJ077-2X6PZH' 但映射 chunk-66edd36108bab1ed24543c9c 仅含物料名称行；规格型号位于 chunk-50c8c0401bce7266f06775db（存在未映射）；与 case 51 的 name 证据构造不一致"
+    - evidence_id: ev-hj077-12c-electrical
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.952
+      issue: null
+    proposed_fix: "ev-hj077-12c-name.chunk_ids 追加 chunk-50c8c0401bce7266f06775db（或将 quote 缩减为仅物料名称，与 case 51 对齐）"
+- case_id: 72
+  document_id: legacy:2015010809050574CBTLV3126
+  datasheet_name: 2015010809050574CBTLV3126
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/2015010809050574CBTLV3126.md:137-141 (Table 7 RON 三条件行 + 注[1] Tamb=25°C)"
+  findings:
+    - severity: info
+      note: "gold_answer 末句 '从 4.2Ω 升到 4.0Ω 是轻微下降' 措辞自相矛盾，且括注声称与原 answer 有差异但复述同一事实；数值与结论方向（2.5V 时 RON 略大）正确"
+  requirements:
+  - requirement_id: 72:ron_conditions
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-cbtlv3126-ron
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 0.875
+      issue: null
+    proposed_fix: null
+- case_id: 87
+  document_id: legacy:SPT201910296388162
+  datasheet_name: SPT201910296388162
+  verdict: PASS
+  confidence: high
+  source_locations:
+    - "parse/SPT201910296388162.md:1 (标题: Compact 系列 CPLD 器件数据手册)"
+    - "parse/SPT201910296388162.md:99 (缩略语: CPLD=Complex Programmable Logic Device)"
+    - "parse/SPT201910296388162.md:103 (紫光同创)"
+    - "parse/SPT201910296388162.md:105 (55nm 非易失 CPLD)"
+    - "parse/SPT201910296388162.md:107 (G/L/D 三版本)"
+  findings:
+    - severity: info
+      note: "gold_answer '紫光同推出的' 为 '紫光同创' 截断笔误，不影响结论"
+    - severity: info
+      note: "case 级证据 ev-cpld-process/ev-cpld-variants 不在 evidence_map（不被 requirement 引用，无害）"
+  requirements:
+  - requirement_id: 87:device_type
+    verdict: PASS
+    confidence: high
+    atomicity: ok
+    scope_ok: true
+    required_evidence_ok: true
+    evidence_checks:
+    - evidence_id: ev-cpld-title
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    - evidence_id: ev-cpld-abbr
+      in_evidence_map: true
+      same_document: true
+      chunks_exist: true
+      quote_vs_chunks_coverage: 1.0
+      issue: null
+    proposed_fix: null

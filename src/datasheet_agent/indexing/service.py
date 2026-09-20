@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from pathlib import Path
 
 from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
@@ -12,6 +13,67 @@ from datasheet_agent.ingestion.repository import DocumentRepository
 from datasheet_agent.normalization import DatasheetNormalizer
 
 logger = logging.getLogger(__name__)
+
+# --- Embedding input boundary -------------------------------------------------
+# The Xinference/OpenAI-compatible /v1/embeddings endpoint has no request-level
+# truncation flag and this deployment rejects inputs above the model's
+# max_tokens instead of clipping them (case54: one 27,457-char table row was
+# tokenized to 8,193 tokens and failed the whole document, even at batch=1).
+# Inputs are therefore bounded deterministically on the client side.
+#
+# bge-m3's XLM-RoBERTa sentencepiece tokenizer is neither bundled with this
+# project nor reachable without downloading a model, so the token count is
+# *estimated* from the character mix instead of being treated as 1 char = 1
+# token.  Measured on this corpus, ASCII-dominated datasheet text runs
+# ~3.3-4 chars/token (case54: 27,457 chars -> 8,193 tokens) while CJK runs
+# ~1-1.5, so charging one token per CJK character and one token per three
+# other characters estimates at or above the true count.  The 10% margin
+# absorbs rarer multi-piece characters and the truncation marker itself.
+_CJK_CHARACTERS = re.compile(
+    # CJK punctuation/kana, ext-A, unified ideographs, Hangul syllables,
+    # compatibility ideographs and fullwidth forms -- the ranges a datasheet
+    # mixes into otherwise ASCII technical prose.
+    "[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]"
+)
+_TOKEN_ESTIMATE_MARGIN = 0.9
+_EMBEDDING_TRUNCATION_MARKER = " ...[embedding input truncated]... "
+
+
+def _estimate_tokens(text: str) -> int:
+    """Conservative token estimate for the embedding model (never under-counts)."""
+    cjk = len(_CJK_CHARACTERS.findall(text))
+    return cjk + (len(text) - cjk + 2) // 3
+
+
+def _char_prefix_for_tokens(text: str, tokens: int) -> int:
+    """Length of the longest ``text`` prefix worth at most ``tokens`` tokens."""
+    remaining = tokens * 3
+    for index, char in enumerate(text):
+        weight = 3 if _CJK_CHARACTERS.match(char) else 1
+        if remaining < weight:
+            return index
+        remaining -= weight
+    return len(text)
+
+
+def _limit_embedding_input(text: str, max_tokens: int) -> str:
+    """Deterministically head-tail bound ``text`` to an estimated token budget.
+
+    Keeping both ends preserves the leading context (heading, table title,
+    real column headers) and the trailing cells where datasheets park units
+    and conditions, which a plain tail cut would silently drop.  The marker's
+    own tokens are reserved up front, so the result never exceeds the budget.
+    Text within the budget is returned unchanged (same object).
+    """
+    marker_tokens = _estimate_tokens(_EMBEDDING_TRUNCATION_MARKER)
+    budget = int(max_tokens * _TOKEN_ESTIMATE_MARGIN) - marker_tokens
+    if budget <= 0 or _estimate_tokens(text) <= budget:
+        return text
+    head_end = _char_prefix_for_tokens(text, (budget + 1) // 2)
+    tail_start = len(text) - _char_prefix_for_tokens(text[::-1], budget // 2)
+    if tail_start <= head_end:
+        return text[: _char_prefix_for_tokens(text, budget)]
+    return f"{text[:head_end].rstrip()}{_EMBEDDING_TRUNCATION_MARKER}{text[tail_start:].lstrip()}"
 
 
 class DocumentPipeline:
@@ -129,7 +191,8 @@ class DocumentPipeline:
         for offset in range(0, len(chunks), batch_size):
             batch = chunks[offset : offset + batch_size]
             vectors = await self.models.embed(
-                [chunk.retrieval_text for chunk in batch], self.settings.embedding_model or ""
+                [self._embedding_input(chunk) for chunk in batch],
+                self.settings.embedding_model or "",
             )
             dimension = self.settings.embedding_dimension
             if dimension and any(len(vector) != dimension for vector in vectors):
@@ -139,6 +202,32 @@ class DocumentPipeline:
                 for chunk, vector in zip(batch, vectors, strict=True)
             )
         return embedded
+
+    def _embedding_input(self, chunk: Chunk) -> str:
+        """Return the embedding input, bounded to the configured token budget.
+
+        Truncation only affects the string sent to the model: the chunk id,
+        the reference text and the retrieval_text indexed for BM25 stay
+        untouched, so a normalization gap can degrade one embedding but never
+        fail the whole document again.
+        """
+        max_tokens = self.settings.embedding_max_input_tokens
+        text = chunk.retrieval_text
+        if max_tokens is None:
+            return text
+        limited = _limit_embedding_input(text, max_tokens)
+        if limited is not text:
+            # Lengths and ids only -- never log chunk content.
+            logger.warning(
+                "embedding input truncated to fit the %d token limit: "
+                "document_id=%s chunk_id=%s original_chars=%d truncated_chars=%d",
+                max_tokens,
+                chunk.document_id,
+                chunk.chunk_id,
+                len(text),
+                len(limited),
+            )
+        return limited
 
     @staticmethod
     def _can_process(document: Document) -> bool:

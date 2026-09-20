@@ -7,7 +7,7 @@ from llama_index.core.schema import QueryBundle
 
 from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
 from datasheet_agent.domain import Chunk, ElementType
-from datasheet_agent.retrieval import HybridRetriever
+from datasheet_agent.retrieval import HybridRetriever, RetrievalMode
 
 
 def _hit(chunk_id: str, score: float, document_id: str = "doc-a") -> dict[str, Any]:
@@ -36,7 +36,11 @@ class FakeStore:
 
 
 class FakeModels:
+    def __init__(self) -> None:
+        self.embedded: list[str] = []
+
     async def embed(self, texts: list[str], model: str) -> list[list[float]]:
+        self.embedded.extend(texts)
         return [[0.1, 0.2]]
 
 
@@ -69,3 +73,21 @@ def test_fusion_drops_hits_from_another_document() -> None:
     nodes = retriever._fuse([_hit("wrong", 10, "doc-b"), _hit("right", 5)], [])
 
     assert [node.node.node_id for node in nodes] == ["right"]
+
+
+@pytest.mark.asyncio
+async def test_embedding_input_is_normalized_before_embed() -> None:
+    models = FakeModels()
+    retriever = HybridRetriever(
+        store=FakeStore(),  # type: ignore[arg-type]
+        models=models,  # type: ignore[arg-type]
+        embedding_model="embedding",
+        document_id="doc-a",
+        mode=RetrievalMode.VECTOR,
+    )
+
+    await retriever.aretrieve(QueryBundle(r"$1 2 5 ^ {\circ} C$ PDMAX"))
+
+    assert models.embedded == [
+        r"$1 2 5 ^ {\circ} C$ PDMAX" + "\nSearch aliases: 125 | maximum power dissipation"
+    ]

@@ -15,7 +15,8 @@
 
 ```
 dataset/golden/
-├── eval_golden.yaml     # 黄金集主体（schema_version + metadata + cases）
+├── eval_golden.yaml     # 黄金集主体（schema 1.3；原题及 retrieval_requirements）
+├── atomic_retrieval.yaml # 由人工确认 requirement 确定性派生的检索调参集
 ├── evidence_review.yaml # AI 复核后的 evidence -> chunk 决策
 ├── evidence_map.yaml    # 绑定当前 Chunk 与文件指纹的运行时真值
 ├── README.md            # 本文件
@@ -60,7 +61,7 @@ dataset/golden/
 
 | 字段            | 含义                                                |
 | --------------- | --------------------------------------------------- |
-| `schema_version` | 当前 schema 版本，固定 `"1.2"`                     |
+| `schema_version` | 当前 schema 版本，固定 `"1.3"`                     |
 | `metadata`      | 生成信息、规模、规则、状态图例、已知限制            |
 | `cases`         | 题目数组，每项遵循下表                              |
 
@@ -83,7 +84,8 @@ dataset/golden/
 | `answer_values`     | 结构化数值数组（数值题才有；含 `name`/`values`）                               |
 | `derivation`        | 计算题给出 `formula`/`inputs`/`result`                                         |
 | `evidence`          | 数组，每项含 `evidence_id`/`page`/`type`/`section`/`quote`                      |
-| `source_review`     | `status` (`ai_verified`/`blocked`) + `notes`                                    |
+| `retrieval_requirements` | 可选原子检索需求：`requirement_id`/`query`/`required_evidence_ids`/`scope`/`review_status`；不替代原题 |
+| `source_review`     | `status` (`ai_verified`/`human_verified`/`blocked`) + `notes`                    |
 
 ## 6. 关键约定
 
@@ -121,7 +123,8 @@ AI 复核仅代表 `quote` 与解析 Markdown 在文本层面一致；只有明�
 - `tuning`：20 题
 - `test`：14 题
 - 总数：34 题
-- `runnable=false`：2 题（id=44 缺手册；id=54 缺少可直接支持完整答案的证据）
+- `runnable=false`：2 题（id=16 手册未给出显式功耗数值、答案只能派生计算；id=44 缺手册）
+- id=54 已于 2026-09-20 补齐 chunks、evidence 映射与 retrieval_requirements 并启用，不计入 `runnable=false`
 - 难度：easy 11 题、medium 18 题、hard 5 题
 - 来源：Generated 21 题、Trajectory 13 题
 - 原生文档：24 份 PDF（622 页）、2 份 DOCX（30 页）、1 份缺失；可分页文档合计 652 页
@@ -146,7 +149,9 @@ uv run datasheet-agent-evaluate \
   --report-markdown reports/stage6/test.md
 ```
 
-当前 32 个 runnable case 含 50 条 evidence，映射到 83 个 Chunk。在线评测同时报告
+当前 32 个 runnable case 含 59 条 evidence，其中 56 条已映射到 102 个 Chunk（2026-09-20
+修正 4 处 chunk 映射并补齐 case 54 的 chunks 与 6 条 evidence 映射后；其余 3 条 evidence
+未被任何 retrieval requirement 引用，暂不阻塞评测）。在线评测同时报告
 Evidence hit（每条 evidence 的任一关联 Chunk 命中）与 Chunk coverage（全部关联 Chunk
 覆盖程度）。
 
@@ -172,4 +177,40 @@ cases:
     cited_evidence_ids: [ev-icc-1]
 ```
 
-检索指标采用二元相关性，输出 Recall@5/10/50、MRR 和 nDCG@10。答案指标输出响应类型、数值、单位、qualifier、条件完整性及引用精确率；默认数值相对容差为 0.1%。
+Atomic benchmark 只能由 `review_status=human_verified` 的需求派生，样例 ID 为
+`<case_id>:<requirement_id>`。它评估 Evidence Hit@5/10/20、Requirement Success@5/10/20、
+Chunk Recall、MRR 和 nDCG@10；`scope=exhaustive` 是未来 Agent 的覆盖提示，不改变本阶段的召回口径。
+
+```bash
+uv run datasheet-agent-evaluate --golden dataset/golden/eval_golden.yaml \
+  --generate-atomic dataset/golden/atomic_retrieval.yaml
+uv run datasheet-agent-evaluate --golden dataset/golden/eval_golden.yaml \
+  --atomic dataset/golden/atomic_retrieval.yaml \
+  --evidence-map dataset/golden/evidence_map.yaml
+```
+
+远程评测示例：调用真实运行的 datasheet-agent API 时，必须显式传入物理索引
+或构建版本（`--index-version`），避免把内容哈希或自动探测的构建号误当
+成索引标识写入报告。原子在线评测必须同时提供 `--report-json` 和
+`--report-markdown` 两个产物路径。给定 `--modes bm25,vector,hybrid --rerank`，
+报告同时输出 raw 与 rerank 两套 stage（`bm25`、`bm25+rerank`、`vector`、
+`vector+rerank`、`hybrid`、`hybrid+rerank`），并在 Markdown 中追加
+**Per-case rerank changes** 段，列出每个 atomic case 的 raw / rerank
+success@10、hit@10 与 first rank，以及 `improved` / `regressed` /
+`unchanged` 分类，便于逐题审计 rerank 是否带来净增益或退化，而不是
+只看平均分。JSON 报告会同步带 `outcomes` 与 `comparisons` 字段：
+
+```bash
+uv run datasheet-agent-evaluate \
+  --golden dataset/golden/eval_golden.yaml \
+  --atomic dataset/golden/atomic_retrieval.yaml \
+  --evidence-map dataset/golden/evidence_map.yaml \
+  --online-url http://127.0.0.1:8001 \
+  --modes bm25,vector,hybrid --rerank \
+  --index-version es-prod-2026.09.16-rev42 \
+  --report-json reports/stage6/atomic.json \
+  --report-markdown reports/stage6/atomic.md
+```
+
+派生文件与黄金集 SHA-256 不一致、evidence 未映射、跨文档或 split 泄漏都会使校验失败。
+原题检索诊断改为最大的稳定统一 cutoff `@20`，避免把只保留 20 条的 rerank 结果标为 `@50`。

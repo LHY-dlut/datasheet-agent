@@ -67,7 +67,9 @@ class Settings(BaseSettings):
     elasticsearch_password: SecretStr | None = None
     elasticsearch_license: str | None = None
     elasticsearch_rrf_supported: bool | None = None
-    elasticsearch_index_name: str = "datasheet-agent-chunks-v1"
+    # v2 adds retrieval_terms under a strict mapping; migrate by reindexing and
+    # switching the existing alias rather than writing v2 documents into v1.
+    elasticsearch_index_name: str = "datasheet-agent-chunks-v2"
     elasticsearch_index_alias: str = "datasheet-agent-chunks-current"
     elasticsearch_request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
 
@@ -87,6 +89,8 @@ class Settings(BaseSettings):
     rerank_max_candidates: int | None = Field(default=None, gt=0)
     rerank_max_input_tokens: int | None = Field(default=None, gt=0)
     rerank_top_n: int = Field(default=10, ge=1, le=50)
+    # 0 = 纯 rerank 顺序；>0 时与 raw rank 按 reciprocal-rank 融合。
+    rerank_raw_rank_weight: float = Field(default=0.0, ge=0, le=1)
 
     llm_url: HttpUrl | None = None
     llm_health_path: str = "/health"

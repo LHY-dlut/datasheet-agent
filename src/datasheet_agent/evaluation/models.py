@@ -42,6 +42,26 @@ class ReviewStatus(str, Enum):
     BLOCKED = "blocked"
 
 
+class RetrievalScope(str, Enum):
+    """How broadly a future agent must inspect the source after retrieval."""
+
+    LOCAL = "local"
+    EXHAUSTIVE = "exhaustive"
+
+
+class EvidenceFormat(str, Enum):
+    """Deterministic view over the golden evidence types of one requirement.
+
+    ``table``/``text`` mean every referenced evidence anchor is that shape;
+    ``mixed`` means the requirement spans both.  Derived from evidence ``type``
+    values, never guessed from the query text.
+    """
+
+    TABLE = "table"
+    TEXT = "text"
+    MIXED = "mixed"
+
+
 class GoldenScalarValue(StrictModel):
     qualifier: str = Field(min_length=1)
     value: str = Field(min_length=1)
@@ -79,6 +99,23 @@ class SourceReview(StrictModel):
     notes: str = Field(min_length=1)
 
 
+class RetrievalRequirement(StrictModel):
+    """One human-authored, atomic evidence need derived from a golden case."""
+
+    requirement_id: str = Field(min_length=1, pattern=r"^[a-z][a-z0-9_]*$")
+    query: str = Field(min_length=1)
+    required_evidence_ids: list[str] = Field(min_length=1)
+    scope: RetrievalScope = RetrievalScope.LOCAL
+    review_status: ReviewStatus
+
+    @field_validator("required_evidence_ids")
+    @classmethod
+    def reject_duplicate_evidence_ids(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("required_evidence_ids must be unique")
+        return value
+
+
 class GoldenCase(StrictModel):
     id: int = Field(ge=1)
     difficulty: Difficulty
@@ -95,6 +132,7 @@ class GoldenCase(StrictModel):
     answer_values: list[GoldenValueGroup] = Field(default_factory=list)
     derivation: Derivation | None = None
     evidence: list[GoldenEvidence] = Field(default_factory=list)
+    retrieval_requirements: list[RetrievalRequirement] = Field(default_factory=list)
     source_review: SourceReview
 
     @model_validator(mode="after")
@@ -109,11 +147,22 @@ class GoldenCase(StrictModel):
             raise ValueError("blocked cases cannot be runnable")
         if self.category is QuestionCategory.CALCULATION and self.runnable and not self.derivation:
             raise ValueError("runnable calculation cases require derivation")
+        evidence_ids = {item.evidence_id for item in self.evidence}
+        requirement_ids = [item.requirement_id for item in self.retrieval_requirements]
+        if len(requirement_ids) != len(set(requirement_ids)):
+            raise ValueError("retrieval requirement IDs must be unique within a case")
+        for requirement in self.retrieval_requirements:
+            unknown = set(requirement.required_evidence_ids).difference(evidence_ids)
+            if unknown:
+                raise ValueError(
+                    "retrieval requirement references unknown evidence: "
+                    + ", ".join(sorted(unknown))
+                )
         return self
 
 
 class GoldenDataset(StrictModel):
-    schema_version: Literal["1.2"]
+    schema_version: Literal["1.3"]
     metadata: dict[str, Any]
     cases: list[GoldenCase] = Field(min_length=1)
 
@@ -138,8 +187,39 @@ class RetrievalPrediction(StrictModel):
 class ChunkRetrievalPrediction(StrictModel):
     """A retrieval prediction expressed in the stable, indexed chunk namespace."""
 
-    id: int = Field(ge=1)
+    id: int | str
     ranked_chunk_ids: list[str] = Field(default_factory=list)
+
+
+class AtomicRetrievalCase(StrictModel):
+    """Deterministically derived unit used to tune retrieval, not answer generation."""
+
+    id: str = Field(min_length=3)
+    case_id: int = Field(ge=1)
+    requirement_id: str = Field(min_length=1)
+    document_id: str = Field(min_length=1)
+    split: EvaluationSplit
+    category: QuestionCategory
+    scope: RetrievalScope
+    evidence_format: EvidenceFormat
+    query: str = Field(min_length=1)
+    required_evidence_ids: list[str] = Field(min_length=1)
+
+
+class AtomicRetrievalDataset(StrictModel):
+    schema_version: Literal["1.1"]
+    source_golden_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    cases: list[AtomicRetrievalCase] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_atomic_ids(self) -> "AtomicRetrievalDataset":
+        ids = [item.id for item in self.cases]
+        if len(ids) != len(set(ids)):
+            raise ValueError("atomic retrieval sample IDs must be unique")
+        for item in self.cases:
+            if item.id != f"{item.case_id}:{item.requirement_id}":
+                raise ValueError("atomic sample ID must be <case_id>:<requirement_id>")
+        return self
 
 
 class EvidenceMapping(StrictModel):
@@ -196,12 +276,76 @@ class RetrievalMetrics(StrictModel):
     evaluated_cases: int = Field(ge=0)
     evidence_hit_at_5: float = Field(default=0, ge=0, le=1)
     evidence_hit_at_10: float = Field(default=0, ge=0, le=1)
-    evidence_hit_at_50: float = Field(default=0, ge=0, le=1)
+    evidence_hit_at_20: float = Field(default=0, ge=0, le=1)
     recall_at_5: float = Field(ge=0, le=1)
     recall_at_10: float = Field(ge=0, le=1)
-    recall_at_50: float = Field(ge=0, le=1)
+    recall_at_20: float = Field(ge=0, le=1)
     mrr: float = Field(ge=0, le=1)
     ndcg_at_10: float = Field(ge=0, le=1)
+
+
+class AtomicRetrievalMetrics(StrictModel):
+    evaluated_requirements: int = Field(ge=0)
+    evidence_hit_at_5: float = Field(default=0, ge=0, le=1)
+    evidence_hit_at_10: float = Field(default=0, ge=0, le=1)
+    evidence_hit_at_20: float = Field(default=0, ge=0, le=1)
+    requirement_success_at_5: float = Field(default=0, ge=0, le=1)
+    requirement_success_at_10: float = Field(default=0, ge=0, le=1)
+    requirement_success_at_20: float = Field(default=0, ge=0, le=1)
+    chunk_recall_at_5: float = Field(default=0, ge=0, le=1)
+    chunk_recall_at_10: float = Field(default=0, ge=0, le=1)
+    chunk_recall_at_20: float = Field(default=0, ge=0, le=1)
+    mrr: float = Field(default=0, ge=0, le=1)
+    ndcg_at_10: float = Field(default=0, ge=0, le=1)
+
+
+class AtomicCaseOutcome(StrictModel):
+    """One case × stage outcome derived from the actual ranked candidates.
+
+    The view is intentionally narrow — three signals operators need to audit
+    a rerank change without re-deriving anything from raw candidates:
+
+    * ``evidence_hit_at_10`` — fraction of required evidence mappings whose
+      chunks appear in the (deduplicated) top-10.
+    * ``requirement_success_at_10`` — whether *every* required evidence
+      mapping is covered by the top-10.
+    * ``first_relevant_rank`` — 1-based rank of the first relevant chunk,
+      or ``None`` when the top-10 misses every mapping. The field stays a
+      rank, not a boolean, so it composes with MRR/nDCG and makes rank
+      changes greppable in the per-case table.
+    """
+
+    case_id: str = Field(min_length=3)
+    stage: str = Field(min_length=1)
+    evidence_hit_at_10: float = Field(ge=0, le=1)
+    requirement_success_at_10: float = Field(ge=0, le=1)
+    first_relevant_rank: int | None = Field(default=None, ge=1)
+    # When a stage never produced candidates (raw retrieval raised or rerank
+    # was skipped after a raw failure) the boolean reflects the real result
+    # and the rank stays ``None`` so it sorts to the bottom of any audit.
+    empty: bool = False
+
+
+class AtomicRerankComparison(StrictModel):
+    """Per-case raw → rerank delta; ``unchanged`` covers both equal metrics
+    and cases where both stages failed and stayed on the same empty footing.
+
+    Classification rules (in order, first match wins):
+
+    1. ``requirement_success@10`` flipped up → ``improved``;
+    2. ``requirement_success@10`` flipped down → ``regressed``;
+    3. ``evidence_hit@10`` flipped up → ``improved``;
+    4. ``evidence_hit@10`` flipped down → ``regressed``;
+    5. ``first_relevant_rank`` shrank → ``improved``;
+    6. ``first_relevant_rank`` grew → ``regressed``;
+    7. otherwise → ``unchanged``.
+    """
+
+    case_id: str = Field(min_length=3)
+    mode: str = Field(min_length=1)
+    classification: Literal["improved", "regressed", "unchanged"]
+    raw: AtomicCaseOutcome
+    rerank: AtomicCaseOutcome
 
 
 class AnswerMetrics(StrictModel):

@@ -1,4 +1,4 @@
-schema_version: "1.2"
+schema_version: "1.3"
 metadata:
   generated_at: "2026-09-09"
   source_eval_dataset: "dataset/eval_datas.yaml"
@@ -69,6 +69,12 @@ cases:
     source_review:
       status: human_verified
       notes: "原文表 1 在 SPEC2025111900060.md 第 134 行（Electrical Characteristics 块）连续列出两行；已保留 typ 与 max。"
+    retrieval_requirements:
+      - requirement_id: supply_current
+        query: "TPV6823C WDI MR unconnected VCC 1.8V 5V supply current typical maximum"
+        required_evidence_ids: [ev-icc-1]
+        scope: local
+        review_status: human_verified
   - id: 4
     difficulty: medium
     data_source: Generated
@@ -106,6 +112,17 @@ cases:
     source_review:
       status: human_verified
       notes: "Spec2026030900056.md 第 113 行电气特性表存在；EN=high 与 TJ=25°C 行与原 answer 一致。"
+    retrieval_requirements:
+      - requirement_id: quiescent_current
+        query: "XPA5991 VIN 12V EN high no load quiescent current typical maximum"
+        required_evidence_ids: [ev-quiescent-xpa5991]
+        scope: local
+        review_status: human_verified
+      - requirement_id: power_fet_rdson
+        query: "XPA5991 power FET TJ 25C Iout 2A RDS ON typical maximum"
+        required_evidence_ids: [ev-rdson-xpa5991]
+        scope: local
+        review_status: human_verified
   - id: 7
     difficulty: medium
     data_source: Generated
@@ -137,6 +154,12 @@ cases:
     source_review:
       status: human_verified
       notes: "20160818023428littelfuse_fuse_501_datasheet.pdf.md 第 70 行含完整公式；计算口径明确，原 answer 中 80% 与 0.85 系数顺序与原文一致。"
+    retrieval_requirements:
+      - requirement_id: temperature_derating
+        query: "Littelfuse 501 continuous operation 75 degrees rerating 0.80 0.85 formula"
+        required_evidence_ids: [ev-fuse-501-derating]
+        scope: local
+        review_status: human_verified
   - id: 8
     difficulty: medium
     data_source: Generated
@@ -174,6 +197,17 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2021060400162.md 第 139 行表存在；原 answer 未列 max，已补充。原题中“负载 6A”与表条件无关，不影响数值。"
+    retrieval_requirements:
+      - requirement_id: high_side_rdson
+        query: "RT2856 high-side MOSFET RDS ON VBOOT VLX 5.5V typical maximum"
+        required_evidence_ids: [ev-rdson-rt2856-high]
+        scope: local
+        review_status: human_verified
+      - requirement_id: low_side_rdson
+        query: "RT2856 low-side MOSFET RDS ON VIN 12V typical maximum"
+        required_evidence_ids: [ev-rdson-rt2856-low]
+        scope: local
+        review_status: human_verified
   - id: 13
     difficulty: easy
     data_source: Generated
@@ -202,6 +236,12 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2023041800171.md 第 230 行表存在；该表为 CL=5pF 段（6.6 节），行匹配原题所有条件。"
+    retrieval_requirements:
+      - requirement_id: propagation_delay
+        query: "SN74AUP A to Y propagation delay VCC 3.3V TA 25C CL 5pF tpd maximum"
+        required_evidence_ids: [ev-sn74aup-tpd]
+        scope: local
+        review_status: human_verified
   - id: 14
     difficulty: easy
     data_source: Trajectory
@@ -237,6 +277,12 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2025111900060.md 第 1 行/41 行明确定义类型；title 与 description 一致。"
+    retrieval_requirements:
+      - requirement_id: device_type
+        query: "TPV6823C device type supervisory circuit watchdog manual reset"
+        required_evidence_ids: [ev-tpv6823c-type, ev-tpv6823c-desc]
+        scope: local
+        review_status: human_verified
   - id: 16
     difficulty: medium
     data_source: Generated
@@ -245,8 +291,8 @@ cases:
     document_id: "legacy:MX25L4006EM1I-12G_MXIC"
     split: tuning
     category: calculation
-    runnable: true
-    question: "在正常工作条件下，该器件在最高时钟频率下读取数据时的典型功耗是多少？"
+    runnable: false
+    question: "在正常工作条件下，该器件在最高时钟频率下读取数据时的最大功耗是多少？"
     gold_answer: "最高时钟 86MHz 下读取最大电流 12 mA；手册给出的电源电压范围为 2.7–3.6V，典型工作电压按 3.3V 计，功耗约为 3.3V × 12 mA = 39.6 mW。注意：datasheet 本身未给出“典型功耗”这一显式数值，是按 P = V × I 派生计算。"
     expected_response: answer
     answer_values:
@@ -274,6 +320,17 @@ cases:
     source_review:
       status: human_verified
       notes: "MX25L4006EM1I-12G_MXIC.md 第 542 行 Table 6 列出 86MHz 最大 12 mA；operating range 2.7–3.6V 见 100/102/542 行；3.3V 为手册 typical，已在 inputs 注明。"
+    retrieval_requirements:
+      - requirement_id: read_current
+        query: "MX25L4006E read current 86MHz ICC1 maximum"
+        required_evidence_ids: [ev-mx25l-icc1]
+        scope: local
+        review_status: human_verified
+      - requirement_id: supply_voltage
+        query: "MX25L4006E supply voltage operating range 2.7V 3.6V typical 3.3V"
+        required_evidence_ids: [ev-mx25l-vcc]
+        scope: local
+        review_status: human_verified
   - id: 22
     difficulty: easy
     data_source: Generated
@@ -301,6 +358,12 @@ cases:
     source_review:
       status: human_verified
       notes: "Spec2025092900174.md 第 142 行 Power Supply 表存在；测试条件 TA=25°C、VVS=3.3V 见 124 行。"
+    retrieval_requirements:
+      - requirement_id: shutdown_current
+        query: "TPA6270 power-down shutdown quiescent current TA 25C VVS 3.3V"
+        required_evidence_ids: [ev-tpa6270x-iqpd]
+        scope: local
+        review_status: human_verified
   - id: 23
     difficulty: medium
     data_source: Generated
@@ -334,6 +397,12 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2021060400162.md 第 401-403 行有完整推导与计算结果；公式与结果均直接来自原文。"
+    retrieval_requirements:
+      - requirement_id: maximum_power_dissipation
+        query: "RT2856 maximum power dissipation TA 25C TJ 125C theta JA 48 C/W 2.083W"
+        required_evidence_ids: [ev-rt2856-pdmax-text]
+        scope: local
+        review_status: human_verified
   - id: 29
     difficulty: easy
     data_source: Generated
@@ -364,6 +433,12 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2026050800146.md 第 119 行表；该 MD 含邮件往来 + 官方 thermal table，已对齐 49.9/11.3。"
+    retrieval_requirements:
+      - requirement_id: thermal_resistance
+        query: "TPS56C231 RNN package JEDEC RthetaJA RthetaJB thermal resistance"
+        required_evidence_ids: [ev-tps56c231-thermal]
+        scope: local
+        review_status: human_verified
   - id: 30
     difficulty: medium
     data_source: Generated
@@ -402,6 +477,17 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2023022200027.md 第 91/58 行；OVC 表与 Absolute Max 同表可定位。"
+    retrieval_requirements:
+      - requirement_id: overvoltage_clamp
+        query: "SGM2534 VIN above 16.5V IOUT 10mA overvoltage clamp voltage VOVC"
+        required_evidence_ids: [ev-sgm2534-ovc]
+        scope: local
+        review_status: human_verified
+      - requirement_id: maximum_input_voltage
+        query: "SGM2534 maximum continuous input supply voltage range transient 22V"
+        required_evidence_ids: [ev-sgm2534-vinmax]
+        scope: local
+        review_status: human_verified
   - id: 32
     difficulty: easy
     data_source: Trajectory
@@ -424,6 +510,12 @@ cases:
     source_review:
       status: human_verified
       notes: "Spec2024030700136.md 的器件说明明确是 FDMF5076，且 PWM 表给出 21 kΩ/10 kΩ；原题却询问 TDA21490，已按文档不匹配规范为拒答。"
+    retrieval_requirements:
+      - requirement_id: pwm_input_resistors
+        query: "FDMF5076 PWM input internal pull-up 21 kOhm pull-down 10 kOhm"
+        required_evidence_ids: [ev-fdmf5076-pwm-resistors]
+        scope: local
+        review_status: human_verified
   - id: 42
     difficulty: medium
     data_source: Generated
@@ -456,6 +548,12 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2025111900060.md 第 134 行；功耗为派生计算，非手册显式数值；公式已写入 derivation。"
+    retrieval_requirements:
+      - requirement_id: supply_current_5v
+        query: "TPV6823C WDI MR unconnected VCC 5V supply current typical"
+        required_evidence_ids: [ev-tpv6823c-iicc5v]
+        scope: local
+        review_status: human_verified
   - id: 46
     difficulty: medium
     data_source: Generated
@@ -499,6 +597,17 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 SPEC2023022200027.md 第 89/91/99/264 行及 PDF 表格复核；I_OL 的 min/typ/max、1.6 倍阈值和 300ns 延迟均一致。"
+    retrieval_requirements:
+      - requirement_id: overload_current_limit
+        query: "SGM2534 RIL 100kOhm VIN OUT 1V overload current limit IOL"
+        required_evidence_ids: [ev-sgm2534-iol]
+        scope: local
+        review_status: human_verified
+      - requirement_id: fast_trip_threshold
+        query: "SGM2534 fast-trip threshold 1.6 times IOL delay 300ns"
+        required_evidence_ids: [ev-sgm2534-fasttrip]
+        scope: local
+        review_status: human_verified
   - id: 49
     difficulty: medium
     data_source: Generated
@@ -535,6 +644,17 @@ cases:
     source_review:
       status: human_verified
       notes: "SPT202105247875849.md 第 220 行表两段；原 answer 数值与原文一致，min/typ/max 已补全。"
+    retrieval_requirements:
+      - requirement_id: dropout_voltage
+        query: "TPS7A8400A dropout voltage VIN 1.1V VBIAS 5V IOUT 3A VOUT 0.8V"
+        required_evidence_ids: [ev-tps7a8400a-vdo]
+        scope: local
+        review_status: human_verified
+      - requirement_id: output_noise
+        query: "TPS7A8400A output noise voltage 10Hz 100kHz VOUT 0.8V IOUT 3A"
+        required_evidence_ids: [ev-tps7a8400a-vn]
+        scope: local
+        review_status: human_verified
   - id: 70
     difficulty: medium
     data_source: Trajectory
@@ -575,6 +695,17 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2025112800104.md 第 39 行明确定义为 buck converter；C_OUT 表 59/61/63/65 行均存在 88µF/188µF。"
+    retrieval_requirements:
+      - requirement_id: device_type
+        query: "XPC2448 synchronous buck DC-DC converter device type internal LDO"
+        required_evidence_ids: [ev-xpc2448-type]
+        scope: local
+        review_status: human_verified
+      - requirement_id: output_capacitance
+        query: "XPC2448 output capacitor COUT 88uF 188uF feed-forward capacitor"
+        required_evidence_ids: [ev-xpc2448-cout]
+        scope: local
+        review_status: human_verified
   - id: 76
     difficulty: medium
     data_source: Trajectory
@@ -610,6 +741,12 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2022060200146.md 标题段与正文 description 段含 ceramic 关键字；具体规格列表需以原表为准，已确认范围 0.375A–40A。"
+    retrieval_requirements:
+      - requirement_id: fuse_material_and_rating
+        query: "Littelfuse 314 324 series ceramic body rated current 0.375A 40A"
+        required_evidence_ids: [ev-314324-material]
+        scope: local
+        review_status: human_verified
   - id: 9
     difficulty: medium
     data_source: Trajectory
@@ -650,7 +787,13 @@ cases:
         quote: "6 SCL I Serial Clock Input"
     source_review:
       status: human_verified
-      notes: "已对照 Spec2023091200151.md 第 133/139/143/169 行复核；修正 SCL 证据误引为 SDA 行的问题。"
+      notes: "已对照 Spec2023091200151.md 第 133/139/143/169 行复核；修正 SCL 证据误引为 SDA 行的问题。2026-09-20 evidence_map 同步改为唯一正确的 SCL Pin 6 行 chunk（用户授权采用 Codex 源文档复核结论）。"
+    retrieval_requirements:
+      - requirement_id: i2c_pin_electrical_type
+        query: "GT24C256B SDA SCL 管脚 开漏 I2C 电气类型"
+        required_evidence_ids: [ev-gt24c256b-sda, ev-gt24c256b-scl]
+        scope: local
+        review_status: human_verified
   - id: 15
     difficulty: hard
     data_source: Trajectory
@@ -671,7 +814,11 @@ cases:
       - name: 输入管脚结构
         conditions: "Pin 1 (A), Pin 2 (B)"
         values:
-          - { qualifier: "类型", value: "数据输入；手册未明确称为 CMOS/TTL", unit: "" }
+          - {
+              qualifier: "类型",
+              value: "数据输入；手册未明确称为 CMOS/TTL",
+              unit: "",
+            }
           - { qualifier: "内部上拉/下拉", value: "手册未声明", unit: "" }
       - name: 总线接口
         conditions: ""
@@ -695,7 +842,13 @@ cases:
         quote: "高电平输出电压 VOH IO=-24mA VDD=3.0V 2.3V 低电平输出电压 VOL IO=24mA VDD=3.0V 0.55V"
     source_review:
       status: human_verified
-      notes: "已对照 Spec2025061800332.md 第 44/94/120 行复核；补齐 XSON6 Pin 6=VDD，并将手册未声明的输入结构、内部上下拉和总线能力改为非断言表述。"
+      notes: "已对照 Spec2025061800332.md 第 44/94/120 行复核；补齐 XSON6 Pin 6=VDD，并将手册未声明的输入结构、内部上下拉和总线能力改为非断言表述。2026-09-20 evidence_map 追加遗漏的 XSON6 Pin 5 n.c. 行 chunk（用户授权采用 Codex 源文档复核结论）。"
+    retrieval_requirements:
+      - requirement_id: pin_function_summary
+        query: "AIP74LVC1G08 XSON6 管脚编号 功能 输入输出类型"
+        required_evidence_ids: [ev-aip74lvc1g08-pins, ev-aip74lvc1g08-type]
+        scope: exhaustive
+        review_status: human_verified
   - id: 12
     difficulty: medium
     data_source: Generated
@@ -727,6 +880,12 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 SPT20260617504497.md 第 110/123/134/219 行及 PDF 表格复核；3.75% 最大误差与 500kHz RC 脚注一致。"
+    retrieval_requirements:
+      - requirement_id: ipwr_accuracy
+        query: "NCP45496 外部 500kHz RC 滤波器 IPWR 输出电流精度"
+        required_evidence_ids: [ev-ncp45496-ipwr-accuracy, ev-ncp45496-note15]
+        scope: local
+        review_status: human_verified
   - id: 33
     difficulty: medium
     data_source: Generated
@@ -759,6 +918,12 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 SPEC2024092400170.md 第 129/137/295/298 行复核；A_CS=5mV/A 典型值及 150mV 派生结果一致。"
+    retrieval_requirements:
+      - requirement_id: current_sense_gain
+        query: "TDA21490 current sense gain ACS IOUT REFIN 5mV/A"
+        required_evidence_ids: [ev-tda21490-acs]
+        scope: local
+        review_status: human_verified
   - id: 36
     difficulty: easy
     data_source: Generated
@@ -787,7 +952,13 @@ cases:
         quote: "tPLH, tPHL Maximum Propagation Delay, Input A to Y VCC=5.0±0.5V CL=15pF 3.5 5.5 6.5 8.0 ns"
     source_review:
       status: human_verified
-      notes: "已对照 005100800007-on-MC74VHC1G04DFT2G.md 第 99 行复核；补齐 5.5/6.5/8.0ns 各自对应的温度范围。"
+      notes: "已对照 005100800007-on-MC74VHC1G04DFT2G.md 第 99 行复核；补齐 5.5/6.5/8.0ns 各自对应的温度范围。2026-09-20 evidence_map 由 FEATURES 段落改为完整 AC 表行 chunk（用户授权采用 Codex 源文档复核结论）。"
+    retrieval_requirements:
+      - requirement_id: propagation_delay
+        query: "MC74VHC1G04 VCC 5V CL 15pF 典型传播延迟"
+        required_evidence_ids: [ev-mc74vhc1g04-tpd]
+        scope: local
+        review_status: human_verified
   - id: 43
     difficulty: easy
     data_source: Generated
@@ -822,6 +993,12 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 SPEC2024123000182.md 第 129/133 行复核；明确区分 TA=25°C 的 7.5ns 最大值与推荐温度范围内的 10ns 最大值。"
+    retrieval_requirements:
+      - requirement_id: propagation_delay
+        query: "SPEC2024123000182 VCC 5V CL 50pF tPLH tPHL 传播延迟"
+        required_evidence_ids: [ev-spec2024123000182-tpd]
+        scope: local
+        review_status: human_verified
   - id: 44
     difficulty: easy
     data_source: Trajectory
@@ -874,6 +1051,12 @@ cases:
     source_review:
       status: human_verified
       notes: "人工复核确认：POR 0x4127 对应 VBUSCT=100、VSHCT=100、AVG=000、MODE=111；两张位设置表均给出 100 对应典型 1085 µs。"
+    retrieval_requirements:
+      - requirement_id: adc_conversion_times
+        query: "TPA626 默认 POR VBUSCT VSHCT 100 ADC 转换时间"
+        required_evidence_ids: [ev-tpa626-vbusct, ev-tpa626-vshct]
+        scope: local
+        review_status: human_verified
   - id: 50
     difficulty: hard
     data_source: Trajectory
@@ -895,7 +1078,11 @@ cases:
         conditions: "所有封装"
         values:
           - { qualifier: "类型", value: "CMOS 施密特触发器输入", unit: "" }
-          - { qualifier: "内部上拉/下拉", value: "手册未声明；要求外接下拉至 GND", unit: "" }
+          - {
+              qualifier: "内部上拉/下拉",
+              value: "手册未声明；要求外接下拉至 GND",
+              unit: "",
+            }
     evidence:
       - evidence_id: ev-cbtlv3126-type
         page: null
@@ -920,6 +1107,27 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 2015010809050574CBTLV3126.md 第 9/11/13/87 行复核；将无依据的“无内部上下拉”改为“手册未声明”，并保留外接下拉要求。"
+    retrieval_requirements:
+      - requirement_id: device_type
+        query: "74CBTLV3126 器件类型和功能"
+        required_evidence_ids: [ev-cbtlv3126-type]
+        scope: local
+        review_status: human_verified
+      - requirement_id: pin_mapping
+        query: "74CBTLV3126 各封装完整管脚编号和功能"
+        required_evidence_ids: [ev-cbtlv3126-pins]
+        scope: exhaustive
+        review_status: human_verified
+      - requirement_id: input_structure
+        query: "74CBTLV3126 nOE 输入是否为施密特触发输入"
+        required_evidence_ids: [ev-cbtlv3126-schmitt]
+        scope: local
+        review_status: human_verified
+      - requirement_id: pull_resistor
+        query: "74CBTLV3126 nOE 上电高阻状态 外接下拉电阻"
+        required_evidence_ids: [ev-cbtlv3126-pulldown]
+        scope: local
+        review_status: human_verified
   - id: 51
     difficulty: easy
     data_source: Trajectory
@@ -957,6 +1165,12 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 Spec2026072700530.md 第 78/115 行复核；纠正阻抗指标为留空而非“/”，并拆分物料名称与电气性能证据。"
+    retrieval_requirements:
+      - requirement_id: connector_classification
+        query: "HJ077 30芯 1.25mm 电源连接器 传输速率 阻抗 插损 回损 串扰"
+        required_evidence_ids: [ev-hj077-30c-name, ev-hj077-30c-electrical]
+        scope: local
+        review_status: human_verified
   - id: 54
     difficulty: hard
     data_source: Trajectory
@@ -973,27 +1187,63 @@ cases:
       - name: 固定 Open-Drain 管脚
         conditions: "Pin Description"
         values:
-          - { qualifier: "SMBus/I2C", value: "Pin 13 SDA (I/O), Pin 14 SCL (I/O)", unit: "" }
-          - { qualifier: "状态输出", value: "Pin 16 AVRRDY (O), Pin 18 VRHOT# (O)", unit: "" }
-          - { qualifier: "SVID", value: "Pin 22 VDIO (I/O), Pin 23 VALRT# (O)", unit: "" }
+          - {
+              qualifier: "SMBus/I2C",
+              value: "Pin 13 SDA (I/O), Pin 14 SCL (I/O)",
+              unit: "",
+            }
+          - {
+              qualifier: "状态输出",
+              value: "Pin 16 AVRRDY (O), Pin 18 VRHOT# (O)",
+              unit: "",
+            }
+          - {
+              qualifier: "SVID",
+              value: "Pin 22 VDIO (I/O), Pin 23 VALRT# (O)",
+              unit: "",
+            }
       - name: 可配置 Open-Drain 管脚
         conditions: "Open Drain/CMOS 或 Open Drain/CMOS/Analog"
         values:
-          - { qualifier: "管脚", value: "Pin 15 MP_SMBALERT#, Pin 19 MP_PINALRT#, Pin 20 MP_BVRRDY, Pin 24 MP_IMON, Pin 41 MP_FAULT1", unit: "" }
+          - {
+              qualifier: "管脚",
+              value: "Pin 15 MP_SMBALERT#, Pin 19 MP_PINALRT#, Pin 20 MP_BVRRDY, Pin 24 MP_IMON, Pin 41 MP_FAULT1",
+              unit: "",
+            }
       - name: 输入内部下拉
         conditions: "全部输入管脚"
         values:
-          - { qualifier: "结论", value: "手册未声明内部下拉；仅说明可用板级上拉/下拉设置 Hi-Z 期间的默认电平", unit: "" }
+          - {
+              qualifier: "结论",
+              value: "手册未声明内部下拉；仅说明可用板级上拉/下拉设置 Hi-Z 期间的默认电平",
+              unit: "",
+            }
       - name: 管理总线接口
         conditions: "SMBus/I2C/PMBus"
         values:
-          - { qualifier: "数据/时钟", value: "Pin 13 SDA, Pin 14 SCL", unit: "" }
-          - { qualifier: "PMBus 告警", value: "Pin 15 MP_SMBALERT#（可配置）", unit: "" }
-          - { qualifier: "地址设置", value: "Pin 42 XADDR（外接对地电阻）", unit: "" }
+          - {
+              qualifier: "数据/时钟",
+              value: "Pin 13 SDA, Pin 14 SCL",
+              unit: "",
+            }
+          - {
+              qualifier: "PMBus 告警",
+              value: "Pin 15 MP_SMBALERT#（可配置）",
+              unit: "",
+            }
+          - {
+              qualifier: "地址设置",
+              value: "Pin 42 XADDR（外接对地电阻）",
+              unit: "",
+            }
       - name: SVID 接口
         conditions: "Intel VR13/VR13HC/VR14 SVID"
         values:
-          - { qualifier: "管脚", value: "Pin 21 VCLK, Pin 22 VDIO, Pin 23 VALRT#", unit: "" }
+          - {
+              qualifier: "管脚",
+              value: "Pin 21 VCLK, Pin 22 VDIO, Pin 23 VALRT#",
+              unit: "",
+            }
     evidence:
       - evidence_id: ev-xdpe152c4-open-drain-pins
         page: null
@@ -1027,7 +1277,23 @@ cases:
         quote: "Infineon’s XDP<sup>TM</sup> controllers are compliant to PMBus<sup>TM</sup> Power System Management Protocol Specification, revision 1.3.1 (March 2015)."
     source_review:
       status: human_verified
-      notes: "已对照 NewItemSSCM202112022961782.md 第 210/212/340/870/888/912 行及 PDF Pin Description 表复核；原 blocked 判断不成立，现已补齐开漏和总线管脚证据并启用本题。"
+      notes: "已对照 NewItemSSCM202112022961782.md 第 210/212/340/870/888/912 行及 PDF Pin Description 表复核；原 blocked 判断不成立，现已补齐开漏和总线管脚证据并启用本题。2026-09-20 用 DatasheetNormalizer 标准流程生成 parse/chunks.jsonl 并完成六组 evidence 到确切 chunk 的逐字定位（用户授权采用 Codex 源文档复核结论）。"
+    retrieval_requirements:
+      - requirement_id: open_drain_pins
+        query: "XDPE152C4 固定 Open Drain 开漏输出管脚 SDA SCL AVRRDY VRHOT# VDIO VALRT# 可配置 Open Drain CMOS MP_SMBALERT# MP_PINALRT# MP_BVRRDY MP_IMON MP_FAULT1"
+        required_evidence_ids: [ev-xdpe152c4-open-drain-pins, ev-xdpe152c4-configurable-open-drain]
+        scope: exhaustive
+        review_status: human_verified
+      - requirement_id: bus_interface_pins
+        query: "XDPE152C4 SMBus I2C PMBus SVID 总线接口管脚 SDA SCL VCLK VDIO VALRT# MP_SMBALERT# XADDR 地址"
+        required_evidence_ids: [ev-xdpe152c4-open-drain-pins, ev-xdpe152c4-configurable-open-drain, ev-xdpe152c4-svid, ev-xdpe152c4-smbus-i2c, ev-xdpe152c4-pmbus]
+        scope: exhaustive
+        review_status: human_verified
+      - requirement_id: powerup_pwm_default_levels
+        query: "XDPE152C4 上电配置 PWM 输出高阻 Hi-Z 板级上拉下拉电阻默认电平"
+        required_evidence_ids: [ev-xdpe152c4-board-pulls]
+        scope: local
+        review_status: human_verified
   - id: 63
     difficulty: medium
     data_source: Generated
@@ -1063,7 +1329,18 @@ cases:
         quote: "tpd at VCC=3.3V±0.3V: 3.9ns typ, 5.7ns max"
     source_review:
       status: human_verified
-      notes: "已对照 SPEC2026082400178.md 第 157/161/165/169 行及 PDF 表格复核；VOH=2.3V 为最小值而非典型值，t_pd=3.9/5.7ns 一致。"
+      notes: "已对照 SPEC2026082400178.md 第 157/161/165/169 行及 PDF 表格复核；VOH=2.3V 为最小值而非典型值，t_pd=3.9/5.7ns 一致。2026-09-20 将混合 requirement 拆分为 output_voltage 与 propagation_delay 两条，query 采用手册真实测试条件（用户授权采用 Codex 源文档复核结论）。"
+    retrieval_requirements:
+      - requirement_id: output_voltage
+        query: "SN74LVC244A VCC 3V IOH -24mA VOH 输出高电平电压 minimum 2.3V"
+        required_evidence_ids: [ev-sn74lvc244a-voh]
+        scope: local
+        review_status: human_verified
+      - requirement_id: propagation_delay
+        query: "SN74LVC244A VCC 3.3V±0.3V TA 25C A to Y propagation delay tpd typical 3.9ns maximum 5.7ns"
+        required_evidence_ids: [ev-sn74lvc244a-tpd]
+        scope: local
+        review_status: human_verified
   - id: 64
     difficulty: hard
     data_source: Trajectory
@@ -1109,6 +1386,12 @@ cases:
     source_review:
       status: human_verified
       notes: "SPEC2025111900060.md 第 134 行电气特性表，单行可同时定位 V_OL/V_OH/V_IL_MR/VIH_MR/t_PW_MR/R_PU_MR/t_RP。"
+    retrieval_requirements:
+      - requirement_id: reset_io_characteristics
+        query: "TPV6823C MR RESET VIH VIL pulse width pull-up VOH VOL reset period"
+        required_evidence_ids: [ev-tpv6823c-reset-io]
+        scope: local
+        review_status: human_verified
   - id: 65
     difficulty: easy
     data_source: Trajectory
@@ -1144,7 +1427,13 @@ cases:
         quote: "传输速率 N/A 阻抗值 [空] 插入损耗 N/A 回波损耗 N/A 串扰 N/A 额定电流 1.0A /AC 额定电压 50V"
     source_review:
       status: human_verified
-      notes: "已对照 Spec2026072700534.md 第 78/115 行复核；物料名称、N/A/空值及 1.0A/50V 均与答案一致。"
+      notes: "已对照 Spec2026072700534.md 第 78/115 行复核；物料名称、N/A/空值及 1.0A/50V 均与答案一致。2026-09-20 evidence_map 追加规格型号 HJ077-2X6PZH chunk（用户授权采用 Codex 源文档复核结论）。"
+    retrieval_requirements:
+      - requirement_id: connector_classification
+        query: "HJ077 12芯 1.25mm 电源连接器 传输速率 阻抗 插损 回损 串扰"
+        required_evidence_ids: [ev-hj077-12c-name, ev-hj077-12c-electrical]
+        scope: local
+        review_status: human_verified
   - id: 72
     difficulty: medium
     data_source: Generated
@@ -1182,6 +1471,12 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 2015010809050574CBTLV3126.md 第 137/139/141 行复核；三组 RON 的典型值、最大值和 TA=25°C 注释均一致。"
+    retrieval_requirements:
+      - requirement_id: ron_conditions
+        query: "74CBTLV3126 RON VCC 3.3V 64mA 15mA 2.5V 64mA"
+        required_evidence_ids: [ev-cbtlv3126-ron]
+        scope: local
+        review_status: human_verified
   - id: 78
     difficulty: medium
     data_source: Generated
@@ -1217,6 +1512,17 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 SPEC2024092400170.md 第 148/150/279/281 行复核；至少 10 个 PWM 周期置位、连续 3 个无 OCP 周期清除均一致。"
+    retrieval_requirements:
+      - requirement_id: fault_flag_delay
+        query: "TDA21490 TOUT FLT delay severe overcurrent 10 PWM cycles"
+        required_evidence_ids: [ev-tda21490-flt-dely]
+        scope: local
+        review_status: human_verified
+      - requirement_id: fault_flag_clear
+        query: "TDA21490 TOUT FLT flag clear three consecutive OCP-free PWM cycles"
+        required_evidence_ids: [ev-tda21490-flt-clear]
+        scope: local
+        review_status: human_verified
   - id: 87
     difficulty: easy
     data_source: Trajectory
@@ -1262,3 +1568,9 @@ cases:
     source_review:
       status: human_verified
       notes: "已对照 SPT201910296388162.md 第 1/99/105/107 行复核；补充 55nm、非易失性及 G/L/D 版本的原文证据。"
+    retrieval_requirements:
+      - requirement_id: device_type
+        query: "Compact 系列 器件类型 CPLD"
+        required_evidence_ids: [ev-cpld-title, ev-cpld-abbr]
+        scope: local
+        review_status: human_verified

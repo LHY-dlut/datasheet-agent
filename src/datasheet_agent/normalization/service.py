@@ -14,7 +14,12 @@ from typing import Any, cast
 from llama_index.core.schema import TextNode
 
 from datasheet_agent.domain import BoundingBox, Chunk, Document, DocumentStatus, ElementType
-from datasheet_agent.normalization.tables import expand_html_table
+from datasheet_agent.normalization.retrieval_text import enrich_retrieval_text
+from datasheet_agent.normalization.tables import (
+    clip_head_tail,
+    expand_html_table,
+    retrieval_column_headers,
+)
 
 _WHITESPACE = re.compile(r"\s+")
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?;])\s+")
@@ -35,8 +40,19 @@ class DatasheetNormalizer:
     ``middle.json`` is only used to recover the original PDF page geometry.
     """
 
-    def __init__(self, *, max_text_length: int = 1_200) -> None:
+    def __init__(
+        self,
+        *,
+        max_text_length: int = 1_200,
+        max_table_row_chars: int = 4_000,
+        max_columns_chars: int = 2_000,
+    ) -> None:
         self.max_text_length = max_text_length
+        # Deterministic guardrails for degenerate tables (see case54's 960-column
+        # VID table).  Normal datasheet rows and header sets stay far below both
+        # budgets, so their rendering is byte-identical to before.
+        self.max_table_row_chars = max_table_row_chars
+        self.max_columns_chars = max_columns_chars
 
     def normalize(self, document: Document) -> NormalizationResult:
         if document.content_list_path and document.content_list_path.is_file():
@@ -293,25 +309,32 @@ class DatasheetNormalizer:
         if not table:
             return []
         headers, data_rows = self._table_header_and_rows(table)
+        # The Columns context keeps only headers the parser actually read; the
+        # synthetic column_N placeholders would bury them and bloat the chunk.
+        context_headers = retrieval_column_headers(headers)
         result: list[Chunk] = []
         parent_id = self._section_id(document.document_id, headings, page)
         for row_index, row in enumerate(data_rows):
-            row_text = " | ".join(
-                f"{headers[index] if index < len(headers) else f'column_{index + 1}'}: {value}"
-                for index, value in enumerate(row)
-                if value
+            row_text = clip_head_tail(
+                " | ".join(
+                    f"{headers[index] if index < len(headers) else f'column_{index + 1}'}: {value}"
+                    for index, value in enumerate(row)
+                    if value
+                ),
+                self.max_table_row_chars,
             )
             if not row_text:
                 continue
             parts = [*self._heading_path(headings)]
             if title:
                 parts.append(f"Table: {title}")
-            if headers:
-                parts.append("Columns: " + " | ".join(headers))
+            if context_headers:
+                columns = clip_head_tail(" | ".join(context_headers), self.max_columns_chars)
+                parts.append("Columns: " + columns)
             parts.append(row_text)
             if footnotes:
                 parts.append("Notes: " + " ".join(footnotes))
-            retrieval_text = "\n".join(parts)
+            retrieval_text = enrich_retrieval_text("\n".join(parts))
             chunk_id = self._chunk_id(
                 document.document_id, "table_row", page, headings, row_text, ordinal, row_index
             )
@@ -350,7 +373,7 @@ class DatasheetNormalizer:
         result: list[Chunk] = []
         for part_index, part in enumerate(self._split_text(text)):
             path = self._heading_path(headings)
-            retrieval_text = "\n".join([*path, part]) if path else part
+            retrieval_text = enrich_retrieval_text("\n".join([*path, part]) if path else part)
             result.append(
                 Chunk(
                     chunk_id=self._chunk_id(
@@ -418,10 +441,12 @@ class DatasheetNormalizer:
     def _table_header_and_rows(rows: list[list[str]]) -> tuple[list[str], list[list[str]]]:
         if len(rows) == 1:
             return [], rows
-        # MinerU does not reliably preserve <th>; the first row is the header in
-        # its table-body output.  Preserve every non-empty header cell verbatim.
-        headers = [value or f"column_{index + 1}" for index, value in enumerate(rows[0])]
-        return headers, rows[1:]
+        # MinerU often serializes every cell as <td>.  Treat the first row as a
+        # header only when its labels look structural; otherwise retain it as data.
+        if _looks_like_header_row(rows):
+            headers = [value or f"column_{index + 1}" for index, value in enumerate(rows[0])]
+            return headers, rows[1:]
+        return [f"column_{index + 1}" for index in range(len(rows[0]))], rows
 
     @staticmethod
     def _as_text_list(value: Any) -> list[str]:
@@ -542,6 +567,64 @@ def _valid_bbox(value: Any) -> bool:
         and value[2] > value[0]
         and value[3] > value[1]
     )
+
+
+_NUMBER = r"\d+(?:[.,]\d+)?"
+_NUMBER_RANGE = rf"{_NUMBER}\s*(?:to|~|～|–|—|-)\s*{_NUMBER}"
+_SI_PREFIX = r"(?:p|n|µ|μ|u|m|c|k|M|G|T)"
+_BASE_UNIT = r"(?:V|A|Ω|Ohm|W|Hz|F|H|s|S|°C|°F|%|dB|bit|bits|Byte|bytes|B)"
+_UNIT = rf"(?:{_SI_PREFIX})?{_BASE_UNIT}"
+_VALUE_ATOM = rf"(?:{_NUMBER}(?:\s*(?:to|~|～|–|—|-)\s*{_NUMBER})?)"
+_VALUE_RE = re.compile(
+    rf"^(?:\(?{_VALUE_ATOM}\s*{_UNIT}?\)?|\(?{_UNIT}\)?)$",
+    re.IGNORECASE,
+)
+_PLACEHOLDER_CELLS = frozenset({"-", "–", "—", "n/a", "na", "nc", "n.c."})
+_LABEL_LATEX = re.compile(r"[A-Za-z\u4e00-\u9fff\\${}]")
+
+
+def _strip_math(value: str) -> str:
+    """Strip LaTeX markers so "$3.3\\text{ V}$" reads as the plain cell "3.3 V"."""
+    value = re.sub(r"\\[a-zA-Z]+\*?", "", value)
+    value = value.replace("{", "").replace("}", "").replace("$", "")
+    return _WHITESPACE.sub(" ", value).strip()
+
+
+def _is_value_cell(cell: str) -> bool:
+    """True when the whole cell is a number, range, placeholder, unit or value+unit."""
+    value = _strip_math(cell)
+    if not value:
+        return False
+    if value.casefold() in _PLACEHOLDER_CELLS:
+        return True
+    return bool(_VALUE_RE.match(value))
+
+
+def _is_label_cell(cell: str) -> bool:
+    """A cell is a label when it is not a whole-cell value and carries letter/CJK/LaTeX."""
+    value = _strip_math(cell)
+    if not value or _is_value_cell(value):
+        return False
+    return bool(_LABEL_LATEX.search(value))
+
+
+def _looks_like_header_row(rows: list[list[str]]) -> bool:
+    first = [value.strip() for value in rows[0] if value.strip()]
+    if len(first) < 2:
+        return False
+    # A leading value cell marks the row as data, e.g. pin numbers in [1, A1, input].
+    if not _is_label_cell(first[0]):
+        return False
+    label_count = sum(1 for cell in first if _is_label_cell(cell))
+    # A header's labels must strictly outnumber its value cells (which rejects the
+    # timing symbol row [tPLH, 5, ns], where only one of three cells is a label).
+    if label_count <= len(first) / 2:
+        return False
+    # An all-label row is a header even when the following row holds abbreviations
+    # instead of numbers; otherwise a value-bearing data row must follow below.
+    if label_count == len(first):
+        return True
+    return any(_is_value_cell(cell) for row in rows[1:] for cell in row if cell.strip())
 
 
 class Normalizer:

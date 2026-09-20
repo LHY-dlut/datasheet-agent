@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 
 from datasheet_agent.domain import Chunk
+from datasheet_agent.normalization.retrieval_text import normalize_query, retrieval_terms
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,7 @@ class ElasticsearchChunkStore:
         await self._client.aclose()
 
     async def initialize(self) -> None:
-        template_name = "datasheet-agent-chunks-template-v1"
+        template_name = "datasheet-agent-chunks-template-v2"
         template = await self._client.put(
             f"/_index_template/{template_name}",
             json={
@@ -54,7 +55,7 @@ class ElasticsearchChunkStore:
                     "settings": {"index": {"number_of_shards": 1}},
                     "mappings": self._mappings(),
                 },
-                "_meta": {"owner": "datasheet-agent", "schema_version": 1},
+                "_meta": {"owner": "datasheet-agent", "schema_version": 2},
             },
         )
         if template.status_code == 403:
@@ -107,6 +108,7 @@ class ElasticsearchChunkStore:
                 "page": {"type": "integer"},
                 "text": {"type": "text"},
                 "retrieval_text": {"type": "text"},
+                "retrieval_terms": {"type": "keyword"},
                 "metadata": {"type": "object", "enabled": False},
                 "text_vector": {
                     "type": "dense_vector",
@@ -145,6 +147,11 @@ class ElasticsearchChunkStore:
             raise ElasticsearchError(f"bulk index failed for {len(failures)} chunks")
 
     async def bm25_search(self, document_id: str, query: str, size: int) -> list[dict[str, Any]]:
+        normalized = normalize_query(query)
+        exact_terms = retrieval_terms(normalized)
+        should: list[dict[str, Any]] = []
+        if exact_terms:
+            should.append({"terms": {"retrieval_terms": exact_terms, "boost": 8}})
         response = await self._client.post(
             f"/{self.alias}/_search",
             json={
@@ -155,12 +162,13 @@ class ElasticsearchChunkStore:
                         "must": [
                             {
                                 "multi_match": {
-                                    "query": query,
-                                    "fields": ["retrieval_text^2", "text"],
+                                    "query": normalized,
+                                    "fields": ["retrieval_text^3", "text"],
                                     "type": "best_fields",
                                 }
                             }
                         ],
+                        "should": should,
                     }
                 },
             },
@@ -218,6 +226,7 @@ class ElasticsearchChunkStore:
             "page": chunk.page,
             "text": chunk.text,
             "retrieval_text": chunk.retrieval_text,
+            "retrieval_terms": retrieval_terms(chunk.retrieval_text),
             "metadata": dumped,
             "text_vector": vector,
         }

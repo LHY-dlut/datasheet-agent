@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
+from dataclasses import dataclass
 from typing import Any, cast
 
 from llama_index.core import PromptTemplate
@@ -25,6 +27,16 @@ from datasheet_agent.retrieval import HybridRetriever, RetrievalMode
 
 _VALUE_NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?")
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class SearchBatchQuery:
+    """One independently executed retrieval query in a batch."""
+
+    query_id: str
+    question: str
+    limit: int
+
 
 _QA_PROMPT = PromptTemplate(
     """你是器件手册问答助手。只能依据下方证据回答，不得使用外部知识或猜测。
@@ -64,6 +76,8 @@ class RerankPostprocessor(BaseNodePostprocessor):  # type: ignore[misc]
     models: Any
     model: str
     top_n: int = 10
+    # 0 = 保持 reranker 顺序/score 完全一致；>0 时按 reciprocal-rank 与 raw rank 融合。
+    raw_rank_weight: float = 0
 
     def _postprocess_nodes(
         self,
@@ -81,14 +95,32 @@ class RerankPostprocessor(BaseNodePostprocessor):  # type: ignore[misc]
             self.model,
             top_n=self.top_n,
         )
-        reranked: list[NodeWithScore] = []
-        for result in results:
+        if self.raw_rank_weight == 0:
+            reranked: list[NodeWithScore] = []
+            for result in results:
+                if result.index < 0 or result.index >= len(nodes):
+                    continue
+                original = nodes[result.index]
+                original.node.metadata["rerank_score"] = result.score
+                reranked.append(NodeWithScore(node=original.node, score=result.score))
+            return reranked
+        # weight > 0: 只对 reranker 实际返回的候选计算 reciprocal-rank 融合分数。
+        # 排序键为 (fusion_score desc, rerank_rank, raw_rank)；metadata 仍保留真实 rerank_score。
+        fused: list[tuple[float, int, int, Any]] = []
+        for rerank_rank, result in enumerate(results):
             if result.index < 0 or result.index >= len(nodes):
                 continue
+            raw_rank = result.index + 1
             original = nodes[result.index]
             original.node.metadata["rerank_score"] = result.score
-            reranked.append(NodeWithScore(node=original.node, score=result.score))
-        return reranked
+            fusion_score = self.raw_rank_weight / raw_rank + (1 - self.raw_rank_weight) / (
+                rerank_rank + 1
+            )
+            fused.append((fusion_score, rerank_rank, raw_rank, original.node))
+        fused.sort(key=lambda item: (-item[0], item[1], item[2]))
+        return [
+            NodeWithScore(node=node, score=score) for score, _rerank_rank, _raw_rank, node in fused
+        ]
 
 
 class DatasheetQAService:
@@ -107,12 +139,18 @@ class DatasheetQAService:
         rank_constant: int,
         rerank_top_n: int,
         answer_context_top_n: int = 10,
+        rerank_raw_rank_weight: float = 0,
     ) -> None:
         self.store = store
         self.models = models
         self.llm = llm
         self.embedding_model = embedding_model
-        self.reranker = RerankPostprocessor(models=models, model=rerank_model, top_n=rerank_top_n)
+        self.reranker = RerankPostprocessor(
+            models=models,
+            model=rerank_model,
+            top_n=rerank_top_n,
+            raw_rank_weight=rerank_raw_rank_weight,
+        )
         self.bm25_top_k = bm25_top_k
         self.vector_top_k = vector_top_k
         self.num_candidates = num_candidates
@@ -146,6 +184,29 @@ class DatasheetQAService:
         if rerank and nodes:
             nodes = await self.reranker.apostprocess_nodes(nodes, query)
         return nodes[:limit]
+
+    async def search_batch(
+        self,
+        document_id: str,
+        queries: list[SearchBatchQuery],
+        *,
+        mode: RetrievalMode = RetrievalMode.HYBRID,
+        rerank: bool = True,
+    ) -> list[list[NodeWithScore]]:
+        """Run independent retrievals concurrently, preserving input order."""
+
+        return await asyncio.gather(
+            *(
+                self.search(
+                    document_id,
+                    query.question,
+                    mode=mode,
+                    rerank=rerank,
+                    limit=query.limit,
+                )
+                for query in queries
+            )
+        )
 
     async def answer(self, document_id: str, question: str) -> Answer:
         ranked = await self.search(
