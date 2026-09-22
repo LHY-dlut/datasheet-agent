@@ -111,6 +111,7 @@ src/datasheet_agent/
 ├── retrieval/          # LlamaIndex BaseRetriever 与 BM25/kNN/RRF 混合召回
 ├── qa/                 # 批量检索、Rerank、上下文扩展和结构化回答
 ├── reading/            # Chunk 目录、Evidence 展开、目录和章节分页读取
+├── mcp/                # YAML 契约驱动的 MCP Server、工具适配和受控资源
 ├── adapters/           # MinerU、Elasticsearch、Xinference、SRM、SSO 和健康探测
 ├── evaluation/         # 黄金集加载、指标、LLM Judge、评测运行和权重扫描
 ├── errors.py           # 统一应用错误及 FastAPI 错误处理器
@@ -118,8 +119,7 @@ src/datasheet_agent/
 └── healthcheck.py      # 独立依赖健康检查命令
 ```
 
-当前仓库尚未实现 MCP Adapter 和结构化参数库；它们属于后续目标，不在上述在线模块与
-依赖链中。
+结构化参数库仍属于后续目标，不在上述在线模块与依赖链中。
 
 ## 环境
 
@@ -138,6 +138,23 @@ uv run datasheet-agent
 ```bash
 curl http://127.0.0.1:8001/health
 ```
+
+MCP 默认使用 stdio，适合由 Agent 客户端作为子进程启动：
+
+```bash
+uv run datasheet-agent-mcp
+```
+
+部署为 Streamable HTTP 时使用独立端口：
+
+```bash
+uv run datasheet-agent-mcp --transport streamable-http --host 127.0.0.1 --port 8002
+```
+
+HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具时必须同时传递
+`coclaw-empno` 和 `coclaw-token` 请求头，可选 `coclaw-appcode`；HTTP 模式不会使用开发机
+环境变量或本地 SSO 替调用方补充身份。stdio 开发模式沿用 REST 相同的环境变量/本地 SSO
+回退。运行时 8 个工具的 Schema 直接来自 `doc/mcp-tools.yaml`。
 
 也可以不启动 API，直接探测依赖：
 
@@ -419,5 +436,5 @@ verdict、七个评分
 权限，或预先安装 `deployment/elasticsearch/index-template.json`。
 读接口（Evidence/目录/章节）已具备工程能力，但尚未经过黄金集人工终审与 Agent 端到
 端联调；`sections:read` 的表格块按行返回（行文本 + 列头 + 行号），不重建整表
-Markdown。MCP Adapter 尚未实现。检索与问答质量指标仍未达到冻结门槛，见实施计划
+Markdown。MCP Adapter 已实现，但尚未完成独立 Agent 端到端联调。检索与问答质量指标仍未达到冻结门槛，见实施计划
 阶段 4、5。

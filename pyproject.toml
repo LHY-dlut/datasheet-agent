@@ -10,6 +10,7 @@ dependencies = [
     "httpx>=0.28.0,<1.0",
     "llama-index-core>=0.14.0,<0.15",
     "llama-index-llms-openai-like>=0.6.0,<0.7",
+    "mcp>=1.10,<2.0",
     "pydantic>=2.10.0,<3.0",
     "pydantic-settings>=2.7.0,<3.0",
     "pypdf>=5.0,<7.0",
@@ -24,6 +25,7 @@ datasheet-agent-health = "datasheet_agent.healthcheck:run"
 datasheet-agent-evaluate = "datasheet_agent.evaluation.cli:run"
 datasheet-agent-import-legacy = "datasheet_agent.ingestion.legacy:run"
 datasheet-agent-weight-sweep = "datasheet_agent.evaluation.weight_sweep:run"
+datasheet-agent-mcp = "datasheet_agent.mcp.server:run"
 
 [dependency-groups]
 dev = [
@@ -40,6 +42,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/datasheet_agent"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"doc/mcp-tools.yaml" = "datasheet_agent/mcp-tools.yaml"
 
 [tool.pytest.ini_options]
 addopts = "-q --import-mode=importlib"
