@@ -1,0 +1,3155 @@
+{
+  "schema_version": "1.1",
+  "generated_at": "2026-09-21T12:46:12.334829Z",
+  "split": "tuning",
+  "baseline_label": "hybrid-50-50",
+  "candidate_limit": 50,
+  "concurrency": 1,
+  "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+  "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+  "profiles": [
+    {
+      "label": "bm25-only",
+      "modes": [
+        "bm25"
+      ],
+      "weights_status": "ignored_single_channel",
+      "requested_bm25_rrf_weight": 1.0,
+      "requested_vector_rrf_weight": 1.0,
+      "effective_bm25_rrf_weight": null,
+      "effective_vector_rrf_weight": null,
+      "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+      "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+      "evaluated_requirements": 28,
+      "failures": 0,
+      "isolation_rate": 1.0,
+      "port": 8011,
+      "service_wall_seconds": 17.76782503305003,
+      "evaluation_wall_seconds": 17.55829161289148,
+      "report_json": "reports/atomic/weight-sweep/bm25-only.json",
+      "report_markdown": "reports/atomic/weight-sweep/bm25-only.md",
+      "stages": {
+        "raw": {
+          "stage": "bm25",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.7142857142857143,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.8392857142857143,
+            "requirement_success_at_5": 0.7142857142857143,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8214285714285714,
+            "chunk_recall_at_5": 0.6836734693877551,
+            "chunk_recall_at_10": 0.8239795918367347,
+            "chunk_recall_at_20": 0.8392857142857143,
+            "mrr": 0.5562544423363751,
+            "ndcg_at_10": 0.6211044711737144
+          },
+          "latency": {
+            "stage": "bm25",
+            "count": 28,
+            "p50_ms": 133.35065194405615,
+            "p95_ms": 159.31162098422647
+          }
+        },
+        "rerank": {
+          "stage": "bm25+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.8571428571428571,
+            "evidence_hit_at_10": 0.9107142857142857,
+            "evidence_hit_at_20": 0.9107142857142857,
+            "requirement_success_at_5": 0.8571428571428571,
+            "requirement_success_at_10": 0.8928571428571429,
+            "requirement_success_at_20": 0.8928571428571429,
+            "chunk_recall_at_5": 0.8571428571428571,
+            "chunk_recall_at_10": 0.8801020408163265,
+            "chunk_recall_at_20": 0.8954081632653061,
+            "mrr": 0.6445516612442078,
+            "ndcg_at_10": 0.6994676623783506
+          },
+          "latency": {
+            "stage": "bm25+rerank",
+            "count": 28,
+            "p50_ms": 287.7211419399828,
+            "p95_ms": 496.10519292764366
+          }
+        }
+      }
+    },
+    {
+      "label": "hybrid-50-50",
+      "modes": [
+        "hybrid"
+      ],
+      "weights_status": "applied",
+      "requested_bm25_rrf_weight": 1.0,
+      "requested_vector_rrf_weight": 1.0,
+      "effective_bm25_rrf_weight": 1.0,
+      "effective_vector_rrf_weight": 1.0,
+      "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+      "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+      "evaluated_requirements": 28,
+      "failures": 0,
+      "isolation_rate": 1.0,
+      "port": 8011,
+      "service_wall_seconds": 22.428459581919014,
+      "evaluation_wall_seconds": 22.182247913908213,
+      "report_json": "reports/atomic/weight-sweep/hybrid-50-50.json",
+      "report_markdown": "reports/atomic/weight-sweep/hybrid-50-50.md",
+      "stages": {
+        "raw": {
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.75,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.9464285714285714,
+            "requirement_success_at_5": 0.75,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.9285714285714286,
+            "chunk_recall_at_5": 0.75,
+            "chunk_recall_at_10": 0.8137755102040816,
+            "chunk_recall_at_20": 0.923469387755102,
+            "mrr": 0.47237289652703185,
+            "ndcg_at_10": 0.5492432908095769
+          },
+          "latency": {
+            "stage": "hybrid",
+            "count": 28,
+            "p50_ms": 214.2265948932618,
+            "p95_ms": 480.34043214283884
+          }
+        },
+        "rerank": {
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.8035714285714286,
+            "evidence_hit_at_10": 0.9642857142857143,
+            "evidence_hit_at_20": 1.0,
+            "requirement_success_at_5": 0.7857142857142857,
+            "requirement_success_at_10": 0.9642857142857143,
+            "requirement_success_at_20": 1.0,
+            "chunk_recall_at_5": 0.7857142857142857,
+            "chunk_recall_at_10": 0.9226190476190476,
+            "chunk_recall_at_20": 0.9566326530612245,
+            "mrr": 0.5728547559374627,
+            "ndcg_at_10": 0.65099541915012
+          },
+          "latency": {
+            "stage": "hybrid+rerank",
+            "count": 28,
+            "p50_ms": 345.4806609079242,
+            "p95_ms": 509.72053501755
+          }
+        }
+      }
+    },
+    {
+      "label": "hybrid-70-30",
+      "modes": [
+        "hybrid"
+      ],
+      "weights_status": "applied",
+      "requested_bm25_rrf_weight": 7.0,
+      "requested_vector_rrf_weight": 3.0,
+      "effective_bm25_rrf_weight": 1.4,
+      "effective_vector_rrf_weight": 0.6,
+      "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+      "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+      "evaluated_requirements": 28,
+      "failures": 0,
+      "isolation_rate": 1.0,
+      "port": 8011,
+      "service_wall_seconds": 24.498909598216414,
+      "evaluation_wall_seconds": 24.299388573039323,
+      "report_json": "reports/atomic/weight-sweep/hybrid-70-30.json",
+      "report_markdown": "reports/atomic/weight-sweep/hybrid-70-30.md",
+      "stages": {
+        "raw": {
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.7321428571428571,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.9107142857142857,
+            "requirement_success_at_5": 0.7142857142857143,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8928571428571429,
+            "chunk_recall_at_5": 0.7321428571428571,
+            "chunk_recall_at_10": 0.8188775510204082,
+            "chunk_recall_at_20": 0.9056122448979592,
+            "mrr": 0.4980677985479906,
+            "ndcg_at_10": 0.568528868440144
+          },
+          "latency": {
+            "stage": "hybrid",
+            "count": 28,
+            "p50_ms": 225.05741496570408,
+            "p95_ms": 477.72892587818205
+          }
+        },
+        "rerank": {
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.7678571428571429,
+            "evidence_hit_at_10": 0.9285714285714286,
+            "evidence_hit_at_20": 0.9642857142857143,
+            "requirement_success_at_5": 0.75,
+            "requirement_success_at_10": 0.9285714285714286,
+            "requirement_success_at_20": 0.9642857142857143,
+            "chunk_recall_at_5": 0.75,
+            "chunk_recall_at_10": 0.9107142857142857,
+            "chunk_recall_at_20": 0.9260204081632653,
+            "mrr": 0.5812925170068027,
+            "ndcg_at_10": 0.6575702895907438
+          },
+          "latency": {
+            "stage": "hybrid+rerank",
+            "count": 28,
+            "p50_ms": 357.3326470796019,
+            "p95_ms": 676.523813046515
+          }
+        }
+      }
+    },
+    {
+      "label": "hybrid-80-20",
+      "modes": [
+        "hybrid"
+      ],
+      "weights_status": "applied",
+      "requested_bm25_rrf_weight": 8.0,
+      "requested_vector_rrf_weight": 2.0,
+      "effective_bm25_rrf_weight": 1.6,
+      "effective_vector_rrf_weight": 0.4,
+      "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+      "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+      "evaluated_requirements": 28,
+      "failures": 0,
+      "isolation_rate": 1.0,
+      "port": 8011,
+      "service_wall_seconds": 22.556598860071972,
+      "evaluation_wall_seconds": 22.359707658877596,
+      "report_json": "reports/atomic/weight-sweep/hybrid-80-20.json",
+      "report_markdown": "reports/atomic/weight-sweep/hybrid-80-20.md",
+      "stages": {
+        "raw": {
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.6964285714285714,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.875,
+            "requirement_success_at_5": 0.6785714285714286,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8571428571428571,
+            "chunk_recall_at_5": 0.6964285714285714,
+            "chunk_recall_at_10": 0.8188775510204082,
+            "chunk_recall_at_20": 0.875,
+            "mrr": 0.516353862973761,
+            "ndcg_at_10": 0.5839384071013748
+          },
+          "latency": {
+            "stage": "hybrid",
+            "count": 28,
+            "p50_ms": 210.95079113729298,
+            "p95_ms": 461.85700385831296
+          }
+        },
+        "rerank": {
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.875,
+            "evidence_hit_at_10": 0.9285714285714286,
+            "evidence_hit_at_20": 0.9642857142857143,
+            "requirement_success_at_5": 0.8571428571428571,
+            "requirement_success_at_10": 0.9285714285714286,
+            "requirement_success_at_20": 0.9642857142857143,
+            "chunk_recall_at_5": 0.8571428571428571,
+            "chunk_recall_at_10": 0.9107142857142857,
+            "chunk_recall_at_20": 0.9260204081632653,
+            "mrr": 0.6142006802721088,
+            "ndcg_at_10": 0.6828008171571922
+          },
+          "latency": {
+            "stage": "hybrid+rerank",
+            "count": 28,
+            "p50_ms": 356.7677210085094,
+            "p95_ms": 578.3969119656831
+          }
+        }
+      }
+    },
+    {
+      "label": "hybrid-90-10",
+      "modes": [
+        "hybrid"
+      ],
+      "weights_status": "applied",
+      "requested_bm25_rrf_weight": 9.0,
+      "requested_vector_rrf_weight": 1.0,
+      "effective_bm25_rrf_weight": 1.8,
+      "effective_vector_rrf_weight": 0.2,
+      "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+      "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+      "evaluated_requirements": 28,
+      "failures": 0,
+      "isolation_rate": 1.0,
+      "port": 8011,
+      "service_wall_seconds": 23.79602491413243,
+      "evaluation_wall_seconds": 23.5429106738884,
+      "report_json": "reports/atomic/weight-sweep/hybrid-90-10.json",
+      "report_markdown": "reports/atomic/weight-sweep/hybrid-90-10.md",
+      "stages": {
+        "raw": {
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.6964285714285714,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.8392857142857143,
+            "requirement_success_at_5": 0.6785714285714286,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8214285714285714,
+            "chunk_recall_at_5": 0.6964285714285714,
+            "chunk_recall_at_10": 0.8188775510204082,
+            "chunk_recall_at_20": 0.8392857142857143,
+            "mrr": 0.5629583002031981,
+            "ndcg_at_10": 0.6220409845815948
+          },
+          "latency": {
+            "stage": "hybrid",
+            "count": 28,
+            "p50_ms": 221.1927161552012,
+            "p95_ms": 475.3664298914373
+          }
+        },
+        "rerank": {
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.875,
+            "evidence_hit_at_10": 0.9285714285714286,
+            "evidence_hit_at_20": 0.9642857142857143,
+            "requirement_success_at_5": 0.8571428571428571,
+            "requirement_success_at_10": 0.9285714285714286,
+            "requirement_success_at_20": 0.9642857142857143,
+            "chunk_recall_at_5": 0.8571428571428571,
+            "chunk_recall_at_10": 0.9107142857142857,
+            "chunk_recall_at_20": 0.9260204081632653,
+            "mrr": 0.6331349206349206,
+            "ndcg_at_10": 0.6980169544213103
+          },
+          "latency": {
+            "stage": "hybrid+rerank",
+            "count": 28,
+            "p50_ms": 356.2210160307586,
+            "p95_ms": 661.4559940062463
+          }
+        }
+      }
+    }
+  ],
+  "leaderboards": [
+    {
+      "stage": "raw",
+      "baseline_label": "hybrid-50-50",
+      "rows": [
+        {
+          "label": "hybrid-90-10",
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.6964285714285714,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.8392857142857143,
+            "requirement_success_at_5": 0.6785714285714286,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8214285714285714,
+            "chunk_recall_at_5": 0.6964285714285714,
+            "chunk_recall_at_10": 0.8188775510204082,
+            "chunk_recall_at_20": 0.8392857142857143,
+            "mrr": 0.5629583002031981,
+            "ndcg_at_10": 0.6220409845815948
+          },
+          "latency_p50_ms": 221.1927161552012,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 0,
+          "qualified": true,
+          "disqualifications": [],
+          "rank": 1
+        },
+        {
+          "label": "bm25-only",
+          "stage": "bm25",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.7142857142857143,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.8392857142857143,
+            "requirement_success_at_5": 0.7142857142857143,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8214285714285714,
+            "chunk_recall_at_5": 0.6836734693877551,
+            "chunk_recall_at_10": 0.8239795918367347,
+            "chunk_recall_at_20": 0.8392857142857143,
+            "mrr": 0.5562544423363751,
+            "ndcg_at_10": 0.6211044711737144
+          },
+          "latency_p50_ms": 133.35065194405615,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 0,
+          "qualified": true,
+          "disqualifications": [],
+          "rank": 2
+        },
+        {
+          "label": "hybrid-80-20",
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.6964285714285714,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.875,
+            "requirement_success_at_5": 0.6785714285714286,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8571428571428571,
+            "chunk_recall_at_5": 0.6964285714285714,
+            "chunk_recall_at_10": 0.8188775510204082,
+            "chunk_recall_at_20": 0.875,
+            "mrr": 0.516353862973761,
+            "ndcg_at_10": 0.5839384071013748
+          },
+          "latency_p50_ms": 210.95079113729298,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 0,
+          "qualified": true,
+          "disqualifications": [],
+          "rank": 3
+        },
+        {
+          "label": "hybrid-70-30",
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.7321428571428571,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.9107142857142857,
+            "requirement_success_at_5": 0.7142857142857143,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.8928571428571429,
+            "chunk_recall_at_5": 0.7321428571428571,
+            "chunk_recall_at_10": 0.8188775510204082,
+            "chunk_recall_at_20": 0.9056122448979592,
+            "mrr": 0.4980677985479906,
+            "ndcg_at_10": 0.568528868440144
+          },
+          "latency_p50_ms": 225.05741496570408,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 0,
+          "qualified": true,
+          "disqualifications": [],
+          "rank": 4
+        },
+        {
+          "label": "hybrid-50-50",
+          "stage": "hybrid",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.75,
+            "evidence_hit_at_10": 0.8392857142857143,
+            "evidence_hit_at_20": 0.9464285714285714,
+            "requirement_success_at_5": 0.75,
+            "requirement_success_at_10": 0.8214285714285714,
+            "requirement_success_at_20": 0.9285714285714286,
+            "chunk_recall_at_5": 0.75,
+            "chunk_recall_at_10": 0.8137755102040816,
+            "chunk_recall_at_20": 0.923469387755102,
+            "mrr": 0.47237289652703185,
+            "ndcg_at_10": 0.5492432908095769
+          },
+          "latency_p50_ms": 214.2265948932618,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 0,
+          "qualified": true,
+          "disqualifications": [],
+          "rank": 5
+        }
+      ],
+      "leader_label": "hybrid-90-10",
+      "leader_notes": [
+        "bm25-only: qualified (rank 2)",
+        "hybrid-80-20: qualified (rank 3)",
+        "hybrid-70-30: qualified (rank 4)",
+        "hybrid-50-50: qualified (rank 5)"
+      ]
+    },
+    {
+      "stage": "rerank",
+      "baseline_label": "hybrid-50-50",
+      "rows": [
+        {
+          "label": "hybrid-50-50",
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.8035714285714286,
+            "evidence_hit_at_10": 0.9642857142857143,
+            "evidence_hit_at_20": 1.0,
+            "requirement_success_at_5": 0.7857142857142857,
+            "requirement_success_at_10": 0.9642857142857143,
+            "requirement_success_at_20": 1.0,
+            "chunk_recall_at_5": 0.7857142857142857,
+            "chunk_recall_at_10": 0.9226190476190476,
+            "chunk_recall_at_20": 0.9566326530612245,
+            "mrr": 0.5728547559374627,
+            "ndcg_at_10": 0.65099541915012
+          },
+          "latency_p50_ms": 345.4806609079242,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 0,
+          "qualified": true,
+          "disqualifications": [],
+          "rank": 1
+        },
+        {
+          "label": "bm25-only",
+          "stage": "bm25+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.8571428571428571,
+            "evidence_hit_at_10": 0.9107142857142857,
+            "evidence_hit_at_20": 0.9107142857142857,
+            "requirement_success_at_5": 0.8571428571428571,
+            "requirement_success_at_10": 0.8928571428571429,
+            "requirement_success_at_20": 0.8928571428571429,
+            "chunk_recall_at_5": 0.8571428571428571,
+            "chunk_recall_at_10": 0.8801020408163265,
+            "chunk_recall_at_20": 0.8954081632653061,
+            "mrr": 0.6445516612442078,
+            "ndcg_at_10": 0.6994676623783506
+          },
+          "latency_p50_ms": 287.7211419399828,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 3,
+          "qualified": false,
+          "disqualifications": [
+            "Evidence hit@10 0.911 < baseline 0.964",
+            "Requirement success@10 0.893 < baseline 0.964",
+            "3 new requirement failure(s) vs baseline"
+          ],
+          "rank": null
+        },
+        {
+          "label": "hybrid-70-30",
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.7678571428571429,
+            "evidence_hit_at_10": 0.9285714285714286,
+            "evidence_hit_at_20": 0.9642857142857143,
+            "requirement_success_at_5": 0.75,
+            "requirement_success_at_10": 0.9285714285714286,
+            "requirement_success_at_20": 0.9642857142857143,
+            "chunk_recall_at_5": 0.75,
+            "chunk_recall_at_10": 0.9107142857142857,
+            "chunk_recall_at_20": 0.9260204081632653,
+            "mrr": 0.5812925170068027,
+            "ndcg_at_10": 0.6575702895907438
+          },
+          "latency_p50_ms": 357.3326470796019,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 1,
+          "qualified": false,
+          "disqualifications": [
+            "Evidence hit@10 0.929 < baseline 0.964",
+            "Requirement success@10 0.929 < baseline 0.964",
+            "1 new requirement failure(s) vs baseline"
+          ],
+          "rank": null
+        },
+        {
+          "label": "hybrid-80-20",
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.875,
+            "evidence_hit_at_10": 0.9285714285714286,
+            "evidence_hit_at_20": 0.9642857142857143,
+            "requirement_success_at_5": 0.8571428571428571,
+            "requirement_success_at_10": 0.9285714285714286,
+            "requirement_success_at_20": 0.9642857142857143,
+            "chunk_recall_at_5": 0.8571428571428571,
+            "chunk_recall_at_10": 0.9107142857142857,
+            "chunk_recall_at_20": 0.9260204081632653,
+            "mrr": 0.6142006802721088,
+            "ndcg_at_10": 0.6828008171571922
+          },
+          "latency_p50_ms": 356.7677210085094,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 1,
+          "qualified": false,
+          "disqualifications": [
+            "Evidence hit@10 0.929 < baseline 0.964",
+            "Requirement success@10 0.929 < baseline 0.964",
+            "1 new requirement failure(s) vs baseline"
+          ],
+          "rank": null
+        },
+        {
+          "label": "hybrid-90-10",
+          "stage": "hybrid+rerank",
+          "metrics": {
+            "evaluated_requirements": 28,
+            "evidence_hit_at_5": 0.875,
+            "evidence_hit_at_10": 0.9285714285714286,
+            "evidence_hit_at_20": 0.9642857142857143,
+            "requirement_success_at_5": 0.8571428571428571,
+            "requirement_success_at_10": 0.9285714285714286,
+            "requirement_success_at_20": 0.9642857142857143,
+            "chunk_recall_at_5": 0.8571428571428571,
+            "chunk_recall_at_10": 0.9107142857142857,
+            "chunk_recall_at_20": 0.9260204081632653,
+            "mrr": 0.6331349206349206,
+            "ndcg_at_10": 0.6980169544213103
+          },
+          "latency_p50_ms": 356.2210160307586,
+          "failures": 0,
+          "isolation_rate": 1.0,
+          "new_requirement_failures_vs_baseline": 1,
+          "qualified": false,
+          "disqualifications": [
+            "Evidence hit@10 0.929 < baseline 0.964",
+            "Requirement success@10 0.929 < baseline 0.964",
+            "1 new requirement failure(s) vs baseline"
+          ],
+          "rank": null
+        }
+      ],
+      "leader_label": "hybrid-50-50",
+      "leader_notes": [
+        "bm25-only: disqualified — Evidence hit@10 0.911 < baseline 0.964; Requirement success@10 0.893 < baseline 0.964; 3 new requirement failure(s) vs baseline",
+        "hybrid-70-30: disqualified — Evidence hit@10 0.929 < baseline 0.964; Requirement success@10 0.929 < baseline 0.964; 1 new requirement failure(s) vs baseline",
+        "hybrid-80-20: disqualified — Evidence hit@10 0.929 < baseline 0.964; Requirement success@10 0.929 < baseline 0.964; 1 new requirement failure(s) vs baseline",
+        "hybrid-90-10: disqualified — Evidence hit@10 0.929 < baseline 0.964; Requirement success@10 0.929 < baseline 0.964; 1 new requirement failure(s) vs baseline"
+      ]
+    }
+  ],
+  "rerank_effect": [
+    {
+      "label": "bm25-only",
+      "improved": 10,
+      "regressed": 7,
+      "unchanged": 11,
+      "raw": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.7142857142857143,
+        "evidence_hit_at_10": 0.8392857142857143,
+        "evidence_hit_at_20": 0.8392857142857143,
+        "requirement_success_at_5": 0.7142857142857143,
+        "requirement_success_at_10": 0.8214285714285714,
+        "requirement_success_at_20": 0.8214285714285714,
+        "chunk_recall_at_5": 0.6836734693877551,
+        "chunk_recall_at_10": 0.8239795918367347,
+        "chunk_recall_at_20": 0.8392857142857143,
+        "mrr": 0.5562544423363751,
+        "ndcg_at_10": 0.6211044711737144
+      },
+      "rerank": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.8571428571428571,
+        "evidence_hit_at_10": 0.9107142857142857,
+        "evidence_hit_at_20": 0.9107142857142857,
+        "requirement_success_at_5": 0.8571428571428571,
+        "requirement_success_at_10": 0.8928571428571429,
+        "requirement_success_at_20": 0.8928571428571429,
+        "chunk_recall_at_5": 0.8571428571428571,
+        "chunk_recall_at_10": 0.8801020408163265,
+        "chunk_recall_at_20": 0.8954081632653061,
+        "mrr": 0.6445516612442078,
+        "ndcg_at_10": 0.6994676623783506
+      }
+    },
+    {
+      "label": "hybrid-50-50",
+      "improved": 13,
+      "regressed": 8,
+      "unchanged": 7,
+      "raw": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.75,
+        "evidence_hit_at_10": 0.8392857142857143,
+        "evidence_hit_at_20": 0.9464285714285714,
+        "requirement_success_at_5": 0.75,
+        "requirement_success_at_10": 0.8214285714285714,
+        "requirement_success_at_20": 0.9285714285714286,
+        "chunk_recall_at_5": 0.75,
+        "chunk_recall_at_10": 0.8137755102040816,
+        "chunk_recall_at_20": 0.923469387755102,
+        "mrr": 0.47237289652703185,
+        "ndcg_at_10": 0.5492432908095769
+      },
+      "rerank": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.8035714285714286,
+        "evidence_hit_at_10": 0.9642857142857143,
+        "evidence_hit_at_20": 1.0,
+        "requirement_success_at_5": 0.7857142857142857,
+        "requirement_success_at_10": 0.9642857142857143,
+        "requirement_success_at_20": 1.0,
+        "chunk_recall_at_5": 0.7857142857142857,
+        "chunk_recall_at_10": 0.9226190476190476,
+        "chunk_recall_at_20": 0.9566326530612245,
+        "mrr": 0.5728547559374627,
+        "ndcg_at_10": 0.65099541915012
+      }
+    },
+    {
+      "label": "hybrid-70-30",
+      "improved": 11,
+      "regressed": 8,
+      "unchanged": 9,
+      "raw": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.7321428571428571,
+        "evidence_hit_at_10": 0.8392857142857143,
+        "evidence_hit_at_20": 0.9107142857142857,
+        "requirement_success_at_5": 0.7142857142857143,
+        "requirement_success_at_10": 0.8214285714285714,
+        "requirement_success_at_20": 0.8928571428571429,
+        "chunk_recall_at_5": 0.7321428571428571,
+        "chunk_recall_at_10": 0.8188775510204082,
+        "chunk_recall_at_20": 0.9056122448979592,
+        "mrr": 0.4980677985479906,
+        "ndcg_at_10": 0.568528868440144
+      },
+      "rerank": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.7678571428571429,
+        "evidence_hit_at_10": 0.9285714285714286,
+        "evidence_hit_at_20": 0.9642857142857143,
+        "requirement_success_at_5": 0.75,
+        "requirement_success_at_10": 0.9285714285714286,
+        "requirement_success_at_20": 0.9642857142857143,
+        "chunk_recall_at_5": 0.75,
+        "chunk_recall_at_10": 0.9107142857142857,
+        "chunk_recall_at_20": 0.9260204081632653,
+        "mrr": 0.5812925170068027,
+        "ndcg_at_10": 0.6575702895907438
+      }
+    },
+    {
+      "label": "hybrid-80-20",
+      "improved": 9,
+      "regressed": 7,
+      "unchanged": 12,
+      "raw": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.6964285714285714,
+        "evidence_hit_at_10": 0.8392857142857143,
+        "evidence_hit_at_20": 0.875,
+        "requirement_success_at_5": 0.6785714285714286,
+        "requirement_success_at_10": 0.8214285714285714,
+        "requirement_success_at_20": 0.8571428571428571,
+        "chunk_recall_at_5": 0.6964285714285714,
+        "chunk_recall_at_10": 0.8188775510204082,
+        "chunk_recall_at_20": 0.875,
+        "mrr": 0.516353862973761,
+        "ndcg_at_10": 0.5839384071013748
+      },
+      "rerank": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.875,
+        "evidence_hit_at_10": 0.9285714285714286,
+        "evidence_hit_at_20": 0.9642857142857143,
+        "requirement_success_at_5": 0.8571428571428571,
+        "requirement_success_at_10": 0.9285714285714286,
+        "requirement_success_at_20": 0.9642857142857143,
+        "chunk_recall_at_5": 0.8571428571428571,
+        "chunk_recall_at_10": 0.9107142857142857,
+        "chunk_recall_at_20": 0.9260204081632653,
+        "mrr": 0.6142006802721088,
+        "ndcg_at_10": 0.6828008171571922
+      }
+    },
+    {
+      "label": "hybrid-90-10",
+      "improved": 8,
+      "regressed": 7,
+      "unchanged": 13,
+      "raw": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.6964285714285714,
+        "evidence_hit_at_10": 0.8392857142857143,
+        "evidence_hit_at_20": 0.8392857142857143,
+        "requirement_success_at_5": 0.6785714285714286,
+        "requirement_success_at_10": 0.8214285714285714,
+        "requirement_success_at_20": 0.8214285714285714,
+        "chunk_recall_at_5": 0.6964285714285714,
+        "chunk_recall_at_10": 0.8188775510204082,
+        "chunk_recall_at_20": 0.8392857142857143,
+        "mrr": 0.5629583002031981,
+        "ndcg_at_10": 0.6220409845815948
+      },
+      "rerank": {
+        "evaluated_requirements": 28,
+        "evidence_hit_at_5": 0.875,
+        "evidence_hit_at_10": 0.9285714285714286,
+        "evidence_hit_at_20": 0.9642857142857143,
+        "requirement_success_at_5": 0.8571428571428571,
+        "requirement_success_at_10": 0.9285714285714286,
+        "requirement_success_at_20": 0.9642857142857143,
+        "chunk_recall_at_5": 0.8571428571428571,
+        "chunk_recall_at_10": 0.9107142857142857,
+        "chunk_recall_at_20": 0.9260204081632653,
+        "mrr": 0.6331349206349206,
+        "ndcg_at_10": 0.6980169544213103
+      }
+    }
+  ],
+  "deltas_vs_baseline": [
+    {
+      "label": "bm25-only",
+      "stage": "raw",
+      "improved": 10,
+      "regressed": 11,
+      "unchanged": 7,
+      "new_requirement_failures": [],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 34,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 7,
+          "baseline_evidence_hit_at_10": 0.5,
+          "candidate_evidence_hit_at_10": 0.5,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 8,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 44,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 26,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 5,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 42,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 10,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    },
+    {
+      "label": "bm25-only",
+      "stage": "rerank",
+      "improved": 8,
+      "regressed": 5,
+      "unchanged": 15,
+      "new_requirement_failures": [
+        "14:device_type",
+        "16:supply_voltage",
+        "70:output_capacitance"
+      ],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 7,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 0.5,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 23,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 9,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 9,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 7,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    },
+    {
+      "label": "hybrid-70-30",
+      "stage": "raw",
+      "improved": 7,
+      "regressed": 5,
+      "unchanged": 16,
+      "new_requirement_failures": [],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 17,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 0.5,
+          "candidate_evidence_hit_at_10": 0.5,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 49,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 5,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 12,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 8,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 42,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 8,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    },
+    {
+      "label": "hybrid-70-30",
+      "stage": "rerank",
+      "improved": 5,
+      "regressed": 5,
+      "unchanged": 18,
+      "new_requirement_failures": [
+        "70:output_capacitance"
+      ],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 5,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 7,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 5,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 15,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 9,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 7,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    },
+    {
+      "label": "hybrid-80-20",
+      "stage": "raw",
+      "improved": 10,
+      "regressed": 9,
+      "unchanged": 9,
+      "new_requirement_failures": [],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 24,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 0.5,
+          "candidate_evidence_hit_at_10": 0.5,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 49,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 16,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 8,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 42,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 8,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    },
+    {
+      "label": "hybrid-80-20",
+      "stage": "rerank",
+      "improved": 8,
+      "regressed": 4,
+      "unchanged": 16,
+      "new_requirement_failures": [
+        "70:output_capacitance"
+      ],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 7,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 14,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 9,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 5,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 7,
+          "candidate_first_relevant_rank": 5,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    },
+    {
+      "label": "hybrid-90-10",
+      "stage": "raw",
+      "improved": 11,
+      "regressed": 9,
+      "unchanged": 8,
+      "new_requirement_failures": [],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 33,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 0.5,
+          "candidate_evidence_hit_at_10": 0.5,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 8,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 49,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 4,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 12,
+          "candidate_first_relevant_rank": 22,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 6,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 42,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 8,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 8,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    },
+    {
+      "label": "hybrid-90-10",
+      "stage": "rerank",
+      "improved": 8,
+      "regressed": 3,
+      "unchanged": 17,
+      "new_requirement_failures": [
+        "70:output_capacitance"
+      ],
+      "cases": [
+        {
+          "case_id": "13:propagation_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "14:device_type",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:read_current",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 9,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "16:supply_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "1:supply_current",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "22:shutdown_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "23:maximum_power_dissipation",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "29:thermal_resistance",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:maximum_input_voltage",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 6,
+          "candidate_first_relevant_rank": 4,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "30:overvoltage_clamp",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "32:pwm_input_resistors",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "33:current_sense_gain",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 5,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "42:supply_current_5v",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:fast_trip_threshold",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "46:overload_current_limit",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:dropout_voltage",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "49:output_noise",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:power_fet_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 2,
+          "candidate_first_relevant_rank": 2,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "4:quiescent_current",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "64:reset_io_characteristics",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 19,
+          "candidate_first_relevant_rank": 12,
+          "baseline_evidence_hit_at_10": 0.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 0.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "70:device_type",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "70:output_capacitance",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 9,
+          "candidate_first_relevant_rank": null,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 0.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 0.0
+        },
+        {
+          "case_id": "76:fuse_material_and_rating",
+          "classification": "regressed",
+          "baseline_first_relevant_rank": 3,
+          "candidate_first_relevant_rank": 5,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_clear",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "78:fault_flag_delay",
+          "classification": "improved",
+          "baseline_first_relevant_rank": 7,
+          "candidate_first_relevant_rank": 3,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "7:temperature_derating",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:high_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        },
+        {
+          "case_id": "8:low_side_rdson",
+          "classification": "unchanged",
+          "baseline_first_relevant_rank": 1,
+          "candidate_first_relevant_rank": 1,
+          "baseline_evidence_hit_at_10": 1.0,
+          "candidate_evidence_hit_at_10": 1.0,
+          "baseline_requirement_success_at_10": 1.0,
+          "candidate_requirement_success_at_10": 1.0
+        }
+      ]
+    }
+  ]
+}

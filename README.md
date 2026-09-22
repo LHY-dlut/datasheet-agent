@@ -181,6 +181,48 @@ Chunk 覆盖率，避免跨行表证据被单一指标误读。结果文件契�
 返回的候选按 reciprocal-rank 融合 raw/rerank 顺序（`fusion = weight/raw_rank +
 (1-weight)/rerank_rank`），metadata 中的 `rerank_score` 始终保留真实值。
 
+## RRF 通道权重与权重消融
+
+Hybrid 检索的 BM25/向量通道权重由 `DATASHEET_RETRIEVAL_BM25_RRF_WEIGHT` 和
+`DATASHEET_RETRIEVAL_VECTOR_RRF_WEIGHT` 控制（默认各 `1.0`，必须为正有限数）。原始
+权重先归一化到总和 2，再按 `w_bm25/(60+bm25_rank) + w_vector/(60+vector_rank)` 融合，
+因此只有权重比例起作用；默认 1:1 的有效权重恰为 (1.0, 1.0)，与未加权 RRF 公式逐位
+一致。权重只影响 `hybrid` 模式；`bm25`/`vector` 单通道检索保留原始通道分数，不受
+权重影响，`/v1/search` 请求体不暴露权重字段。
+
+BM25/向量权重 × Reranker 联合消融使用独立入口（每个 profile 会在专用端口起停一个
+独立服务实例，不影响已有服务，也不修改 `.env`、索引或别名）：
+
+```bash
+uv run datasheet-agent-weight-sweep            # 默认端口 8011，输出 reports/atomic/weight-sweep/
+uv run datasheet-agent-weight-sweep --auto-port  # 8011 被占用时自动扫描 8011..8030
+```
+
+固定运行 5 个 profile（`bm25-only`、`hybrid-50-50`、`hybrid-70-30`、`hybrid-80-20`、
+`hybrid-90-10`），每个 profile 均含 raw 与 +rerank 两个阶段，冻结其余参数
+（`top_k=50`、`num_candidates=300`、RRF `window=60`、`rank_constant=60`、
+`RERANK_TOP_N=50`、`RERANK_RAW_RANK_WEIGHT=0.40`）。每个 profile 启动前会用相同环境
+变量的子进程读回 `Settings` 实际解析值并与计划比对，报告中的权重等实验配置来自该
+读回值而非标签。sweep 只运行 `tuning` split（无 `--split` 参数，结构上不可能运行
+test），也不调用 `/v1/ask`；sweep 会在启动每个临时服务前、以及该服务退出后再各做
+一次只读 `GET /_alias/<alias>` 验证 alias 已唯一指向目标索引，任何需要切换 alias 的配置
+都会被拒绝；汇总报告给出 raw/rerank 两个 leaderboard（相对
+`hybrid-50-50` 基线执行失败数、隔离、EH@10/RS@10 不降与无新增 requirement failure 的
+资格守卫）、同权重 rerank 前后变化，以及每个 profile 相对基线的逐题增减。单次
+`--experiment-config` 也可将实验配置快照写入普通 atomic 在线报告。sweep 结论属于
+tuning 上的实验记录，不构成 production 冻结配置。
+
+2026-09-21 权重消融结果（tuning 28 requirements，索引 `datasheet-agent-chunks-v2`，
+全 profile 隔离 100%、零失败，完整数据见 `reports/atomic/weight-sweep/summary.md`）：
+raw leaderboard（`## Leaderboards` → raw）第一名为 `hybrid-90-10`，但 rerank
+leaderboard（`## Leaderboards` → rerank）中所有偏离 1:1 的 profile 均被资格守卫淘汰
+（EH@10/RS@10 低于 `hybrid-50-50` 基线 0.964，且各引入 1～3 个新增 requirement
+failure），leader 仍为 `hybrid-50-50`（EH@10=RS@10=0.964）。据此确认当前选定检索配置
+保持 **Hybrid 5:5（requested 1:1，即两个 RRF 权重维持默认 `1.0`，不改代码默认值）+
+Reranker，`RERANK_TOP_N=50`、`RERANK_RAW_RANK_WEIGHT=0.40`**。这是当前选定的检索
+配置记录，不意味着独立 test 质量门槛已通过（2026-09-20 冻结配置在 19 条 test 上
+Evidence hit@10=81.1%，仍低于 90% 目标）；复现命令即上文 `datasheet-agent-weight-sweep`。
+
 2026-09-10 首版基线使用 25 份手册、7,915 个 Chunk、50 条 evidence（映射到 83 个
 Chunk）。当前冻结检索配置为 `hybrid + bge-reranker-v2-m3`、`RERANK_TOP_N=50`、
 `DATASHEET_RERANK_RAW_RANK_WEIGHT=0.40`（raw/rerank 融合），BM25/向量

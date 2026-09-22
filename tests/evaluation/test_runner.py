@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from datasheet_agent.evaluation.models import (
     AnswerPrediction,
@@ -20,6 +21,7 @@ from datasheet_agent.evaluation.models import (
     JudgeDimension,
     JudgeResult,
     QuestionCategory,
+    RetrievalExperimentConfig,
     RetrievalScope,
     ReviewStatus,
     SourceReview,
@@ -1011,3 +1013,120 @@ async def test_atomic_online_markdown_lists_no_rerank_when_disabled(tmp_path: Pa
     # explicitly so audit consumers don't mistake absence for an empty run.
     assert "## Per-case rerank changes" in markdown
     assert "No rerank comparisons" in markdown
+
+
+def _experiment_config() -> RetrievalExperimentConfig:
+    return RetrievalExperimentConfig(
+        label="hybrid-70-30",
+        modes=[RetrievalMode.HYBRID],
+        weights_status="applied",
+        requested_bm25_rrf_weight=7.0,
+        requested_vector_rrf_weight=3.0,
+        effective_bm25_rrf_weight=1.4,
+        effective_vector_rrf_weight=0.6,
+        bm25_top_k=50,
+        vector_top_k=50,
+        num_candidates=300,
+        rrf_window=60,
+        rrf_rank_constant=60,
+        rerank_top_n=50,
+        rerank_raw_rank_weight=0.40,
+        elasticsearch_index_name="datasheet-agent-chunks-test",
+        elasticsearch_index_alias="datasheet-agent-chunks-test-current",
+    )
+
+
+def test_experiment_config_requires_elasticsearch_index_fields() -> None:
+    """An experiment snapshot without the physical index identity is invalid."""
+
+    blank_name = _experiment_config().model_dump()
+    blank_name["elasticsearch_index_name"] = ""
+    with pytest.raises(ValidationError):
+        RetrievalExperimentConfig.model_validate(blank_name)
+
+    missing_alias = _experiment_config().model_dump()
+    del missing_alias["elasticsearch_index_alias"]
+    with pytest.raises(ValidationError):
+        RetrievalExperimentConfig.model_validate(missing_alias)
+
+
+async def test_atomic_report_records_experiment_config(tmp_path: Path) -> None:
+    """The experiment snapshot travels inside OnlineRunConfig into the report."""
+
+    report = await run_atomic_online_evaluation(
+        _atomic_dataset_two_cases(),
+        _map(),
+        FakeGateway(),
+        OnlineRunConfig(modes=[RetrievalMode.HYBRID], experiment=_experiment_config()),
+    )
+
+    assert report.config.experiment is not None
+    assert report.config.experiment.label == "hybrid-70-30"
+    assert report.config.experiment.weights_status == "applied"
+    assert report.config.experiment.effective_bm25_rrf_weight == pytest.approx(1.4)
+    assert report.config.experiment.elasticsearch_index_name == "datasheet-agent-chunks-test"
+    assert (
+        report.config.experiment.elasticsearch_index_alias == "datasheet-agent-chunks-test-current"
+    )
+
+    write_atomic_online_report(report, tmp_path / "a.json", tmp_path / "a.md")
+    payload = json.loads((tmp_path / "a.json").read_text(encoding="utf-8"))
+    assert payload["config"]["experiment"]["label"] == "hybrid-70-30"
+    assert payload["config"]["experiment"]["rerank_raw_rank_weight"] == pytest.approx(0.40)
+    assert payload["config"]["experiment"]["elasticsearch_index_name"] == (
+        "datasheet-agent-chunks-test"
+    )
+    assert payload["config"]["experiment"]["elasticsearch_index_alias"] == (
+        "datasheet-agent-chunks-test-current"
+    )
+
+    markdown = (tmp_path / "a.md").read_text(encoding="utf-8")
+    assert "## Experiment" in markdown
+    assert "Label: hybrid-70-30" in markdown
+    assert "requested bm25=7.0 / vector=3.0" in markdown
+    assert "effective bm25=1.4 / vector=0.6" in markdown
+    assert "Rerank raw-rank weight: 0.4" in markdown
+    assert "Elasticsearch index: datasheet-agent-chunks-test" in markdown
+    assert "Elasticsearch index alias: datasheet-agent-chunks-test-current" in markdown
+
+
+async def test_atomic_report_marks_weights_ignored_for_single_channel(
+    tmp_path: Path,
+) -> None:
+    experiment = _experiment_config().model_copy(
+        update={
+            "label": "bm25-only",
+            "modes": [RetrievalMode.BM25],
+            "weights_status": "ignored_single_channel",
+            "effective_bm25_rrf_weight": None,
+            "effective_vector_rrf_weight": None,
+        }
+    )
+    report = await run_atomic_online_evaluation(
+        _atomic_dataset_two_cases(),
+        _map(),
+        FakeGateway(),
+        OnlineRunConfig(modes=[RetrievalMode.BM25], experiment=experiment),
+    )
+
+    write_atomic_online_report(report, tmp_path / "b.json", tmp_path / "b.md")
+    markdown = (tmp_path / "b.md").read_text(encoding="utf-8")
+    assert "N/A — ignored for a single-channel run" in markdown
+    # Single-channel runs record the index/alias audit block just like hybrid
+    # runs — the corpus identity does not depend on the retrieval mode.
+    assert "Elasticsearch index: datasheet-agent-chunks-test" in markdown
+    assert "Elasticsearch index alias: datasheet-agent-chunks-test-current" in markdown
+
+
+async def test_atomic_report_without_experiment_has_no_experiment_section(
+    tmp_path: Path,
+) -> None:
+    report = await run_atomic_online_evaluation(
+        _atomic_dataset_two_cases(),
+        _map(),
+        FakeGateway(),
+        OnlineRunConfig(modes=[RetrievalMode.HYBRID]),
+    )
+
+    write_atomic_online_report(report, tmp_path / "c.json", tmp_path / "c.md")
+    assert "## Experiment" not in (tmp_path / "c.md").read_text(encoding="utf-8")

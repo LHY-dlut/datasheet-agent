@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 from enum import Enum
 from typing import Any
 
@@ -19,6 +20,27 @@ class RetrievalMode(str, Enum):
     HYBRID = "hybrid"
 
 
+def _positive_finite(name: str, value: float) -> float:
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be a finite positive number, got {value!r}")
+    return float(value)
+
+
+def effective_rrf_weights(bm25_weight: float, vector_weight: float) -> tuple[float, float]:
+    """Normalize requested channel weights so they sum to 2.
+
+    A 1:1 request stays exactly 1:1, so weighted RRF with defaults reproduces
+    the historical unweighted ``1/(k + rank)`` scores bit-for-bit.  A 7:3
+    request becomes 1.4:0.6, keeping the fused-score magnitude comparable
+    across weight profiles.
+    """
+
+    bm25 = _positive_finite("bm25_weight", bm25_weight)
+    vector = _positive_finite("vector_weight", vector_weight)
+    total = bm25 + vector
+    return 2 * bm25 / total, 2 * vector / total
+
+
 class HybridRetriever(BaseRetriever):  # type: ignore[misc]
     """LlamaIndex retriever backed by document-scoped ES BM25 and kNN channels."""
 
@@ -35,6 +57,8 @@ class HybridRetriever(BaseRetriever):  # type: ignore[misc]
         num_candidates: int = 300,
         rrf_window: int = 60,
         rank_constant: int = 60,
+        bm25_rrf_weight: float = 1.0,
+        vector_rrf_weight: float = 1.0,
     ) -> None:
         super().__init__()
         self.store = store
@@ -47,6 +71,14 @@ class HybridRetriever(BaseRetriever):  # type: ignore[misc]
         self.num_candidates = num_candidates
         self.rrf_window = rrf_window
         self.rank_constant = rank_constant
+        # Requested weights are recorded verbatim; the fused score uses the
+        # normalized pair (sum = 2).  Weights only apply to HYBRID mode — the
+        # single-channel modes keep their raw channel score and ranking.
+        self.bm25_rrf_weight = _positive_finite("bm25_rrf_weight", bm25_rrf_weight)
+        self.vector_rrf_weight = _positive_finite("vector_rrf_weight", vector_rrf_weight)
+        self.effective_bm25_rrf_weight, self.effective_vector_rrf_weight = effective_rrf_weights(
+            self.bm25_rrf_weight, self.vector_rrf_weight
+        )
 
     def _retrieve(self, query_bundle: QueryBundle) -> list[NodeWithScore]:
         raise RuntimeError("HybridRetriever is asynchronous; call aretrieve()")
@@ -91,7 +123,12 @@ class HybridRetriever(BaseRetriever):  # type: ignore[misc]
         self, bm25_hits: list[dict[str, Any]], vector_hits: list[dict[str, Any]]
     ) -> list[NodeWithScore]:
         entries: dict[str, dict[str, Any]] = {}
+        channel_weights = {
+            "bm25": self.effective_bm25_rrf_weight,
+            "vector": self.effective_vector_rrf_weight,
+        }
         for channel, hits in (("bm25", bm25_hits), ("vector", vector_hits)):
+            weight = channel_weights[channel]
             for rank, hit in enumerate(hits[: self.rrf_window], start=1):
                 chunk = self.store.chunk_from_hit(hit)
                 if chunk.document_id != self.document_id:
@@ -102,7 +139,7 @@ class HybridRetriever(BaseRetriever):  # type: ignore[misc]
                 )
                 entry[f"{channel}_rank"] = rank
                 entry[f"{channel}_score"] = float(hit.get("_score") or 0.0)
-                entry["rrf_score"] += 1.0 / (self.rank_constant + rank)
+                entry["rrf_score"] += weight / (self.rank_constant + rank)
 
         if self.mode is not RetrievalMode.HYBRID:
             channel = self.mode.value

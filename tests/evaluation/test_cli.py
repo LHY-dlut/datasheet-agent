@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -232,4 +233,140 @@ def test_cli_composite_online_rejects_unpaired_report_paths(
             "http://example.invalid",
             "--report-json",
             str(tmp_path / "r.json"),
+        )
+
+
+def _write_experiment_config(tmp_path: Path) -> Path:
+    path = tmp_path / "experiment.json"
+    path.write_text(
+        json.dumps(
+            {
+                "label": "hybrid-80-20",
+                "modes": ["hybrid"],
+                "weights_status": "applied",
+                "requested_bm25_rrf_weight": 8.0,
+                "requested_vector_rrf_weight": 2.0,
+                "effective_bm25_rrf_weight": 1.6,
+                "effective_vector_rrf_weight": 0.4,
+                "bm25_top_k": 50,
+                "vector_top_k": 50,
+                "num_candidates": 300,
+                "rrf_window": 60,
+                "rrf_rank_constant": 60,
+                "rerank_top_n": 50,
+                "rerank_raw_rank_weight": 0.40,
+                "elasticsearch_index_name": "datasheet-agent-chunks-test",
+                "elasticsearch_index_alias": "datasheet-agent-chunks-test-current",
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_cli_plumbs_experiment_config_into_online_run_config(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    golden = _write_minimal_dataset(tmp_path)
+    atomic = _write_atomic_dataset(tmp_path, golden)
+    evidence_map = _write_evidence_map(tmp_path)
+    experiment_path = _write_experiment_config(tmp_path)
+
+    captured: dict[str, Any] = {}
+
+    async def fake_run_atomic(atomic_dataset, evidence_map_arg, gateway, config, split):
+        del atomic_dataset, evidence_map_arg, gateway, split
+        captured["config"] = config
+        return _empty_atomic_report()
+
+    monkeypatch.setattr(cli, "run_atomic_online_evaluation", fake_run_atomic)
+    monkeypatch.setattr(
+        cli,
+        "write_atomic_online_report",
+        lambda report, json_path, markdown_path: (
+            json_path.write_text("{}", encoding="utf-8"),
+            markdown_path.write_text("# atomic\n", encoding="utf-8"),
+        ),
+    )
+
+    _invoke(
+        monkeypatch,
+        "--golden",
+        str(golden),
+        "--atomic",
+        str(atomic),
+        "--evidence-map",
+        str(evidence_map),
+        "--online-url",
+        "http://example.invalid",
+        "--experiment-config",
+        str(experiment_path),
+        "--report-json",
+        str(tmp_path / "r.json"),
+        "--report-markdown",
+        str(tmp_path / "r.md"),
+    )
+
+    assert captured["config"].experiment is not None
+    assert captured["config"].experiment.label == "hybrid-80-20"
+    assert captured["config"].experiment.requested_bm25_rrf_weight == 8.0
+
+
+def test_cli_rejects_experiment_config_without_index_identity(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """An experiment snapshot that cannot name the physical index is rejected."""
+
+    golden = _write_minimal_dataset(tmp_path)
+    atomic = _write_atomic_dataset(tmp_path, golden)
+    evidence_map = _write_evidence_map(tmp_path)
+    experiment = json.loads(_write_experiment_config(tmp_path).read_text(encoding="utf-8"))
+    del experiment["elasticsearch_index_name"]
+    incomplete = tmp_path / "experiment-missing-index.json"
+    incomplete.write_text(json.dumps(experiment), encoding="utf-8")
+
+    with pytest.raises(SystemExit):
+        _invoke(
+            monkeypatch,
+            "--golden",
+            str(golden),
+            "--atomic",
+            str(atomic),
+            "--evidence-map",
+            str(evidence_map),
+            "--online-url",
+            "http://example.invalid",
+            "--experiment-config",
+            str(incomplete),
+            "--report-json",
+            str(tmp_path / "r.json"),
+            "--report-markdown",
+            str(tmp_path / "r.md"),
+        )
+
+
+def test_cli_rejects_unreadable_experiment_config(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    golden = _write_minimal_dataset(tmp_path)
+    atomic = _write_atomic_dataset(tmp_path, golden)
+    evidence_map = _write_evidence_map(tmp_path)
+
+    with pytest.raises(SystemExit):
+        _invoke(
+            monkeypatch,
+            "--golden",
+            str(golden),
+            "--atomic",
+            str(atomic),
+            "--evidence-map",
+            str(evidence_map),
+            "--online-url",
+            "http://example.invalid",
+            "--experiment-config",
+            str(tmp_path / "missing.json"),
+            "--report-json",
+            str(tmp_path / "r.json"),
+            "--report-markdown",
+            str(tmp_path / "r.md"),
         )

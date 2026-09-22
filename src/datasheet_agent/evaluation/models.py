@@ -4,6 +4,7 @@ from typing import Any, Literal
 from pydantic import Field, field_validator, model_validator
 
 from datasheet_agent.domain.models import StrictModel
+from datasheet_agent.retrieval import RetrievalMode
 
 
 class EvaluationSplit(str, Enum):
@@ -346,6 +347,36 @@ class AtomicRerankComparison(StrictModel):
     classification: Literal["improved", "regressed", "unchanged"]
     raw: AtomicCaseOutcome
     rerank: AtomicCaseOutcome
+
+
+class RetrievalExperimentConfig(StrictModel):
+    """Auditable snapshot of the retrieval configuration an online run used.
+
+    Values MUST be read back from the evaluated service's resolved settings (or
+    an operator-pinned run block) — never inferred from the experiment label.
+    Single-channel runs keep the requested weights for the record but mark them
+    as ignored because weighted RRF only applies to hybrid fusion.  Secrets are
+    never part of this structure.  ``elasticsearch_index_name``/``alias`` pin
+    the physical corpus every mode of the run queried, so results stay
+    attributable even when the operator never passes ``--index-version``.
+    """
+
+    label: str = Field(min_length=1)
+    modes: list[RetrievalMode] = Field(min_length=1)
+    weights_status: Literal["applied", "ignored_single_channel"]
+    requested_bm25_rrf_weight: float | None = Field(default=None, gt=0)
+    requested_vector_rrf_weight: float | None = Field(default=None, gt=0)
+    effective_bm25_rrf_weight: float | None = Field(default=None, gt=0)
+    effective_vector_rrf_weight: float | None = Field(default=None, gt=0)
+    bm25_top_k: int = Field(ge=1)
+    vector_top_k: int = Field(ge=1)
+    num_candidates: int = Field(ge=1)
+    rrf_window: int = Field(ge=1)
+    rrf_rank_constant: int = Field(ge=1)
+    rerank_top_n: int = Field(ge=1)
+    rerank_raw_rank_weight: float = Field(ge=0, le=1)
+    elasticsearch_index_name: str = Field(min_length=1)
+    elasticsearch_index_alias: str = Field(min_length=1)
 
 
 class AnswerMetrics(StrictModel):

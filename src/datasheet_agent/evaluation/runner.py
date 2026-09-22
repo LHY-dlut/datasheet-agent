@@ -43,6 +43,7 @@ from datasheet_agent.evaluation.models import (
     GoldenValueGroup,
     JudgeResult,
     QuestionCategory,
+    RetrievalExperimentConfig,
     RetrievalMetrics,
 )
 from datasheet_agent.retrieval import RetrievalMode
@@ -116,6 +117,9 @@ class OnlineRunConfig(StrictModel):
     # Explicit physical index/build identifier for remote runs.  It is recorded
     # verbatim, never pretended to be a content hash.
     index_version: str | None = None
+    # Auditable retrieval configuration for ablation runs.  Values must come
+    # from the evaluated service's resolved settings, not the label.
+    experiment: RetrievalExperimentConfig | None = None
 
 
 class ModeMetrics(StrictModel):
@@ -874,9 +878,9 @@ def write_atomic_online_report(
         f"Index version: {index_version}",
         f"Failures: {len(failures)}",
         "",
-        "## Stages",
-        "",
     ]
+    rows.extend(_experiment_rows(report.config.experiment))
+    rows.extend(["## Stages", ""])
     for stage in report.mode_metrics:
         rows.append(f"### {stage.stage} — overall ({stage.overall.evaluated_requirements} cases)")
         rows.append("")
@@ -925,6 +929,42 @@ def write_atomic_online_report(
             )
         rows.append("")
     markdown_path.write_text("\n".join(rows), encoding="utf-8")
+
+
+def _experiment_rows(experiment: RetrievalExperimentConfig | None) -> list[str]:
+    """Render the optional experiment block; absent experiments stay silent."""
+    if experiment is None:
+        return []
+    if experiment.weights_status == "applied":
+        weights = (
+            f"requested bm25={experiment.requested_bm25_rrf_weight} / "
+            f"vector={experiment.requested_vector_rrf_weight}; effective "
+            f"bm25={experiment.effective_bm25_rrf_weight} / "
+            f"vector={experiment.effective_vector_rrf_weight} (applied to hybrid RRF)"
+        )
+    else:
+        weights = (
+            f"requested bm25={experiment.requested_bm25_rrf_weight} / "
+            f"vector={experiment.requested_vector_rrf_weight}; "
+            "N/A — ignored for a single-channel run"
+        )
+    return [
+        "## Experiment",
+        "",
+        f"Label: {experiment.label}",
+        f"Modes: {', '.join(mode.value for mode in experiment.modes)}",
+        f"Weights: {weights}",
+        f"BM25 top_k: {experiment.bm25_top_k}",
+        f"Vector top_k: {experiment.vector_top_k}",
+        f"kNN num_candidates: {experiment.num_candidates}",
+        f"RRF window: {experiment.rrf_window}",
+        f"RRF rank constant: {experiment.rrf_rank_constant}",
+        f"Rerank top_n: {experiment.rerank_top_n}",
+        f"Rerank raw-rank weight: {experiment.rerank_raw_rank_weight}",
+        f"Elasticsearch index: {experiment.elasticsearch_index_name}",
+        f"Elasticsearch index alias: {experiment.elasticsearch_index_alias}",
+        "",
+    ]
 
 
 def _per_case_rerank_changes_rows(report: AtomicOnlineEvaluationReport) -> list[str]:

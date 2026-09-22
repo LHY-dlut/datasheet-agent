@@ -112,6 +112,10 @@ class Settings(BaseSettings):
     retrieval_num_candidates: int = Field(default=300, ge=1, le=2000)
     retrieval_rrf_window: int = Field(default=60, ge=1, le=200)
     retrieval_rrf_rank_constant: int = Field(default=60, ge=1, le=1000)
+    # Requested RRF channel weights for hybrid fusion; they are normalized to a
+    # sum of 2 before use (1:1 stays 1:1).  Single-channel modes ignore them.
+    retrieval_bm25_rrf_weight: float = Field(default=1.0, gt=0, le=100)
+    retrieval_vector_rrf_weight: float = Field(default=1.0, gt=0, le=100)
 
 
 @lru_cache

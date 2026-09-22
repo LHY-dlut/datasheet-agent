@@ -140,6 +140,8 @@ class DatasheetQAService:
         rerank_top_n: int,
         answer_context_top_n: int = 10,
         rerank_raw_rank_weight: float = 0,
+        bm25_rrf_weight: float = 1.0,
+        vector_rrf_weight: float = 1.0,
     ) -> None:
         self.store = store
         self.models = models
@@ -156,6 +158,8 @@ class DatasheetQAService:
         self.num_candidates = num_candidates
         self.rrf_window = rrf_window
         self.rank_constant = rank_constant
+        self.bm25_rrf_weight = bm25_rrf_weight
+        self.vector_rrf_weight = vector_rrf_weight
         self.answer_context_top_n = answer_context_top_n
 
     async def search(
@@ -178,6 +182,8 @@ class DatasheetQAService:
             num_candidates=self.num_candidates,
             rrf_window=self.rrf_window,
             rank_constant=self.rank_constant,
+            bm25_rrf_weight=self.bm25_rrf_weight,
+            vector_rrf_weight=self.vector_rrf_weight,
         )
         query = QueryBundle(question)
         nodes = cast(list[NodeWithScore], await retriever.aretrieve(query))

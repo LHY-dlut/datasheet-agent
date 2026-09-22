@@ -19,6 +19,7 @@ from datasheet_agent.evaluation.metrics import evaluate_retrieval
 from datasheet_agent.evaluation.models import (
     EvaluationSplit,
     GoldenDataset,
+    RetrievalExperimentConfig,
     RetrievalPrediction,
 )
 from datasheet_agent.evaluation.runner import (
@@ -78,6 +79,12 @@ def run() -> None:
         help="Operator-supplied physical index/build identifier for remote runs; "
         "recorded verbatim, not as a content hash",
     )
+    parser.add_argument(
+        "--experiment-config",
+        type=Path,
+        help="JSON file with an auditable retrieval experiment snapshot "
+        "(RetrievalExperimentConfig); values must match the evaluated service",
+    )
     args = parser.parse_args()
 
     if args.answer_results:
@@ -127,6 +134,14 @@ def run() -> None:
             parser.error(f"invalid --modes: {exc}")
         if not modes:
             parser.error("--modes must include at least one retrieval mode")
+        experiment = None
+        if args.experiment_config:
+            try:
+                experiment = RetrievalExperimentConfig.model_validate(
+                    json.loads(args.experiment_config.read_text(encoding="utf-8"))
+                )
+            except (OSError, ValueError) as exc:
+                parser.error(f"--experiment-config could not be loaded: {exc}")
         config = OnlineRunConfig(
             modes=modes,
             rerank=args.rerank,
@@ -134,6 +149,7 @@ def run() -> None:
             candidate_limit=args.candidate_limit,
             concurrency=args.concurrency,
             index_version=args.index_version,
+            experiment=experiment,
         )
         report: AtomicOnlineEvaluationReport | OnlineEvaluationReport
         if args.atomic:

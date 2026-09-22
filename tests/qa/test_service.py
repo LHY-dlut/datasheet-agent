@@ -240,3 +240,45 @@ def test_parameter_validation_keeps_valid_items_and_normalizes_qualifier() -> No
     assert len(parameters) == 1
     assert parameters[0].qualifier.value == "typ"
     assert warnings == ["parameter_values[1] 结构无效，已忽略。"]
+
+
+@pytest.mark.asyncio
+async def test_search_forwards_rrf_weights_to_retriever(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DatasheetQAService must plumb the configured weights into HybridRetriever."""
+
+    import datasheet_agent.qa.service as qa_service_module
+
+    captured: dict[str, object] = {}
+
+    class FakeRetriever:
+        def __init__(self, **kwargs: object) -> None:
+            captured.update(kwargs)
+
+        async def aretrieve(self, query: object) -> list[object]:
+            return []
+
+    monkeypatch.setattr(qa_service_module, "HybridRetriever", FakeRetriever)
+    service = DatasheetQAService(
+        store=None,  # type: ignore[arg-type]
+        models=None,  # type: ignore[arg-type]
+        llm=None,  # type: ignore[arg-type]
+        embedding_model="embedding",
+        rerank_model="reranker",
+        bm25_top_k=50,
+        vector_top_k=50,
+        num_candidates=300,
+        rrf_window=60,
+        rank_constant=60,
+        rerank_top_n=50,
+        bm25_rrf_weight=7.0,
+        vector_rrf_weight=3.0,
+    )
+
+    nodes = await service.search("doc-a", "question?", rerank=False)
+
+    assert nodes == []
+    assert captured["bm25_rrf_weight"] == 7.0
+    assert captured["vector_rrf_weight"] == 3.0
+    assert captured["mode"] is not None
