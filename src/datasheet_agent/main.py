@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -13,6 +14,7 @@ from datasheet_agent.adapters.zte_sso import LocalUDSSSOClient
 from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
 from datasheet_agent.api.qa import router as qa_router
+from datasheet_agent.api.reading import router as reading_router
 from datasheet_agent.api.srm import router as srm_router
 from datasheet_agent.config import Settings, get_settings
 from datasheet_agent.errors import register_error_handlers
@@ -20,6 +22,7 @@ from datasheet_agent.indexing import DocumentPipeline
 from datasheet_agent.ingestion import DocumentRepository, DocumentStorage, IngestionService
 from datasheet_agent.observability import configure_logging, register_request_logging
 from datasheet_agent.qa import DatasheetQAService
+from datasheet_agent.reading import ChunkCatalog, ReadingService
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -29,6 +32,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         repository = DocumentRepository(resolved_settings.database_path)
+        # Reading services only need SQLite and the local chunks artifacts, so
+        # they stay available regardless of MinerU/Elasticsearch/LLM health.
+        await asyncio.to_thread(repository.initialize)
+        reading_catalog = ChunkCatalog(resolved_settings.database_path)
+        await asyncio.to_thread(reading_catalog.initialize)
+        app.state.reading_service = ReadingService(repository, reading_catalog)
         local_sso = None
         if resolved_settings.environment == "development":
             local_sso = LocalUDSSSOClient(
@@ -162,6 +171,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(documents_router)
     app.include_router(qa_router)
     app.include_router(srm_router)
+    app.include_router(reading_router)
     return app
 
 

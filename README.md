@@ -1,8 +1,125 @@
 # Datasheet Agent
 
 器件手册证据问答服务。已实现 PDF 入库、MinerU 解析、结构化切块、Elasticsearch
-混合检索、Xinference 重排和基于证据的结构化问答。阶段 3～5 统一使用 LlamaIndex
+混合检索、Xinference 重排和基于证据的结构化问答，以及 Evidence 详情、文档目录与
+章节分页读取接口。阶段 3～5 统一使用 LlamaIndex
 的 `TextNode`、`BaseRetriever`、Node Postprocessor、Prompt 和 OpenAI-compatible LLM。
+
+## 代码架构
+
+项目采用“HTTP 接口层 → 应用服务层 → 领域模型与基础设施适配层”的组织方式。
+`main.py` 是组合根，负责读取配置、创建外部客户端和应用服务，并将服务挂载到
+`app.state`；业务模块不自行创建外部连接。
+
+```text
+                         FastAPI / api
+                 请求校验、鉴权上下文、错误转换
+                                  │
+          ┌───────────────────────┼───────────────────────┐
+          ▼                       ▼                       ▼
+  IngestionService        DatasheetQAService       ReadingService
+  上传、解析与状态机       检索、重排与回答          证据、目录与章节
+          │                       │                       │
+          ▼                       ▼                       ▼
+  DocumentPipeline        HybridRetriever       ChunkCatalog + Repository
+  规范化、向量化、索引     BM25 + kNN + RRF       SQLite 索引 + chunks.jsonl
+          │                       │                       │
+          └───────────┬───────────┴───────────────┬───────┘
+                      ▼                           ▼
+              domain 领域模型              adapters 外部适配器
+              Document / Chunk       MinerU / ES / Xinference / SRM / SSO
+```
+
+依赖方向从 API 指向应用服务，再指向领域模型、持久化组件和外部适配器。
+`api` 不包含解析、检索或证据组装逻辑；`adapters` 封装外部协议；`domain` 提供跨流程共享的
+`Document`、`Chunk`、`Evidence` 和 `Answer` 数据契约。离线评测通过公开服务契约复用检索与
+问答能力，不参与在线请求链路。
+
+### 启动与能力装配
+
+`datasheet_agent.main:create_app()` 根据配置增量装配能力：
+
+- SQLite `DocumentRepository`、`ChunkCatalog` 和 `ReadingService` 始终初始化。
+- 配置 SRM 地址后创建 `SRMClient`；开发环境还可创建本机 UDS SSO 客户端。
+- 同时配置 Elasticsearch 和 Embedding 后创建 `DocumentPipeline`。
+- 在索引能力基础上再配置 Rerank 和 LLM 后创建 `DatasheetQAService`。
+- 配置 MinerU 后创建 `IngestionService`，并把 `DocumentPipeline` 作为下游处理器接入。
+
+因此外部服务未配置或不可用时，FastAPI 应用仍可启动；依赖该服务的上传、检索、问答或
+SRM 接口会报告能力不可用。Evidence、目录和章节读取链只依赖 SQLite 与本地
+`chunks.jsonl`，不依赖 MinerU、Elasticsearch、Embedding、Rerank 或 LLM。
+
+### 核心数据流
+
+PDF 上传与 SRM 入库共用同一状态机：
+
+```text
+POST /v1/documents ─┐
+                    ├─> IngestionService
+SRM 查询与 PDF 下载 ┘      │
+                           ├─ 校验 PDF、计算 SHA-256、物理去重
+                           ├─ DocumentStorage 缓存原件
+                           ├─ MinerUClient 异步解析并保存 Markdown/JSON/图片
+                           └─ DocumentPipeline
+                                  ├─ DatasheetNormalizer 结构化切块
+                                  ├─ XinferenceClient 生成 Embedding
+                                  └─ ElasticsearchChunkStore 写入版本索引
+                                         └─ 文档状态变为 ready
+```
+
+检索与简单问答共享召回链路：
+
+```text
+POST /v1/search 或 /v1/search:batch
+  └─ DatasheetQAService
+       └─ HybridRetriever
+            ├─ Elasticsearch BM25
+            ├─ Elasticsearch kNN（查询向量由 Xinference 生成）
+            └─ 应用层加权 RRF 融合
+                 └─ 可选 Xinference Rerank ─> Evidence 列表
+
+POST /v1/ask
+  └─ 上述检索链 ─> 上下文裁剪 ─> OpenAI-compatible LLM
+       └─ 引用与数值校验 ─> Answer
+```
+
+读取链直接访问持久化产物，与在线检索链解耦：
+
+```text
+GET  /v1/evidence/{chunk_id}             ─┐
+GET  /v1/documents/{id}/outline           ├─> ReadingService
+POST /v1/documents/{id}/sections:read    ─┘      ├─ DocumentRepository：文档元数据
+                                                  ├─ ChunkCatalog：偏移、章节树、游标
+                                                  └─ chunks.jsonl：原始 Chunk 内容
+```
+
+`ChunkCatalog` 在 SQLite 中持久化 Chunk 字节偏移和章节目录，读取单条 Evidence 时无需扫描
+整个产物。分页游标绑定文档、查询条件与 `artifact_version`；`chunks.jsonl` 内容变化后，
+旧游标会失效。
+
+### 源码目录
+
+```text
+src/datasheet_agent/
+├── main.py             # FastAPI 组合根、生命周期与依赖装配
+├── config.py           # DATASHEET_ 环境配置及校验
+├── domain/             # Document、Chunk、Evidence、Answer 等领域模型
+├── api/                # REST 路由、请求响应模型和领域错误映射
+├── ingestion/          # 上传状态机、SQLite 文档仓库、文件存储与 legacy 导入
+├── normalization/      # MinerU 产物规范化、表格感知切块和检索文本增强
+├── indexing/           # 规范化、Embedding、ES 写入和单文档重建编排
+├── retrieval/          # LlamaIndex BaseRetriever 与 BM25/kNN/RRF 混合召回
+├── qa/                 # 批量检索、Rerank、上下文扩展和结构化回答
+├── reading/            # Chunk 目录、Evidence 展开、目录和章节分页读取
+├── adapters/           # MinerU、Elasticsearch、Xinference、SRM、SSO 和健康探测
+├── evaluation/         # 黄金集加载、指标、LLM Judge、评测运行和权重扫描
+├── errors.py           # 统一应用错误及 FastAPI 错误处理器
+├── observability.py    # 结构化日志与请求日志
+└── healthcheck.py      # 独立依赖健康检查命令
+```
+
+当前仓库尚未实现 MCP Adapter 和结构化参数库；它们属于后续目标，不在上述在线模块与
+依赖链中。
 
 ## 环境
 
@@ -134,6 +251,44 @@ ES 模板文件位于 `deployment/elasticsearch/index-template.json`。当前 `d
 问答只接受本次上下文中的 `chunk_id` 引用；源数值和单位必须出现在引用证据中，
 派生值必须携带公式与输入量。无证据、型号/版本冲突或结构化输出无法校验时返回低置信度拒答。
 
+## Evidence、目录与章节读取
+
+读接口只依赖 SQLite 和本地 `chunks.jsonl` 产物，不依赖 MinerU、Elasticsearch 或
+LLM 的可用性。三者共享同一个 `artifact_version`（`chunks.jsonl` 的 SHA-256 内容指纹
+前 16 位）；产物变化后旧分页游标返回 `409`。读取路径通过 SQLite 持久 chunk 目录
+（chunk 字节偏移 + 章节树）定位，不为单个 evidence 请求全库扫描。
+
+```bash
+# 完整证据：原文、条件、脚注、表格上下文、页码与 bbox、章节定位、文档元数据
+curl 'http://127.0.0.1:8001/v1/evidence/<chunk_id>?expected_document_id=<document_id>'
+
+# 章节目录：稳定 section_id、层级、页范围与元素统计（text/table/image/...）
+curl 'http://127.0.0.1:8001/v1/documents/<document_id>/outline?limit=100'
+
+# 分页读取章节内容块（跳过 heading 块，标题由 section 元数据承载）
+curl -X POST http://127.0.0.1:8001/v1/documents/<document_id>/sections:read \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "section_ids": ["sec-..."],
+    "element_types": ["table"],
+    "limit": 50
+  }'
+```
+
+行为约定：
+
+- `expected_document_id` 可选，用于隔离验证；不匹配返回 `404`。
+- 章节按阅读顺序归并：同一章节跨页合并为一个 section，同名不同章节保持独立，
+  首个标题之前的内容归入合成的前言 section（`(preamble)`）。
+- 表格行的 evidence 附带完整表格上下文（表名、列头、脚注、行号与总行数），
+  连续表格行跨页续表也会合并；超过 `max_table_rows`（默认 200）时居中截断并标记
+  `truncated`。
+- 分页游标绑定 `document_id`、`artifact_version` 和查询条件；文档产物变化或查询
+  条件改变时返回 `409`，非法游标返回 `422`。
+- 未知 ID 返回 `404`，文档尚无 chunks 产物返回 `409`；响应不暴露服务器本地路径。
+- 章节 section 的 `element_counts` 不含 heading 块，与 `sections:read` 返回的
+  内容块口径一致。
+
 导入已有解析数据：
 
 ```bash
@@ -262,3 +417,7 @@ verdict、七个评分
 延迟波动明显，最新 answer P50 约 9.4 秒、P95 约 71.8 秒，Judge P50 约 8.0 秒、P95
 约 17.7 秒。ES 账号仍需管理员补充模板管理
 权限，或预先安装 `deployment/elasticsearch/index-template.json`。
+读接口（Evidence/目录/章节）已具备工程能力，但尚未经过黄金集人工终审与 Agent 端到
+端联调；`sections:read` 的表格块按行返回（行文本 + 列头 + 行号），不重建整表
+Markdown。MCP Adapter 尚未实现。检索与问答质量指标仍未达到冻结门槛，见实施计划
+阶段 4、5。
