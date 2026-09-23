@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import uuid
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
@@ -77,6 +78,38 @@ def _redact_secrets(text: str, secrets: Sequence[str]) -> str:
         if secret:
             redacted = redacted.replace(secret, "***")
     return redacted
+
+
+if sys.version_info >= (3, 11):
+    _BaseExceptionGroup = BaseExceptionGroup  # noqa: F821 - builtin since 3.11
+else:  # pragma: no cover - anyio installs the backport on Python 3.10
+    from exceptiongroup import BaseExceptionGroup as _BaseExceptionGroup
+
+
+def _unwrap_tool_error_group(exc: BaseException) -> MCPToolError | None:
+    """Return the original error when ``exc`` wraps only MCP tool errors.
+
+    ``streamable_http_client`` drives its transports inside anyio task groups,
+    so an error raised by a tool call within the session context surfaces as
+    nested ``ExceptionGroup`` layers instead of the original exception. Plain
+    ``except`` clauses never match a group, which misclassified typed domain
+    errors (for example NOT_FOUND) as session-establishment failures.
+    """
+    if not isinstance(exc, _BaseExceptionGroup):
+        return None
+    leaves: list[BaseException] = []
+    pending: list[BaseException] = [exc]
+    while pending:
+        current = pending.pop()
+        if isinstance(current, _BaseExceptionGroup):
+            pending.extend(current.exceptions)
+        else:
+            leaves.append(current)
+    if not leaves or not all(isinstance(leaf, MCPToolError) for leaf in leaves):
+        return None
+    first = leaves[0]
+    assert isinstance(first, MCPToolError)
+    return first
 
 
 class MCPToolError(Exception):
@@ -274,6 +307,9 @@ class StreamableHTTPKnowledgeBaseClient:
         except MCPToolError:
             raise
         except Exception as exc:
+            tool_error = _unwrap_tool_error_group(exc)
+            if tool_error is not None:
+                raise tool_error from None
             raise MCPToolError(
                 _redact_secrets(
                     f"cannot establish MCP session with knowledge base: {exc!r}", secrets

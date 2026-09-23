@@ -106,6 +106,9 @@ class FakeSession:
             raise self.error
         return self.result
 
+    async def initialize(self) -> None:
+        pass
+
     async def list_tools(self, *_args: Any, **_kwargs: Any) -> types.ListToolsResult:
         return types.ListToolsResult(tools=self.tools)
 
@@ -222,6 +225,85 @@ async def test_search_evidence_builds_ordered_arguments(
 
 
 # --- 领域错误 -----------------------------------------------------------------
+
+
+def _patch_transport_with_taskgroup(
+    monkeypatch: pytest.MonkeyPatch, session: FakeSession
+) -> None:
+    """Exercise the real ``_session`` exit path against a fake transport.
+
+    ``fake_client_session`` mimics anyio's TaskGroup: an exception raised in
+    the session body (the caller's tool call) leaves the context manager as a
+    doubly nested ``ExceptionGroup`` instead of the original exception.
+    """
+
+    @asynccontextmanager
+    async def fake_streamable_http_client(
+        url: str, *, http_client: Any = None, terminate_on_close: bool = True
+    ) -> Any:
+        yield None, None, None
+
+    @asynccontextmanager
+    async def fake_client_session(*_args: Any, **_kwargs: Any) -> Any:
+        try:
+            yield session
+        except BaseException as exc:
+            raise mcp_client._BaseExceptionGroup(
+                "unhandled errors in a TaskGroup",
+                [mcp_client._BaseExceptionGroup("unhandled errors in a TaskGroup", [exc])],
+            ) from exc
+
+    monkeypatch.setattr(mcp_client, "streamable_http_client", fake_streamable_http_client)
+    monkeypatch.setattr(mcp_client, "ClientSession", fake_client_session)
+
+
+async def test_domain_error_wrapped_by_taskgroup_is_unwrapped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = FakeSession(
+        result=_domain_error_result(
+            {
+                "code": "NOT_FOUND",
+                "message": "document not found",
+                "retryable": False,
+                "trace_id": "trace-10",
+            }
+        )
+    )
+    _patch_transport_with_taskgroup(monkeypatch, session)
+
+    with pytest.raises(MCPDomainError) as exc_info:
+        await _client().get_ingestion_status("005100800007")
+
+    error = exc_info.value
+    assert error.code is DomainErrorCode.NOT_FOUND
+    assert "cannot establish MCP session" not in str(error)
+
+
+async def test_handshake_failure_wrapped_by_taskgroup_keeps_session_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class BrokenHandshakeSession(FakeSession):
+        async def initialize(self) -> None:
+            raise RuntimeError("handshake rejected")
+
+    _patch_transport_with_taskgroup(monkeypatch, BrokenHandshakeSession())
+
+    with pytest.raises(MCPToolError, match="cannot establish MCP session") as exc_info:
+        await _client().get_ingestion_status("doc-1")
+
+    assert not isinstance(exc_info.value, MCPDomainError)
+    assert "handshake rejected" in str(exc_info.value)
+
+
+def test_unwrap_tool_error_group_rules() -> None:
+    group = mcp_client._BaseExceptionGroup
+    tool_error = MCPToolError("plain tool failure")
+    nested = group("tg", [group("tg", [tool_error])])
+
+    assert mcp_client._unwrap_tool_error_group(nested) is tool_error
+    assert mcp_client._unwrap_tool_error_group(tool_error) is None
+    assert mcp_client._unwrap_tool_error_group(group("tg", [tool_error, ValueError("x")])) is None
 
 
 async def test_domain_error_raises_typed_exception(monkeypatch: pytest.MonkeyPatch) -> None:
