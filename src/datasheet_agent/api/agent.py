@@ -19,6 +19,7 @@ from typing import Annotated, Any, cast
 from fastapi import APIRouter, Depends, Header, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
+from datasheet_agent.adapters.zte_sso import LocalSSOError, LocalSSOProvider
 from datasheet_agent.agent.manager import (
     AgentRunManager,
     CredentialsRequiredError,
@@ -125,6 +126,32 @@ async def get_optional_auth(
     return None
 
 
+async def _development_auth(request: Request) -> MCPAuthHeaders | None:
+    """Resolve delegated credentials from local UDS only in development."""
+
+    if request.app.state.settings.environment != "development":
+        return None
+    provider = cast(
+        LocalSSOProvider | None,
+        getattr(request.app.state, "local_sso_client", None),
+    )
+    if provider is None:
+        return None
+    try:
+        credentials = await provider.get_credentials()
+    except LocalSSOError as exc:
+        raise AppError(
+            code=ErrorCode.UNAUTHORIZED,
+            message="local SSO credentials are unavailable",
+            status_code=401,
+        ) from exc
+    return MCPAuthHeaders(
+        coclaw_empno=credentials.employee_number,
+        coclaw_token=SecretStr(credentials.token),
+        coclaw_appcode=credentials.app_code,
+    )
+
+
 def _run_response(record: Any) -> AgentRunResponse:
     return AgentRunResponse(
         run_id=record.run_id,
@@ -158,6 +185,7 @@ def _manager_error(exc: Exception) -> AppError:
 @router.post("", response_model=AgentRunResponse, status_code=status.HTTP_202_ACCEPTED)
 async def create_run(
     body: CreateAgentRunRequest,
+    request_context: Request,
     manager: Annotated[AgentRunManager, Depends(get_agent_manager)],
     auth: Annotated[MCPAuthHeaders | None, Depends(get_optional_auth)],
 ) -> AgentRunResponse:
@@ -169,6 +197,8 @@ async def create_run(
             message=exc.errors()[0].get("msg", "invalid agent request"),
             status_code=422,
         ) from exc
+    if request.component_code is not None and auth is None:
+        auth = await _development_auth(request_context)
     if request.component_code is not None and auth is None:
         raise AppError(
             code=ErrorCode.UNAUTHORIZED,
@@ -207,10 +237,15 @@ async def get_run(
 async def send_message(
     run_id: str,
     body: AgentRunMessageRequest,
+    request_context: Request,
     manager: Annotated[AgentRunManager, Depends(get_agent_manager)],
     auth: Annotated[MCPAuthHeaders | None, Depends(get_optional_auth)],
 ) -> AgentRunResponse:
     try:
+        if auth is None:
+            record = await manager.get_run(run_id)
+            if record.request.component_code is not None:
+                auth = await _development_auth(request_context)
         record = await manager.resume_with_message(
             run_id,
             message=body.message,

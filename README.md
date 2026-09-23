@@ -216,6 +216,12 @@ curl -X POST http://127.0.0.1:8001/v1/agent/runs/<run-id>/cancel
 管脚等穷举任务会返回 `partial` 并明确未覆盖范围。旧 `/v1/ask` 仍是原有直接 RAG 实现，
 未切换到 LangGraph Agent。
 
+本地调试页面位于 `http://127.0.0.1:8001/agent`，用于提交问题、轮询 Run、处理候选手册、
+查看结构化答案和执行事件。`DATASHEET_ENVIRONMENT=development` 时，器件代码入口如果没有
+显式认证头，后端会调用 `DATASHEET_LOCAL_SSO_URL`（默认本机 UDS `127.0.0.1:19996`）
+获取当前用户凭证；token 不会返回页面，也不会写入 Run、事件或 checkpoint。非开发环境
+仍必须由调用方传递认证头。
+
 也可以不启动 API，直接探测依赖：
 
 ```bash

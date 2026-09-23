@@ -18,6 +18,7 @@ from typing import Any
 
 import httpx
 
+from datasheet_agent.adapters.zte_sso import LocalSSOCredentials
 from datasheet_agent.agent.manager import AgentRunManager
 from datasheet_agent.agent.mcp_client import MCPAuthHeaders
 from datasheet_agent.agent.models import (
@@ -51,6 +52,15 @@ from datasheet_agent.main import create_app
 NOW = datetime(2026, 9, 23, 12, 0, 0, tzinfo=UTC)
 TOKEN = "tok-API-DO-NOT-LEAK-bEEF"
 AUTH_HEADERS = {"coclaw-empno": "10293467", "coclaw-token": TOKEN}
+
+
+class FakeLocalSSO:
+    async def get_credentials(self) -> LocalSSOCredentials:
+        return LocalSSOCredentials(
+            employee_number="10293467",
+            token=TOKEN,
+            app_code="agent-ui",
+        )
 
 
 def make_settings(database: Path, **overrides: Any) -> Settings:
@@ -516,6 +526,31 @@ async def test_component_run_requires_credentials_and_token_stays_out_of_respons
             )
             assert TOKEN not in events_text
     assert TOKEN.encode() not in database.read_bytes()
+
+
+async def test_development_component_run_uses_local_sso_without_browser_headers(
+    tmp_path: Path,
+) -> None:
+    async with agent_app(tmp_path / "agent.sqlite3") as (app, _manager, kb):
+        app.state.settings = make_settings(tmp_path / "agent.sqlite3", environment="development")
+        app.state.local_sso_client = FakeLocalSSO()
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post(
+                "/v1/agent/runs",
+                json={
+                    "question": "这个器件是什么？",
+                    "component_code": "123456789012",
+                },
+            )
+
+            assert response.status_code == 202
+            finished = await wait_for_run(
+                client, response.json()["run_id"], {"completed", "partial", "failed"}
+            )
+            assert TOKEN not in json.dumps(finished, ensure_ascii=False)
+            assert kb.auth_seen
+            assert kb.auth_seen[0]["coclaw-token"] == TOKEN
 
 
 async def test_events_page_with_ascending_cursor(tmp_path: Path) -> None:
