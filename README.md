@@ -44,6 +44,8 @@
 - 同时配置 Elasticsearch 和 Embedding 后创建 `DocumentPipeline`。
 - 在索引能力基础上再配置 Rerank 和 LLM 后创建 `DatasheetQAService`。
 - 配置 MinerU 后创建 `IngestionService`，并把 `DocumentPipeline` 作为下游处理器接入。
+- 同时配置 Agent MCP URL 和 LLM 后创建持久化 `AgentRunManager`；Agent 只通过 MCP
+  获取知识库内容，不直接访问知识库数据库、检索器或产物目录。
 
 因此外部服务未配置或不可用时，FastAPI 应用仍可启动；依赖该服务的上传、检索、问答或
 SRM 接口会报告能力不可用。Evidence、目录和章节读取链只依赖 SQLite 与本地
@@ -110,6 +112,7 @@ src/datasheet_agent/
 ├── indexing/           # 规范化、Embedding、ES 写入和单文档重建编排
 ├── retrieval/          # LlamaIndex BaseRetriever 与 BM25/kNN/RRF 混合召回
 ├── qa/                 # 批量检索、Rerank、上下文扩展和结构化回答
+├── agent/              # LangGraph、MCP Client、确定性工具、Run/事件持久化
 ├── reading/            # Chunk 目录、Evidence 展开、目录和章节分页读取
 ├── mcp/                # YAML 契约驱动的 MCP Server、工具适配和受控资源
 ├── adapters/           # MinerU、Elasticsearch、Xinference、SRM、SSO 和健康探测
@@ -155,6 +158,63 @@ HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具时必须同�
 `coclaw-empno` 和 `coclaw-token` 请求头，可选 `coclaw-appcode`；HTTP 模式不会使用开发机
 环境变量或本地 SSO 替调用方补充身份。stdio 开发模式沿用 REST 相同的环境变量/本地 SSO
 回退。运行时 8 个工具的 Schema 直接来自 `doc/mcp-tools.yaml`。
+
+### LangGraph Agent
+
+Agent Runs API 与知识库 API 位于同一个 FastAPI 进程，但知识库访问严格经过独立的
+Streamable HTTP MCP 服务。本地运行时先启动 MCP，再启动主 API：
+
+```bash
+uv run datasheet-agent-mcp --transport streamable-http --host 127.0.0.1 --port 8002
+
+DATASHEET_AGENT_MCP_URL=http://127.0.0.1:8002/mcp \
+uv run datasheet-agent
+```
+
+Agent 复用 `DATASHEET_LLM_URL`、`DATASHEET_LLM_API_KEY`、`DATASHEET_LLM_MODEL`、
+上下文窗口、最大输出和超时配置。主要 Agent 配置如下：
+
+```text
+DATASHEET_AGENT_MCP_URL=http://127.0.0.1:8002/mcp
+DATASHEET_AGENT_DATABASE_PATH=runtime/datasheet-agent/agent.sqlite3
+DATASHEET_AGENT_MAX_CONCURRENCY=4
+DATASHEET_AGENT_RUN_TIMEOUT_SECONDS=600
+DATASHEET_AGENT_INGESTION_TIMEOUT_SECONDS=1800
+DATASHEET_AGENT_MCP_TIMEOUT_SECONDS=60
+DATASHEET_AGENT_MAX_TOOL_CALLS=40
+DATASHEET_AGENT_MAX_RETRIEVAL_ROUNDS=3
+DATASHEET_AGENT_INGESTION_POLL_INTERVAL_SECONDS=5
+```
+
+未配置 `DATASHEET_AGENT_MCP_URL` 或 LLM 时，已有接口继续工作，Agent Runs API 返回
+`503`。通过已入库文档创建运行：
+
+```bash
+curl -X POST http://127.0.0.1:8001/v1/agent/runs \
+  -H 'Content-Type: application/json' \
+  -d '{"client_request_id":"demo-1","document_id":"<document-id>","question":"最大供电电压是多少？"}'
+
+curl http://127.0.0.1:8001/v1/agent/runs/<run-id>
+curl 'http://127.0.0.1:8001/v1/agent/runs/<run-id>/events?cursor=0&limit=100'
+```
+
+器件代码入口必须在创建和需要 SRM 操作的恢复请求中传递成对的 `coclaw-empno`、
+`coclaw-token` 请求头；可选传递 `coclaw-appcode`。凭证只在当前执行的内存上下文中使用，
+不会保存到 Run、事件或 LangGraph checkpoint。多候选文档进入 `waiting_user` 后通过：
+
+```bash
+curl -X POST http://127.0.0.1:8001/v1/agent/runs/<run-id>/messages \
+  -H 'Content-Type: application/json' \
+  -H 'coclaw-empno: <employee-number>' \
+  -H 'coclaw-token: <token>' \
+  -d '{"selected_file_name":"manual.pdf"}'
+
+curl -X POST http://127.0.0.1:8001/v1/agent/runs/<run-id>/cancel
+```
+
+当前 Agent P0 支持局部参数、引脚、条件判断、派生计算和寄存器解码。全文总结及所有
+管脚等穷举任务会返回 `partial` 并明确未覆盖范围。旧 `/v1/ask` 仍是原有直接 RAG 实现，
+未切换到 LangGraph Agent。
 
 也可以不启动 API，直接探测依赖：
 
@@ -434,7 +494,8 @@ verdict、七个评分
 延迟波动明显，最新 answer P50 约 9.4 秒、P95 约 71.8 秒，Judge P50 约 8.0 秒、P95
 约 17.7 秒。ES 账号仍需管理员补充模板管理
 权限，或预先安装 `deployment/elasticsearch/index-template.json`。
-读接口（Evidence/目录/章节）已具备工程能力，但尚未经过黄金集人工终审与 Agent 端到
-端联调；`sections:read` 的表格块按行返回（行文本 + 列头 + 行号），不重建整表
-Markdown。MCP Adapter 已实现，但尚未完成独立 Agent 端到端联调。检索与问答质量指标仍未达到冻结门槛，见实施计划
-阶段 4、5。
+读接口（Evidence/目录/章节）已具备工程能力，但尚未经过黄金集人工终审；
+`sections:read` 的表格块按行返回（行文本 + 列头 + 行号），不重建整表 Markdown。
+MCP Adapter 与 LangGraph Agent P0 已实现并完成契约、真实 Streamable HTTP 和 Fake
+LLM/KB 工作流测试；真实模型的 Agent 质量评测暂未纳入本阶段。检索与旧问答质量指标仍未
+达到冻结门槛，见实施计划阶段 4、5。

@@ -247,9 +247,7 @@ class FakeKB:
             artifact_version=self.artifact_version,
             evidence=EvidenceDetail(
                 chunk_id=chunk_id,
-                content=self.evidence_details.get(
-                    chunk_id, f"fallback content {chunk_id}"
-                ),
+                content=self.evidence_details.get(chunk_id, f"fallback content {chunk_id}"),
                 page=12,
                 section_id="sec-1",
                 section_title="Electrical Characteristics",
@@ -496,9 +494,7 @@ async def test_ready_document_run_completes(tmp_path: Path) -> None:
         assert "mcp_call" in types and "llm_call" in types
         assert types[-1] == "run_completed"
 
-        mcp_events = [
-            payload for payload in await event_payloads(manager, record.run_id)
-        ]
+        mcp_events = [payload for payload in await event_payloads(manager, record.run_id)]
         search_events = [
             payload
             for payload in mcp_events
@@ -520,7 +516,6 @@ async def test_multi_candidate_run_waits_for_user_and_resumes(tmp_path: Path) ->
     manager = make_manager(database, kb, script_llm())
     await manager.start()
     try:
-
         record, _ = await manager.submit(
             AgentRequest(question="引脚功能？", component_code="123456789012"),
             auth=auth_headers(),
@@ -542,9 +537,7 @@ async def test_multi_candidate_run_waits_for_user_and_resumes(tmp_path: Path) ->
         assert resumed.status is RunStatus.RUNNING
         finished = await wait_for_status(manager, record.run_id, {RunStatus.COMPLETED})
         assert finished.answer is not None
-        assert kb.ingest_calls == [
-            {"component_code": "123456789012", "file_name": "b.pdf"}
-        ]
+        assert kb.ingest_calls == [{"component_code": "123456789012", "file_name": "b.pdf"}]
         # auth forwarded on both the SRM resolve (submit) and the ingest (resume)
         assert all(header is not None for header in kb.auth_seen[:2])
     finally:
@@ -553,19 +546,12 @@ async def test_multi_candidate_run_waits_for_user_and_resumes(tmp_path: Path) ->
 
 async def test_ingestion_wait_auto_resumes_via_poll(tmp_path: Path) -> None:
     database = tmp_path / "agent.sqlite3"
-    kb = ready_kb(
-        status_sequence=[DocumentLifecycleStatus.PARSING, DocumentLifecycleStatus.READY]
-    )
+    kb = ready_kb(status_sequence=[DocumentLifecycleStatus.PARSING, DocumentLifecycleStatus.READY])
     manager = make_manager(database, kb, script_llm())
     await manager.start()
     try:
-
-        record, _ = await manager.submit(
-            AgentRequest(question="VIH？", document_id="doc-1")
-        )
-        waiting = await wait_for_status(
-            manager, record.run_id, {RunStatus.WAITING_INGESTION}
-        )
+        record, _ = await manager.submit(AgentRequest(question="VIH？", document_id="doc-1"))
+        waiting = await wait_for_status(manager, record.run_id, {RunStatus.WAITING_INGESTION})
         assert waiting.waiting_reason == "ingestion_wait"
         assert waiting.interrupt is not None
         assert waiting.interrupt["type"] == "ingestion_wait"
@@ -678,10 +664,7 @@ async def test_run_timeout_fails_the_run(tmp_path: Path) -> None:
     manager = make_manager(database, kb, FakeLLM(), agent_run_timeout_seconds=0.15)
     await manager.start()
     try:
-
-        record, _ = await manager.submit(
-            AgentRequest(question="VIH？", document_id="doc-1")
-        )
+        record, _ = await manager.submit(AgentRequest(question="VIH？", document_id="doc-1"))
         failed = await wait_for_status(manager, record.run_id, {RunStatus.FAILED})
         assert failed.error is not None
         assert failed.error["code"] == "RUN_TIMEOUT"
@@ -697,10 +680,7 @@ async def test_cancel_running_run_is_cooperative(tmp_path: Path) -> None:
     manager = make_manager(database, kb, FakeLLM())
     await manager.start()
     try:
-
-        record, _ = await manager.submit(
-            AgentRequest(question="VIH？", document_id="doc-1")
-        )
+        record, _ = await manager.submit(AgentRequest(question="VIH？", document_id="doc-1"))
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline and "get_ingestion_status" not in kb.calls:
             await asyncio.sleep(0.01)
@@ -720,14 +700,10 @@ async def test_cancel_running_run_is_cooperative(tmp_path: Path) -> None:
 async def test_cancel_waiting_ingestion_finalizes_immediately(tmp_path: Path) -> None:
     database = tmp_path / "agent.sqlite3"
     kb = FakeKB(status_sequence=[DocumentLifecycleStatus.PARSING])
-    manager = make_manager(
-        database, kb, FakeLLM(), agent_ingestion_poll_interval_seconds=5.0
-    )
+    manager = make_manager(database, kb, FakeLLM(), agent_ingestion_poll_interval_seconds=5.0)
     await manager.start()
     try:
-        record, _ = await manager.submit(
-            AgentRequest(question="VIH？", document_id="doc-1")
-        )
+        record, _ = await manager.submit(AgentRequest(question="VIH？", document_id="doc-1"))
         await wait_for_status(manager, record.run_id, {RunStatus.WAITING_INGESTION})
 
         cancelled = await manager.cancel(record.run_id)
@@ -786,9 +762,7 @@ async def test_concurrent_resume_only_starts_one_execution(tmp_path: Path) -> No
         assert sum(not isinstance(item, Exception) for item in results) == 1
         assert sum(isinstance(item, RunStateError) for item in results) == 1
         await wait_for_status(manager, record.run_id, {RunStatus.COMPLETED})
-        assert kb.ingest_calls == [
-            {"component_code": "123456789012", "file_name": "a.pdf"}
-        ]
+        assert kb.ingest_calls == [{"component_code": "123456789012", "file_name": "a.pdf"}]
     finally:
         await manager.close()
 
@@ -799,10 +773,7 @@ async def test_duplicate_message_on_finished_run_rejected(tmp_path: Path) -> Non
     manager = make_manager(database, kb, script_llm())
     await manager.start()
     try:
-
-        record, _ = await manager.submit(
-            AgentRequest(question="VIH？", document_id="doc-1")
-        )
+        record, _ = await manager.submit(AgentRequest(question="VIH？", document_id="doc-1"))
         await wait_for_status(manager, record.run_id, {RunStatus.COMPLETED})
         with pytest.raises(RunStateError):
             await manager.resume_with_message(record.run_id, message="chunk-1")
@@ -830,14 +801,11 @@ async def test_delegated_token_never_reaches_storage(tmp_path: Path) -> None:
     manager = make_manager(database, kb, script_llm())
     await manager.start()
     try:
-
         record, _ = await manager.submit(
             AgentRequest(question="引脚功能？", component_code="123456789012"),
             auth=auth_headers(),
         )
-        await wait_for_status(
-            manager, record.run_id, {RunStatus.COMPLETED, RunStatus.FAILED}
-        )
+        await wait_for_status(manager, record.run_id, {RunStatus.COMPLETED, RunStatus.FAILED})
         payloads = json.dumps(await event_payloads(manager, record.run_id), ensure_ascii=False)
         assert TOKEN not in payloads
         raw = database.read_bytes()

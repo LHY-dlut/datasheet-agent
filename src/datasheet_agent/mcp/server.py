@@ -129,7 +129,10 @@ def create_mcp_server(*, fixed_state: Any | None = None) -> Server[Any, Any]:
 
     @asynccontextmanager
     async def lifespan(_server: Server[Any, Any]) -> AsyncIterator[Any]:
-        app = create_app()
+        if fixed_state is not None:
+            yield fixed_state
+            return
+        app = create_app(enable_agent=False)
         async with app.router.lifespan_context(app):
             yield app.state
 
@@ -441,19 +444,38 @@ async def _run_stdio() -> None:
         await server.run(read_stream, write_stream, server.create_initialization_options())
 
 
-def _http_app() -> Starlette:
-    manager = StreamableHTTPSessionManager(create_mcp_server())
+class _StreamableHTTPHandler:
+    """Expose the SDK's ASGI callable through an exact Starlette route."""
+
+    def __init__(self, manager: StreamableHTTPSessionManager) -> None:
+        self._manager = manager
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        await self._manager.handle_request(scope, receive, send)
+
+
+def _http_app(*, fixed_state: Any | None = None) -> Starlette:
+    knowledge_app = create_app(enable_agent=False) if fixed_state is None else None
+    shared_state = knowledge_app.state if knowledge_app is not None else fixed_state
+    manager = StreamableHTTPSessionManager(create_mcp_server(fixed_state=shared_state))
 
     @asynccontextmanager
     async def lifespan(_app: Starlette) -> AsyncIterator[None]:
-        async with manager.run():
+        if knowledge_app is None:
+            async with manager.run():
+                yield
+            return
+        # Streamable HTTP creates one MCP session per client connection. Keep
+        # the expensive knowledge-base application alive at the HTTP server
+        # level instead of rebuilding it for every session/tool call.
+        async with knowledge_app.router.lifespan_context(knowledge_app), manager.run():
             yield
 
     return Starlette(
         routes=[
             Route(
                 "/mcp",
-                endpoint=manager.handle_request,
+                endpoint=_StreamableHTTPHandler(manager),
                 methods=["GET", "POST", "DELETE"],
             )
         ],

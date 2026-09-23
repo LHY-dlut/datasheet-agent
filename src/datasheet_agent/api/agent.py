@@ -147,16 +147,12 @@ def _run_response(record: Any) -> AgentRunResponse:
 
 def _manager_error(exc: Exception) -> AppError:
     if isinstance(exc, RunNotFoundError):
-        return AppError(
-            code=ErrorCode.NOT_FOUND, message=str(exc), status_code=404
-        )
+        return AppError(code=ErrorCode.NOT_FOUND, message=str(exc), status_code=404)
     if isinstance(exc, CredentialsRequiredError):
         return AppError(code=ErrorCode.UNAUTHORIZED, message=str(exc), status_code=401)
     if isinstance(exc, RunStateError | RunConflictError):
         return AppError(code=ErrorCode.CONFLICT, message=str(exc), status_code=409)
-    return AppError(
-        code=ErrorCode.INTERNAL_ERROR, message=str(exc), status_code=500
-    )
+    return AppError(code=ErrorCode.INTERNAL_ERROR, message=str(exc), status_code=500)
 
 
 @router.post("", response_model=AgentRunResponse, status_code=status.HTTP_202_ACCEPTED)
@@ -166,9 +162,7 @@ async def create_run(
     auth: Annotated[MCPAuthHeaders | None, Depends(get_optional_auth)],
 ) -> AgentRunResponse:
     try:
-        request = AgentRequest.model_validate(
-            body.model_dump(exclude={"client_request_id"})
-        )
+        request = AgentRequest.model_validate(body.model_dump(exclude={"client_request_id"}))
     except ValidationError as exc:
         raise AppError(
             code=ErrorCode.INVALID_REQUEST,
@@ -252,9 +246,7 @@ async def list_events(
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
 ) -> AgentRunEventsResponse:
     try:
-        events, next_cursor = await manager.list_events(
-            run_id, after_id=cursor, limit=limit
-        )
+        events, next_cursor = await manager.list_events(run_id, after_id=cursor, limit=limit)
     except RunNotFoundError as exc:
         raise _manager_error(exc) from exc
     return AgentRunEventsResponse(

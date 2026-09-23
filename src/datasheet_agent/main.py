@@ -27,7 +27,7 @@ from datasheet_agent.qa import DatasheetQAService
 from datasheet_agent.reading import ChunkCatalog, ReadingService
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, enable_agent: bool = True) -> FastAPI:
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
 
@@ -154,7 +154,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # endpoint plus a structured LLM; without both the router answers 503
         # and every other service keeps working exactly as before.
         app.state.agent_manager = None
-        if (
+        if enable_agent and (
             resolved_settings.agent_mcp_url
             and resolved_settings.llm_url
             and resolved_settings.llm_model

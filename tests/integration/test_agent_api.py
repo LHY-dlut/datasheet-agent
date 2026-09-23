@@ -396,9 +396,7 @@ async def test_returns_503_when_agent_manager_not_configured() -> None:
 async def test_document_run_lifecycle_from_submit_to_completed(tmp_path: Path) -> None:
     async with agent_app(tmp_path / "agent.sqlite3") as (_app, _manager, _kb):
         transport = httpx.ASGITransport(app=_app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             created = await client.post(
                 "/v1/agent/runs", json={"question": "VIH 最小值是多少？", "document_id": "doc-1"}
             )
@@ -426,9 +424,7 @@ async def test_create_run_is_idempotent_and_conflicts_on_different_payload(
 ) -> None:
     async with agent_app(tmp_path / "agent.sqlite3") as (_app, _manager, _kb):
         transport = httpx.ASGITransport(app=_app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             payload = {
                 "question": "VIH？",
                 "document_id": "doc-1",
@@ -451,9 +447,7 @@ async def test_request_body_requires_exactly_one_document_reference(
 ) -> None:
     async with agent_app(tmp_path / "agent.sqlite3") as (_app, _manager, _kb):
         transport = httpx.ASGITransport(app=_app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             both = await client.post(
                 "/v1/agent/runs",
                 json={
@@ -475,9 +469,7 @@ async def test_request_body_requires_exactly_one_document_reference(
 async def test_coclaw_headers_must_arrive_paired(tmp_path: Path) -> None:
     async with agent_app(tmp_path / "agent.sqlite3") as (_app, _manager, _kb):
         transport = httpx.ASGITransport(app=_app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             empno_only = await client.post(
                 "/v1/agent/runs",
                 json={"question": "VIH？", "document_id": "doc-1"},
@@ -498,9 +490,7 @@ async def test_component_run_requires_credentials_and_token_stays_out_of_respons
     database = tmp_path / "agent.sqlite3"
     async with agent_app(database) as (app, _manager, _kb):
         transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             missing = await client.post(
                 "/v1/agent/runs",
                 json={"question": "引脚功能？", "component_code": "123456789012"},
@@ -531,9 +521,7 @@ async def test_component_run_requires_credentials_and_token_stays_out_of_respons
 async def test_events_page_with_ascending_cursor(tmp_path: Path) -> None:
     async with agent_app(tmp_path / "agent.sqlite3") as (_app, _manager, _kb):
         transport = httpx.ASGITransport(app=_app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             created = await client.post(
                 "/v1/agent/runs", json={"question": "VIH？", "document_id": "doc-1"}
             )
@@ -563,9 +551,7 @@ async def test_events_page_with_ascending_cursor(tmp_path: Path) -> None:
                 )
             ).json()
             assert tail["events"], "expected the remaining events"
-            assert all(
-                event["id"] > second["next_cursor"] for event in tail["events"]
-            )
+            assert all(event["id"] > second["next_cursor"] for event in tail["events"])
             if tail["next_cursor"] is None:
                 # Page drained: last event is run_completed for a successful run.
                 assert tail["events"][-1]["type"] == "run_completed"
@@ -576,9 +562,7 @@ async def test_message_and_cancel_reject_wrong_states_and_unknown_runs(
 ) -> None:
     async with agent_app(tmp_path / "agent.sqlite3") as (_app, _manager, _kb):
         transport = httpx.ASGITransport(app=_app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             created = await client.post(
                 "/v1/agent/runs", json={"question": "VIH？", "document_id": "doc-1"}
             )
@@ -611,9 +595,7 @@ async def test_message_and_cancel_reject_wrong_states_and_unknown_runs(
 async def test_cancel_running_run_returns_202_and_finalizes(tmp_path: Path) -> None:
     async with agent_app(tmp_path / "agent.sqlite3") as (_app, _manager, _kb):
         transport = httpx.ASGITransport(app=_app)
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://test"
-        ) as client:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             created = await client.post(
                 "/v1/agent/runs", json={"question": "VIH？", "document_id": "doc-1"}
             )
@@ -646,14 +628,17 @@ async def test_lifespan_initializes_manager_only_with_full_configuration(
     async with unconfigured.router.lifespan_context(unconfigured):
         assert getattr(unconfigured.state, "agent_manager", None) is None
 
-    configured = build(
-        Settings(
-            **base,
-            agent_mcp_url="http://127.0.0.1:9/mcp",
-            llm_url="http://127.0.0.1:9/v1",
-            llm_model="test-model",
-        )
+    agent_settings = Settings(
+        **base,
+        agent_mcp_url="http://127.0.0.1:9/mcp",
+        llm_url="http://127.0.0.1:9/v1",
+        llm_model="test-model",
     )
+    disabled = build(agent_settings, enable_agent=False)
+    async with disabled.router.lifespan_context(disabled):
+        assert disabled.state.agent_manager is None
+
+    configured = build(agent_settings)
     async with configured.router.lifespan_context(configured):
         assert configured.state.agent_manager is not None
         assert isinstance(configured.state.agent_manager, AgentRunManager)

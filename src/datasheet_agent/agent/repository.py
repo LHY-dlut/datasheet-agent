@@ -362,9 +362,7 @@ class AgentRunRepository:
 
     # Events ----------------------------------------------------------------
 
-    async def append_event(
-        self, run_id: str, type_: str, payload: dict[str, Any]
-    ) -> AgentRunEvent:
+    async def append_event(self, run_id: str, type_: str, payload: dict[str, Any]) -> AgentRunEvent:
         async with self._write_lock:
             cursor = await self.conn.execute(
                 """
@@ -376,8 +374,7 @@ class AgentRunRepository:
             await self.conn.commit()
             event_id = int(cursor.lastrowid or 0)
         async with self.conn.execute(
-            "SELECT id, run_id, type, payload_json, created_at FROM agent_events "
-            "WHERE id = ?",
+            "SELECT id, run_id, type, payload_json, created_at FROM agent_events WHERE id = ?",
             (event_id,),
         ) as cursor:
             row = await cursor.fetchone()

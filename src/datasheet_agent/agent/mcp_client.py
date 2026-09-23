@@ -243,8 +243,7 @@ class StreamableHTTPKnowledgeBaseClient:
 
     def __repr__(self) -> str:
         return (
-            f"{type(self).__name__}(url={self._url!r}, "
-            f"timeout_seconds={self._timeout_seconds!r})"
+            f"{type(self).__name__}(url={self._url!r}, timeout_seconds={self._timeout_seconds!r})"
         )
 
     @asynccontextmanager
@@ -391,8 +390,7 @@ class StreamableHTTPKnowledgeBaseClient:
     ) -> SearchEvidenceResult:
         if not 1 <= len(queries) <= _MAX_SEARCH_QUERIES:
             raise ValueError(
-                f"search_evidence requires 1..{_MAX_SEARCH_QUERIES} queries, "
-                f"got {len(queries)}"
+                f"search_evidence requires 1..{_MAX_SEARCH_QUERIES} queries, got {len(queries)}"
             )
         payloads = [_validated_query_payload(item) for item in queries]
         query_ids = [payload["query_id"] for payload in payloads]
@@ -460,8 +458,7 @@ class StreamableHTTPKnowledgeBaseClient:
         ids = list(section_ids)
         if not 1 <= len(ids) <= _MAX_SECTION_IDS:
             raise ValueError(
-                f"read_document_sections requires 1..{_MAX_SECTION_IDS} section_ids, "
-                f"got {len(ids)}"
+                f"read_document_sections requires 1..{_MAX_SECTION_IDS} section_ids, got {len(ids)}"
             )
         if len(set(ids)) != len(ids):
             raise ValueError("read_document_sections section_ids must be unique")
@@ -513,9 +510,7 @@ class StreamableHTTPKnowledgeBaseClient:
             try:
                 result = await session.list_tools()
             except McpError as exc:
-                raise MCPToolError(
-                    _redact_secrets(f"tools/list failed: {exc}", secrets)
-                ) from exc
+                raise MCPToolError(_redact_secrets(f"tools/list failed: {exc}", secrets)) from exc
         names = [tool.name for tool in result.tools]
         missing = sorted(REQUIRED_TOOLS - set(names))
         if missing:
@@ -543,9 +538,7 @@ def _artifact_type_value(item: ArtifactType | str) -> str:
 
 def _check_component_code(component_code: str) -> None:
     if not _COMPONENT_CODE_PATTERN.match(component_code):
-        raise ValueError(
-            f"component_code must be a 12-digit company code, got {component_code!r}"
-        )
+        raise ValueError(f"component_code must be a 12-digit company code, got {component_code!r}")
 
 
 def _validated_query_payload(item: EvidenceQuery | Mapping[str, Any]) -> dict[str, Any]:

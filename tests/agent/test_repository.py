@@ -45,9 +45,7 @@ async def test_create_run_is_idempotent_for_same_client_request(tmp_path: Path) 
     await repository.initialize()
     try:
         request = document_request()
-        first, created_first = await repository.create_run(
-            request, client_request_id="client-1"
-        )
+        first, created_first = await repository.create_run(request, client_request_id="client-1")
         assert created_first is True
         assert first.status is RunStatus.QUEUED
         second, created_second = await repository.create_run(

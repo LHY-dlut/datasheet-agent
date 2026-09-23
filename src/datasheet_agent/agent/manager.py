@@ -142,9 +142,7 @@ def _sanitize(value: Any, *, secrets: Sequence[str]) -> Any:
     return str(value)[:_MAX_TEXT_CHARS]
 
 
-def sanitize_event_payload(
-    value: Any, *, secrets: Sequence[str] = ()
-) -> dict[str, Any]:
+def sanitize_event_payload(value: Any, *, secrets: Sequence[str] = ()) -> dict[str, Any]:
     """Recursively mask sensitive keys and raw token values, truncate text."""
 
     sanitized = _sanitize(value, secrets=tuple(secret for secret in secrets if secret))
@@ -241,9 +239,7 @@ class InstrumentedKnowledgeBasePort:
         return await self._call(
             "resolve_datasheet",
             {"component_code": component_code},
-            lambda: self._inner.resolve_datasheet(
-                component_code, auth=auth, request_id=request_id
-            ),
+            lambda: self._inner.resolve_datasheet(component_code, auth=auth, request_id=request_id),
             lambda result: {
                 "result_count": result.total_count,
                 "trace_id": result.trace_id,
@@ -282,9 +278,7 @@ class InstrumentedKnowledgeBasePort:
         return await self._call(
             "get_ingestion_status",
             {"document_id": document_id},
-            lambda: self._inner.get_ingestion_status(
-                document_id, auth=auth, request_id=request_id
-            ),
+            lambda: self._inner.get_ingestion_status(document_id, auth=auth, request_id=request_id),
             lambda result: {"status": result.status.value, "trace_id": result.trace_id},
         )
 
@@ -453,9 +447,7 @@ class InstrumentedAgentLLMPort:
         try:
             # The port's TypeVar lives in another module; solve it explicitly
             # so mypy accepts forwarding this wrapper's own type variable.
-            result = cast(
-                T, await self._inner.complete_structured(prompt, output_model)
-            )
+            result = cast(T, await self._inner.complete_structured(prompt, output_model))
         except AgentLLMError as exc:
             await self._recorder.emit(
                 "llm_call",
@@ -675,9 +667,7 @@ class AgentRunManager:
         async with self._state_lock:
             record = await self.get_run(run_id)
             if record.status in TERMINAL_RUN_STATUSES:
-                raise RunStateError(
-                    f"run {run_id} already finished (status={record.status.value})"
-                )
+                raise RunStateError(f"run {run_id} already finished (status={record.status.value})")
             await self._repository.update_run(
                 run_id,
                 cancel_requested=True,
@@ -726,9 +716,9 @@ class AgentRunManager:
         except asyncio.CancelledError:
             await self._handle_task_cancellation(run_id)
         except Exception as exc:
-            safe_error = sanitize_event_payload(
-                {"error": repr(exc)}, secrets=_token_values(auth)
-            )["error"]
+            safe_error = sanitize_event_payload({"error": repr(exc)}, secrets=_token_values(auth))[
+                "error"
+            ]
             logger.error(
                 "agent run %s crashed with %s",
                 run_id,
@@ -774,9 +764,7 @@ class AgentRunManager:
             current_node=None,
         )
         await self._emit(run_id, "run_resumed" if resumed else "run_started", {})
-        recorder = RunEventRecorder(
-            self._repository, run_id, secrets=_token_values(auth)
-        )
+        recorder = RunEventRecorder(self._repository, run_id, secrets=_token_values(auth))
         context = AgentRuntimeContext(
             kb=InstrumentedKnowledgeBasePort(self._kb, recorder),
             llm=InstrumentedAgentLLMPort(self._llm, recorder),
@@ -797,17 +785,13 @@ class AgentRunManager:
                 f"运行总时长超过 {self._settings.agent_run_timeout_seconds} 秒，已终止。",
             )
 
-    async def _consume(
-        self, run_id: str, stream_input: Any, context: AgentRuntimeContext
-    ) -> None:
+    async def _consume(self, run_id: str, stream_input: Any, context: AgentRuntimeContext) -> None:
         assert self._graph is not None
         config = self._config(run_id)
         snapshot = await self._graph.aget_state(config)
         announced = await self._announce_nodes(run_id, snapshot.next, ())
         async with contextlib.aclosing(
-            self._graph.astream(
-                stream_input, config=config, context=context, stream_mode="updates"
-            )
+            self._graph.astream(stream_input, config=config, context=context, stream_mode="updates")
         ) as stream:
             async for chunk in stream:
                 if not isinstance(chunk, dict):
@@ -818,13 +802,9 @@ class AgentRunManager:
                     await self._repository.update_run(run_id, current_node=node)
                 if completed:
                     snapshot = await self._graph.aget_state(config)
-                    announced = await self._announce_nodes(
-                        run_id, snapshot.next, announced
-                    )
+                    announced = await self._announce_nodes(run_id, snapshot.next, announced)
         snapshot = await self._graph.aget_state(config)
-        interrupts = [
-            interrupt_ for task in snapshot.tasks for interrupt_ in task.interrupts
-        ]
+        interrupts = [interrupt_ for task in snapshot.tasks for interrupt_ in task.interrupts]
         if interrupts:
             current = snapshot.next[0] if snapshot.next else None
             await self._handle_interrupt(run_id, interrupts[0].value, current_node=current)
@@ -842,9 +822,7 @@ class AgentRunManager:
                 await self._emit(run_id, "node_started", {"node": node})
         return tuple(upcoming)
 
-    async def _handle_interrupt(
-        self, run_id: str, value: Any, *, current_node: str | None
-    ) -> None:
+    async def _handle_interrupt(self, run_id: str, value: Any, *, current_node: str | None) -> None:
         kind = value.get("type") if isinstance(value, Mapping) else None
         if kind == "document_selection":
             await self._repository.update_run(
@@ -867,8 +845,7 @@ class AgentRunManager:
             deadline = (
                 record.ingestion_deadline_at
                 if record is not None and record.ingestion_deadline_at is not None
-                else now
-                + timedelta(seconds=self._settings.agent_ingestion_timeout_seconds)
+                else now + timedelta(seconds=self._settings.agent_ingestion_timeout_seconds)
             )
             next_poll = now + timedelta(
                 seconds=self._settings.agent_ingestion_poll_interval_seconds
@@ -894,9 +871,7 @@ class AgentRunManager:
             )
             self._spawn(run_id, self._poll_ingestion(run_id))
             return
-        await self._fail(
-            run_id, "INTERNAL_ERROR", f"运行遇到未知中断类型 {kind!r}，无法继续。"
-        )
+        await self._fail(run_id, "INTERNAL_ERROR", f"运行遇到未知中断类型 {kind!r}，无法继续。")
 
     async def _poll_ingestion(self, run_id: str) -> None:
         """Sleep until ``next_poll_at`` then resume the graph with a poll tick."""
@@ -975,9 +950,7 @@ class AgentRunManager:
             )
             return
         status = (
-            RunStatus.PARTIAL
-            if answer.answer_type is AnswerType.PARTIAL
-            else RunStatus.COMPLETED
+            RunStatus.PARTIAL if answer.answer_type is AnswerType.PARTIAL else RunStatus.COMPLETED
         )
         await self._repository.update_run(
             run_id,
@@ -1014,9 +987,7 @@ class AgentRunManager:
         await self._emit(run_id, "run_failed", {"code": code})
 
     async def _emit(self, run_id: str, type_: str, payload: dict[str, Any]) -> None:
-        await self._repository.append_event(
-            run_id, type_, sanitize_event_payload(payload)
-        )
+        await self._repository.append_event(run_id, type_, sanitize_event_payload(payload))
 
     # Restart recovery ---------------------------------------------------------------
 
@@ -1030,18 +1001,14 @@ class AgentRunManager:
                 await self._recover_run(record)
             except Exception:
                 logger.exception("failed to recover agent run %s", record.run_id)
-                await self._fail(
-                    record.run_id, "RECOVERY_FAILED", "重启后恢复该运行失败。"
-                )
+                await self._fail(record.run_id, "RECOVERY_FAILED", "重启后恢复该运行失败。")
 
     async def _recover_run(self, record: AgentRunRecord) -> None:
         assert self._graph is not None
         config = self._config(record.run_id)
         snapshot = await self._graph.aget_state(config)
         state_values = snapshot.values or {}
-        interrupts = [
-            interrupt_ for task in snapshot.tasks for interrupt_ in task.interrupts
-        ]
+        interrupts = [interrupt_ for task in snapshot.tasks for interrupt_ in task.interrupts]
 
         if record.status is RunStatus.WAITING_INGESTION:
             if (
@@ -1066,12 +1033,8 @@ class AgentRunManager:
 
         if interrupts:
             current = snapshot.next[0] if snapshot.next else None
-            await self._emit(
-                record.run_id, "run_recovered", {"from_status": record.status.value}
-            )
-            await self._handle_interrupt(
-                record.run_id, interrupts[0].value, current_node=current
-            )
+            await self._emit(record.run_id, "run_recovered", {"from_status": record.status.value})
+            await self._handle_interrupt(record.run_id, interrupts[0].value, current_node=current)
             return
 
         has_checkpoint = bool(snapshot.next) or bool(state_values)
@@ -1080,9 +1043,7 @@ class AgentRunManager:
             return
         if not has_checkpoint:
             # Never started: execute from the original request payload.
-            await self._emit(
-                record.run_id, "run_recovered", {"from_status": record.status.value}
-            )
+            await self._emit(record.run_id, "run_recovered", {"from_status": record.status.value})
             self._spawn(
                 record.run_id,
                 self._run_to_completion(
@@ -1096,9 +1057,7 @@ class AgentRunManager:
             return
         if snapshot.next:
             # Crashed mid-run: continue from the persisted checkpoint.
-            await self._emit(
-                record.run_id, "run_recovered", {"from_status": record.status.value}
-            )
+            await self._emit(record.run_id, "run_recovered", {"from_status": record.status.value})
             self._spawn(
                 record.run_id,
                 self._run_to_completion(
@@ -1107,9 +1066,7 @@ class AgentRunManager:
             )
             return
         # Checkpoint reached END but the run row was never finalized.
-        await self._emit(
-            record.run_id, "run_recovered", {"from_status": record.status.value}
-        )
+        await self._emit(record.run_id, "run_recovered", {"from_status": record.status.value})
         await self._finalize_success(record.run_id, state_values)
 
     async def _mark_credentials_required(self, record: AgentRunRecord) -> None:

@@ -398,9 +398,7 @@ async def test_request_headers_and_timeout_reach_transport(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     captured = _capture_transport(monkeypatch)
-    auth = MCPAuthHeaders(
-        coclaw_empno="100001", coclaw_token=TOKEN, coclaw_appcode="agent-app"
-    )
+    auth = MCPAuthHeaders(coclaw_empno="100001", coclaw_token=TOKEN, coclaw_appcode="agent-app")
 
     with pytest.raises(MCPToolError):
         await _client().get_ingestion_status("doc-1", auth=auth, request_id="req-42")
