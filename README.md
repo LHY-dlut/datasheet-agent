@@ -162,7 +162,16 @@ HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具时必须同�
 ### LangGraph Agent
 
 Agent Runs API 与知识库 API 位于同一个 FastAPI 进程，但知识库访问严格经过独立的
-Streamable HTTP MCP 服务。本地运行时先启动 MCP，再启动主 API：
+Streamable HTTP MCP 服务。本地运行推荐一键脚本（自动按序启动 MCP 与主 API、注入
+`DATASHEET_AGENT_MCP_URL`、检测端口占用，Ctrl+C 一并停止）：
+
+```bash
+./start_agent.sh          # 启动；测试页 http://127.0.0.1:8001/agent
+./start_agent.sh stop     # 停止全部相关进程
+./start_agent.sh status   # 查看端口与进程状态
+```
+
+手动分步启动等价于：
 
 ```bash
 uv run datasheet-agent-mcp --transport streamable-http --host 127.0.0.1 --port 8002
