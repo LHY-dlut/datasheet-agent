@@ -73,8 +73,6 @@ errorContract:
 TOOL_METADATA: dict[str, dict[str, Any]] = {
     "resolve_datasheet": {
         "title": "解析器件手册",
-        "description": "根据公司 12 位器件代码查找当前用户可访问的 SRM 手册候选。 当前不支持按 MPN、Revision "
-        "或文档类型查询。",
         "_meta": {
             "com.zte.datasheet/implementation": {
                 "restEndpoint": "GET /v1/components/{component_code}/documents",
@@ -90,10 +88,6 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     },
     "ingest_datasheet": {
         "title": "入库器件手册",
-        "description": "根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 "
-        "resolve_datasheet 返回的 file_name。根据文件 SHA-256 复用已有文档：处理中或成功时返回"
-        "当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。 "
-        "用户上传文件目前仍通过 REST POST /v1/documents 处理。",
         "_meta": {
             "com.zte.datasheet/implementation": {
                 "restEndpoint": "POST /v1/srm/documents:ingest",
@@ -109,7 +103,6 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     },
     "get_ingestion_status": {
         "title": "查询手册入库状态",
-        "description": "按 document_id 查询文档的解析、规范化和索引状态及错误信息。",
         "_meta": {
             "com.zte.datasheet/implementation": {
                 "restEndpoint": "GET /v1/documents/{document_id}",
@@ -125,9 +118,6 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     },
     "search_evidence": {
         "title": "检索手册证据",
-        "description": "在指定文档内并发执行 1 至 8 个由 Agent 提供的原子查询。每个查询独立执行 "
-        "BM25、向量或混合召回及可选 Rerank，结果按 query_id 分组且保持输入顺序； "
-        "工具不分解问题、不跨查询融合排名。如需完整原文、表格或定位，再调用 get_evidence。",
         "annotations": {
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -137,7 +127,6 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     },
     "get_evidence": {
         "title": "获取完整证据",
-        "description": "按 chunk_id 展开完整原文、条件、表格上下文、页码和 bbox，用于核对检索摘要和引用定位。",
         "annotations": {
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -147,7 +136,6 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     },
     "get_document_outline": {
         "title": "获取手册目录",
-        "description": "分页返回文档的稳定章节 ID、层级、页码范围和元素数量，供全文任务建立完整的章节队列。",
         "annotations": {
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -157,8 +145,6 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     },
     "read_document_sections": {
         "title": "读取手册章节",
-        "description": "按章节 ID 和游标分页返回有序内容块。内容块携带元素 ID、类型、页码和引用信息， "
-        "可直接用于全文提取和覆盖检查。",
         "annotations": {
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -168,8 +154,6 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     },
     "get_document_artifact": {
         "title": "获取手册产物",
-        "description": "获取原始 PDF、Markdown 或解析产物的短期受控 MCP "
-        "资源引用。该工具不直接返回大文件内容。",
         "annotations": {
             "readOnlyHint": True,
             "destructiveHint": False,

@@ -201,6 +201,7 @@ async def resolve_datasheet_tool(
     ],
     ctx: Context,
 ) -> dict[str, Any]:
+    """根据公司 12 位器件代码查找当前用户可访问的 SRM 手册候选。 当前不支持按 MPN、Revision 或文档类型查询。"""  # noqa: E501
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -222,6 +223,7 @@ async def ingest_datasheet_tool(
     file_name: Annotated[str, Field(min_length=1, max_length=500)] = None,  # type: ignore[assignment]
     ctx: Context,
 ) -> dict[str, Any]:
+    """根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 resolve_datasheet 返回的 file_name。根据文件 SHA-256 复用已有文档：处理中或成功时返回当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。 用户上传文件目前仍通过 REST POST /v1/documents 处理。"""  # noqa: E501
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -248,6 +250,7 @@ async def get_ingestion_status_tool(
     document_id: Annotated[str, Field(min_length=1)],
     ctx: Context,
 ) -> dict[str, Any]:
+    """按 document_id 查询文档的解析、规范化和索引状态及错误信息。"""
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -287,6 +290,7 @@ async def search_evidence_tool(
     rerank: bool = True,
     ctx: Context,
 ) -> dict[str, Any]:
+    """在指定文档内并发执行 1 至 8 个由 Agent 提供的原子查询。每个查询独立执行 BM25、向量或混合召回及可选 Rerank，结果按 query_id 分组且保持输入顺序； 工具不分解问题、不跨查询融合排名。如需完整原文、表格或定位，再调用 get_evidence。"""  # noqa: E501
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -349,6 +353,7 @@ async def get_evidence_tool(
     expected_document_id: Annotated[str, Field(min_length=1)] = None,  # type: ignore[assignment]
     ctx: Context,
 ) -> dict[str, Any]:
+    """按 chunk_id 展开完整原文、条件、表格上下文、页码和 bbox，用于核对检索摘要和引用定位。"""
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -387,6 +392,7 @@ async def get_document_outline_tool(
     limit: Annotated[int, Field(ge=1, le=200)] = 100,
     ctx: Context,
 ) -> dict[str, Any]:
+    """分页返回文档的稳定章节 ID、层级、页码范围和元素数量，供全文任务建立完整的章节队列。"""
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -438,6 +444,7 @@ async def read_document_sections_tool(
     limit: Annotated[int, Field(ge=1, le=200)] = 50,
     ctx: Context,
 ) -> dict[str, Any]:
+    """按章节 ID 和游标分页返回有序内容块。内容块携带元素 ID、类型、页码和引用信息， 可直接用于全文提取和覆盖检查。"""  # noqa: E501
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -481,6 +488,7 @@ async def get_document_artifact_tool(
     artifact_type: Literal["pdf", "markdown", "result_package", "middle_json", "content_list"],
     ctx: Context,
 ) -> dict[str, Any]:
+    """获取原始 PDF、Markdown 或解析产物的短期受控 MCP 资源引用。该工具不直接返回大文件内容。"""
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -531,7 +539,6 @@ def create_mcp_server(*, fixed_state: Any | None = None) -> FastMCP:
             fn,
             name=name,
             title=metadata["title"],
-            description=metadata["description"],
             annotations=metadata["annotations"],
             meta=metadata.get("_meta"),
             output_schema=output.model_json_schema(),
