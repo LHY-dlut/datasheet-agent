@@ -296,7 +296,11 @@ curl -X POST http://127.0.0.1:8001/v1/documents/<document_id>/retry
 
 状态依次为 `uploaded -> parsing -> parsed -> normalizing -> normalized -> indexing -> ready`。
 `parsed` 后自动规范化、生成向量并写入 ES；`ready` 后才允许检索和问答。相同 SHA-256
-的文件会返回已有文档，不重复解析。
+的文件在处理过程中或成功后会返回已有文档，不重复解析；已有文档处于 `failed` 时，
+再次上传或调用 MCP `ingest_datasheet` / REST SRM 入库会自动启动重试，保留原 `document_id`，
+并返回重试后的当前状态。`reused=true` 表示复用了文档记录，不表示复用了失败结果。
+客户端超时后可以再次调用：后台仍在处理时复用当前任务，后台已失败时重试。
+重试会沿用可恢复的 MinerU 任务；远端任务已失败或不存在时重新提交解析。
 
 ## 从器件代码获取手册
 

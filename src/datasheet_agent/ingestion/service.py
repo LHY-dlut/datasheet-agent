@@ -77,6 +77,8 @@ class IngestionService:
             if existing is not None:
                 if not existing.is_legacy:
                     await asyncio.to_thread(self.storage.discard_staged, staged)
+                    if existing.status is DocumentStatus.FAILED:
+                        return await self._retry_failed(existing.document_id), True
                     return existing, True
                 source_path = await asyncio.to_thread(self.storage.commit_source, staged)
                 existing = await asyncio.to_thread(
@@ -125,6 +127,10 @@ class IngestionService:
         return await asyncio.to_thread(self.repository.get_job, document_id)
 
     async def retry(self, document_id: str) -> Document:
+        async with self._upload_lock:
+            return await self._retry_failed(document_id)
+
+    async def _retry_failed(self, document_id: str) -> Document:
         document = await self.get_document(document_id)
         if document is None:
             raise KeyError(document_id)

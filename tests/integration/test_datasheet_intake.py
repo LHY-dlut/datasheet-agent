@@ -1,5 +1,6 @@
 """The same SRM intake behavior must survive both transport adapters."""
 
+import asyncio
 import io
 import json
 from collections.abc import AsyncIterator
@@ -13,12 +14,14 @@ import pytest
 from fastmcp import Client
 from pypdf import PdfWriter
 
+from datasheet_agent.adapters.mineru import MinerUTask
 from datasheet_agent.adapters.srm import SRMAttachment, SRMClient, SRMError
 from datasheet_agent.api.documents import get_ingestion_service
 from datasheet_agent.api.srm import get_srm_client
 from datasheet_agent.config import Settings
 from datasheet_agent.domain import Document, DocumentStatus
-from datasheet_agent.ingestion.repository import IngestionJob
+from datasheet_agent.ingestion.repository import DocumentRepository, IngestionJob
+from datasheet_agent.ingestion.service import IngestionService
 from datasheet_agent.ingestion.storage import DocumentStorage
 from datasheet_agent.main import create_app
 from datasheet_agent.mcp.server import create_mcp_server
@@ -227,6 +230,62 @@ async def test_submit_returns_current_status_and_reuse_without_waiting(adapter, 
         assert payload["status"] == ("ready" if reused else "parsing")
         assert payload["reused"] is reused
         assert value.srm.downloads == ["manual.pdf"]
+
+
+async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path):
+    class PendingMinerU:
+        def __init__(self):
+            self.submit_calls = 0
+            self.started = asyncio.Event()
+            self.release = asyncio.Event()
+
+        async def submit(self, pdf_path):
+            self.submit_calls += 1
+            self.started.set()
+            await self.release.wait()
+            return MinerUTask(task_id="new-task", status="pending")
+
+        async def close(self):
+            pass
+
+    async with harness(tmp_path) as value:
+        repository = DocumentRepository(value.settings.database_path)
+        repository.initialize()
+        storage = value.ingestion.storage
+        staged = storage.stage_pdf(io.BytesIO(value.body))
+        source_path = storage.commit_source(staged)
+        now = datetime.now(timezone.utc)
+        repository.create_document(
+            Document(
+                document_id="doc-failed",
+                sha256=staged.sha256,
+                source_name="manual.pdf",
+                source_path=source_path,
+                source_type="application/pdf",
+                status=DocumentStatus.FAILED,
+                error="parse failed",
+                created_at=now,
+                updated_at=now,
+            )
+        )
+        repository.save_job("doc-failed", task_id="old-task", remote_status="failed", attempts=3)
+        mineru = PendingMinerU()
+        value.ingestion = IngestionService(value.settings, repository, storage, mineru)
+        try:
+            outcome, payload = await value.call(adapter)
+            assert outcome == (202 if adapter == "rest" else "ok")
+            assert payload["document_id"] == "doc-failed"
+            assert payload["status"] == "uploaded"
+            assert payload["reused"] is True
+            assert payload["mineru_task_id"] is None
+            await asyncio.wait_for(mineru.started.wait(), timeout=5)
+
+            _, duplicate = await value.call(adapter)
+            assert duplicate["document_id"] == "doc-failed"
+            assert duplicate["status"] == "parsing"
+            assert mineru.submit_calls == 1
+        finally:
+            await value.ingestion.close()
 
 
 @pytest.mark.parametrize("file_name", [None, "missing.pdf", "MANUAL.pdf", "manual.docx"])

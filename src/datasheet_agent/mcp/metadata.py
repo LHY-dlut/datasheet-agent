@@ -91,7 +91,8 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
     "ingest_datasheet": {
         "title": "入库器件手册",
         "description": "根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 "
-        "resolve_datasheet 返回的 file_name。根据文件 SHA-256 幂等复用已有产物。 "
+        "resolve_datasheet 返回的 file_name。根据文件 SHA-256 复用已有文档：处理中或成功时返回"
+        "当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。 "
         "用户上传文件目前仍通过 REST POST /v1/documents 处理。",
         "_meta": {
             "com.zte.datasheet/implementation": {
