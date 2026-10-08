@@ -42,7 +42,7 @@ def _fixed_state(tmp_path: Path) -> SimpleNamespace:
         )
     )
     return SimpleNamespace(
-        settings=SimpleNamespace(database_path=database),
+        settings=SimpleNamespace(database_path=database, environment="production"),
         reading_service=None,
         srm_client=object(),
     )
@@ -73,7 +73,7 @@ async def test_agent_client_uses_real_streamable_http_transport(
 
     monkeypatch.setattr(mcp_server, "create_app", create_app)
     monkeypatch.setattr(mcp_server, "resolve_datasheet", resolve)
-    # HTTP must never borrow these credentials, even in development.
+    # Production HTTP must not borrow environment credentials.
     monkeypatch.setenv("coclaw_empno", "environment-user")
     monkeypatch.setenv("coclaw_token", "environment-token")
     listen_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -152,6 +152,29 @@ async def test_agent_client_uses_real_streamable_http_transport(
                 assert not resolved.is_error
                 assert resolved.structured_content["trace_id"] == f"trace-{mode}"
         assert identities == [("user-legacy", "token-legacy"), ("user-modern", "token-modern")]
+        from datasheet_agent.adapters.zte_sso import LocalSSOCredentials
+
+        class LocalSSO:
+            async def get_credentials(self):
+                return LocalSSOCredentials("local-user", "local-token", "local-app")
+
+        state.settings.environment = "development"
+        state.local_sso_client = LocalSSO()
+        monkeypatch.delenv("coclaw_empno")
+        monkeypatch.delenv("coclaw_token")
+        for mode in ["legacy", "auto"]:
+            async with Client(
+                StreamableHttpTransport(
+                    f"http://{host}:{port}/mcp", headers={"x-request-id": f"trace-sso-{mode}"}
+                ),
+                mode=mode,
+            ) as peer:
+                resolved = await peer.call_tool_mcp(
+                    "resolve_datasheet", {"component_code": "123456789012"}
+                )
+                assert not resolved.is_error
+                assert resolved.structured_content["trace_id"] == f"trace-sso-{mode}"
+        assert identities[-2:] == [("local-user", "local-token")] * 2
         assert lifecycle == ["start"]
     finally:
         server.should_exit = True

@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from starlette.applications import Starlette
 
 from datasheet_agent.adapters.srm import SRMAuth
-from datasheet_agent.adapters.zte_sso import credentials_from_environment
+from datasheet_agent.adapters.zte_sso import LocalSSOError, credentials_from_environment
 from datasheet_agent.agent.models import (
     DocumentArtifactResult,
     DocumentOutlineResult,
@@ -100,18 +100,26 @@ async def _auth(state: Any, headers: Any | None = None) -> SRMAuth:
                 message="coclaw-empno and coclaw-token headers must be provided together",
                 status_code=401,
             )
-        raise AppError(
-            code=ErrorCode.UNAUTHORIZED,
-            message="coclaw-empno and coclaw-token headers are required",
-            status_code=401,
-        )
+        if state.settings.environment != "development":
+            raise AppError(
+                code=ErrorCode.UNAUTHORIZED,
+                message="coclaw-empno and coclaw-token headers are required",
+                status_code=401,
+            )
     credentials = credentials_from_environment()
     if (
         credentials is None
         and state.settings.environment == "development"
         and state.local_sso_client
     ):
-        credentials = await state.local_sso_client.get_credentials()
+        try:
+            credentials = await state.local_sso_client.get_credentials()
+        except LocalSSOError as exc:
+            raise AppError(
+                code=ErrorCode.UNAUTHORIZED,
+                message="SRM credentials are unavailable from headers, environment, or local SSO",
+                status_code=401,
+            ) from exc
     if credentials is None:
         raise AppError(
             code=ErrorCode.UNAUTHORIZED, message="SRM credentials are required", status_code=401

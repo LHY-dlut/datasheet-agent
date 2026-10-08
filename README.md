@@ -163,10 +163,25 @@ uv run datasheet-agent-mcp
 uv run datasheet-agent-mcp --transport streamable-http --host 127.0.0.1 --port 8002
 ```
 
-HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具时必须同时传递
-`coclaw-empno` 和 `coclaw-token` 请求头，可选 `coclaw-appcode`；HTTP 模式不会使用开发机
-环境变量或本地 SSO 替调用方补充身份。stdio 开发模式沿用 REST 相同的环境变量/本地 SSO
-回退。MCP 使用独立 FastMCP 4；8 个工具的输入由 Python 函数签名和严格类型定义，
+HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具时优先使用
+`coclaw-empno` 和 `coclaw-token` 请求头，可选 `coclaw-appcode`；前两个必须成对传递。
+`development` 环境下，HTTP 和 stdio 在未携带身份时先读取凭据环境变量，再尝试本地 SSO。
+`test` / `production` 环境下，HTTP 仍要求显式身份请求头。
+
+`DATASHEET_ENVIRONMENT` 是服务运行环境配置，默认 `development`，也可设置为 `test` 或
+`production`。可以在项目根目录 `.env` 中配置（环境变量优先于 `.env`）：
+
+```dotenv
+DATASHEET_ENVIRONMENT=development
+DATASHEET_LOCAL_SSO_URL=https://127.0.0.1:19996/requestToken?appId=1000000000
+DATASHEET_LOCAL_SSO_TIMEOUT_SECONDS=5
+```
+
+本地 SSO 客户端是服务内自动创建的 HTTP 调用对象，无需另行启动或注册；它会向上述
+URL 获取当前本机登录用户的工号和 token。提供该接口的 UDS/SSO 服务需要在 MCP 服务
+所在机器上运行，`127.0.0.1` 指向 MCP 进程所在机器；容器中则指向容器本身。
+
+MCP 使用独立 FastMCP 4；8 个工具的输入由 Python 函数签名和严格类型定义，
 输出由 Pydantic DTO 定义，运行时不读取 YAML。SDK v2 客户端使用 `httpx2`，其余 REST
 调用继续使用 `httpx`。工具名称、参数、业务结果和错误格式保持兼容。
 

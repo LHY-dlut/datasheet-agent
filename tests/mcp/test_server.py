@@ -183,3 +183,75 @@ async def test_stdio_transport_discovers_tools(tmp_path):
     async with Client(StdioTransport(sys.executable, [str(script)]), timeout=10) as client:
         tools = await client.list_tools()
     assert {tool.name for tool in tools} == {tool["name"] for tool in load_contract()["tools"]}
+
+
+@pytest.mark.parametrize("environment", ["development", "test", "production"])
+async def test_http_auth_fallback_is_development_only(tmp_path, monkeypatch, environment):
+    from datasheet_agent.adapters.zte_sso import LocalSSOCredentials
+    from datasheet_agent.errors import AppError
+
+    monkeypatch.delenv("coclaw_empno", raising=False)
+    monkeypatch.delenv("coclaw_token", raising=False)
+    calls = []
+
+    class LocalSSO:
+        async def get_credentials(self):
+            calls.append("local")
+            return LocalSSOCredentials("local-user", "local-token", "local-app")
+
+    state = _state(tmp_path)
+    state.settings.environment = environment
+    state.local_sso_client = LocalSSO()
+    if environment == "development":
+        auth = await _auth(state, Headers({}))
+        assert (auth.employee_number, auth.token, auth.app_code) == (
+            "local-user",
+            "local-token",
+            "local-app",
+        )
+        assert calls == ["local"]
+    else:
+        with pytest.raises(AppError) as error:
+            await _auth(state, Headers({}))
+        assert error.value.status_code == 401
+        assert calls == []
+
+    # Complete explicit identity wins; partial identity never triggers fallback.
+    auth = await _auth(
+        state, Headers({"coclaw-empno": "explicit-user", "coclaw-token": "explicit-token"})
+    )
+    assert auth.employee_number == "explicit-user"
+    with pytest.raises(AppError) as error:
+        await _auth(state, Headers({"coclaw-empno": "explicit-user"}))
+    assert error.value.status_code == 401
+    assert len(calls) == (1 if environment == "development" else 0)
+
+
+async def test_http_development_auth_prefers_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv("coclaw_empno", "environment-user")
+    monkeypatch.setenv("coclaw_token", "environment-token")
+    state = _state(tmp_path)
+    state.settings.environment = "development"
+    state.local_sso_client = None
+    auth = await _auth(state, Headers({}))
+    assert (auth.employee_number, auth.token) == ("environment-user", "environment-token")
+
+
+async def test_http_local_sso_failure_is_auth_error(tmp_path, monkeypatch):
+    from datasheet_agent.adapters.zte_sso import LocalSSOError
+    from datasheet_agent.errors import AppError
+
+    monkeypatch.delenv("coclaw_empno", raising=False)
+    monkeypatch.delenv("coclaw_token", raising=False)
+
+    class LocalSSO:
+        async def get_credentials(self):
+            raise LocalSSOError("connection refused")
+
+    state = _state(tmp_path)
+    state.settings.environment = "development"
+    state.local_sso_client = LocalSSO()
+    with pytest.raises(AppError) as error:
+        await _auth(state, Headers({}))
+    assert error.value.status_code == 401
+    assert "local SSO" in error.value.message
