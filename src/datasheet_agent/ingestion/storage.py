@@ -18,6 +18,10 @@ class UploadValidationError(ValueError):
     pass
 
 
+class UploadLimitExceededError(UploadValidationError):
+    """A PDF exceeds an upload byte or page limit."""
+
+
 class ArtifactValidationError(ValueError):
     pass
 
@@ -72,7 +76,7 @@ class DocumentStorage:
                 while chunk := stream.read(1024 * 1024):
                     size += len(chunk)
                     if size > self.max_upload_bytes:
-                        raise UploadValidationError(
+                        raise UploadLimitExceededError(
                             f"PDF exceeds the {self.max_upload_bytes}-byte upload limit"
                         )
                     digest.update(chunk)
@@ -90,7 +94,7 @@ class DocumentStorage:
             if page_count == 0:
                 raise UploadValidationError("PDF contains no pages")
             if page_count > self.max_pages:
-                raise UploadValidationError(
+                raise UploadLimitExceededError(
                     f"PDF has {page_count} pages; limit is {self.max_pages}"
                 )
             return StagedUpload(staged_path, digest.hexdigest(), size, page_count)

@@ -19,6 +19,10 @@ class SRMError(RuntimeError):
         self.status_code = status_code
 
 
+class SRMDownloadTooLargeError(SRMError):
+    """The downloaded datasheet exceeds the caller's byte limit."""
+
+
 @dataclass(frozen=True)
 class SRMAuth:
     employee_number: str
@@ -131,13 +135,17 @@ class SRMClient:
                     )
                 content_length = response.headers.get("content-length")
                 if content_length and int(content_length) > max_bytes:
-                    raise SRMError(f"SRM document exceeds the {max_bytes}-byte download limit")
+                    raise SRMDownloadTooLargeError(
+                        f"SRM document exceeds the {max_bytes}-byte download limit"
+                    )
                 chunks: list[bytes] = []
                 size = 0
                 async for chunk in response.aiter_bytes():
                     size += len(chunk)
                     if size > max_bytes:
-                        raise SRMError(f"SRM document exceeds the {max_bytes}-byte download limit")
+                        raise SRMDownloadTooLargeError(
+                            f"SRM document exceeds the {max_bytes}-byte download limit"
+                        )
                     chunks.append(chunk)
                 body = b"".join(chunks)
                 if not body:

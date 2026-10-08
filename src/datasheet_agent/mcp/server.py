@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
-import io
 import json
 import uuid
 from collections.abc import AsyncIterator
@@ -20,14 +19,13 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from starlette.applications import Starlette
 from starlette.routing import Route
 
-from datasheet_agent.adapters.srm import SRMAuth, SRMError
+from datasheet_agent.adapters.srm import SRMAuth
 from datasheet_agent.adapters.zte_sso import credentials_from_environment
 from datasheet_agent.api.documents import response_for
-from datasheet_agent.api.srm import _candidate, _query
+from datasheet_agent.datasheets import ingest_datasheet, resolve_datasheet
 from datasheet_agent.domain import ElementType
 from datasheet_agent.errors import AppError, ErrorCode
 from datasheet_agent.ingestion.repository import DocumentRepository
-from datasheet_agent.ingestion.storage import UploadValidationError
 from datasheet_agent.main import create_app
 from datasheet_agent.qa import SearchBatchQuery
 from datasheet_agent.reading import ReadingError
@@ -177,8 +175,6 @@ def create_mcp_server(*, fixed_state: Any | None = None) -> Server[Any, Any]:
                 503: "DEPENDENCY_UNAVAILABLE",
             }.get(exc.status_code, "INTERNAL_ERROR")
             return _error(code, exc.message, trace_id, exc.details)
-        except (SRMError, UploadValidationError) as exc:
-            return _error("DEPENDENCY_UNAVAILABLE", str(exc), trace_id)
         except Exception:
             return _error("INTERNAL_ERROR", "internal MCP adapter error", trace_id)
 
@@ -210,50 +206,30 @@ async def _dispatch(
     repository = _repository(state)
     reading = state.reading_service
     if name == "resolve_datasheet":
-        attachments = await _query(
-            args["component_code"], state.srm_client, await _auth(state, headers)
+        candidates = await resolve_datasheet(
+            args["component_code"], client=state.srm_client, auth=await _auth(state, headers)
         )
-        candidate_payloads = [_candidate(item).model_dump(mode="json") for item in attachments]
         return {
             "trace_id": trace_id,
             "component_code": args["component_code"],
-            "total_count": len(candidate_payloads),
-            "candidates": candidate_payloads,
+            "total_count": len(candidates),
+            "candidates": [item.model_dump(mode="json") for item in candidates],
         }
     if name == "ingest_datasheet":
-        auth = await _auth(state, headers)
-        attachments = await _query(args["component_code"], state.srm_client, auth)
-        pdf_candidates = [
-            item
-            for item in attachments
-            if item.file_type == "PDF"
-            and (not args.get("file_name") or item.file_name == args["file_name"])
-        ]
-        if not pdf_candidates:
-            raise ReadingError(
-                kind="not_found", message="no matching PDF datasheet was found in SRM"
-            )
-        if len(pdf_candidates) > 1:
-            raise AppError(
-                code=ErrorCode.CONFLICT,
-                message="multiple PDF datasheets matched; file_name is required",
-                status_code=409,
-                details={"file_names": [item.file_name for item in pdf_candidates]},
-            )
-        downloaded = await state.srm_client.download(
-            pdf_candidates[0], auth, max_bytes=state.settings.upload_max_bytes
+        result = await ingest_datasheet(
+            args["component_code"],
+            file_name=args.get("file_name"),
+            client=state.srm_client,
+            ingestion=state.ingestion_service,
+            auth=await _auth(state, headers),
+            max_bytes=state.settings.upload_max_bytes,
         )
-        document, reused = await state.ingestion_service.ingest_pdf(
-            downloaded.file_name, "application/pdf", io.BytesIO(downloaded.body)
-        )
-        job = await state.ingestion_service.get_job(document.document_id)
-        response = response_for(document, reused=reused, job=job)
         return {
             "trace_id": trace_id,
-            "document_id": response.document_id,
-            "mineru_task_id": response.mineru_task_id,
-            "status": response.status.value,
-            "reused": reused,
+            "document_id": result.document.document_id,
+            "mineru_task_id": result.job.task_id if result.job else None,
+            "status": result.document.status.value,
+            "reused": result.reused,
         }
     if name == "get_ingestion_status":
         document = await asyncio.to_thread(repository.get_document, args["document_id"])

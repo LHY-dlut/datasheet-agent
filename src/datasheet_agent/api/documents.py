@@ -8,7 +8,7 @@ from datasheet_agent.domain import Document, DocumentStatus
 from datasheet_agent.errors import AppError, ErrorCode
 from datasheet_agent.ingestion.repository import IngestionJob
 from datasheet_agent.ingestion.service import IngestionService
-from datasheet_agent.ingestion.storage import UploadValidationError
+from datasheet_agent.ingestion.storage import UploadLimitExceededError, UploadValidationError
 
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
 
@@ -99,7 +99,7 @@ async def upload_document(
         message = str(exc)
         code = (
             ErrorCode.PAYLOAD_TOO_LARGE
-            if "upload limit" in message or "pages; limit" in message
+            if isinstance(exc, UploadLimitExceededError)
             else ErrorCode.INVALID_REQUEST
         )
         status_code = 413 if code is ErrorCode.PAYLOAD_TOO_LARGE else 422

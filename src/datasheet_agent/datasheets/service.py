@@ -1,0 +1,144 @@
+"""Discover SRM datasheets and submit a selected PDF to the existing ingestion pipeline.
+
+Callers supply request-scoped credentials and dependencies. Results contain no
+download URLs and do not wait for parsing; transport adapters own serialization.
+"""
+
+import io
+from dataclasses import asdict, dataclass
+from typing import BinaryIO, NoReturn, Protocol
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from datasheet_agent.adapters.srm import (
+    SRMAttachment,
+    SRMAuth,
+    SRMDownload,
+    SRMDownloadTooLargeError,
+    SRMError,
+)
+from datasheet_agent.domain import Document
+from datasheet_agent.errors import AppError, ErrorCode
+from datasheet_agent.ingestion.repository import IngestionJob
+from datasheet_agent.ingestion.storage import UploadLimitExceededError, UploadValidationError
+
+
+class SRMGateway(Protocol):
+    async def query_documents(
+        self, material_codes: list[str], auth: SRMAuth
+    ) -> list[SRMAttachment]: ...
+
+    async def download(
+        self, attachment: SRMAttachment, auth: SRMAuth, *, max_bytes: int
+    ) -> SRMDownload: ...
+
+
+class IngestionGateway(Protocol):
+    async def ingest_pdf(
+        self, source_name: str, content_type: str | None, stream: BinaryIO
+    ) -> tuple[Document, bool]: ...
+
+    async def get_job(self, document_id: str) -> IngestionJob | None: ...
+
+
+class CandidateDocument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    material_code: str
+    item_uuid: str
+    brand_style: str
+    item_name: str
+    file_name: str
+    file_type: str
+    file_size: int = Field(ge=0)
+    ingestible: bool
+
+
+@dataclass(frozen=True)
+class DatasheetIntakeResult:
+    document: Document
+    reused: bool
+    job: IngestionJob | None
+
+
+def _raise_srm_error(exc: SRMError) -> NoReturn:
+    if isinstance(exc, SRMDownloadTooLargeError):
+        raise AppError(code=ErrorCode.PAYLOAD_TOO_LARGE, message=str(exc), status_code=413) from exc
+    if exc.status_code in {401, 403}:
+        raise AppError(
+            code=ErrorCode.UNAUTHORIZED,
+            message="SRM authentication or authorization failed",
+            status_code=exc.status_code,
+        ) from exc
+    raise AppError(
+        code=ErrorCode.DEPENDENCY_UNAVAILABLE, message=str(exc), status_code=502
+    ) from exc
+
+
+async def _query(component_code: str, client: SRMGateway, auth: SRMAuth) -> list[SRMAttachment]:
+    try:
+        return await client.query_documents([component_code], auth)
+    except SRMError as exc:
+        _raise_srm_error(exc)
+
+
+async def resolve_datasheet(
+    component_code: str, *, client: SRMGateway, auth: SRMAuth
+) -> list[CandidateDocument]:
+    attachments = await _query(component_code, client, auth)
+    candidates = []
+    for attachment in attachments:
+        values = asdict(attachment)
+        values.pop("file_url")
+        candidates.append(CandidateDocument(**values, ingestible=attachment.file_type == "PDF"))
+    return candidates
+
+
+async def ingest_datasheet(
+    component_code: str,
+    *,
+    file_name: str | None = None,
+    client: SRMGateway,
+    ingestion: IngestionGateway,
+    auth: SRMAuth,
+    max_bytes: int,
+) -> DatasheetIntakeResult:
+    attachments = await _query(component_code, client, auth)
+    candidates = [
+        item
+        for item in attachments
+        if item.file_type == "PDF" and (file_name is None or item.file_name == file_name)
+    ]
+    if not candidates:
+        raise AppError(
+            code=ErrorCode.NOT_FOUND,
+            message="no matching PDF datasheet was found in SRM",
+            status_code=404,
+            details={"component_code": component_code, "file_name": file_name},
+        )
+    if len(candidates) > 1:
+        raise AppError(
+            code=ErrorCode.CONFLICT,
+            message="multiple PDF datasheets matched; file_name is required",
+            status_code=409,
+            details={"file_names": [item.file_name for item in candidates]},
+        )
+
+    try:
+        downloaded = await client.download(candidates[0], auth, max_bytes=max_bytes)
+        with io.BytesIO(downloaded.body) as stream:
+            document, reused = await ingestion.ingest_pdf(
+                downloaded.file_name, "application/pdf", stream
+            )
+    except SRMError as exc:
+        _raise_srm_error(exc)
+    except UploadValidationError as exc:
+        too_large = isinstance(exc, UploadLimitExceededError)
+        raise AppError(
+            code=ErrorCode.PAYLOAD_TOO_LARGE if too_large else ErrorCode.INVALID_REQUEST,
+            message=str(exc),
+            status_code=413 if too_large else 422,
+        ) from exc
+
+    job = await ingestion.get_job(document.document_id)
+    return DatasheetIntakeResult(document=document, reused=reused, job=job)

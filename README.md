@@ -35,6 +35,14 @@
 `Document`、`Chunk`、`Evidence` 和 `Answer` 数据契约。离线评测通过公开服务契约复用检索与
 问答能力，不参与在线请求链路。
 
+SRM 手册获取与入库由 `datasheets` module 统一编排。REST 和 MCP 是两个 adapter，
+通过同一 interface 查询候选、选择 PDF、下载并提交入库；认证上下文由各入口提供。
+候选保留非 PDF 附件，但仅 PDF 可入库，指定文件名采用精确匹配；多个匹配要求用户选择。
+入库结果表示已受理或复用已有文档，不等待解析完成。失败分类集中在共享 implementation：
+鉴权失败、文件字节或页数超限、无效 PDF、依赖不可用分别映射到各协议对应的错误。
+这一 seam 让筛选与失败规则具有 locality，两个调用方共享 implementation 带来 leverage。
+领域术语见 [GLOSSARY.md](GLOSSARY.md)。
+
 ### 启动与能力装配
 
 `datasheet_agent.main:create_app()` 根据配置增量装配能力：
@@ -107,6 +115,7 @@ src/datasheet_agent/
 ├── config.py           # DATASHEET_ 环境配置及校验
 ├── domain/             # Document、Chunk、Evidence、Answer 等领域模型
 ├── api/                # REST 路由、请求响应模型和领域错误映射
+├── datasheets/         # REST/MCP 共用的候选查询、PDF 选择与下载入库规则
 ├── ingestion/          # 上传状态机、SQLite 文档仓库、文件存储与 legacy 导入
 ├── normalization/      # MinerU 产物规范化、表格感知切块和检索文本增强
 ├── indexing/           # 规范化、Embedding、ES 写入和单文档重建编排

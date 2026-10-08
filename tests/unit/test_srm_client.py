@@ -1,8 +1,14 @@
 import json
 
 import httpx
+import pytest
 
-from datasheet_agent.adapters.srm import SRMAttachment, SRMAuth, SRMClient
+from datasheet_agent.adapters.srm import (
+    SRMAttachment,
+    SRMAuth,
+    SRMClient,
+    SRMDownloadTooLargeError,
+)
 
 
 async def test_srm_client_signs_query_and_keeps_latest_revision() -> None:
@@ -85,3 +91,40 @@ async def test_srm_client_downloads_with_per_request_auth() -> None:
 
     assert downloaded.body == b"%PDF-test"
     assert downloaded.content_type == "application/pdf"
+
+
+@pytest.mark.parametrize("declared_size", [True, False])
+async def test_download_limit_is_typed_with_or_without_content_length(declared_size) -> None:
+    class Body(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b"%PDF-"
+            yield b"too-large"
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            headers={"content-length": "14"} if declared_size else {},
+            stream=Body(),
+        )
+
+    client = SRMClient(
+        httpx.URL("https://srm.test/query"),
+        httpx.URL("https://srm.test/signature"),
+        tenant_id="tenant",
+        timeout_seconds=1,
+        transport=httpx.MockTransport(handler),
+    )
+    attachment = SRMAttachment(
+        material_code="002010300023",
+        item_uuid="uuid-1",
+        brand_style="ABC",
+        item_name="part",
+        file_name="manual.pdf",
+        file_url="https://files.test/manual.pdf",
+        file_type="PDF",
+    )
+    try:
+        with pytest.raises(SRMDownloadTooLargeError, match="download limit"):
+            await client.download(attachment, SRMAuth("000001", "secret"), max_bytes=10)
+    finally:
+        await client.close()
