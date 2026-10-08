@@ -227,9 +227,7 @@ async def test_search_evidence_builds_ordered_arguments(
 # --- 领域错误 -----------------------------------------------------------------
 
 
-def _patch_transport_with_taskgroup(
-    monkeypatch: pytest.MonkeyPatch, session: FakeSession
-) -> None:
+def _patch_transport_with_taskgroup(monkeypatch: pytest.MonkeyPatch, session: FakeSession) -> None:
     """Exercise the real ``_session`` exit path against a fake transport.
 
     ``fake_client_session`` mimics anyio's TaskGroup: an exception raised in
@@ -241,7 +239,7 @@ def _patch_transport_with_taskgroup(
     async def fake_streamable_http_client(
         url: str, *, http_client: Any = None, terminate_on_close: bool = True
     ) -> Any:
-        yield None, None, None
+        yield None, None
 
     @asynccontextmanager
     async def fake_client_session(*_args: Any, **_kwargs: Any) -> Any:

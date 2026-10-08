@@ -444,7 +444,7 @@ MCP 层只做参数校验、鉴权上下文传递、领域错误转换和结果�
 | `read_document_sections` | 文档、章节 ID、游标 | 带元素类型的内容块和下一游标 | 支持批量、限额和断点 |
 | `get_document_artifact` | 文档、格式 | 受控资源引用 | PDF、Markdown 或解析产物 |
 
-一期共发布上述 8 个工具。`list_section_elements` 的能力合并到目录和章节响应；`ask_datasheet` 不发布为 MCP 工具，避免与 Agent 生成答案的职责重复；`get_structured_parameters` 待二期结构化事实通过影子评测后再发布。工具的设计期契约统一维护在 [`doc/mcp-tools.yaml`](./mcp-tools.yaml)，运行时仍以 MCP `tools/list` 的发现结果为准。
+一期共发布上述 8 个工具。`list_section_elements` 的能力合并到目录和章节响应；`ask_datasheet` 不发布为 MCP 工具，避免与 Agent 生成答案的职责重复；`get_structured_parameters` 待二期结构化事实通过影子评测后再发布。工具由 Python 接口定义，自动导出的契约保存在 [`doc/mcp-tools.yaml`](./mcp-tools.yaml)，运行时仍以 MCP `tools/list` 的发现结果为准。
 
 ### 8.1 工具返回约束
 

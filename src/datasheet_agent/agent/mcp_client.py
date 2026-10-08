@@ -18,14 +18,13 @@ import sys
 import uuid
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
-from datetime import timedelta
 from typing import Any, Protocol, TypeVar
 
-import httpx
+import httpx2
 from mcp import types
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-from mcp.shared.exceptions import McpError
+from mcp.shared.exceptions import MCPError
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
 from datasheet_agent.config import Settings
@@ -287,19 +286,18 @@ class StreamableHTTPKnowledgeBaseClient:
         if auth is not None:
             headers.update(auth.http_headers())
         secrets = _secrets(auth)
-        timeout = httpx.Timeout(self._timeout_seconds)
+        timeout = httpx2.Timeout(self._timeout_seconds)
         try:
             async with (
-                httpx.AsyncClient(headers=headers, timeout=timeout) as http,
+                httpx2.AsyncClient(headers=headers, timeout=timeout) as http,
                 streamable_http_client(self._url, http_client=http) as (
                     read_stream,
                     write_stream,
-                    _get_session_id,
                 ),
                 ClientSession(
                     read_stream,
                     write_stream,
-                    read_timeout_seconds=timedelta(seconds=self._timeout_seconds),
+                    read_timeout_seconds=self._timeout_seconds,
                 ) as session,
             ):
                 await session.initialize()
@@ -329,7 +327,7 @@ class StreamableHTTPKnowledgeBaseClient:
             raise MCPToolError(f"tool {tool!r} is not in the agent MCP whitelist")
         try:
             result = await session.call_tool(tool, dict(arguments))
-        except McpError as exc:
+        except MCPError as exc:
             raise MCPToolError(
                 _redact_secrets(f"knowledge base rejected {tool} call: {exc}", secrets)
             ) from exc
@@ -337,9 +335,11 @@ class StreamableHTTPKnowledgeBaseClient:
             raise MCPToolError(
                 _redact_secrets(f"MCP call to {tool} failed: {exc!r}", secrets)
             ) from exc
-        if result.isError:
+        if not isinstance(result, types.CallToolResult):
+            raise MCPToolError(f"{tool} returned an unsupported result type")
+        if result.is_error:
             raise _domain_error(tool, result, secrets)
-        structured = result.structuredContent
+        structured = result.structured_content
         if not isinstance(structured, dict):
             raise MCPToolError(f"{tool} returned success without structuredContent")
         try:
@@ -545,7 +545,7 @@ class StreamableHTTPKnowledgeBaseClient:
         ) as session:
             try:
                 result = await session.list_tools()
-            except McpError as exc:
+            except MCPError as exc:
                 raise MCPToolError(_redact_secrets(f"tools/list failed: {exc}", secrets)) from exc
         names = [tool.name for tool in result.tools]
         missing = sorted(REQUIRED_TOOLS - set(names))

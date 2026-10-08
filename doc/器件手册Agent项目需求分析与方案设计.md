@@ -438,7 +438,7 @@ Agent 先建立输入槽位，例如“额定上限”“测试温度”“用�
 - 错误使用稳定代码，不要求 Agent 解析自然语言错误；
 - `DOCUMENT_NOT_READY`、`AMBIGUOUS_DOCUMENT`、`ACCESS_DENIED`、`STALE_ARTIFACT` 等错误必须可区分；
 - Agent 只依赖公开 Schema，不依赖知识库内部类和数据库字段。
-- MCP 运行时以 `tools/list` 为正式发现结果，[`doc/mcp-tools.yaml`](./mcp-tools.yaml) 是设计、Mock 和契约测试的单一事实来源。
+- MCP 运行时以 `tools/list` 为正式发现结果，[`doc/mcp-tools.yaml`](./mcp-tools.yaml) 由 Python 接口自动导出，用于设计、Mock 和契约一致性检查。
 
 ## 12. Agent 对外接口
 

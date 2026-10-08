@@ -1,11 +1,16 @@
+"""Export the Python MCP interface; YAML is a checked-in generated artifact."""
+
 from __future__ import annotations
 
+import argparse
+import asyncio
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
 import yaml
-from mcp import types
+
+from .metadata import CONTRACT_HEADER, TOOL_METADATA
 
 
 def contract_path() -> Path:
@@ -24,17 +29,35 @@ def load_contract() -> dict[str, Any]:
     return payload
 
 
-def contract_tools(contract: dict[str, Any] | None = None) -> list[types.Tool]:
-    source = contract or load_contract()
-    return [
-        types.Tool(
-            name=item["name"],
-            title=item.get("title"),
-            description=item.get("description"),
-            inputSchema=item["inputSchema"],
-            outputSchema=item.get("outputSchema"),
-            annotations=types.ToolAnnotations.model_validate(item.get("annotations", {})),
-            _meta=item.get("_meta"),
-        )
-        for item in source["tools"]
-    ]
+async def render_contract() -> str:
+    from .server import create_mcp_server
+
+    server = create_mcp_server()
+    tools = []
+    for tool in await server.list_tools():
+        item = tool.to_mcp_tool().model_dump(by_alias=True, exclude_none=True)
+        # Keep publication metadata unchanged; framework tags are runtime details.
+        item.pop("_meta", None)
+        if "_meta" in TOOL_METADATA[tool.name]:
+            item["_meta"] = TOOL_METADATA[tool.name]["_meta"]
+        tools.append(item)
+    return (
+        CONTRACT_HEADER
+        + "tools:\n"
+        + yaml.safe_dump(tools, allow_unicode=True, sort_keys=False, width=100)
+    )
+
+
+def run() -> None:
+    parser = argparse.ArgumentParser(description="Export the Python MCP contract to YAML")
+    parser.add_argument("--check", action="store_true", help="fail if the exported YAML is stale")
+    parser.add_argument("--output", type=Path, default=contract_path())
+    args = parser.parse_args()
+    rendered = asyncio.run(render_contract())
+    if args.check:
+        if not args.output.is_file() or args.output.read_text(encoding="utf-8") != rendered:
+            parser.exit(1, "MCP YAML 已过期，请运行 uv run datasheet-agent-mcp-export\n")
+        print("MCP YAML 与 Python 接口定义一致")
+    else:
+        args.output.write_text(rendered, encoding="utf-8")
+        print(f"已导出 MCP 契约：{args.output}")

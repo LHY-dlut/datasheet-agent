@@ -460,7 +460,7 @@ MCP 是面向独立 Agent 的适配层，不复制核心服务逻辑。一期发
 
 目录响应提供元素数量，章节响应提供带类型的内容块，因此不再单独发布 `list_section_elements`。`ask_datasheet` 与独立 Agent 的答案生成职责重复，只保留 REST 基线接口。`get_structured_parameters` 待二期结构化参数能力通过评测后再发布。
 
-MCP 运行时通过 `tools/list` 发现工具；设计期的版本化契约见 [`doc/mcp-tools.yaml`](./mcp-tools.yaml)，作为 Mock Server、Schema 实现和契约测试的输入。
+MCP 运行时通过 `tools/list` 发现工具；设计期的版本化契约见 [`doc/mcp-tools.yaml`](./mcp-tools.yaml)，由 Python 接口自动导出，作为 Mock Server 和契约测试的输入。
 
 ## 14. 评测方案
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from mcp.shared.memory import create_connected_server_and_client_session
+from fastmcp import Client
 from starlette.datastructures import Headers
 
 from datasheet_agent.domain import Document, DocumentStatus
@@ -47,8 +47,8 @@ async def test_http_srm_identity_comes_from_request_headers(tmp_path: Path) -> N
 async def test_tools_list_matches_yaml_contract(tmp_path: Path) -> None:
     contract = load_contract()
     server = create_mcp_server(fixed_state=_state(tmp_path))
-    async with create_connected_server_and_client_session(server) as session:
-        result = await session.list_tools()
+    async with Client(server) as session:
+        result = await session.list_tools_mcp()
 
     actual = {tool.name: tool.model_dump(by_alias=True, exclude_none=True) for tool in result.tools}
     expected = {item["name"]: item for item in contract["tools"]}
@@ -64,8 +64,8 @@ async def test_tools_list_matches_yaml_contract(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_unsupported_search_options_are_domain_error(tmp_path: Path) -> None:
     server = create_mcp_server(fixed_state=_state(tmp_path))
-    async with create_connected_server_and_client_session(server) as session:
-        result = await session.call_tool(
+    async with Client(server) as session:
+        result = await session.call_tool_mcp(
             "search_evidence",
             {
                 "document_id": "doc-1",
@@ -73,8 +73,8 @@ async def test_unsupported_search_options_are_domain_error(tmp_path: Path) -> No
             },
         )
 
-    assert result.isError is True
-    assert result.structuredContent is None
+    assert result.is_error is True
+    assert result.structured_content is None
     error = json.loads(result.content[0].text)  # type: ignore[union-attr]
     assert error["code"] == "INVALID_REQUEST"
     assert error["trace_id"]
@@ -98,14 +98,88 @@ async def test_artifact_resource_is_scoped_to_document(tmp_path: Path) -> None:
     )
     DocumentRepository(state.settings.database_path).create_document(document)
     server = create_mcp_server(fixed_state=state)
-    async with create_connected_server_and_client_session(server) as session:
-        result = await session.call_tool(
+    async with Client(server) as session:
+        result = await session.call_tool_mcp(
             "get_document_artifact", {"document_id": "doc-1", "artifact_type": "pdf"}
         )
-        uri = result.structuredContent["resource"]["uri"]  # type: ignore[index]
-        resource = await session.read_resource(uri)
+        uri = result.structured_content["resource"]["uri"]  # type: ignore[index]
+        resource = await session.read_resource_mcp(uri)
 
-    assert result.isError is False
+    assert result.is_error is False
     assert uri == "datasheet://artifact/doc-1/pdf"
-    assert str(source) not in json.dumps(result.structuredContent)
+    assert str(source) not in json.dumps(result.structured_content)
     assert resource.contents[0].blob  # type: ignore[union-attr]
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments"),
+    [
+        ("unknown", {}),
+        ("resolve_datasheet", {"component_code": 123456789012}),
+        ("resolve_datasheet", {"component_code": "123"}),
+        ("ingest_datasheet", {"component_code": "123456789012", "file_name": None}),
+        ("get_ingestion_status", {"document_id": ""}),
+        ("get_ingestion_status", {"document_id": "doc-1", "extra": True}),
+        ("get_document_outline", {"document_id": "doc-1", "limit": "10"}),
+        ("get_document_outline", {"document_id": "doc-1", "limit": True}),
+        ("get_document_outline", {"document_id": "doc-1", "limit": 201}),
+        ("get_document_outline", {"document_id": "doc-1", "cursor": None}),
+        ("read_document_sections", {"document_id": "doc-1", "section_ids": []}),
+        ("read_document_sections", {"document_id": "doc-1", "section_ids": ["s1", "s1"]}),
+        ("search_evidence", {"document_id": "doc-1", "queries": []}),
+        (
+            "search_evidence",
+            {"document_id": "doc-1", "queries": [{"query_id": "q1", "query": "v", "limit": "10"}]},
+        ),
+        (
+            "search_evidence",
+            {
+                "document_id": "doc-1",
+                "queries": [{"query_id": "q1", "query": "v", "filters": None}],
+            },
+        ),
+        (
+            "search_evidence",
+            {"document_id": "doc-1", "queries": [{"query_id": "q1", "query": "v"}] * 2},
+        ),
+        ("get_document_artifact", {"document_id": "doc-1", "artifact_type": "exe"}),
+    ],
+)
+async def test_invalid_inputs_remain_protocol_errors(tmp_path, name, arguments):
+    from mcp.shared.exceptions import MCPError
+
+    async with Client(create_mcp_server(fixed_state=_state(tmp_path))) as client:
+        with pytest.raises(MCPError) as error:
+            await client.call_tool_mcp(name, arguments)
+    assert error.value.error.code == -32602
+
+
+async def test_generated_contract_is_current_and_retains_metadata():
+    import yaml
+
+    from datasheet_agent.mcp.contract import contract_path, render_contract
+    from datasheet_agent.mcp.metadata import CONTRACT_HEADER
+
+    rendered = await render_contract()
+    assert contract_path().read_text(encoding="utf-8") == rendered
+    assert rendered.startswith(CONTRACT_HEADER)
+    assert {
+        key: value for key, value in load_contract().items() if key != "tools"
+    } == yaml.safe_load(CONTRACT_HEADER)
+
+
+async def test_stdio_transport_discovers_tools(tmp_path):
+    import sys
+
+    from fastmcp.client.transports import StdioTransport
+
+    # An isolated process exercises the real stdio wire without external dependencies.
+    script = tmp_path / "stdio_server.py"
+    script.write_text(
+        "from datasheet_agent.mcp.server import create_mcp_server\n"
+        "create_mcp_server(fixed_state=object()).run(transport='stdio', show_banner=False)\n",
+        encoding="utf-8",
+    )
+    async with Client(StdioTransport(sys.executable, [str(script)]), timeout=10) as client:
+        tools = await client.list_tools()
+    assert {tool.name for tool in tools} == {tool["name"] for tool in load_contract()["tools"]}

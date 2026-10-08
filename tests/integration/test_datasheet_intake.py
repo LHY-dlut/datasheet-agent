@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-from mcp.shared.memory import create_connected_server_and_client_session
+from fastmcp import Client
 from pypdf import PdfWriter
 
 from datasheet_agent.adapters.srm import SRMAttachment, SRMClient, SRMError
@@ -159,17 +159,17 @@ class IntakeHarness:
             reading_service=None,
         )
         server = create_mcp_server(fixed_state=state)
-        async with create_connected_server_and_client_session(server) as session:
+        async with Client(server) as session:
             arguments = {"component_code": COMPONENT_CODE}
             if file_name is not None:
                 arguments["file_name"] = file_name
-            result = await session.call_tool(
+            result = await session.call_tool_mcp(
                 "resolve_datasheet" if resolve else "ingest_datasheet", arguments
             )
-        if result.isError:
+        if result.is_error:
             return "error", json.loads(result.content[0].text)
-        assert result.structuredContent is not None
-        return "ok", result.structuredContent
+        assert result.structured_content is not None
+        return "ok", result.structured_content
 
 
 @pytest.fixture(params=["rest", "mcp"])

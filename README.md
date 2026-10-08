@@ -123,7 +123,7 @@ src/datasheet_agent/
 ├── qa/                 # 批量检索、Rerank、上下文扩展和结构化回答
 ├── agent/              # LangGraph、MCP Client、确定性工具、Run/事件持久化
 ├── reading/            # Chunk 目录、Evidence 展开、目录和章节分页读取
-├── mcp/                # YAML 契约驱动的 MCP Server、工具适配和受控资源
+├── mcp/                # FastMCP Server、Python 接口、YAML 导出和受控资源
 ├── adapters/           # MinerU、Elasticsearch、Xinference、SRM、SSO 和健康探测
 ├── evaluation/         # 黄金集加载、指标、LLM Judge、评测运行和权重扫描
 ├── errors.py           # 统一应用错误及 FastAPI 错误处理器
@@ -166,7 +166,24 @@ uv run datasheet-agent-mcp --transport streamable-http --host 127.0.0.1 --port 8
 HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具时必须同时传递
 `coclaw-empno` 和 `coclaw-token` 请求头，可选 `coclaw-appcode`；HTTP 模式不会使用开发机
 环境变量或本地 SSO 替调用方补充身份。stdio 开发模式沿用 REST 相同的环境变量/本地 SSO
-回退。运行时 8 个工具的 Schema 直接来自 `doc/mcp-tools.yaml`。
+回退。MCP 使用独立 FastMCP 4；8 个工具的输入由 Python 函数签名和严格类型定义，
+输出由 Pydantic DTO 定义，运行时不读取 YAML。SDK v2 客户端使用 `httpx2`，其余 REST
+调用继续使用 `httpx`。工具名称、参数、业务结果和错误格式保持兼容。
+
+当前锁定 FastMCP 4.0.11 / MCP SDK 2.3.0，服务支持新版 `2026-07-28` 协议，以及
+`2025-11-25` 等旧版握手协议。现有 Agent 使用 SDK 握手客户端；新客户端可自动协商新版
+协议。认证在每次请求读取，知识库资源在服务生命周期内共享，不依赖 MCP 会话状态。
+
+`doc/mcp-tools.yaml` 是自动导出的接口快照，提交到 Git，禁止手工修改工具 Schema：
+
+```bash
+uv run datasheet-agent-mcp-export
+uv run datasheet-agent-mcp-export --check
+```
+
+CI 检查 YAML 与 Python 接口一致性。按照现有契约约定，导出文件的顶层元信息原样保留；
+其中 `mcpProtocolRevision` 保留原值，不表示服务只支持该协议。实际协议支持范围以上述
+说明与传输测试为准。
 
 ### LangGraph Agent
 

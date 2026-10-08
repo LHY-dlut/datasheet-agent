@@ -1,0 +1,14 @@
+name: MCP contract
+on:
+  push:
+  pull_request:
+jobs:
+  contract:
+    # The lockfile uses the company PyPI mirror.
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.12
+      - run: uv run datasheet-agent-mcp-export --check
+      - run: uv run pytest tests/mcp tests/agent/test_mcp_client.py tests/integration/test_agent_mcp_http.py tests/integration/test_datasheet_intake.py
