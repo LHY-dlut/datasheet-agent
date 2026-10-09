@@ -217,10 +217,13 @@ FastAPI 保留知识库接口，旧 Agent Runs API 和专用运行数据库已�
 
 打开 `http://localhost:3000`。UI 使用 [langchain-ai/agent-chat-ui](https://github.com/langchain-ai/agent-chat-ui)
 官方源码，固定 commit `28cfb43a62b7179ed4065dd761e16ece8c29d983`，首次启动自动下载到
-`runtime/agent-chat-ui`。补丁仅开启 SDK 的 `reconnectOnMount`，支持刷新后的运行恢复与取消。
+`runtime/agent-chat-ui`。适配补丁开启 SDK 的运行恢复，使用系统字体以避免联网下载字体，
+并修正 Next.js 项目根目录、SVG 属性和必要依赖的构建配置。
 本机默认 LangGraph 地址为 `http://127.0.0.1:2024`，无需 LangSmith API Key。
 使用 Webpack 启动以兼容当前机器的 glibc。Ctrl+C 停止 UI 和 LangGraph Server；
 知识库服务使用 `./start_agent.sh stop` 停止，`./start_agent.sh status` 查看状态。
+FastAPI 开发重载只监听 `src/datasheet_agent`；LangGraph 关闭自动重载，修改图代码后需重启
+聊天服务，避免监听日志、checkpoint 和前端缓存产生循环刷屏。
 
 Agent 复用现有 LLM 配置，只通过 Streamable HTTP MCP 查询知识库。
 `DATASHEET_AGENT_MCP_URL` 优先使用环境变量或 `.env` 配置；未配置时启动脚本连接

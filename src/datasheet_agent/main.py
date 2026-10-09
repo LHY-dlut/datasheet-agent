@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
@@ -181,9 +182,11 @@ app = create_app()
 
 def run() -> None:
     settings = get_settings()
+    reload = settings.environment == "development"
     uvicorn.run(
         "datasheet_agent.main:app",
         host=settings.host,
         port=settings.port,
-        reload=settings.environment == "development",
+        reload=reload,
+        reload_dirs=[str(Path(__file__).resolve().parent)] if reload else None,
     )

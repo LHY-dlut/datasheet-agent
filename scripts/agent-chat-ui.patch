@@ -1,3 +1,80 @@
+diff --git a/next.config.mjs b/next.config.mjs
+index fc5e0f6..aaaf258 100644
+--- a/next.config.mjs
++++ b/next.config.mjs
+@@ -1,5 +1,9 @@
++import { dirname } from "node:path";
++import { fileURLToPath } from "node:url";
++
+ /** @type {import('next').NextConfig} */
+ const nextConfig = {
++  outputFileTracingRoot: dirname(fileURLToPath(import.meta.url)),
+   experimental: {
+     serverActions: {
+       bodySizeLimit: "10mb",
+diff --git a/package.json b/package.json
+index a0c07de..5748e45 100644
+--- a/package.json
++++ b/package.json
+@@ -87,6 +87,7 @@
+     "react-is": "^19.0.0-rc-69d4b800-20241021"
+   },
+   "pnpm": {
++    "onlyBuiltDependencies": ["esbuild", "unrs-resolver"],
+     "overrides": {
+       "@eslint/config-array>minimatch": "^3.1.3",
+       "eslint>minimatch": "^3.1.3",
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index af31f8e..1a43b8f 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -1,15 +1,8 @@
+ import type { Metadata } from "next";
+ import "./globals.css";
+-import { Inter } from "next/font/google";
+ import React from "react";
+ import { NuqsAdapter } from "nuqs/adapters/next/app";
+
+-const inter = Inter({
+-  subsets: ["latin"],
+-  preload: true,
+-  display: "swap",
+-});
+-
+ export const metadata: Metadata = {
+   title: "Agent Chat",
+   description: "Agent Chat UX by LangChain",
+@@ -22,7 +15,7 @@ export default function RootLayout({
+ }>) {
+   return (
+     <html lang="en">
+-      <body className={inter.className}>
++      <body className="font-sans">
+         <NuqsAdapter>{children}</NuqsAdapter>
+       </body>
+     </html>
+diff --git a/src/components/icons/langgraph.tsx b/src/components/icons/langgraph.tsx
+index 9b27bd6..1b55f22 100644
+--- a/src/components/icons/langgraph.tsx
++++ b/src/components/icons/langgraph.tsx
+@@ -16,7 +16,7 @@ export function LangGraphLogoSVG({
+       fill="none"
+       xmlns="http://www.w3.org/2000/svg"
+     >
+-      <g clip-path="url(#clip0_7880_26096)">
++      <g clipPath="url(#clip0_7880_26096)">
+         <path
+           d="M1599.44 227.244H1598.94C1589.71 205.732 1563.05 182.656 1518.96 182.656C1447.21 182.656 1395.95 232.889 1395.95 316.953C1395.95 401.018 1447.71 452.28 1519.45 452.28C1565.07 452.28 1588.64 429.738 1598.9 404.641H1599.4V436.413C1599.4 481.535 1576.32 503.047 1534.82 503.047C1499.96 503.047 1476.92 490.727 1470.78 462.044H1406.21C1413.38 514.337 1461.59 553.28 1535.89 553.28C1606.11 553.28 1668.62 517.884 1668.62 427.183V189.827H1599.47V227.244H1599.44ZM1533.79 400.522C1486.12 400.522 1462.01 361.045 1462.01 317.487C1462.01 273.929 1486.61 234.987 1533.79 234.987C1580.97 234.987 1605.54 279.574 1605.54 317.487C1605.54 355.4 1586.05 400.522 1533.79 400.522Z"
+           fill="#030710"
+@@ -62,7 +62,7 @@ export function LangGraphLogoSVG({
+           fill="#030710"
+         />
+       </g>
+-      <g clip-path="url(#clip1_7880_26096)">
++      <g clipPath="url(#clip1_7880_26096)">
+         <path
+           d="M153.197 324.988C181.918 296.266 198.063 257.269 198.063 216.654C198.063 176.039 181.904 137.042 153.197 108.32L44.866 0C16.159 28.7218 0 67.7192 0 108.334C0 148.949 16.159 187.946 44.866 216.668L153.183 324.988H153.197Z"
+           fill="#030710"
 diff --git a/src/providers/Stream.tsx b/src/providers/Stream.tsx
 index 0e96e77..fb567e3 100644
 --- a/src/providers/Stream.tsx
