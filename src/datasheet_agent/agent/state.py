@@ -5,14 +5,18 @@ request fields, resolved document identity, plan, evidence, calculation
 records and the guarded answer. Delegated credentials (``MCPAuthHeaders``)
 and live clients never enter the state — they live in the per-invocation
 :class:`AgentRuntimeContext` handed to ``graph.ainvoke(..., context=...)``,
-so nothing sensitive can leak into a checkpoint.
+or are bound per run by the native server factory; neither is checkpointed.
 """
 
 from __future__ import annotations
 
 import operator
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Annotated, TypedDict
+
+from langchain_core.messages import AnyMessage
+from langgraph.graph import add_messages
 
 from datasheet_agent.config import Settings
 
@@ -43,8 +47,9 @@ def merge_evidence(
 
 
 class AgentGraphInput(TypedDict, total=False):
-    """Channels accepted at graph entry (validated upstream as AgentRequest)."""
+    """Messages or a direct question/document selector at graph entry."""
 
+    messages: Annotated[list[AnyMessage], add_messages]
     question: str
     document_id: str | None
     component_code: str | None
@@ -54,6 +59,7 @@ class AgentGraphInput(TypedDict, total=False):
 class AgentGraphOutput(TypedDict, total=False):
     """Channels exposed as the graph result; validates as ``AgentRunOutput``."""
 
+    messages: Annotated[list[AnyMessage], add_messages]
     answer: AgentAnswer | None
     document: AgentDocumentRef | None
     tool_calls: int
@@ -71,6 +77,7 @@ class AgentGraphState(AgentGraphInput, total=False):
     selected_file_name: str | None
     candidates: list[DatasheetCandidate]
     ingestion_status: str | None
+    ingestion_started_at: float | None
     error: AgentFlowError | None
     plan: TaskPlan | None
     evidence: Annotated[list[AgentEvidence], merge_evidence]
@@ -103,6 +110,7 @@ class AgentRuntimeContext:
     settings: Settings
     auth: MCPAuthHeaders | None = None
     request_id: str | None = None
+    auth_loader: Callable[[], Awaitable[MCPAuthHeaders]] | None = None
 
 
 __all__ = [

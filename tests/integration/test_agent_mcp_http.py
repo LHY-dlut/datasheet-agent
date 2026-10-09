@@ -62,7 +62,7 @@ async def test_agent_client_uses_real_streamable_http_transport(
         lifecycle.append("stop")
 
     def create_app(**kwargs):
-        assert kwargs == {"enable_agent": False}
+        assert kwargs == {}
         return SimpleNamespace(
             state=state, router=SimpleNamespace(lifespan_context=knowledge_lifespan)
         )

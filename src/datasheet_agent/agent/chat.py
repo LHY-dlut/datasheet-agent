@@ -1,29 +1,28 @@
-"""Messages graph for the official Agent Chat UI / LangGraph Server.
-
-The existing runs API remains the owner of agent execution and credentials.
-This graph checkpoints only chat messages, the document selector and run ID.
-"""
+"""Native chat nodes and per-run dependency factory for LangGraph Server."""
 
 from __future__ import annotations
 
 import asyncio
-import hashlib
-import os
-from typing import Annotated, Any, TypedDict
+import time
+from typing import Any
 
-import httpx
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
-from langgraph.graph import END, START, StateGraph, add_messages
+from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.types import Overwrite
+from langgraph_sdk.runtime import ServerRuntime
+from pydantic import SecretStr
 
-from datasheet_agent.agent.models import AgentRequest
+from datasheet_agent.adapters.zte_sso import (
+    LocalSSOError,
+    LocalUDSSSOClient,
+    credentials_from_environment,
+)
+from datasheet_agent.config import Settings, get_settings
 
-
-class ChatState(TypedDict, total=False):
-    messages: Annotated[list[AnyMessage], add_messages]
-    selector: dict[str, str]
-    run_id: str | None
-    waiting_user: bool
-
+from .graph import _runtime_context, build_agent_graph
+from .llm import OpenAILikeAgentLLM
+from .mcp_client import MCPAuthHeaders, StreamableHTTPKnowledgeBaseClient
+from .models import AgentFlowError, AgentFlowErrorCode, AgentRequest
+from .state import AgentGraphState, AgentRuntimeContext
 
 _GUIDANCE = (
     "请指定手册，例如：\n```json\n"
@@ -34,120 +33,139 @@ _GUIDANCE = (
 
 
 def _reply(message: HumanMessage, content: str) -> dict[str, Any]:
-    # Stable IDs also make checkpoint replay replace, rather than duplicate, replies.
     return {"messages": [AIMessage(content=content, id=f"answer-{message.id}")]}
 
 
-def _latest_question(state: ChatState) -> HumanMessage:
-    for message in reversed(state.get("messages", [])):
-        if isinstance(message, HumanMessage):
-            return message
-    raise ValueError("chat input must contain a human message")
+async def prepare_chat(state: AgentGraphState) -> dict[str, Any]:
+    """Start one question, retaining only chat history and the document selector."""
 
-
-def _request(text: str, selector: dict[str, str]) -> AgentRequest:
-    if text.lstrip().startswith("{"):
-        return AgentRequest.model_validate_json(text)
-    return AgentRequest.model_validate({**selector, "question": text})
-
-
-def build_chat_graph(
-    *, api_url: str, transport: httpx.AsyncBaseTransport | None = None, checkpointer: Any = None
-) -> Any:
-    """Compile a standard messages graph; transport is injectable for API tests."""
-
-    async def submit(state: ChatState) -> dict[str, Any]:
-        message = _latest_question(state)
-        content = message.content
-        if isinstance(content, list):
-            text_blocks: list[str] = []
-            for block in content:
-                if (
-                    not isinstance(block, dict)
-                    or block.get("type") != "text"
-                    or not isinstance(block.get("text"), str)
-                ):
-                    return _reply(message, "目前只支持文本问题。") | {"run_id": None}
-                text_blocks.append(block["text"])
-            content = "\n".join(text_blocks)
-        text = content.strip()
-        async with httpx.AsyncClient(base_url=api_url, transport=transport, timeout=30) as client:
-            if state.get("waiting_user") and state.get("run_id"):
-                response = await client.post(
-                    f"/v1/agent/runs/{state['run_id']}/messages",
-                    json={"message": text},
-                )
-                selector = state.get("selector", {})
-            else:
-                try:
-                    request = _request(text, state.get("selector", {}))
-                except ValueError:
-                    return _reply(message, _GUIDANCE) | {"run_id": None}
-                selector = request.model_dump(exclude={"question"}, exclude_none=True)
-                # add_messages supplies a unique ID when the caller omits it.
-                request_id = hashlib.sha256(str(message.id).encode()).hexdigest()
-                response = await client.post(
-                    "/v1/agent/runs",
-                    json={**request.model_dump(), "client_request_id": f"chat-{request_id}"},
-                )
-            response.raise_for_status()
-            record = response.json()
-        return {"run_id": record["run_id"], "selector": selector, "waiting_user": False}
-
-    async def wait_result(state: ChatState) -> dict[str, Any]:
-        message = _latest_question(state)
-        run_id = state["run_id"]
-        async with httpx.AsyncClient(base_url=api_url, transport=transport, timeout=30) as client:
-            try:
-                while True:
-                    response = await client.get(f"/v1/agent/runs/{run_id}")
-                    response.raise_for_status()
-                    record = response.json()
-                    status = record["status"]
-                    if status == "waiting_user":
-                        payload = record.get("interrupt") or {}
-                        content = payload.get("message") or "请补充信息以继续。"
-                        candidates = payload.get("candidates", [])
-                        if candidates:
-                            content += "\n\n请选择一个文件，直接回复完整文件名：\n"
-                            content += "\n".join(f"- {item['file_name']}" for item in candidates)
-                        return _reply(message, content) | {"waiting_user": True}
-                    if status in {"completed", "partial", "failed", "cancelled"}:
-                        answer = record.get("answer") or {}
-                        error = record.get("error") or {}
-                        content = (
-                            answer.get("markdown")
-                            or answer.get("conclusion")
-                            or error.get("message")
-                            or f"任务已结束：{status}"
-                        )
-                        document = record.get("document") or {}
-                        selector = state.get("selector", {})
-                        if document.get("document_id"):
-                            selector = {"document_id": document["document_id"]}
-                        return _reply(message, content) | {
-                            "selector": selector,
-                            "waiting_user": False,
-                            "run_id": None,
-                        }
-                    await asyncio.sleep(0.5)
-            except asyncio.CancelledError:
-                # UI Stop must stop the underlying agent as well as the stream.
-                await asyncio.shield(client.post(f"/v1/agent/runs/{run_id}/cancel", json={}))
-                raise
-
-    builder = StateGraph(ChatState)
-    builder.add_node("submit", submit)
-    builder.add_node("wait_result", wait_result)
-    builder.add_edge(START, "submit")
-    builder.add_conditional_edges(
-        "submit", lambda state: "wait_result" if state.get("run_id") else END
+    messages = state.get("messages", [])
+    if not messages or not isinstance(messages[-1], HumanMessage):
+        message = HumanMessage(content=state.get("question", ""))
+    else:
+        message = messages[-1]
+    content = message.content
+    if isinstance(content, list):
+        text_blocks: list[str] = []
+        for block in content:
+            if (
+                not isinstance(block, dict)
+                or block.get("type") != "text"
+                or not isinstance(block.get("text"), str)
+            ):
+                return _reply(message, "目前只支持文本问题。") | {"question": ""}
+            text_blocks.append(block["text"])
+        content = "\n".join(text_blocks)
+    text = content.strip()
+    document = state.get("document")
+    document_id = document.document_id if document else state.get("document_id")
+    selector = (
+        {"document_id": document_id}
+        if document_id
+        else {"component_code": state.get("component_code"), "file_name": state.get("file_name")}
     )
-    builder.add_edge("wait_result", END)
-    return builder.compile(checkpointer=checkpointer)
+    try:
+        request = (
+            AgentRequest.model_validate_json(text)
+            if text.startswith("{")
+            else AgentRequest.model_validate({**selector, "question": text})
+        )
+    except ValueError:
+        return _reply(message, _GUIDANCE) | {"question": ""}
+    return {
+        **request.model_dump(),
+        "messages": [message],
+        "selected_file_name": None,
+        "candidates": [],
+        "ingestion_status": None,
+        "ingestion_started_at": None,
+        "error": None,
+        "plan": None,
+        "evidence": Overwrite([]),
+        "requirement_assessments": [],
+        "evidence_recommendation": "",
+        "evidence_next": "",
+        "retrieval_round": 0,
+        "fallback_used": False,
+        "outline_sections": [],
+        "read_section_ids": [],
+        "pending_chunk_ids": [],
+        "pending_matches": {},
+        "calculations": Overwrite([]),
+        "tool_calls": Overwrite(0),
+        "warnings": Overwrite([]),
+        "answer": None,
+        "document": None,
+    }
 
 
-# The official server owns thread persistence, SSE and the SDK protocol.
-graph = build_chat_graph(
-    api_url=os.environ.get("DATASHEET_CHAT_AGENT_API_URL", "http://127.0.0.1:8001")
-)
+async def wait_ingestion_native(state: AgentGraphState) -> dict[str, Any]:
+    """Wait in a cancellable node; each status poll is a separate checkpointed step."""
+
+    settings = _runtime_context().settings
+    started = state.get("ingestion_started_at") or time.time()
+    remaining = settings.agent_ingestion_timeout_seconds - (time.time() - started)
+    if remaining > 0:
+        await asyncio.sleep(min(settings.agent_ingestion_poll_interval_seconds, remaining))
+    if time.time() - started >= settings.agent_ingestion_timeout_seconds:
+        return {
+            "error": AgentFlowError(
+                code=AgentFlowErrorCode.DEPENDENCY_UNAVAILABLE,
+                message="等待手册入库超时，请检查文档状态后重新提问。",
+            )
+        }
+    return {}
+
+
+async def render_answer(state: AgentGraphState) -> dict[str, Any]:
+    message = next(item for item in reversed(state["messages"]) if isinstance(item, HumanMessage))
+    answer = state.get("answer")
+    error = state.get("error")
+    content = (
+        (answer.markdown or answer.conclusion)
+        if answer
+        else error.message
+        if error
+        else "未生成答案。"
+    )
+    # Emit only the guarded answer; intermediate structured LLM drafts stay private.
+    return _reply(message, content)
+
+
+def create_runtime(settings: Settings) -> AgentRuntimeContext:
+    async def load_auth() -> MCPAuthHeaders:
+        credentials = credentials_from_environment()
+        if credentials is None:
+            if settings.environment != "development":
+                raise LocalSSOError("backend SRM credentials are not configured")
+            client = LocalUDSSSOClient(
+                settings.local_sso_url, timeout_seconds=settings.local_sso_timeout_seconds
+            )
+            try:
+                credentials = await client.get_credentials()
+            finally:
+                await client.close()
+        return MCPAuthHeaders(
+            coclaw_empno=credentials.employee_number,
+            coclaw_token=SecretStr(credentials.token),
+            coclaw_appcode=credentials.app_code,
+        )
+
+    return AgentRuntimeContext(
+        kb=StreamableHTTPKnowledgeBaseClient.from_settings(settings),
+        llm=OpenAILikeAgentLLM.from_settings(settings),
+        settings=settings,
+        auth_loader=load_auth,
+    )
+
+
+async def create_graph(runtime: ServerRuntime[None]) -> Any:
+    """The server owns threads, runs, cancellation, streaming and checkpoint storage."""
+
+    context = None
+    if runtime.execution_runtime is not None:
+        # Settings and client construction can perform synchronous file I/O.
+        context = await asyncio.to_thread(lambda: create_runtime(get_settings()))
+    return build_agent_graph(chat=True, runtime_context=context).with_config(
+        {"recursion_limit": 1000}
+    )

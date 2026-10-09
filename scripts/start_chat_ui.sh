@@ -31,19 +31,19 @@ for port in 2024 3000; do
         exit 1
     fi
 done
-export DATASHEET_CHAT_AGENT_API_URL="${DATASHEET_CHAT_AGENT_API_URL:-$(uv run --frozen python -c 'from datasheet_agent.config import get_settings; print(f"http://127.0.0.1:{get_settings().port}")')}"
+export DATASHEET_AGENT_MCP_URL="${DATASHEET_AGENT_MCP_URL:-$(uv run --frozen python -c 'import os; from datasheet_agent.config import get_settings; print(get_settings().agent_mcp_url or "http://127.0.0.1:" + os.environ.get("MCP_PORT", "8013") + "/mcp")')}"
 uv run --frozen python - <<'CHECK'
-import os
-import httpx
-response = httpx.get(os.environ["DATASHEET_CHAT_AGENT_API_URL"] + "/health", timeout=5)
-response.raise_for_status()
+from datasheet_agent.config import get_settings
+settings = get_settings()
+if not settings.llm_url or not settings.llm_model:
+    raise SystemExit("请配置 DATASHEET_LLM_URL 和 DATASHEET_LLM_MODEL")
 CHECK
-(cd "$UI_DIR" && pnpm install --frozen-lockfile)
+(cd "$UI_DIR" && CI=true pnpm install --frozen-lockfile)
 export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-http://localhost:2024}"
 export NEXT_PUBLIC_ASSISTANT_ID=datasheet_agent
 # 这两个进程只在本机监听；部署地址可由浏览器端环境变量覆盖。
 uv run --frozen --with 'langgraph-cli[inmem]==0.4.33' langgraph dev \
-    --host 127.0.0.1 --port 2024 --no-browser > "$ROOT/runtime/langgraph-chat.log" 2>&1 &
+    --host 127.0.0.1 --port 2024 --no-browser --n-jobs-per-worker "${LANGGRAPH_N_JOBS:-4}" > "$ROOT/runtime/langgraph-chat.log" 2>&1 &
 GRAPH_PID=$!
 trap 'kill -TERM "$GRAPH_PID" 2>/dev/null || true; wait "$GRAPH_PID" 2>/dev/null || true' EXIT
 trap 'exit 130' INT

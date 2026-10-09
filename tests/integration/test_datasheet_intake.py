@@ -136,7 +136,7 @@ class IntakeHarness:
 
     async def call(self, adapter: str, *, resolve: bool = False, file_name: str | None = None):
         if adapter == "rest":
-            app = create_app(self.settings, enable_agent=False)
+            app = create_app(self.settings)
             app.dependency_overrides[get_srm_client] = lambda: self.srm
             app.dependency_overrides[get_ingestion_service] = lambda: self.ingestion
             async with httpx.AsyncClient(

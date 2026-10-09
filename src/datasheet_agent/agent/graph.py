@@ -7,7 +7,7 @@ Fixed nodes and routes:
 validate_request
   -> resolve_candidates -> select_document(multi-candidate interrupt)
   -> ingest_if_needed -> ensure_ready(single status poll)
-       -> wait_ingestion(interrupt on persisted status) -> ensure_ready
+       -> wait_ingestion(cancellable polling / headless interrupt) -> ensure_ready
   -> plan_task -> retrieve_evidence(batch <= 8) -> expand_evidence
   -> validate_evidence -> (refetch | outline fallback | calculate)
   -> calculate(optional) -> synthesize -> guard_answer -> END
@@ -25,13 +25,17 @@ versions and the presence of calculation records behind derived values.
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Awaitable, Callable, Sequence
+from contextvars import ContextVar
 from typing import Any, TypeVar
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import get_runtime
 from langgraph.types import interrupt
 from pydantic import ValidationError
+
+from datasheet_agent.adapters.zte_sso import LocalSSOError
 
 from .deterministic import CalculationError, execute_calculation
 from .llm import AgentLLMError
@@ -121,8 +125,11 @@ _VALUE_NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?")
 # Runtime and failure plumbing ------------------------------------------------------
 
 
+_BOUND_CONTEXT: ContextVar[AgentRuntimeContext | None] = ContextVar("agent_context", default=None)
+
+
 def _runtime_context() -> AgentRuntimeContext:
-    context = get_runtime().context
+    context = _BOUND_CONTEXT.get() or get_runtime().context
     if not isinstance(context, AgentRuntimeContext):
         raise RuntimeError("agent graph requires an AgentRuntimeContext via ainvoke(context=...)")
     return context
@@ -218,6 +225,21 @@ def _kb_kwargs(context: AgentRuntimeContext) -> dict[str, Any]:
 # Nodes -----------------------------------------------------------------------------
 
 
+async def _srm_kwargs(context: AgentRuntimeContext) -> dict[str, Any]:
+    auth = context.auth
+    if auth is None and context.auth_loader is not None:
+        try:
+            auth = await context.auth_loader()
+        except LocalSSOError as exc:
+            raise _FlowAbort(
+                AgentFlowError(
+                    code=AgentFlowErrorCode.ACCESS_DENIED,
+                    message="SRM 凭证不可用，请登录本机 SSO 或配置后端认证环境变量。",
+                )
+            ) from exc
+    return {"auth": auth, "request_id": context.request_id}
+
+
 async def validate_request(state: AgentGraphState) -> dict[str, Any]:
     question = (state.get("question") or "").strip()
     document_id = (state.get("document_id") or "").strip() or None
@@ -277,7 +299,9 @@ async def resolve_candidates(state: AgentGraphState) -> dict[str, Any]:
     assert component_code is not None
     try:
         result = await runner.run(
-            context.kb.resolve_datasheet, component_code=component_code, **_kb_kwargs(context)
+            context.kb.resolve_datasheet,
+            component_code=component_code,
+            **await _srm_kwargs(context),
         )
     except _FlowAbort as abort:
         return {"tool_calls": runner.calls, "error": abort.error}
@@ -304,8 +328,21 @@ def _route_after_resolve(state: AgentGraphState) -> str:
 def _validate_selection(resume: Any, allowed: set[str]) -> DocumentSelection | None:
     try:
         payload = {"file_name": resume} if isinstance(resume, str) else resume
+        if isinstance(payload, dict) and "decisions" in payload:
+            decisions = payload["decisions"]
+            if (
+                not isinstance(decisions, list)
+                or len(decisions) != 1
+                or not isinstance(decisions[0], dict)
+                or decisions[0].get("type") != "edit"
+            ):
+                return None
+            action = decisions[0].get("edited_action", {})
+            if action.get("name") != "select_document":
+                return None
+            payload = action.get("args")
         selection = DocumentSelection.model_validate(payload)
-    except ValidationError:
+    except (ValidationError, TypeError, AttributeError):
         return None
     if selection.file_name not in allowed:
         return None
@@ -336,7 +373,21 @@ async def select_document(state: AgentGraphState) -> dict[str, Any]:
         candidates=candidates,
         message="该器件代码对应多个可入库手册，请选择一个文件后恢复运行。",
     )
-    resume = interrupt(payload.model_dump())
+    interrupt_value = payload.model_dump()
+    if "messages" in state:
+        interrupt_value.update(
+            action_requests=[
+                {
+                    "name": "select_document",
+                    "args": {"file_name": ""},
+                    "description": payload.message
+                    + "\n"
+                    + "\n".join(item.file_name for item in candidates),
+                }
+            ],
+            review_configs=[{"action_name": "select_document", "allowed_decisions": ["edit"]}],
+        )
+    resume = interrupt(interrupt_value)
     selection = _validate_selection(resume, {item.file_name for item in candidates})
     if selection is None:
         return {
@@ -358,7 +409,7 @@ async def ingest_if_needed(state: AgentGraphState) -> dict[str, Any]:
             context.kb.ingest_datasheet,
             component_code=component_code,
             file_name=state.get("selected_file_name"),
-            **_kb_kwargs(context),
+            **await _srm_kwargs(context),
         )
     except _FlowAbort as abort:
         return {"tool_calls": runner.calls, "error": abort.error}
@@ -410,6 +461,8 @@ async def ensure_ready(state: AgentGraphState) -> dict[str, Any]:
         "tool_calls": runner.calls,
         "ingestion_status": status.status.value,
     }
+    if "messages" in state and not state.get("ingestion_started_at"):
+        updates["ingestion_started_at"] = time.time()
     if status.status is DocumentLifecycleStatus.FAILED:
         updates["error"] = AgentFlowError(
             code=AgentFlowErrorCode.INGESTION_FAILED,
@@ -1340,42 +1393,76 @@ async def guard_answer(state: AgentGraphState) -> dict[str, Any]:
 # Graph assembly ---------------------------------------------------------------------
 
 
-def build_agent_graph(*, checkpointer: Any = None) -> Any:
+def build_agent_graph(
+    *,
+    checkpointer: Any = None,
+    chat: bool = False,
+    runtime_context: AgentRuntimeContext | None = None,
+) -> Any:
     """Compile the datasheet agent state graph.
 
-    Callers must invoke it with an :class:`AgentRuntimeContext`::
+    Headless callers pass an :class:`AgentRuntimeContext` at invocation::
 
         graph.ainvoke(request.model_dump(), config={"configurable": {...}},
                       context=AgentRuntimeContext(...))
 
-    Interrupt-based flows (candidate selection, ingestion wait) additionally
+    LangGraph Server uses ``chat=True`` and binds per-run dependencies with
+    ``runtime_context``; live clients and credentials never enter the public schema.
+
+    Interrupt-based flows (candidate selection, headless ingestion wait) additionally
     require a checkpointer; pass one via ``checkpointer=``.
     """
 
     builder: StateGraph[AgentGraphState, AgentRuntimeContext, AgentGraphInput, AgentGraphOutput] = (
         StateGraph(
             AgentGraphState,
-            context_schema=AgentRuntimeContext,
+            context_schema=None if chat else AgentRuntimeContext,
             input_schema=AgentGraphInput,
             output_schema=AgentGraphOutput,
         )
     )
-    builder.add_node(VALIDATE_REQUEST, validate_request)
-    builder.add_node(RESOLVE_CANDIDATES, resolve_candidates)
-    builder.add_node(SELECT_DOCUMENT, select_document)
-    builder.add_node(INGEST_IF_NEEDED, ingest_if_needed)
-    builder.add_node(ENSURE_READY, ensure_ready)
-    builder.add_node(WAIT_INGESTION, wait_ingestion)
-    builder.add_node(PLAN_TASK, plan_task)
-    builder.add_node(RETRIEVE_EVIDENCE, retrieve_evidence)
-    builder.add_node(EXPAND_EVIDENCE, expand_evidence)
-    builder.add_node(VALIDATE_EVIDENCE, validate_evidence)
-    builder.add_node(OUTLINE_FALLBACK, outline_fallback)
-    builder.add_node(CALCULATE, calculate)
-    builder.add_node(SYNTHESIZE, synthesize)
-    builder.add_node(GUARD_ANSWER, guard_answer)
 
-    builder.add_edge(START, VALIDATE_REQUEST)
+    def add_node(name: str, action: Callable[..., Awaitable[dict[str, Any]]]) -> None:
+        if runtime_context is None:
+            builder.add_node(name, action)
+            return
+
+        async def bound(state: AgentGraphState) -> dict[str, Any]:
+            token = _BOUND_CONTEXT.set(runtime_context)
+            try:
+                return await action(state)
+            finally:
+                _BOUND_CONTEXT.reset(token)
+
+        builder.add_node(name, bound)
+
+    add_node(VALIDATE_REQUEST, validate_request)
+    add_node(RESOLVE_CANDIDATES, resolve_candidates)
+    add_node(SELECT_DOCUMENT, select_document)
+    add_node(INGEST_IF_NEEDED, ingest_if_needed)
+    add_node(ENSURE_READY, ensure_ready)
+    add_node(PLAN_TASK, plan_task)
+    add_node(RETRIEVE_EVIDENCE, retrieve_evidence)
+    add_node(EXPAND_EVIDENCE, expand_evidence)
+    add_node(VALIDATE_EVIDENCE, validate_evidence)
+    add_node(OUTLINE_FALLBACK, outline_fallback)
+    add_node(CALCULATE, calculate)
+    add_node(SYNTHESIZE, synthesize)
+    add_node(GUARD_ANSWER, guard_answer)
+
+    if chat:
+        from .chat import prepare_chat, render_answer, wait_ingestion_native
+
+        add_node("prepare_chat", prepare_chat)
+        add_node("render_answer", render_answer)
+        add_node(WAIT_INGESTION, wait_ingestion_native)
+        builder.add_edge(START, "prepare_chat")
+        builder.add_conditional_edges(
+            "prepare_chat", lambda state: VALIDATE_REQUEST if state.get("question") else END
+        )
+    else:
+        add_node(WAIT_INGESTION, wait_ingestion)
+        builder.add_edge(START, VALIDATE_REQUEST)
     builder.add_conditional_edges(
         VALIDATE_REQUEST,
         _route_after_validate,
@@ -1405,7 +1492,10 @@ def build_agent_graph(*, checkpointer: Any = None) -> Any:
         _route_after_ensure,
         {PLAN_TASK: PLAN_TASK, WAIT_INGESTION: WAIT_INGESTION, SYNTHESIZE: SYNTHESIZE},
     )
-    builder.add_edge(WAIT_INGESTION, ENSURE_READY)
+    builder.add_conditional_edges(
+        WAIT_INGESTION,
+        lambda state: SYNTHESIZE if state.get("error") else ENSURE_READY,
+    )
     builder.add_conditional_edges(
         PLAN_TASK,
         _route_after_plan,
@@ -1438,7 +1528,11 @@ def build_agent_graph(*, checkpointer: Any = None) -> Any:
     )
     builder.add_edge(CALCULATE, SYNTHESIZE)
     builder.add_edge(SYNTHESIZE, GUARD_ANSWER)
-    builder.add_edge(GUARD_ANSWER, END)
+    if chat:
+        builder.add_edge(GUARD_ANSWER, "render_answer")
+        builder.add_edge("render_answer", END)
+    else:
+        builder.add_edge(GUARD_ANSWER, END)
     return builder.compile(checkpointer=checkpointer)
 
 

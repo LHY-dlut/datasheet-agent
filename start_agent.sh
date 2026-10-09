@@ -2,7 +2,7 @@
 # datasheet-agent 一键启动/停止脚本
 #
 # 用法：
-#   ./start_agent.sh            启动 MCP（知识库通道）+ 主 API 服务（Agent Runs API）
+#   ./start_agent.sh            启动 MCP（知识库通道）+ 知识库 API 服务
 #   ./start_agent.sh start      同上
 #   ./start_agent.sh stop       停止本项目的 datasheet-agent / datasheet-agent-mcp 进程
 #   ./start_agent.sh status     查看端口与进程状态
@@ -13,7 +13,6 @@
 #
 # 说明：
 #   - 启动前检测端口占用，避免两套实例共享同一 SQLite/objects 目录。
-#   - DATASHEET_AGENT_MCP_URL 由脚本自动注入，无需写入 .env。
 #   - Ctrl+C 会同时停止主服务与 MCP；MCP 日志在 runtime/logs/ 下。
 set -euo pipefail
 
@@ -144,8 +143,7 @@ action_start() {
   fi
 
   echo "[2/2] 启动主 API 服务：端口 $API_PORT"
-  DATASHEET_AGENT_MCP_URL="http://127.0.0.1:$MCP_PORT/mcp" \
-    uv run datasheet-agent &
+  uv run datasheet-agent &
   API_PID=$!
 
   # 后台探测健康状态，就绪后打印访问入口

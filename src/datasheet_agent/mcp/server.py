@@ -522,7 +522,7 @@ def create_mcp_server(*, fixed_state: Any | None = None) -> FastMCP:
         if fixed_state is not None:
             yield {"state": fixed_state}
             return
-        app = create_app(enable_agent=False)
+        app = create_app()
         async with app.router.lifespan_context(app):
             yield {"state": app.state}
 

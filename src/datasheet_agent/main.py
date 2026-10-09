@@ -11,8 +11,6 @@ from datasheet_agent.adapters.mineru import MinerUClient
 from datasheet_agent.adapters.srm import SRMClient
 from datasheet_agent.adapters.xinference import XinferenceClient
 from datasheet_agent.adapters.zte_sso import LocalUDSSSOClient
-from datasheet_agent.agent.manager import AgentRunManager
-from datasheet_agent.api.agent import router as agent_router
 from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
 from datasheet_agent.api.qa import router as qa_router
@@ -27,7 +25,7 @@ from datasheet_agent.qa import DatasheetQAService
 from datasheet_agent.reading import ChunkCatalog, ReadingService
 
 
-def create_app(settings: Settings | None = None, *, enable_agent: bool = True) -> FastAPI:
+def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
 
@@ -150,24 +148,9 @@ def create_app(settings: Settings | None = None, *, enable_agent: bool = True) -
             app.state.ingestion_service = service
             await service.start()
 
-        # The persistent agent runs API needs its own MCP knowledge base
-        # endpoint plus a structured LLM; without both the router answers 503
-        # and every other service keeps working exactly as before.
-        app.state.agent_manager = None
-        if enable_agent and (
-            resolved_settings.agent_mcp_url
-            and resolved_settings.llm_url
-            and resolved_settings.llm_model
-        ):
-            agent_manager = AgentRunManager.from_settings(resolved_settings)
-            await agent_manager.start()
-            app.state.agent_manager = agent_manager
         try:
             yield
         finally:
-            manager_to_close = getattr(app.state, "agent_manager", None)
-            if manager_to_close is not None:
-                await manager_to_close.close()
             if service is not None:
                 await service.close()
             if pipeline is not None:
@@ -190,7 +173,6 @@ def create_app(settings: Settings | None = None, *, enable_agent: bool = True) -
     app.include_router(qa_router)
     app.include_router(srm_router)
     app.include_router(reading_router)
-    app.include_router(agent_router)
     return app
 
 
