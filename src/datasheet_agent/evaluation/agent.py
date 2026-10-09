@@ -1,0 +1,276 @@
+"""Evaluate the production tool-calling graph, without the legacy /v1/ask path."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+from datasheet_agent.agent import chat
+from datasheet_agent.config import get_settings
+from datasheet_agent.domain import Answer, AnswerConfidence, Evidence
+from datasheet_agent.evaluation.judge import OpenAICompatibleJudge, aggregate_judgments
+from datasheet_agent.evaluation.loader import load_golden_dataset
+from datasheet_agent.evaluation.models import GoldenCase, JudgeResult
+
+
+def tool_payloads(content: Any) -> list[dict[str, Any]]:
+    """Decode MCP text blocks; retain only actual tool output, never gold evidence."""
+    blocks = content if isinstance(content, list) else [content]
+    result = []
+    for block in blocks:
+        value = block.get("text", "") if isinstance(block, dict) else block
+        if not isinstance(value, str):
+            continue
+        try:
+            payload = json.loads(value)
+        except ValueError:
+            continue
+        if isinstance(payload, dict):
+            result.append(payload)
+    return result
+
+
+def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
+    evidence: dict[str, Evidence] = {}
+    for message in messages:
+        if not isinstance(message, ToolMessage):
+            continue
+        for payload in tool_payloads(message.content):
+            if payload.get("document_id") != document_id:
+                continue
+            items = list(payload.get("blocks", []))
+            detail = payload.get("evidence")
+            if isinstance(detail, dict):
+                items.append(detail)
+            for result in payload.get("results", []):
+                items.extend(result.get("evidence", []))
+            for item in items:
+                text = item.get("content") or item.get("excerpt")
+                if item.get("chunk_id") and text:
+                    evidence[item["chunk_id"]] = Evidence(
+                        chunk_id=item["chunk_id"],
+                        document_id=document_id,
+                        text=text,
+                        page=item.get("page"),
+                        section_title=item.get("section_title"),
+                    )
+    return list(evidence.values())
+
+
+async def evaluate_case(
+    graph: Any, judge: Any, case: GoldenCase, *, timeout: float, recursion_limit: int
+) -> dict[str, Any]:
+    started = time.monotonic()
+    messages: list[Any] = []
+    row: dict[str, Any] = {
+        "id": case.id,
+        "document_id": case.document_id,
+        "question": case.question,
+        "category": case.category.value,
+        "answer": None,
+        "judge": None,
+        "agent_error": None,
+        "judge_error": None,
+    }
+
+    async def collect() -> None:
+        async for update in graph.astream(
+            {
+                "messages": [
+                    HumanMessage(
+                        content=(
+                            f"请使用已入库手册 document_id={case.document_id} 回答：\n"
+                            f"{case.question}"
+                        )
+                    )
+                ]
+            },
+            {"recursion_limit": recursion_limit},
+            stream_mode="updates",
+        ):
+            for state in update.values():
+                if isinstance(state, dict):
+                    messages.extend(state.get("messages", []))
+
+    try:
+        await asyncio.wait_for(collect(), timeout=timeout)
+        final = next((m for m in reversed(messages) if isinstance(m, AIMessage)), None)
+        if final is None or final.tool_calls or not final.text:
+            raise ValueError("agent did not produce a final answer")
+        row["answer"] = re.sub(r"<think>.*?</think>", "", final.text, flags=re.S).strip()
+    except Exception as exc:
+        row["agent_error"] = f"{type(exc).__name__}: {exc}"
+    row["agent_seconds"] = round(time.monotonic() - started, 3)
+    row["messages"] = [m.model_dump(mode="json") for m in messages]
+    row["tool_calls"] = [
+        call for m in messages if isinstance(m, AIMessage) for call in m.tool_calls
+    ]
+    available = collected_evidence(messages, case.document_id)
+    row["retrieved_evidence"] = [e.model_dump(mode="json") for e in available]
+    if row["answer"]:
+        # Cite only source IDs or chapter names explicitly present in the final answer.
+        cited = [
+            e
+            for e in available
+            if e.chunk_id in row["answer"] or (e.section_title and e.section_title in row["answer"])
+        ]
+        started = time.monotonic()
+        try:
+            result = await judge.evaluate(
+                case,
+                Answer(
+                    conclusion=row["answer"],
+                    evidence=cited,
+                    confidence=AnswerConfidence.LOW,
+                ),
+            )
+            row["judge"] = result.model_dump(mode="json")
+        except Exception as exc:
+            row["judge_error"] = f"{type(exc).__name__}: {exc}"
+        row["judge_seconds"] = round(time.monotonic() - started, 3)
+    return row
+
+
+def write_report(path: Path, report: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = report["cases"]
+    judgments = [JudgeResult.model_validate(r["judge"]) for r in rows if r["judge"]]
+    metrics = aggregate_judgments(judgments, attempted_cases=len(rows)) if judgments else None
+    report["metrics"] = metrics.model_dump(mode="json") if metrics else None
+    report["agent_completed"] = sum(r["answer"] is not None for r in rows)
+    report["pass_rate_all_attempted"] = (
+        sum(r["judge"] is not None and r["judge"]["verdict"] == "pass" for r in rows) / len(rows)
+        if rows
+        else 0
+    )
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(path)
+    lines = [
+        f"# Agent {report['split']} 评测",
+        "",
+        f"模型：{report['model']}；裁判：{report['judge_model']}",
+        "",
+        f"Agent 完成：{report['agent_completed']}/{len(rows)}；"
+        f"全量通过率：{report['pass_rate_all_attempted']:.1%}",
+        "",
+        f"跳过（runnable=false）：{report['skipped_ids']}",
+        "",
+        "裁判仅使用答案明确引用的 chunk_id/章节对应工具证据；"
+        "同模型裁判和未经人工终审的黄金集限制了结论可信度。",
+        "",
+        "| ID | 类型 | 结果 | 工具次数 | Agent 秒 | 错误/裁判说明 |",
+        "|---|---|---|---|---|---|",
+    ]
+    if "initial_metrics" in report:
+        lines[3:3] = [
+            "首次运行全量通过率："
+            f"{report['initial_pass_rate_all_attempted']:.1%}；"
+            "当前指标包含对相同答案补跑裁判的结果，详见 JSON 的 judge_recovery。",
+            "",
+        ]
+    for row in rows:
+        verdict = row["judge"]["verdict"] if row["judge"] else "error"
+        reason = row["agent_error"] or row["judge_error"] or row["judge"]["rationale"]
+        reason = reason.replace("|", "/").replace("\n", " ")
+        lines.append(
+            f"| {row['id']} | {row['category']} | {verdict} | "
+            f"{len(row['tool_calls'])} | {row['agent_seconds']} | {reason} |"
+        )
+    path.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+async def run_evaluation(args: argparse.Namespace) -> None:
+    settings = get_settings()
+    dataset = load_golden_dataset(args.golden)
+    selected = [c for c in dataset.cases if c.split.value == args.split]
+    cases = [c for c in selected if c.runnable and (not args.case_ids or c.id in args.case_ids)]
+    graph = await chat.create_graph()
+    judge = OpenAICompatibleJudge.from_settings(settings)
+    report: dict[str, Any] = {
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "split": args.split,
+        "model": settings.llm_model,
+        "judge_model": judge.model,
+        "runtime_config": {
+            name: value
+            for name, value in settings.model_dump(mode="json").items()
+            if name.startswith(
+                (
+                    "retrieval_",
+                    "rerank_",
+                    "embedding_",
+                    "elasticsearch_index",
+                    "llm_max",
+                    "llm_request",
+                    "judge_llm_",
+                )
+            )
+            and "key" not in name
+        },
+        "system_prompt": chat.SYSTEM_PROMPT,
+        "prompt_sha256": hashlib.sha256(chat.SYSTEM_PROMPT.encode()).hexdigest(),
+        "golden_sha256": hashlib.sha256(args.golden.read_bytes()).hexdigest(),
+        "mcp_url": str(settings.agent_mcp_url) if settings.agent_mcp_url else "local-stdio",
+        "timeout": args.timeout,
+        "recursion_limit": args.recursion_limit,
+        "concurrency": args.concurrency,
+        "selected_ids": [c.id for c in cases],
+        "skipped_ids": [c.id for c in selected if not c.runnable],
+        "cases": [],
+    }
+    semaphore = asyncio.Semaphore(args.concurrency)
+
+    async def one(case: GoldenCase) -> None:
+        async with semaphore:
+            row = await evaluate_case(
+                graph, judge, case, timeout=args.timeout, recursion_limit=args.recursion_limit
+            )
+            report["cases"].append(row)
+            report["cases"].sort(key=lambda r: r["id"])
+            write_report(args.report, report)
+            print(
+                json.dumps(
+                    {
+                        "id": case.id,
+                        "verdict": row["judge"]["verdict"] if row["judge"] else "error",
+                        "seconds": row["agent_seconds"],
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+
+    try:
+        await asyncio.gather(*(one(c) for c in cases))
+    finally:
+        await judge.aclose()
+        write_report(args.report, report)
+
+
+def run() -> None:
+    parser = argparse.ArgumentParser(description="Evaluate agent/chat.py using MCP tools")
+    parser.add_argument("--golden", type=Path, default=Path("dataset/golden/eval_golden.yaml"))
+    parser.add_argument("--split", required=True, choices=["tuning", "test"])
+    parser.add_argument("--report", required=True, type=Path)
+    parser.add_argument("--case-ids", type=int, nargs="+")
+    parser.add_argument("--concurrency", type=int, default=2)
+    parser.add_argument("--timeout", type=float, default=600)
+    parser.add_argument("--recursion-limit", type=int, default=40)
+    args = parser.parse_args()
+    if args.concurrency < 1 or args.timeout <= 0 or args.recursion_limit < 1:
+        parser.error("concurrency, timeout and recursion-limit must be positive")
+    asyncio.run(run_evaluation(args))
+
+
+if __name__ == "__main__":
+    run()

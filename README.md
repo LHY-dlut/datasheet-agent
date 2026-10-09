@@ -419,6 +419,20 @@ uv run pytest
 
 ## 黄金集评测
 
+对新的 `agent/chat.py` 运行真实模型评测（直接调用 Agent 与 MCP，不走 `/v1/ask`）：
+
+```bash
+uv run datasheet-agent-evaluate-chat --split tuning --report reports/agent/tuning.json
+# 完成 tuning 并冻结提示词/配置后，再运行独立 test
+uv run datasheet-agent-evaluate-chat --split test --report reports/agent/test.json
+```
+
+每题使用独立消息上下文，仅提供原始问题和已入库的 `document_id`，不向 Agent 提供标准答案
+或黄金证据。JSON/Markdown 报告逐题保存最终答案、工具轨迹、实际取回的证据、耗时、错误和
+现有 LLM Judge 的判定。裁判仅使用答案明确引用的 chunk_id 或章节对应的工具证据。
+默认并发 2、单题 Agent 超时 600 秒，支持 `--case-ids` 小范围检查。
+`runnable=false` 明确列为跳过，Agent/裁判失败计入全量通过率分母。
+
 ```bash
 uv run python dataset/golden/validate_golden.py
 uv run datasheet-agent-evaluate \
@@ -528,5 +542,8 @@ verdict、七个评分
 权限，或预先安装 `deployment/elasticsearch/index-template.json`。
 读接口（Evidence/目录/章节）已具备工程能力，但尚未经过黄金集人工终审；
 `sections:read` 的表格块按行返回（行文本 + 列头 + 行号），不重建整表 Markdown。
-MCP 工具契约保留，Agent 已替换为简易工具调用实现；真实模型的 Agent 质量评测暂未纳入本阶段。检索与旧问答质量指标仍未
+MCP 工具契约保留，Agent 已替换为简易工具调用实现。2026-10-10 的真实模型评测见
+`reports/agent/summary.md`：选定 tuning 基线 16/19 通过；冻结 test 在两题裁判补跑后
+12/13 通过，首次运行全量通过率为 76.9%。提示词实验通过率下降，未采用。
+同模型裁判与黄金集人工终审限制仍在。检索与旧问答质量指标仍未
 达到冻结门槛，见实施计划阶段 4、5。
