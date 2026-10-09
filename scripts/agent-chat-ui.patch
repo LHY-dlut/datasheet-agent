@@ -1,0 +1,12 @@
+diff --git a/src/providers/Stream.tsx b/src/providers/Stream.tsx
+index 0e96e77..fb567e3 100644
+--- a/src/providers/Stream.tsx
++++ b/src/providers/Stream.tsx
+@@ -88,6 +88,7 @@ const StreamSession = ({
+   const [threadId, setThreadId] = useQueryState("threadId");
+   const { getThreads, setThreads } = useThreads();
+   const streamValue = useTypedStream({
++    reconnectOnMount: true,
+     apiUrl,
+     apiKey: apiKey ?? undefined,
+     assistantId,

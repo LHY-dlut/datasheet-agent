@@ -271,6 +271,50 @@ curl -X POST http://127.0.0.1:8001/v1/agent/runs/<run-id>/cancel
 获取当前用户凭证；token 不会写入 Run、事件或 checkpoint。非开发环境
 仍必须由调用方传递认证头。
 
+### 官方 Agent Chat UI
+
+使用 [langchain-ai/agent-chat-ui](https://github.com/langchain-ai/agent-chat-ui) 官方 UI，
+通过标准 LangGraph Server 的 `datasheet_agent` 聊天图连接现有 Agent Runs API。
+UI 源码固定在官方 commit `28cfb43a62b7179ed4065dd761e16ece8c29d983`，首次启动自动
+下载到 `runtime/agent-chat-ui`。仅通过 `scripts/agent-chat-ui.patch` 开启 SDK 的
+`reconnectOnMount`，以支持运行恢复和真正取消后端任务，保留官方界面。
+
+需要 Python 3.11+、Node.js（建议 22 或更新版本）、pnpm、git、uv，以及已有的 `.env` 后端配置。
+在两个终端分别运行：
+
+```bash
+./start_agent.sh
+./scripts/start_chat_ui.sh
+```
+
+打开 `http://localhost:3000`。脚本会启动本机 `http://127.0.0.1:2024` 的 LangGraph Server，
+自动设置 UI 的 Deployment URL 和 Graph ID，无需 LangSmith API Key。
+按 Ctrl+C 停止聊天 UI 和 LangGraph Server，后端可用 `./start_agent.sh stop` 停止。
+启动日志在 `runtime/langgraph-chat.log`。
+
+首条消息输入以下 JSON，指定已入库手册：
+
+```json
+{"document_id":"doc-1","question":"VIH 最小值是多少？"}
+```
+
+也可按器件代码定位手册：
+
+```json
+{"component_code":"123456789012","question":"供电电压是多少？"}
+```
+
+同一会话后续直接输入问题，自动沿用已选手册；发送新的 JSON 可切换手册。
+存在多个候选手册时，聊天中列出候选文件，回复完整文件名继续。
+入库等待由现有后端自动轮询；点击 UI 的 `Cancel` 按钮会取消对应后端运行。
+器件代码入口复用后端开发环境的本机 SSO，不要在聊天消息中填写 token。
+
+默认连接 `.env` 配置的主服务端口；需要连接其他后端时设置
+`DATASHEET_CHAT_AGENT_API_URL=http://127.0.0.1:8001`。
+当前适配返回最终 Markdown 答案，支持会话历史和连续提问；不提供逐 token 答案流
+或原始工具调用展示，也不把历史对话自动加入现有单问题 Agent 的推理上下文。
+LangGraph 使用 `langgraph dev` 本地开发服务，会话保存在 `.langgraph_api/`。
+
 也可以不启动 API，直接探测依赖：
 
 ```bash
