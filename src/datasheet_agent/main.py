@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from llama_index.llms.openai_like import OpenAILike
 
 from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
@@ -14,8 +13,6 @@ from datasheet_agent.adapters.xinference import XinferenceClient
 from datasheet_agent.adapters.zte_sso import LocalUDSSSOClient
 from datasheet_agent.agent.manager import AgentRunManager
 from datasheet_agent.api.agent import router as agent_router
-from datasheet_agent.api.agent_ui import AGENT_WEB_ROOT
-from datasheet_agent.api.agent_ui import router as agent_ui_router
 from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
 from datasheet_agent.api.qa import router as qa_router
@@ -194,8 +191,6 @@ def create_app(settings: Settings | None = None, *, enable_agent: bool = True) -
     app.include_router(srm_router)
     app.include_router(reading_router)
     app.include_router(agent_router)
-    app.include_router(agent_ui_router)
-    app.mount("/agent-assets", StaticFiles(directory=AGENT_WEB_ROOT), name="agent-assets")
     return app
 
 

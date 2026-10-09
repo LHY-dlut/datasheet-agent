@@ -2,7 +2,7 @@
 # datasheet-agent 一键启动/停止脚本
 #
 # 用法：
-#   ./start_agent.sh            启动 MCP（知识库通道）+ 主 API 服务（Agent Runs API + 测试页）
+#   ./start_agent.sh            启动 MCP（知识库通道）+ 主 API 服务（Agent Runs API）
 #   ./start_agent.sh start      同上
 #   ./start_agent.sh stop       停止本项目的 datasheet-agent / datasheet-agent-mcp 进程
 #   ./start_agent.sh status     查看端口与进程状态
@@ -155,7 +155,6 @@ action_start() {
         echo ""
         echo "==================================================================="
         echo " 服务就绪"
-        echo "   测试页    http://$API_HOST:$API_PORT/agent"
         echo "   API 文档  http://$API_HOST:$API_PORT/docs"
         echo "   MCP 端点  http://127.0.0.1:$MCP_PORT/mcp"
         echo "   MCP 日志  $mcp_log"
