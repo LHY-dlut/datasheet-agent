@@ -1,1 +1,1 @@
-"""Native LangGraph orchestration for datasheet interpretation."""
+"""Minimal tool-calling datasheet agent."""

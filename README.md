@@ -121,7 +121,7 @@ src/datasheet_agent/
 ├── indexing/           # 规范化、Embedding、ES 写入和单文档重建编排
 ├── retrieval/          # LlamaIndex BaseRetriever 与 BM25/kNN/RRF 混合召回
 ├── qa/                 # 批量检索、Rerank、上下文扩展和结构化回答
-├── agent/              # LangGraph、MCP Client、确定性工具、Run/事件持久化
+├── agent/              # create_agent + MCPAdapter 简易工具调用 Agent
 ├── reading/            # Chunk 目录、Evidence 展开、目录和章节分页读取
 ├── mcp/                # FastMCP Server、Python 接口、YAML 导出和受控资源
 ├── adapters/           # MinerU、Elasticsearch、Xinference、SRM、SSO 和健康探测
@@ -202,91 +202,47 @@ CI 检查 YAML 与 Python 接口一致性。按照现有契约约定，导出文
 
 ### LangGraph Agent 与官方 UI
 
-现有 Agent 图由 LangGraph Server 直接承载，Graph ID 为 `datasheet_agent`。
-线程、运行、checkpoint、取消、流式输出和手册选择中断统一使用 LangGraph 原生机制；
-FastAPI 保留知识库接口，旧 Agent Runs API 和专用运行数据库已移除。
+Agent 仿照 `agent_demo.py`，使用 `MCPAdapter` 加载知识库工具、
+`init_chat_model` 连接模型、`create_agent` 完成工具调用和回答。
+LangGraph Server 管理会话、checkpoint、流式输出和取消，Graph ID 为 `datasheet_agent`。
 
-需要 Python 3.11+、Node.js（建议 22 或更新版本）、pnpm、git、uv，以及 `.env` 中的
-`DATASHEET_LLM_URL`、`DATASHEET_LLM_MODEL` 和已有知识库依赖配置。
+需要 Python 3.11+、Node.js、pnpm、git、uv，以及 `.env` 中的
+`DATASHEET_LLM_URL`、`DATASHEET_LLM_MODEL`、`DATASHEET_LLM_API_KEY` 和已有知识库依赖配置。
 在两个终端分别运行：
 
 ```bash
-./start_agent.sh                 # 知识库 MCP + FastAPI
-./scripts/start_chat_ui.sh       # LangGraph Server + 官方 UI
+./start_agent.sh                 # Agent 后端，默认 http://127.0.0.1:2024
+./scripts/start_chat_ui.sh       # 仅前端，默认 http://localhost:3000
 ```
 
-打开 `http://localhost:3000`。UI 使用 [langchain-ai/agent-chat-ui](https://github.com/langchain-ai/agent-chat-ui)
-官方源码，固定 commit `28cfb43a62b7179ed4065dd761e16ece8c29d983`，首次启动自动下载到
-`runtime/agent-chat-ui`。适配补丁开启 SDK 的运行恢复，使用系统字体以避免联网下载字体，
-并修正 Next.js 项目根目录、SVG 属性和必要依赖的构建配置。
-本机默认 LangGraph 地址为 `http://127.0.0.1:2024`，无需 LangSmith API Key。
-使用 Webpack 启动以兼容当前机器的 glibc。Ctrl+C 停止 UI 和 LangGraph Server；
-知识库服务使用 `./start_agent.sh stop` 停止，`./start_agent.sh status` 查看状态。
-FastAPI 开发重载只监听 `src/datasheet_agent`；LangGraph 关闭自动重载，修改图代码后需重启
-聊天服务，避免监听日志、checkpoint 和前端缓存产生循环刷屏。
+两个脚本独立运行，Ctrl+C 只停止对应服务。后端默认通过 stdio 启动知识库 MCP，
+无需另行启动 FastAPI 或 HTTP MCP。需要知识库 REST API 时单独运行 `uv run datasheet-agent`。
+也可配置 `DATASHEET_AGENT_MCP_URL` 连接已启动的远程 HTTP MCP。
+模型和知识库依赖仍由现有 `.env` 配置读取，认证仍由 MCP 服务处理。
 
-Agent 复用现有 LLM 配置，只通过 Streamable HTTP MCP 查询知识库。
-`DATASHEET_AGENT_MCP_URL` 优先使用环境变量或 `.env` 配置；未配置时启动脚本连接
-`http://127.0.0.1:8013/mcp`，`MCP_PORT` 可覆盖本地 MCP 端口。
+前端使用官方 [agent-chat-ui](https://github.com/langchain-ai/agent-chat-ui)，固定 commit
+`28cfb43a62b7179ed4065dd761e16ece8c29d983`，首次启动下载到 `runtime/agent-chat-ui`。
+保留现有适配补丁和 Webpack 启动方式。打开 `http://localhost:3000` 即可聊天，例如：
 
 ```text
-DATASHEET_AGENT_MCP_URL=http://127.0.0.1:8013/mcp
-DATASHEET_AGENT_INGESTION_TIMEOUT_SECONDS=1800
-DATASHEET_AGENT_MCP_TIMEOUT_SECONDS=60
-DATASHEET_AGENT_MAX_TOOL_CALLS=40
-DATASHEET_AGENT_MAX_RETRIEVAL_ROUNDS=3
-DATASHEET_AGENT_INGESTION_POLL_INTERVAL_SECONDS=5
+请查询器件 123456789012 的手册，并告诉我最大供电电压。
+使用已入库手册 doc-1，查询 VIH 最小值。
 ```
 
-运行并发由 LangGraph Server 管理，启动脚本使用 `LANGGRAPH_N_JOBS`（默认 4）。
-本地开发服务将线程和 checkpoint 保存到 `.langgraph_api/`，日志在
-`runtime/langgraph-chat.log`。旧 `agent.sqlite3` 不再使用，历史运行不会自动迁移。
+同一线程保留消息历史，后续可以继续提问。工具调用由模型决定；
+多手册选择通过普通对话完成，回答忠实性由系统提示约束。
+旧固定流程图、确定性计算、结构化答案校验和专用预算配置已移除。
 
-首条聊天消息指定已入库手册：
-
-```json
-{"document_id":"doc-1","question":"VIH 最小值是多少？"}
-```
-
-也可按器件代码定位手册：
-
-```json
-{"component_code":"123456789012","question":"供电电压是多少？"}
-```
-
-同一线程后续直接输入问题，沿用已选手册；发送新的 JSON 可切换手册。
-多个候选手册通过原生 `interrupt` 暂停运行。在官方 UI 的 `select_document` 表单中
-点击 `Description` 查看候选，填写 `File Name`，点击 `Submit` 恢复；API 客户端可通过 `Command(resume=...)`
-发送 `{"file_name":"manual.pdf"}`。恢复使用同一线程，checkpoint 保留之前已完成的节点。
-
-入库等待在图内轮询，每次状态查询单独提交 checkpoint，支持取消和入库超时。
-点击官方 UI 的 `Cancel` 直接取消 LangGraph 运行。无需旧后端任务或事件轮询接口。
-原生 SSE 支持 `values`、`updates` 和 `messages` 流，可观察各检索、计算与校验节点的输出；
-聊天只显示校验后的最终 Markdown，不提前展示未经校验的 LLM 草稿，也不逐 token 输出。
-历史对话保留在原生线程中，现有单问题推理仍只处理最新问题。
-
-器件代码查询的认证在后端按需获取：优先读取成对的 `coclaw_empno`、`coclaw_token`
-环境变量；开发环境缺失时使用 `DATASHEET_LOCAL_SSO_URL` 的本机 UDS，非开发环境必须
-配置后端凭证。该入口使用本机或后端服务身份。凭证不进入消息、图状态或 checkpoint，
-不要在聊天消息或线程配置中填写 token。知识库 SRM REST 接口继续支持调用方认证头。
-
-直接使用标准 LangGraph API 创建线程并运行：
+后端端口由 `AGENT_PORT` 覆盖；前端端口由 `UI_PORT` 覆盖。
+后端地址变化时为前端设置 `NEXT_PUBLIC_API_URL`，例如：
 
 ```bash
-curl -X POST http://127.0.0.1:2024/threads \
-  -H 'Content-Type: application/json' -d '{}'
-
-curl -N -X POST http://127.0.0.1:2024/threads/<thread-id>/runs/stream \
-  -H 'Content-Type: application/json' \
-  -d '{"assistant_id":"datasheet_agent","input":{"messages":[{"type":"human","content":"{\"document_id\":\"doc-1\",\"question\":\"最大供电电压是多少？\"}"}]},"stream_mode":["values","updates"]}'
-
-curl -X POST http://127.0.0.1:2024/threads/<thread-id>/runs/stream \
-  -H 'Content-Type: application/json' \
-  -d '{"assistant_id":"datasheet_agent","command":{"resume":{"file_name":"manual.pdf"}},"stream_mode":["values"]}'
+AGENT_PORT=2025 ./start_agent.sh
+NEXT_PUBLIC_API_URL=http://localhost:2025 ./scripts/start_chat_ui.sh
 ```
 
-当前 Agent 支持局部参数、引脚、条件判断、派生计算和寄存器解码。全文总结及管脚等
-穷举任务返回 `partial` 并标明未覆盖范围。知识库 `/v1/ask` 保留原有直接 RAG 实现。
+本地会话保存在 `.langgraph_api/`。修改 Agent 代码后重启后端。
+知识库 `/v1/ask` 保留原有直接 RAG 实现。
 
 也可以不启动 API，直接探测依赖：
 
@@ -572,6 +528,5 @@ verdict、七个评分
 权限，或预先安装 `deployment/elasticsearch/index-template.json`。
 读接口（Evidence/目录/章节）已具备工程能力，但尚未经过黄金集人工终审；
 `sections:read` 的表格块按行返回（行文本 + 列头 + 行号），不重建整表 Markdown。
-MCP Adapter 与 LangGraph Agent P0 已实现并完成契约、真实 Streamable HTTP 和 Fake
-LLM/KB 工作流测试；真实模型的 Agent 质量评测暂未纳入本阶段。检索与旧问答质量指标仍未
+MCP 工具契约保留，Agent 已替换为简易工具调用实现；真实模型的 Agent 质量评测暂未纳入本阶段。检索与旧问答质量指标仍未
 达到冻结门槛，见实施计划阶段 4、5。

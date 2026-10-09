@@ -117,13 +117,8 @@ class Settings(BaseSettings):
     retrieval_bm25_rrf_weight: float = Field(default=1.0, gt=0, le=100)
     retrieval_vector_rrf_weight: float = Field(default=1.0, gt=0, le=100)
 
-    # Domain budgets for the native LangGraph agent. The server owns run lifecycle.
+    # Optional remote MCP; otherwise the agent starts the local stdio server.
     agent_mcp_url: HttpUrl | None = None
-    agent_ingestion_timeout_seconds: float = Field(default=1800.0, gt=0, le=86400)
-    agent_mcp_timeout_seconds: float = Field(default=60.0, gt=0, le=1800)
-    agent_max_tool_calls: int = Field(default=40, ge=1, le=200)
-    agent_max_retrieval_rounds: int = Field(default=3, ge=1, le=20)
-    agent_ingestion_poll_interval_seconds: float = Field(default=5.0, gt=0, le=300)
 
 
 @lru_cache

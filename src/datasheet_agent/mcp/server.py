@@ -22,7 +22,13 @@ from starlette.applications import Starlette
 
 from datasheet_agent.adapters.srm import SRMAuth
 from datasheet_agent.adapters.zte_sso import LocalSSOError, credentials_from_environment
-from datasheet_agent.agent.models import (
+from datasheet_agent.api.documents import response_for
+from datasheet_agent.datasheets import ingest_datasheet, resolve_datasheet
+from datasheet_agent.domain import ElementType
+from datasheet_agent.errors import AppError, ErrorCode
+from datasheet_agent.ingestion.repository import DocumentRepository
+from datasheet_agent.main import create_app
+from datasheet_agent.mcp.models import (
     DocumentArtifactResult,
     DocumentOutlineResult,
     EvidenceDetailResult,
@@ -32,12 +38,6 @@ from datasheet_agent.agent.models import (
     SearchEvidenceResult,
     SectionReadResult,
 )
-from datasheet_agent.api.documents import response_for
-from datasheet_agent.datasheets import ingest_datasheet, resolve_datasheet
-from datasheet_agent.domain import ElementType
-from datasheet_agent.errors import AppError, ErrorCode
-from datasheet_agent.ingestion.repository import DocumentRepository
-from datasheet_agent.main import create_app
 from datasheet_agent.qa import SearchBatchQuery
 from datasheet_agent.reading import ReadingError
 from datasheet_agent.reading.catalog import element_block_kind
