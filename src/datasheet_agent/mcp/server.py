@@ -38,11 +38,11 @@ from datasheet_agent.mcp.models import (
     SearchEvidenceResult,
     SectionReadResult,
 )
-from datasheet_agent.qa import SearchBatchQuery
 from datasheet_agent.reading import ReadingError
 from datasheet_agent.reading.catalog import element_block_kind
 from datasheet_agent.reading.service import section_title_for
 from datasheet_agent.retrieval import RetrievalMode
+from datasheet_agent.retrieval.service import SearchBatchQuery
 
 from .inputs import EvidenceQueryInput
 from .metadata import TOOL_METADATA
@@ -299,7 +299,13 @@ async def search_evidence_tool(
         raise ReadingError(kind="invalid", message="search filters and cursors are not implemented")
     page = await asyncio.to_thread(reading.get_outline, document_id, limit=1)
     batch_queries = [SearchBatchQuery(q.query_id, q.query, q.limit) for q in queries]
-    ranked = await state.qa_service.search_batch(
+    if state.retrieval_service is None:
+        raise AppError(
+            code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+            message="retrieval is not configured",
+            status_code=503,
+        )
+    ranked = await state.retrieval_service.search_batch(
         document_id,
         batch_queries,
         mode=RetrievalMode(mode),

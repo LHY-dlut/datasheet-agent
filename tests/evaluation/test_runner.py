@@ -1130,3 +1130,29 @@ async def test_atomic_report_without_experiment_has_no_experiment_section(
 
     write_atomic_online_report(report, tmp_path / "c.json", tmp_path / "c.md")
     assert "## Experiment" not in (tmp_path / "c.md").read_text(encoding="utf-8")
+
+
+async def test_http_gateway_reads_agent_answer_contract() -> None:
+    import httpx
+
+    from datasheet_agent.evaluation.runner import HttpEvaluationGateway
+
+    gateway = HttpEvaluationGateway("http://service.test")
+    await gateway._client.aclose()
+
+    def handler(request):
+        assert request.url.path == "/v1/ask"
+        assert json.loads(request.content) == {"document_id": "doc-1", "question": "Voltage?"}
+        return httpx.Response(
+            200, json={"document_id": "doc-1", "answer": "最大电压32 V（第1页）。"}
+        )
+
+    gateway._client = httpx.AsyncClient(
+        base_url="http://service.test", transport=httpx.MockTransport(handler)
+    )
+    try:
+        answer = await gateway.answer(document_id="doc-1", question="Voltage?")
+        assert answer.conclusion == "最大电压32 V（第1页）。"
+        assert answer.parameter_values == []
+    finally:
+        await gateway.aclose()

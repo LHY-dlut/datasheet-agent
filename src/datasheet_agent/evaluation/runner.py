@@ -21,7 +21,7 @@ import httpx
 import yaml
 from pydantic import Field
 
-from datasheet_agent.domain import Answer, Evidence
+from datasheet_agent.domain import Answer, AnswerConfidence, Evidence
 from datasheet_agent.domain.models import StrictModel
 from datasheet_agent.evaluation.atomic import atomic_groups
 from datasheet_agent.evaluation.judge import AnswerJudge, aggregate_judgments
@@ -1042,7 +1042,12 @@ class HttpEvaluationGateway:
             "/v1/ask", json={"document_id": document_id, "question": question}
         )
         response.raise_for_status()
-        return Answer.model_validate(response.json())
+        payload = response.json()
+        if payload.get("document_id") != document_id:
+            raise ValueError("agent response document_id mismatch")
+        # HTTP returns the agent's natural-language answer. It does not expose
+        # structured parameters or citations; use evaluate-chat for tool evidence.
+        return Answer(conclusion=payload["answer"], confidence=AnswerConfidence.LOW)
 
     async def _search(
         self, document_id: str, question: str, mode: RetrievalMode, rerank: bool, limit: int

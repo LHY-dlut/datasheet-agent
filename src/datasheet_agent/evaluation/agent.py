@@ -1,4 +1,4 @@
-"""Evaluate the production tool-calling graph, without the legacy /v1/ask path."""
+"""Evaluate the production tool-calling graph, directly rather than through /v1/ask."""
 
 from __future__ import annotations
 

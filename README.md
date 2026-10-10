@@ -1,9 +1,9 @@
 # Datasheet Agent
 
 器件手册证据问答服务。已实现 PDF 入库、MinerU 解析、结构化切块、Elasticsearch
-混合检索、Xinference 重排和基于证据的结构化问答，以及 Evidence 详情、文档目录与
+混合检索、Xinference 重排和通过 Agent 工具调用完成的手册问答，以及 Evidence 详情、文档目录与
 章节分页读取接口。阶段 3～5 统一使用 LlamaIndex
-的 `TextNode`、`BaseRetriever`、Node Postprocessor、Prompt 和 OpenAI-compatible LLM。
+的 `TextNode`、`BaseRetriever` 和 Node Postprocessor；答案由 `agent/chat.py` 的 Agent 生成。
 
 ## 代码架构
 
@@ -17,8 +17,8 @@
                                   │
           ┌───────────────────────┼───────────────────────┐
           ▼                       ▼                       ▼
-  IngestionService        DatasheetQAService       ReadingService
-  上传、解析与状态机       检索、重排与回答          证据、目录与章节
+  IngestionService        RetrievalService       ReadingService
+  上传、解析与状态机       检索与重排          证据、目录与章节
           │                       │                       │
           ▼                       ▼                       ▼
   DocumentPipeline        HybridRetriever       ChunkCatalog + Repository
@@ -50,9 +50,10 @@ SRM 手册获取与入库由 `datasheets` module 统一编排。REST 和 MCP 是
 - SQLite `DocumentRepository`、`ChunkCatalog` 和 `ReadingService` 始终初始化。
 - 配置 SRM 地址后创建 `SRMClient`；开发环境还可创建本机 UDS SSO 客户端。
 - 同时配置 Elasticsearch 和 Embedding 后创建 `DocumentPipeline`。
-- 在索引能力基础上再配置 Rerank 和 LLM 后创建 `DatasheetQAService`。
+- 在索引能力基础上配置 Rerank 后创建 `RetrievalService`，检索不依赖 LLM。
 - 配置 MinerU 后创建 `IngestionService`，并把 `DocumentPipeline` 作为下游处理器接入。
-- Agent 由独立 LangGraph Server 承载，原生管理线程、运行、checkpoint、流式输出和中断。
+- Agent 可由独立 LangGraph Server 承载，原生管理线程、运行、checkpoint、流式输出和中断。
+  `/v1/ask` 首次请求时懒加载同一个 Agent 构建逻辑，执行独立单轮问答。
   Agent 只通过 MCP 获取知识库内容，不直接访问知识库数据库、检索器或产物目录。
 
 因此外部服务未配置或不可用时，FastAPI 应用仍可启动；依赖该服务的上传、检索、问答或
@@ -77,11 +78,11 @@ SRM 查询与 PDF 下载 ┘      │
                                          └─ 文档状态变为 ready
 ```
 
-检索与简单问答共享召回链路：
+检索提供证据工具，Agent 自行决定查询与阅读步骤：
 
 ```text
 POST /v1/search 或 /v1/search:batch
-  └─ DatasheetQAService
+  └─ RetrievalService
        └─ HybridRetriever
             ├─ Elasticsearch BM25
             ├─ Elasticsearch kNN（查询向量由 Xinference 生成）
@@ -89,8 +90,9 @@ POST /v1/search 或 /v1/search:batch
                  └─ 可选 Xinference Rerank ─> Evidence 列表
 
 POST /v1/ask
-  └─ 上述检索链 ─> 上下文裁剪 ─> OpenAI-compatible LLM
-       └─ 引用与数值校验 ─> Answer
+  └─ agent/chat.py 的 Agent
+       ├─ MCP 检索与阅读工具（search_evidence 等）
+       └─ 最终回答文本 ─> {document_id, answer}
 ```
 
 读取链直接访问持久化产物，与在线检索链解耦：
@@ -119,8 +121,7 @@ src/datasheet_agent/
 ├── ingestion/          # 上传状态机、SQLite 文档仓库、文件存储与 legacy 导入
 ├── normalization/      # MinerU 产物规范化、表格感知切块和检索文本增强
 ├── indexing/           # 规范化、Embedding、ES 写入和单文档重建编排
-├── retrieval/          # LlamaIndex BaseRetriever 与 BM25/kNN/RRF 混合召回
-├── qa/                 # 批量检索、Rerank、上下文扩展和结构化回答
+├── retrieval/          # BM25/kNN/RRF 混合召回、批量检索和 Rerank
 ├── agent/              # create_agent + MCPAdapter 简易工具调用 Agent
 ├── reading/            # Chunk 目录、Evidence 展开、目录和章节分页读取
 ├── mcp/                # FastMCP Server、Python 接口、YAML 导出和受控资源
@@ -244,7 +245,10 @@ NEXT_PUBLIC_API_URL=http://localhost:2025 ./scripts/start_chat_ui.sh
 本地会话保存在 `.langgraph_api/`。修改 Agent 代码后重启后端。
 开发启动启用 `--allow-blocking`，兼容 MCP stdio 重连时依赖库的同步 I/O；
 否则工具调用可能被开发服务器阻塞检测中止并报 `BlockingError`。
-知识库 `/v1/ask` 保留原有直接 RAG 实现。
+知识库 `/v1/ask` 直接调用 `agent/chat.py` 的 Agent，输入仍为 `document_id + question`，
+返回 `{document_id, answer}`；`answer` 是最终回答文本，可包含 Markdown。
+每次请求独立，不共享对话历史。模型配置缺失返回 503；Agent 失败或没有最终回答返回 502。
+旧固定 RAG、JSON 输出约束及参数/引用校验已移除。
 
 也可以不启动 API，直接探测依赖：
 
@@ -349,6 +353,15 @@ curl -X POST http://127.0.0.1:8001/v1/ask \
   }'
 ```
 
+`/v1/ask` 返回示例：
+
+```json
+{"document_id": "<document_id>", "answer": "最大额定电压为32 V，来自手册第1页。"}
+```
+
+REST 文本响应不再包含 `parameter_values`、`evidence` 或 `confidence`。
+需要评测 Agent 工具证据时，使用 `datasheet-agent-evaluate-chat`。
+
 单文档重建不会影响其他文档：
 
 ```bash
@@ -421,7 +434,7 @@ uv run pytest
 
 ## 黄金集评测
 
-对新的 `agent/chat.py` 运行真实模型评测（直接调用 Agent 与 MCP，不走 `/v1/ask`）：
+对 `agent/chat.py` 运行真实模型评测（直接调用 Agent 与 MCP，可记录工具证据）：
 
 ```bash
 uv run datasheet-agent-evaluate-chat --split tuning --report reports/agent/tuning.json

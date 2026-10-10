@@ -5,25 +5,25 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
-from llama_index.llms.openai_like import OpenAILike
 
 from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
 from datasheet_agent.adapters.mineru import MinerUClient
 from datasheet_agent.adapters.srm import SRMClient
 from datasheet_agent.adapters.xinference import XinferenceClient
 from datasheet_agent.adapters.zte_sso import LocalUDSSSOClient
+from datasheet_agent.api.ask import router as ask_router
 from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
-from datasheet_agent.api.qa import router as qa_router
 from datasheet_agent.api.reading import router as reading_router
+from datasheet_agent.api.retrieval import router as retrieval_router
 from datasheet_agent.api.srm import router as srm_router
 from datasheet_agent.config import Settings, get_settings
 from datasheet_agent.errors import register_error_handlers
 from datasheet_agent.indexing import DocumentPipeline
 from datasheet_agent.ingestion import DocumentRepository, DocumentStorage, IngestionService
 from datasheet_agent.observability import configure_logging, register_request_logging
-from datasheet_agent.qa import DatasheetQAService
 from datasheet_agent.reading import ChunkCatalog, ReadingService
+from datasheet_agent.retrieval.service import RetrievalService
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -84,29 +84,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             pipeline = DocumentPipeline(resolved_settings, repository, store, models)
             await pipeline.start()
             app.state.document_pipeline = pipeline
-            if (
-                resolved_settings.rerank_model
-                and resolved_settings.llm_url
-                and resolved_settings.llm_model
-            ):
-                llm = OpenAILike(
-                    model=resolved_settings.llm_model,
-                    api_base=str(resolved_settings.llm_url).rstrip("/"),
-                    api_key=(
-                        resolved_settings.llm_api_key.get_secret_value()
-                        if resolved_settings.llm_api_key
-                        else "not-required"
-                    ),
-                    context_window=resolved_settings.llm_context_window or 32_768,
-                    max_tokens=resolved_settings.llm_max_tokens,
-                    additional_kwargs={"response_format": {"type": "json_object"}},
-                    timeout=resolved_settings.llm_request_timeout_seconds,
-                    is_chat_model=True,
-                )
-                app.state.qa_service = DatasheetQAService(
+            if resolved_settings.rerank_model:
+                app.state.retrieval_service = RetrievalService(
                     store=store,
                     models=models,
-                    llm=llm,
                     embedding_model=resolved_settings.embedding_model,
                     rerank_model=resolved_settings.rerank_model,
                     bm25_top_k=resolved_settings.retrieval_bm25_top_k,
@@ -118,11 +99,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     vector_rrf_weight=resolved_settings.retrieval_vector_rrf_weight,
                     rerank_top_n=resolved_settings.rerank_top_n,
                     rerank_raw_rank_weight=resolved_settings.rerank_raw_rank_weight,
-                    answer_context_top_n=resolved_settings.qa_context_top_n,
                 )
         else:
             app.state.document_pipeline = None
-            app.state.qa_service = None
 
         service = None
         if resolved_settings.mineru_url is not None:
@@ -165,11 +144,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = resolved_settings
+    app.state.retrieval_service = None
+    app.state.agent_graph = None
+    app.state.agent_lock = asyncio.Lock()
     register_request_logging(app)
     register_error_handlers(app)
     app.include_router(health_router)
     app.include_router(documents_router)
-    app.include_router(qa_router)
+    app.include_router(retrieval_router)
+    app.include_router(ask_router)
     app.include_router(srm_router)
     app.include_router(reading_router)
     return app

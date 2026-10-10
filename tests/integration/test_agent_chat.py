@@ -107,3 +107,78 @@ async def test_missing_model_config_fails_before_connecting_mcp(
     )
     with pytest.raises(ValueError, match="DATASHEET_LLM_URL"):
         await chat.create_graph()
+
+
+async def test_ask_http_calls_chat_agent_with_mcp_tools(monkeypatch, tmp_path) -> None:
+    from datetime import datetime, timezone
+
+    import httpx
+
+    from datasheet_agent.domain import Document, DocumentStatus
+    from datasheet_agent.ingestion.repository import DocumentRepository
+    from datasheet_agent.main import create_app
+
+    server = FastMCP("ask-test")
+    calls = []
+
+    @server.tool
+    def search_evidence(document_id: str, question: str) -> str:
+        calls.append((document_id, question))
+        return "第3页：VIH min 1.2 V，VCC=3.3 V"
+
+    model = ToolCallingModel(
+        responses=[
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "search_evidence",
+                        "args": {"document_id": "doc-1", "question": "VIH"},
+                        "id": "call-1",
+                        "type": "tool_call",
+                    }
+                ],
+            ),
+            AIMessage(content="VIH最小值1.2 V，VCC=3.3 V（第3页）。"),
+        ]
+    )
+    monkeypatch.setattr(chat, "MCPAdapter", lambda target: MCPAdapter(server))
+    monkeypatch.setattr(chat, "init_chat_model", lambda **kwargs: model)
+    settings = Settings(
+        _env_file=None,
+        environment="test",
+        mineru_url=None,
+        elasticsearch_url=None,
+        embedding_url=None,
+        database_path=tmp_path / "metadata.sqlite3",
+        llm_url="http://model.test/v1",
+        llm_model="test-model",
+    )
+    repository = DocumentRepository(settings.database_path)
+    repository.initialize()
+    now = datetime.now(timezone.utc)
+    repository.create_document(
+        Document(
+            document_id="doc-1",
+            sha256="a" * 64,
+            source_name="manual.pdf",
+            source_path=tmp_path / "manual.pdf",
+            source_type="pdf",
+            status=DocumentStatus.READY,
+            created_at=now,
+            updated_at=now,
+        )
+    )
+    app = create_app(settings)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await client.post(
+            "/v1/ask", json={"document_id": "doc-1", "question": "VIH最小值？"}
+        )
+    assert response.status_code == 200
+    assert response.json() == {
+        "document_id": "doc-1",
+        "answer": "VIH最小值1.2 V，VCC=3.3 V（第3页）。",
+    }
+    assert calls == [("doc-1", "VIH")]

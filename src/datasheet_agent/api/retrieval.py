@@ -6,14 +6,14 @@ from typing import Annotated, cast
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from datasheet_agent.domain import Answer, DocumentStatus, Evidence
+from datasheet_agent.domain import DocumentStatus, Evidence
 from datasheet_agent.errors import AppError, ErrorCode
 from datasheet_agent.indexing import DocumentPipeline
 from datasheet_agent.ingestion.repository import DocumentRepository
-from datasheet_agent.qa import DatasheetQAService, SearchBatchQuery
 from datasheet_agent.retrieval import RetrievalMode
+from datasheet_agent.retrieval.service import RetrievalService, SearchBatchQuery
 
-router = APIRouter(prefix="/v1", tags=["retrieval", "qa"])
+router = APIRouter(prefix="/v1", tags=["retrieval"])
 
 
 class SearchRequest(BaseModel):
@@ -24,13 +24,6 @@ class SearchRequest(BaseModel):
     mode: RetrievalMode = RetrievalMode.HYBRID
     rerank: bool = True
     limit: int = Field(default=10, ge=1, le=50)
-
-
-class AskRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    document_id: str = Field(min_length=1)
-    question: str = Field(min_length=1, max_length=4000)
 
 
 class SearchResponse(BaseModel):
@@ -80,15 +73,15 @@ class BatchSearchResponse(BaseModel):
     results: list[BatchSearchResult]
 
 
-def get_qa_service(request: Request) -> DatasheetQAService:
-    service = getattr(request.app.state, "qa_service", None)
+def get_retrieval_service(request: Request) -> RetrievalService:
+    service = getattr(request.app.state, "retrieval_service", None)
     if service is None:
         raise AppError(
             code=ErrorCode.CONFIGURATION_ERROR,
-            message="retrieval and QA are not configured",
+            message="retrieval is not configured",
             status_code=503,
         )
-    return cast(DatasheetQAService, service)
+    return cast(RetrievalService, service)
 
 
 def get_pipeline(request: Request) -> DocumentPipeline:
@@ -127,7 +120,7 @@ async def _require_ready(repository: DocumentRepository, document_id: str) -> No
 @router.post("/search", response_model=SearchResponse)
 async def search(
     body: SearchRequest,
-    service: Annotated[DatasheetQAService, Depends(get_qa_service)],
+    service: Annotated[RetrievalService, Depends(get_retrieval_service)],
     repository: Annotated[DocumentRepository, Depends(get_repository)],
 ) -> SearchResponse:
     await _require_ready(repository, body.document_id)
@@ -141,14 +134,14 @@ async def search(
     return SearchResponse(
         document_id=body.document_id,
         mode=body.mode,
-        results=[service._evidence(node, body.document_id) for node in nodes],
+        results=[service.evidence(node, body.document_id) for node in nodes],
     )
 
 
 @router.post("/search:batch", response_model=BatchSearchResponse)
 async def search_batch(
     body: BatchSearchRequest,
-    service: Annotated[DatasheetQAService, Depends(get_qa_service)],
+    service: Annotated[RetrievalService, Depends(get_retrieval_service)],
     repository: Annotated[DocumentRepository, Depends(get_repository)],
 ) -> BatchSearchResponse:
     await _require_ready(repository, body.document_id)
@@ -168,21 +161,11 @@ async def search_batch(
         results=[
             BatchSearchResult(
                 query_id=query.query_id,
-                results=[service._evidence(node, body.document_id) for node in nodes],
+                results=[service.evidence(node, body.document_id) for node in nodes],
             )
             for query, nodes in zip(queries, ranked_by_query, strict=True)
         ],
     )
-
-
-@router.post("/ask", response_model=Answer)
-async def ask(
-    body: AskRequest,
-    service: Annotated[DatasheetQAService, Depends(get_qa_service)],
-    repository: Annotated[DocumentRepository, Depends(get_repository)],
-) -> Answer:
-    await _require_ready(repository, body.document_id)
-    return await service.answer(body.document_id, body.question)
 
 
 @router.post("/documents/{document_id}/reindex", status_code=202)

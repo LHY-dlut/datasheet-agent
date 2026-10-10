@@ -1,12 +1,14 @@
 """Build the demo-style tool-calling agent for LangGraph Server."""
 
+import re
 from typing import Any
 
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 from langchain.mcp import MCPAdapter
+from langchain_core.messages import AIMessage, HumanMessage
 
-from datasheet_agent.config import get_settings
+from datasheet_agent.config import Settings, get_settings
 
 SYSTEM_PROMPT = (
     "你是一个器件手册问答 Agent，负责根据用户提供的器件代码下载手册，"
@@ -21,7 +23,11 @@ SYSTEM_PROMPT = (
 
 async def create_graph() -> Any:
     """Let LangGraph Server own conversation checkpoints and streaming."""
-    settings = get_settings()
+    return await build_graph(get_settings())
+
+
+async def build_graph(settings: Settings) -> Any:
+    """Build the shared graph using the caller's application configuration."""
     if not settings.llm_url or not settings.llm_model:
         raise ValueError("请配置 DATASHEET_LLM_URL 和 DATASHEET_LLM_MODEL")
     target: Any = (
@@ -47,3 +53,27 @@ async def create_graph() -> Any:
         extra_body={"reasoning_split": True},
     )
     return create_agent(model=model, tools=tools, system_prompt=SYSTEM_PROMPT)
+
+
+async def answer_question(graph: Any, document_id: str, question: str) -> str:
+    """Run one independent question through the same graph used by chat."""
+    result = await graph.ainvoke(
+        {
+            "messages": [
+                HumanMessage(
+                    content=(
+                        f"请仅使用已入库手册 document_id={document_id}，"
+                        f"通过工具查询后回答：\n{question}"
+                    )
+                )
+            ]
+        }
+    )
+    messages = result.get("messages", [])
+    final = messages[-1] if messages else None
+    if not isinstance(final, AIMessage) or final.tool_calls:
+        raise ValueError("agent did not produce a final answer")
+    answer = re.sub(r"<think>.*?</think>", "", final.text, flags=re.S).strip()
+    if not answer:
+        raise ValueError("agent final answer is empty")
+    return answer

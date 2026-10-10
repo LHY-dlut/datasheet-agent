@@ -3,11 +3,11 @@ from datetime import datetime, timezone
 import httpx
 from llama_index.core.schema import NodeWithScore, TextNode
 
-from datasheet_agent.api.qa import get_qa_service, get_repository
+from datasheet_agent.api.retrieval import get_repository, get_retrieval_service
 from datasheet_agent.config import Settings
 from datasheet_agent.domain import Document, DocumentStatus
 from datasheet_agent.main import create_app
-from datasheet_agent.qa import DatasheetQAService, SearchBatchQuery
+from datasheet_agent.retrieval.service import RetrievalService, SearchBatchQuery
 
 
 class ReadyRepository:
@@ -71,13 +71,13 @@ class BatchSearchService:
             for query in queries
         ]
 
-    _evidence = staticmethod(DatasheetQAService._evidence)
+    evidence = staticmethod(RetrievalService.evidence)
 
 
 def _app_with_batch_service(service: BatchSearchService):
     settings = Settings(_env_file=None, environment="test", mineru_url=None)
     app = create_app(settings)
-    app.dependency_overrides[get_qa_service] = lambda: service
+    app.dependency_overrides[get_retrieval_service] = lambda: service
     app.dependency_overrides[get_repository] = lambda: ReadyRepository()
     return app
 
@@ -206,7 +206,7 @@ async def test_search_batch_fails_entire_batch_when_document_not_ready() -> None
     service = BatchSearchService()
     settings = Settings(_env_file=None, environment="test", mineru_url=None)
     app = create_app(settings)
-    app.dependency_overrides[get_qa_service] = lambda: service
+    app.dependency_overrides[get_retrieval_service] = lambda: service
     app.dependency_overrides[get_repository] = lambda: ProcessingRepository()
     transport = httpx.ASGITransport(app=app)
 
