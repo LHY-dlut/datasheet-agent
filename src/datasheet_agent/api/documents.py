@@ -19,7 +19,7 @@ class ArtifactAvailability(BaseModel):
     markdown: bool
     result_package: bool
     middle_json: bool
-    content_list: bool
+    structured_content: bool
     images: bool
     chunks: bool
 
@@ -72,7 +72,7 @@ def response_for(
             markdown=bool(document.markdown_path),
             result_package=bool(document.artifact_path),
             middle_json=bool(document.middle_json_path),
-            content_list=bool(document.content_list_path),
+            structured_content=bool(document.structured_content_path),
             images=bool(document.images_path),
             chunks=bool(document.chunks_path),
         ),

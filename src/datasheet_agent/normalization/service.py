@@ -4,16 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
-from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from llama_index.core.schema import TextNode
 
 from datasheet_agent.domain import BoundingBox, Chunk, Document, DocumentStatus, ElementType
+from datasheet_agent.normalization.artifacts import validate_artifacts
 from datasheet_agent.normalization.retrieval_text import enrich_retrieval_text
 from datasheet_agent.normalization.tables import (
     clip_head_tail,
@@ -34,11 +35,7 @@ class NormalizationResult:
 
 
 class DatasheetNormalizer:
-    """Convert MinerU ``content_list`` records into domain chunks and LlamaIndex nodes.
-
-    MinerU's content list is authoritative for reading order.  The optional
-    ``middle.json`` is only used to recover the original PDF page geometry.
-    """
+    """Chunk MinerU 4.x ordered structured blocks, preserving PDF evidence."""
 
     def __init__(
         self,
@@ -55,14 +52,26 @@ class DatasheetNormalizer:
         self.max_columns_chars = max_columns_chars
 
     def normalize(self, document: Document) -> NormalizationResult:
-        if document.content_list_path and document.content_list_path.is_file():
-            records = self._read_json_list(document.content_list_path)
-            page_sizes = self._page_sizes(document.middle_json_path)
-            chunks = self._normalize_content_list(document, records, page_sizes)
-        elif document.markdown_path and document.markdown_path.is_file():
+        if document.structured_content_path and document.middle_json_path:
+            content = json.loads(document.structured_content_path.read_text(encoding="utf-8"))
+            middle = json.loads(document.middle_json_path.read_text(encoding="utf-8"))
+            validate_artifacts(middle, content)
+            if document.page_count and [p["page_idx"] for p in content["pages"]] != list(
+                range(document.page_count)
+            ):
+                raise ValueError("parsed pages do not cover the full source PDF")
+            records = [
+                {**block, "page_idx": page["page_idx"]}
+                for page in content["pages"]
+                for block in page["blocks"]
+            ]
+            page_sizes = self._page_sizes(content)
+            table_html = self._table_html(middle)
+            chunks = self._normalize_structured_content(document, records, page_sizes, table_html)
+        elif document.is_legacy and document.markdown_path:
             chunks = self._normalize_markdown(document, document.markdown_path)
         else:
-            raise ValueError("document requires content_list.json or Markdown for normalization")
+            raise ValueError("document requires MinerU 4.x structured_content and middle_json")
 
         chunks = self._with_neighbors(chunks)
         return NormalizationResult(chunks=chunks, nodes=[self._to_node(chunk) for chunk in chunks])
@@ -79,39 +88,47 @@ class DatasheetNormalizer:
         return output_path
 
     @staticmethod
-    def _read_json_list(path: Path) -> list[dict[str, Any]]:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(payload, list):
-            raise ValueError("content_list.json must be a JSON array")
-        return [record for record in payload if isinstance(record, dict)]
-
-    @staticmethod
-    def _page_sizes(path: Path | None) -> dict[int, tuple[float, float]]:
-        if path is None or not path.is_file():
-            return {}
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        pages = payload.get("pdf_info", []) if isinstance(payload, dict) else []
+    def _page_sizes(payload: dict[str, Any]) -> dict[int, tuple[float, float]]:
+        pages = payload.get("extensions", {}).get("docvortex_layout", {}).get("pages", [])
         sizes: dict[int, tuple[float, float]] = {}
         for page in pages:
-            if not isinstance(page, dict):
-                continue
-            index, size = page.get("page_idx"), page.get("page_size")
+            index = page.get("page_idx")
+            width, height = page.get("width_pt"), page.get("height_pt")
             if (
                 isinstance(index, int)
-                and isinstance(size, list)
-                and len(size) == 2
-                and all(isinstance(value, (int, float)) and value > 0 for value in size)
+                and isinstance(width, (int, float))
+                and isinstance(height, (int, float))
+                and math.isfinite(width)
+                and math.isfinite(height)
+                and width > 0
+                and height > 0
             ):
-                sizes[index] = (float(size[0]), float(size[1]))
+                sizes[index] = (float(width), float(height))
         return sizes
 
-    def _normalize_content_list(
+    @staticmethod
+    def _table_html(middle: dict[str, Any]) -> dict[tuple[int, tuple[float, ...]], str]:
+        # Structured Content renders simple tables as Markdown. Read their native
+        # HTML bodies from MiddleJson to retain rowspan/colspan semantics.
+        tables: dict[tuple[int, tuple[float, ...]], str] = {}
+        for page in middle["pages"]:
+            for block in page["blocks"]:
+                if block["type"] != "table" or not _valid_bbox(block.get("bbox")):
+                    continue
+                for child in block.get("content", []):
+                    if isinstance(child, dict) and child.get("type") == "table_body":
+                        html = child.get("content")
+                        if isinstance(html, str) and "<table" in html.lower():
+                            tables[(page["page_idx"], tuple(block["bbox"]))] = html
+        return tables
+
+    def _normalize_structured_content(
         self,
         document: Document,
         records: list[dict[str, Any]],
         page_sizes: dict[int, tuple[float, float]],
+        table_html: dict[tuple[int, tuple[float, ...]], str],
     ) -> list[Chunk]:
-        excluded = self._repeated_margin_text(records)
         headings: list[tuple[int, str]] = []
         chunks: list[Chunk] = []
         previous_table_title: str | None = None
@@ -119,15 +136,15 @@ class DatasheetNormalizer:
         for ordinal, record in enumerate(records):
             raw_type = str(record.get("type", "")).lower()
             text = self._record_text(record)
-            page_index = record.get("page_idx")
+            page_index = int(record["page_idx"])
             page = page_index + 1 if isinstance(page_index, int) and page_index >= 0 else None
             bbox = self._bbox(record.get("bbox"), page_index, page_sizes)
 
-            if raw_type in {"title", "heading"} or (
-                raw_type == "text" and isinstance(record.get("text_level"), int)
-            ):
+            if raw_type in {"header", "footer", "page_number"}:
+                continue
+            if raw_type in {"doc_title", "paragraph_title"}:
                 if text:
-                    level = int(record.get("text_level", record.get("level", 1)))
+                    level = int(record.get("level", 1))
                     self._append_heading(headings, max(level, 1), text)
                     chunks.extend(
                         self._text_chunks(
@@ -144,9 +161,11 @@ class DatasheetNormalizer:
                 continue
 
             if raw_type == "table":
-                table = self._parse_table(str(record.get("table_body", "")))
-                caption = self._joined(record.get("table_caption")) or previous_table_title
-                footnotes = self._as_text_list(record.get("table_footnote"))
+                raw_bbox = record.get("bbox")
+                html = table_html.get((page_index, tuple(raw_bbox))) if raw_bbox else None
+                table = self._parse_native_table(html or text)
+                caption = self._joined(record.get("captions")) or previous_table_title
+                footnotes = self._as_text_list(record.get("footnotes"))
                 chunks.extend(
                     self._table_chunks(
                         document,
@@ -163,13 +182,11 @@ class DatasheetNormalizer:
                 continue
 
             if raw_type in {"image", "figure", "chart"}:
-                captions = self._as_text_list(
-                    record.get("image_caption") or record.get("chart_caption")
-                )
-                notes = self._as_text_list(
-                    record.get("image_footnote") or record.get("chart_footnote")
-                )
-                text = " ".join([*captions, *notes]).strip()
+                captions = self._as_text_list(record.get("captions"))
+                notes = self._as_text_list(record.get("footnotes"))
+                source = record.get("image_source")
+                image = f"![image]({source})" if isinstance(source, str) else ""
+                text = " ".join([*captions, text, *notes, image]).strip()
                 if text:
                     chunks.extend(
                         self._text_chunks(
@@ -184,7 +201,9 @@ class DatasheetNormalizer:
                     )
                 continue
 
-            if not text or (raw_type == "text" and (page_index, text) in excluded):
+            if raw_type == "equation" and record.get("image_source"):
+                text = f"{text} ![equation]({record['image_source']})".strip()
+            if not text:
                 continue
             element_type = self._element_type(raw_type, text)
             chunks.extend(
@@ -265,29 +284,6 @@ class DatasheetNormalizer:
             line_index += 1
         flush()
         return chunks
-
-    @staticmethod
-    def _repeated_margin_text(records: Iterable[dict[str, Any]]) -> set[tuple[int, str]]:
-        occurrences: dict[str, list[tuple[int, list[float]]]] = {}
-        for record in records:
-            if str(record.get("type", "")).lower() != "text":
-                continue
-            page_idx, bbox = record.get("page_idx"), record.get("bbox")
-            text = _clean_text(str(record.get("text", "")))
-            if not isinstance(page_idx, int) or not _valid_bbox(bbox) or len(text) < 2:
-                continue
-            occurrences.setdefault(text, []).append((page_idx, cast(list[float], bbox)))
-
-        excluded: set[tuple[int, str]] = set()
-        for text, hits in occurrences.items():
-            pages = {page for page, _ in hits}
-            if len(pages) < 2:
-                continue
-            for page, bbox in hits:
-                # MinerU content-list coordinates are normalized to 0..1000.
-                if bbox[1] <= 80 or bbox[3] >= 920:
-                    excluded.add((page, text))
-        return excluded
 
     @staticmethod
     def _append_heading(headings: list[tuple[int, str]], level: int, text: str) -> None:
@@ -417,9 +413,11 @@ class DatasheetNormalizer:
 
     @staticmethod
     def _record_text(record: dict[str, Any]) -> str:
-        return _clean_text(
-            str(record.get("text") or record.get("content") or record.get("equation") or "")
-        )
+        content = record.get("content", "")
+        if not isinstance(content, str):
+            raise ValueError("structured block content must be text")
+        # Preserve newlines in tables until the table parser consumes them.
+        return content.strip()
 
     @staticmethod
     def _element_type(raw_type: str, text: str) -> ElementType:
@@ -429,13 +427,36 @@ class DatasheetNormalizer:
             return ElementType.FIGURE
         if raw_type in {"caption", "table_caption"}:
             return ElementType.CAPTION
-        if raw_type in {"footnote", "table_footnote"}:
+        if raw_type in {"page_footnote", "footnote", "table_footnote"}:
             return ElementType.FOOTNOTE
         return ElementType.PARAGRAPH
 
     @staticmethod
     def _parse_table(html: str) -> list[list[str]]:
         return expand_html_table(html)
+
+    @staticmethod
+    def _parse_native_table(content: str) -> list[list[str]]:
+        if "<table" in content.lower():
+            html_rows = expand_html_table(content)
+            if not html_rows:
+                raise ValueError("structured table has no readable rows")
+            return html_rows
+        rows: list[list[str]] = []
+        for line in content.splitlines():
+            line = line.strip()
+            if not line or "|" not in line:
+                continue
+            cells = [
+                cell.replace(r"\|", "|").strip() for cell in re.split(r"(?<!\\)\|", line.strip("|"))
+            ]
+            if cells and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+                continue
+            rows.append(cells)
+        if not rows:
+            raise ValueError("structured table has no readable rows")
+        width = max(map(len, rows))
+        return [row + [""] * (width - len(row)) for row in rows]
 
     @staticmethod
     def _table_header_and_rows(rows: list[list[str]]) -> tuple[list[str], list[list[str]]]:
@@ -474,17 +495,20 @@ class DatasheetNormalizer:
     def _bbox(
         raw_bbox: Any, page_idx: Any, page_sizes: dict[int, tuple[float, float]]
     ) -> BoundingBox | None:
-        if not isinstance(page_idx, int) or page_idx not in page_sizes or not _valid_bbox(raw_bbox):
+        if raw_bbox is None:
             return None
+        if not _valid_bbox(raw_bbox) or page_idx not in page_sizes:
+            raise ValueError("structured block has invalid bbox or missing page geometry")
         page_width, page_height = page_sizes[page_idx]
-        # content_list uses a 1000 by 1000 normalized page canvas.  Scale it
-        # independently on both axes to the PDF coordinate system in points.
+        # DocVortex 2.0 bbox coordinates are normalized to 0..1.
         x0, y0, x1, y1 = (float(value) for value in raw_bbox)
+        if not all(math.isfinite(v) and 0 <= v <= 1 for v in (x0, y0, x1, y1)):
+            raise ValueError("structured block bbox must be normalized to 0..1")
         return BoundingBox(
-            x0=max(0.0, min(page_width, x0 * page_width / 1000)),
-            y0=max(0.0, min(page_height, y0 * page_height / 1000)),
-            x1=max(0.0, min(page_width, x1 * page_width / 1000)),
-            y1=max(0.0, min(page_height, y1 * page_height / 1000)),
+            x0=x0 * page_width,
+            y0=y0 * page_height,
+            x1=x1 * page_width,
+            y1=y1 * page_height,
             page_width=page_width,
             page_height=page_height,
         )

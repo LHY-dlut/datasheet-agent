@@ -129,7 +129,7 @@ class IngestionArtifacts(DTOModel):
     markdown: bool
     result_package: bool
     middle_json: bool
-    content_list: bool
+    structured_content: bool
     images: bool
     chunks: bool
 
@@ -312,7 +312,7 @@ class ArtifactType(str, Enum):
     MARKDOWN = "markdown"
     RESULT_PACKAGE = "result_package"
     MIDDLE_JSON = "middle_json"
-    CONTENT_LIST = "content_list"
+    STRUCTURED_CONTENT = "structured_content"
 
 
 class ArtifactResource(DTOModel):

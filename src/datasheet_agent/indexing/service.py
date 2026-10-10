@@ -241,7 +241,7 @@ class DocumentPipeline:
         }:
             return True
         return document.status is DocumentStatus.FAILED and bool(
-            document.content_list_path or document.markdown_path
+            document.structured_content_path or document.markdown_path
         )
 
     def _chunks_path(self, document: Document) -> Path:

@@ -92,7 +92,7 @@ class IngestionService:
                     markdown_path=None,
                     artifact_path=None,
                     middle_json_path=None,
-                    content_list_path=None,
+                    structured_content_path=None,
                     images_path=None,
                     chunks_path=None,
                     chunk_count=None,
@@ -137,7 +137,11 @@ class IngestionService:
         if document.status is not DocumentStatus.FAILED:
             raise RuntimeError("only failed documents can be retried")
         job = await asyncio.to_thread(self.repository.get_job, document_id)
-        task_id = job.task_id if job and job.remote_status not in {"failed", "not_found"} else None
+        task_id = (
+            job.task_id
+            if job and job.remote_status not in {"failed", "partial", "canceled", "not_found"}
+            else None
+        )
         attempts = job.attempts if job and task_id else 0
         await asyncio.to_thread(
             self.repository.save_job,
@@ -244,7 +248,7 @@ class IngestionService:
                     attempts=attempts,
                     error=remote.error,
                 )
-                if remote.status in {"pending", "processing"}:
+                if remote.status in {"queued", "running"}:
                     await asyncio.sleep(self.settings.ingestion_poll_interval_seconds)
                     continue
                 if remote.status == "failed":
@@ -253,6 +257,8 @@ class IngestionService:
                         await asyncio.sleep(self.settings.ingestion_retry_delay_seconds)
                         continue
                     raise MinerUError(remote.error or "MinerU task failed")
+                if remote.status in {"partial", "canceled"}:
+                    raise MinerUError(remote.error or f"MinerU task {remote.status}")
                 if remote.status != "completed":
                     raise MinerUError(f"unsupported MinerU task status: {remote.status}")
 
@@ -270,7 +276,7 @@ class IngestionService:
                     markdown_path=artifacts.markdown_path,
                     artifact_path=artifacts.artifact_path,
                     middle_json_path=artifacts.middle_json_path,
-                    content_list_path=artifacts.content_list_path,
+                    structured_content_path=artifacts.structured_content_path,
                     images_path=artifacts.images_path,
                     error=None,
                 )

@@ -205,6 +205,6 @@ class HealthProbe:
             if isinstance(version, dict) and isinstance(version.get("number"), str):
                 return {"version": version["number"]}
         if service_name == "mineru":
-            allowed_keys = ("version", "protocol_version", "max_concurrent_requests")
+            allowed_keys = ("version", "features")
             return {key: payload[key] for key in allowed_keys if key in payload}
         return {}

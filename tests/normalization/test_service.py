@@ -26,69 +26,93 @@ def _document(tmp_path: Path, **paths: Path | None) -> Document:
         status=DocumentStatus.PARSED,
         created_at=datetime.now(timezone.utc),
         updated_at=datetime.now(timezone.utc),
+        is_legacy="markdown_path" in paths and "structured_content_path" not in paths,
         **paths,
     )
 
 
 def test_normalizes_mineru_table_with_evidence_context_and_stable_ids(tmp_path: Path) -> None:
-    content_path = tmp_path / "content_list.json"
-    middle_path = tmp_path / "middle.json"
-    content_path.write_text(
-        json.dumps(
-            [
+    content_path = tmp_path / "structured_content.json"
+    middle_path = tmp_path / "middle_json.json"
+    geometry = {
+        "docvortex_layout": {
+            "version": 1,
+            "pages": [
+                {"page_idx": 0, "width_pt": 612, "height_pt": 792},
+                {"page_idx": 1, "width_pt": 612, "height_pt": 792},
+            ],
+        }
+    }
+    table_html = (
+        "<table><tr><td>Mode</td><td>Time</td></tr>"
+        '<tr><td rowspan="2">Continuous</td><td>1085 us</td></tr>'
+        "<tr><td>540 us</td></tr></table>"
+    )
+    pages = [
+        {
+            "page_idx": 0,
+            "blocks": [
+                {"type": "footer", "content": "Datasheet footer", "bbox": [0.01, 0.95, 0.25, 0.97]},
                 {
-                    "type": "text",
-                    "text": "Datasheet footer",
-                    "bbox": [10, 950, 250, 970],
-                    "page_idx": 0,
-                },
-                {
-                    "type": "text",
-                    "text": "Electrical characteristics",
-                    "text_level": 2,
-                    "bbox": [100, 100, 600, 130],
-                    "page_idx": 0,
+                    "type": "paragraph_title",
+                    "content": "Electrical characteristics",
+                    "level": 2,
+                    "bbox": [0.1, 0.1, 0.6, 0.13],
                 },
                 {
                     "type": "table",
-                    "table_caption": ["Timing limits"],
-                    "table_footnote": ["Applies at 25 C"],
-                    "table_body": (
-                        "<table><tr><td>Mode</td><td>Time</td></tr>"
-                        "<tr><td>Continuous</td><td>1085 us</td></tr></table>"
-                    ),
-                    "bbox": [100, 200, 900, 400],
-                    "page_idx": 0,
+                    "content": "| Mode | Time |\n| --- | --- |\n| Continuous | 1085 us |",
+                    "captions": [{"content": "Timing limits"}],
+                    "footnotes": [{"content": "Applies at 25 C"}],
+                    "bbox": [0.1, 0.2, 0.9, 0.4],
                 },
-                {
-                    "type": "text",
-                    "text": "Datasheet footer",
-                    "bbox": [10, 950, 250, 970],
-                    "page_idx": 1,
-                },
-            ]
-        ),
+            ],
+        },
+        {
+            "page_idx": 1,
+            "blocks": [
+                {"type": "footer", "content": "Datasheet footer", "bbox": [0.01, 0.95, 0.25, 0.97]},
+            ],
+        },
+    ]
+    content_path.write_text(
+        json.dumps({"pages": pages, "extensions": geometry, "is_full_document": True}),
         encoding="utf-8",
     )
     middle_path.write_text(
         json.dumps(
             {
-                "pdf_info": [
-                    {"page_idx": 0, "page_size": [612, 792]},
-                    {"page_idx": 1, "page_size": [612, 792]},
-                ]
+                "schema": "docvortex.middle",
+                "schema_version": "2.0",
+                "is_full_document": True,
+                "pages": [
+                    {
+                        "page_idx": 0,
+                        "blocks": [
+                            {
+                                "type": "table",
+                                "bbox": [0.1, 0.2, 0.9, 0.4],
+                                "content": [{"type": "table_body", "content": table_html}],
+                            }
+                        ],
+                    },
+                    {"page_idx": 1, "blocks": []},
+                ],
+                "extensions": geometry,
             }
         ),
         encoding="utf-8",
     )
-    document = _document(tmp_path, content_list_path=content_path, middle_json_path=middle_path)
+    document = _document(
+        tmp_path, structured_content_path=content_path, middle_json_path=middle_path
+    )
     normalizer = DatasheetNormalizer()
 
     first = normalizer.normalize(document)
     second = normalizer.normalize(document)
 
     assert [chunk.chunk_id for chunk in first.chunks] == [chunk.chunk_id for chunk in second.chunks]
-    assert len(first.chunks) == 2
+    assert len(first.chunks) == 3
     assert first.chunks[0].element_type is ElementType.HEADING
     chunk = first.chunks[1]
     assert chunk.element_type is ElementType.TABLE_ROW
@@ -101,6 +125,7 @@ def test_normalizes_mineru_table_with_evidence_context_and_stable_ids(tmp_path: 
     assert "column_" not in chunk.retrieval_text
     assert chunk.bbox is not None
     assert chunk.bbox.x0 == 61.2
+    assert first.chunks[2].row_text == "Mode: Continuous | Time: 540 us"
     assert chunk.bbox.y1 == 316.8
     assert first.nodes[1].node_id == chunk.chunk_id
     assert first.nodes[1].metadata["document_id"] == "doc-test"
@@ -422,3 +447,83 @@ def test_retrieval_terms_recognise_suffixed_symbols_and_keep_units() -> None:
         "noe",
         "μs",
     ]
+
+
+def _native_document(tmp_path, blocks, *, full=True):
+    content = {
+        "pages": [{"page_idx": 0, "blocks": blocks}],
+        "is_full_document": full,
+        "extensions": {
+            "docvortex_layout": {
+                "version": 1,
+                "pages": [{"page_idx": 0, "width_pt": 600, "height_pt": 800}],
+            }
+        },
+    }
+    middle = {
+        "schema": "docvortex.middle",
+        "schema_version": "2.0",
+        "pages": [{"page_idx": 0, "blocks": []}],
+        "is_full_document": True,
+    }
+    content_path = tmp_path / "structured_content.json"
+    middle_path = tmp_path / "middle_json.json"
+    content_path.write_text(json.dumps(content))
+    middle_path.write_text(json.dumps(middle))
+    return _document(tmp_path, structured_content_path=content_path, middle_json_path=middle_path)
+
+
+def test_native_formula_image_notes_and_markdown_table(tmp_path):
+    document = _native_document(
+        tmp_path,
+        [
+            {"type": "doc_title", "content": "Device", "level": 1},
+            {"type": "equation", "content": "V=IR", "bbox": [0.1, 0.2, 0.4, 0.3]},
+            {
+                "type": "image",
+                "content": "",
+                "image_source": "images/chart.png",
+                "captions": [{"content": "Typical response"}],
+                "footnotes": [{"content": "25 C"}],
+            },
+            {"type": "page_footnote", "content": "Measured at 25 C"},
+            {
+                "type": "table",
+                "content": "| Mode | Time |\n| --- | --- |\n| A | 5 us |",
+                "captions": [{"content": "Timing"}],
+                "footnotes": [{"content": "Typical"}],
+            },
+        ],
+    )
+    chunks = DatasheetNormalizer().normalize(document).chunks
+    assert len(chunks) == 5
+    assert chunks[1].text == "V=IR"
+    assert chunks[1].bbox.x0 == 60
+    assert chunks[1].bbox.y1 == 240
+    assert "images/chart.png" in chunks[2].text and "25 C" in chunks[2].text
+    assert chunks[3].element_type is ElementType.FOOTNOTE
+    assert chunks[4].row_text == "Mode: A | Time: 5 us"
+    assert chunks[4].table_title == "Timing"
+    assert chunks[4].footnotes == ["Typical"]
+    assert all(c.page == 1 for c in chunks)
+
+
+def test_native_invalid_artifact_does_not_fall_back_to_markdown(tmp_path):
+    import pytest
+
+    document = _native_document(tmp_path, [], full=False)
+    md = tmp_path / "markdown.md"
+    md.write_text("# fallback")
+    document = document.model_copy(update={"markdown_path": md})
+    with pytest.raises(ValueError, match="full document"):
+        DatasheetNormalizer().normalize(document)
+
+
+def test_native_rejects_old_bbox_scale(tmp_path):
+    import pytest
+
+    document = _native_document(
+        tmp_path, [{"type": "text", "content": "Example", "bbox": [100, 200, 300, 400]}]
+    )
+    with pytest.raises(ValueError, match="0..1"):
+        DatasheetNormalizer().normalize(document)

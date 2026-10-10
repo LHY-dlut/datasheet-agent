@@ -1,5 +1,3 @@
-import base64
-import binascii
 import hashlib
 import json
 import os
@@ -12,6 +10,8 @@ from typing import Any, BinaryIO
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
+
+from datasheet_agent.normalization.artifacts import validate_artifacts
 
 
 class UploadValidationError(ValueError):
@@ -39,7 +39,7 @@ class ArtifactPaths:
     markdown_path: Path
     artifact_path: Path
     middle_json_path: Path
-    content_list_path: Path
+    structured_content_path: Path
     images_path: Path
 
 
@@ -123,7 +123,7 @@ class DocumentStorage:
     def materialize_result(self, sha256: str, body: bytes, content_type: str) -> ArtifactPaths:
         if "zip" in content_type.lower() or body.startswith(b"PK"):
             return self._materialize_zip(sha256, body)
-        return self._materialize_json(sha256, body)
+        raise ArtifactValidationError("MinerU result must be a ZIP archive")
 
     def _materialize_zip(self, sha256: str, body: bytes) -> ArtifactPaths:
         document_dir = self.document_dir(sha256)
@@ -136,24 +136,27 @@ class DocumentStorage:
         with zipfile.ZipFile(artifact_path) as archive:
             files = [info for info in archive.infolist() if not info.is_dir()]
             self._validate_archive(files)
-            markdown = self._largest(files, lambda item: item.filename.lower().endswith(".md"))
+            markdown = self._largest(
+                files, lambda item: PurePosixPath(item.filename).name == "markdown.md"
+            )
             middle = self._largest(
-                files, lambda item: item.filename.lower().endswith("_middle.json")
+                files, lambda item: PurePosixPath(item.filename).name == "middle_json.json"
             )
-            content_list = self._largest(
-                files, lambda item: item.filename.lower().endswith("_content_list.json")
+            structured_content = self._largest(
+                files, lambda item: PurePosixPath(item.filename).name == "structured_content.json"
             )
-            if not markdown or not middle or not content_list:
+            if not markdown or not middle or not structured_content:
                 raise ArtifactValidationError(
-                    "MinerU archive must contain Markdown, middle.json and content_list.json"
+                    "MinerU archive must contain markdown.md, middle_json.json "
+                    "and structured_content.json"
                 )
 
-            markdown_path = output_dir / "document.md"
-            middle_path = output_dir / "middle.json"
-            content_list_path = output_dir / "content_list.json"
+            markdown_path = output_dir / "markdown.md"
+            middle_path = output_dir / "middle_json.json"
+            structured_content_path = output_dir / "structured_content.json"
             self._copy_member(archive, markdown, markdown_path)
             self._copy_member(archive, middle, middle_path)
-            self._copy_member(archive, content_list, content_list_path)
+            self._copy_member(archive, structured_content, structured_content_path)
 
             for info in files:
                 path = PurePosixPath(info.filename)
@@ -171,44 +174,9 @@ class DocumentStorage:
                     continue
                 self._copy_member(archive, info, images_path / relative_name)
 
-        self._validate_materialized(markdown_path, middle_path, content_list_path)
+        self._validate_materialized(markdown_path, middle_path, structured_content_path)
         return ArtifactPaths(
-            markdown_path, artifact_path, middle_path, content_list_path, images_path
-        )
-
-    def _materialize_json(self, sha256: str, body: bytes) -> ArtifactPaths:
-        try:
-            payload = json.loads(body)
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise ArtifactValidationError("MinerU result is neither ZIP nor valid JSON") from exc
-        result = self._first_result(payload)
-        markdown = result.get("md_content") or result.get("markdown") or result.get("md")
-        middle = result.get("middle_json")
-        content_list = result.get("content_list")
-        if not isinstance(markdown, str) or not markdown.strip():
-            raise ArtifactValidationError("MinerU JSON result contains no Markdown")
-        if middle is None or content_list is None:
-            raise ArtifactValidationError("MinerU JSON result lacks structured artifacts")
-
-        output_dir = self.document_dir(sha256) / "parsed"
-        images_path = output_dir / "images"
-        images_path.mkdir(parents=True, exist_ok=True)
-        markdown_path = output_dir / "document.md"
-        middle_path = output_dir / "middle.json"
-        content_list_path = output_dir / "content_list.json"
-        self._atomic_write(markdown_path, markdown.encode())
-        self._atomic_write(middle_path, self._json_bytes(middle))
-        self._atomic_write(content_list_path, self._json_bytes(content_list))
-        self._write_json_images(result.get("images"), images_path)
-
-        artifact_path = self.document_dir(sha256) / "mineru-result.zip"
-        with zipfile.ZipFile(artifact_path, "w", zipfile.ZIP_DEFLATED) as archive:
-            for path in sorted(output_dir.rglob("*")):
-                if path.is_file():
-                    archive.write(path, path.relative_to(output_dir))
-        self._validate_materialized(markdown_path, middle_path, content_list_path)
-        return ArtifactPaths(
-            markdown_path, artifact_path, middle_path, content_list_path, images_path
+            markdown_path, artifact_path, middle_path, structured_content_path, images_path
         )
 
     def _validate_archive(self, files: list[zipfile.ZipInfo]) -> None:
@@ -235,51 +203,20 @@ class DocumentStorage:
             shutil.copyfileobj(source, destination)
 
     @staticmethod
-    def _first_result(payload: Any) -> dict[str, Any]:
-        if not isinstance(payload, dict):
-            raise ArtifactValidationError("MinerU JSON response must be an object")
-        results = payload.get("results", payload)
-        if isinstance(results, dict):
-            if any(key in results for key in ("md_content", "markdown", "md")):
-                return results
-            for value in results.values():
-                if isinstance(value, dict):
-                    return value
-        raise ArtifactValidationError("MinerU JSON response contains no document result")
-
-    def _write_json_images(self, images: Any, images_path: Path) -> None:
-        if not isinstance(images, dict):
-            return
-        for raw_name, raw_value in images.items():
-            name = Path(str(raw_name)).name
-            if not name or not isinstance(raw_value, str):
-                continue
-            encoded = raw_value.split(",", 1)[-1] if raw_value.startswith("data:") else raw_value
-            try:
-                decoded = base64.b64decode(encoded, validate=True)
-            except (ValueError, binascii.Error) as exc:
-                raise ArtifactValidationError(f"invalid Base64 image: {name}") from exc
-            self._atomic_write(images_path / name, decoded)
-
-    @staticmethod
-    def _json_bytes(value: Any) -> bytes:
-        if isinstance(value, str):
-            try:
-                json.loads(value)
-            except json.JSONDecodeError:
-                return json.dumps(value, ensure_ascii=False).encode()
-            return value.encode()
-        return json.dumps(value, ensure_ascii=False).encode()
-
-    @staticmethod
-    def _validate_materialized(markdown: Path, middle: Path, content_list: Path) -> None:
+    def _validate_materialized(markdown: Path, middle: Path, structured_content: Path) -> None:
         if not markdown.exists() or not markdown.read_text(encoding="utf-8").strip():
             raise ArtifactValidationError("materialized Markdown is empty")
-        for path in (middle, content_list):
+        payloads = []
+        for path in (middle, structured_content):
             try:
-                json.loads(path.read_text(encoding="utf-8"))
+                payloads.append(json.loads(path.read_text(encoding="utf-8")))
             except (OSError, json.JSONDecodeError) as exc:
                 raise ArtifactValidationError(f"invalid structured artifact: {path.name}") from exc
+
+        try:
+            validate_artifacts(*payloads)
+        except ValueError as exc:
+            raise ArtifactValidationError(str(exc)) from exc
 
     @staticmethod
     def _atomic_write(path: Path, data: bytes) -> None:

@@ -1,6 +1,9 @@
+import asyncio
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 from pydantic import HttpUrl, SecretStr
@@ -26,105 +29,170 @@ class MinerUResult:
 
 
 class MinerUClient:
+    """MinerU 4.x V1 upload, parse-job and output-file protocol."""
+
     def __init__(
         self,
         base_url: HttpUrl,
         *,
         timeout_seconds: float,
         api_key: SecretStr | None = None,
-        backend: str = "hybrid-engine",
-        parse_method: str = "auto",
-        effort: str = "medium",
-        language: str = "ch",
+        tier: str = "advanced",
+        ocr_mode: str = "auto",
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        headers = {}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key.get_secret_value()}"
         self.client = httpx.AsyncClient(
             base_url=str(base_url).rstrip("/"),
             timeout=httpx.Timeout(timeout_seconds),
-            headers=headers,
             transport=transport,
         )
-        self.backend = backend
-        self.parse_method = parse_method
-        self.effort = effort
-        self.language = language
-
-    async def submit(self, pdf_path: Path) -> MinerUTask:
-        data = {
-            "lang_list": self.language,
-            "backend": self.backend,
-            "parse_method": self.parse_method,
-            "effort": self.effort,
-            "formula_enable": "true",
-            "table_enable": "true",
-            "image_analysis": "true",
-            "return_md": "true",
-            "return_middle_json": "true",
-            "return_content_list": "true",
-            "return_images": "true",
-            "response_format_zip": "true",
-            "return_original_file": "false",
-        }
-        try:
-            with pdf_path.open("rb") as stream:
-                response = await self.client.post(
-                    "/tasks",
-                    data=data,
-                    files={"files": (pdf_path.name, stream, "application/pdf")},
-                )
-        except httpx.HTTPError as exc:
-            raise MinerUError(f"submit MinerU task failed: {type(exc).__name__}") from exc
-        payload = self._json_response(response, "submit MinerU task")
-        task_id = payload.get("task_id")
-        if not isinstance(task_id, str) or not task_id:
-            raise MinerUError("MinerU submission response has no task_id")
-        status = payload.get("status", "pending")
-        return MinerUTask(task_id=task_id, status=str(status))
-
-    async def get_task(self, task_id: str) -> MinerUTask:
-        try:
-            response = await self.client.get(f"/tasks/{task_id}")
-        except httpx.HTTPError as exc:
-            raise MinerUError(f"query MinerU task failed: {type(exc).__name__}") from exc
-        payload = self._json_response(response, "query MinerU task")
-        status = payload.get("status")
-        if not isinstance(status, str):
-            raise MinerUError("MinerU task response has no status")
-        error = payload.get("error")
-        return MinerUTask(task_id=task_id, status=status, error=str(error) if error else None)
-
-    async def download_result(self, task_id: str) -> MinerUResult:
-        try:
-            response = await self.client.get(f"/tasks/{task_id}/result")
-        except httpx.HTTPError as exc:
-            raise MinerUError(f"download MinerU result failed: {type(exc).__name__}") from exc
-        if response.is_error:
-            raise MinerUError(
-                f"download MinerU result returned HTTP {response.status_code}",
-                status_code=response.status_code,
-            )
-        return MinerUResult(
-            body=response.content,
-            content_type=response.headers.get("content-type", "application/octet-stream"),
+        self.api_headers = (
+            {"Authorization": f"Bearer {api_key.get_secret_value()}"}
+            if api_key and api_key.get_secret_value()
+            else {}
         )
+        self.tier = tier
+        self.ocr_mode = ocr_mode
 
-    async def close(self) -> None:
-        await self.client.aclose()
+    async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        # Explicitly check every redirect: httpx retains Authorization across a
+        # same-host HTTP -> HTTPS upgrade, whereas MinerU keys are same-origin only.
+        target = self.client.base_url.join(url)
+        supplied_headers = kwargs.pop("headers", {})
+        for _ in range(11):
+            headers = dict(supplied_headers)
+            if self._same_origin(target):
+                headers.update(self.api_headers)
+            try:
+                response = await self.client.request(method, target, headers=headers, **kwargs)
+            except httpx.HTTPError as exc:
+                raise MinerUError(f"MinerU request failed: {type(exc).__name__}") from exc
+            if response.is_error:
+                raise MinerUError(
+                    f"MinerU request returned HTTP {response.status_code}",
+                    status_code=response.status_code,
+                )
+            if response.is_redirect and method == "GET":
+                location = response.headers.get("location")
+                if not location:
+                    raise MinerUError("MinerU redirect has no location")
+                target = target.join(location)
+                continue
+            if response.is_redirect:
+                raise MinerUError("unexpected MinerU upload/API redirect")
+            return response
+        raise MinerUError("too many MinerU download redirects")
 
-    @staticmethod
-    def _json_response(response: httpx.Response, operation: str) -> dict[str, Any]:
-        if response.is_error:
-            raise MinerUError(
-                f"{operation} returned HTTP {response.status_code}",
-                status_code=response.status_code,
-            )
+    def _same_origin(self, url: httpx.URL) -> bool:
+        base = self.client.base_url
+        return (url.scheme, url.host, url.port) == (base.scheme, base.host, base.port)
+
+    async def _json(self, method: str, url: str, **kwargs: Any) -> dict[str, Any]:
+        response = await self._request(method, url, **kwargs)
         try:
             payload = response.json()
         except ValueError as exc:
-            raise MinerUError(f"{operation} returned invalid JSON") from exc
+            raise MinerUError("MinerU returned invalid JSON") from exc
         if not isinstance(payload, dict):
-            raise MinerUError(f"{operation} returned a non-object response")
+            raise MinerUError("MinerU returned a non-object response")
         return payload
+
+    @staticmethod
+    def _id(payload: dict[str, Any], field: str) -> str:
+        value = payload.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise MinerUError(f"MinerU response has no valid {field}")
+        return value
+
+    async def submit(self, pdf_path: Path) -> MinerUTask:
+        body = await asyncio.to_thread(pdf_path.read_bytes)
+        digest = hashlib.sha256(body).hexdigest()
+        upload = await self._json(
+            "POST",
+            "/v1/uploads",
+            json={
+                "filename": pdf_path.name,
+                "bytes": len(body),
+                "mime_type": "application/pdf",
+                "purpose": "parse",
+                "sha256sum": digest,
+            },
+        )
+        upload_id = self._id(upload, "id")
+        if upload.get("status") == "pending":
+            url = self._id(upload, "upload_url")
+            if upload.get("upload_method") != "PUT":
+                raise MinerUError("MinerU upload_method must be PUT")
+            headers = upload.get("upload_headers") or {}
+            if not isinstance(headers, dict) or not all(
+                isinstance(k, str) and isinstance(v, str) for k, v in headers.items()
+            ):
+                raise MinerUError("MinerU upload_headers must be a string mapping")
+            await self._request("PUT", url, content=body, headers=headers)
+            upload = await self._json(
+                "POST",
+                f"/v1/uploads/{quote(upload_id, safe='')}/complete",
+                json={"sha256sum": digest},
+            )
+        if upload.get("status") != "completed" or not isinstance(upload.get("file"), dict):
+            raise MinerUError("MinerU upload did not complete with a file")
+        file_id = self._id(upload["file"], "id")
+        payload = await self._json(
+            "POST",
+            "/v1/parse/jobs",
+            json={
+                "files": [{"source": {"type": "file_id", "file_id": file_id}, "page_range": "all"}],
+                "tier": self.tier,
+                "ocr_mode": self.ocr_mode,
+                "output_formats": ["zip"],
+            },
+        )
+        return self._task(payload)
+
+    async def _job(self, task_id: str) -> dict[str, Any]:
+        payload = await self._json("GET", f"/v1/parse/jobs/{quote(task_id, safe='')}")
+        if self._id(payload, "job_id") != task_id:
+            raise MinerUError("MinerU returned a different job_id")
+        self._task(payload)
+        return payload
+
+    @classmethod
+    def _task(cls, payload: dict[str, Any]) -> MinerUTask:
+        task_id = cls._id(payload, "job_id")
+        status = payload.get("status")
+        if not isinstance(status, str) or status not in {
+            "queued",
+            "running",
+            "completed",
+            "partial",
+            "failed",
+            "canceled",
+        }:
+            raise MinerUError("MinerU returned an invalid job status")
+        files = payload.get("files")
+        if not isinstance(files, list) or len(files) != 1 or not isinstance(files[0], dict):
+            raise MinerUError("MinerU single-file job must contain one file result")
+        error = files[0].get("error")
+        message = error.get("message") if isinstance(error, dict) else None
+        return MinerUTask(task_id=task_id, status=status, error=str(message) if message else None)
+
+    async def get_task(self, task_id: str) -> MinerUTask:
+        return self._task(await self._job(task_id))
+
+    async def download_result(self, task_id: str) -> MinerUResult:
+        payload = await self._job(task_id)
+        file = payload["files"][0]
+        if payload["status"] != "completed" or file.get("status") != "completed":
+            raise MinerUError("MinerU job/file has not completed")
+        outputs = file.get("output_files")
+        zip_ref = outputs.get("zip") if isinstance(outputs, dict) else None
+        if not isinstance(zip_ref, dict):
+            raise MinerUError("MinerU result has no ZIP artifact")
+        file_id = self._id(zip_ref, "file_id")
+        response = await self._request("GET", f"/v1/files/{quote(file_id, safe='')}/content")
+        if not response.content.startswith(b"PK"):
+            raise MinerUError("MinerU ZIP artifact is not a ZIP file")
+        return MinerUResult(body=response.content, content_type="application/zip")
+
+    async def close(self) -> None:
+        await self.client.aclose()

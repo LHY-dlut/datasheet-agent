@@ -24,10 +24,22 @@ def pdf_bytes(pages: int = 1) -> bytes:
 def result_zip(*, unsafe: bool = False) -> bytes:
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w") as archive:
-        prefix = "../" if unsafe else "manual/hybrid_auto/"
-        archive.writestr(prefix + "manual.md", "# Manual\n\nContent")
-        archive.writestr(prefix + "manual_middle.json", json.dumps({"pages": []}))
-        archive.writestr(prefix + "manual_content_list.json", json.dumps([]))
+        prefix = "../" if unsafe else "manual/"
+        archive.writestr(prefix + "markdown.md", "# Manual\n\nContent")
+        archive.writestr(
+            prefix + "middle_json.json",
+            json.dumps(
+                {
+                    "schema": "docvortex.middle",
+                    "schema_version": "2.0",
+                    "pages": [],
+                    "is_full_document": True,
+                }
+            ),
+        )
+        archive.writestr(
+            prefix + "structured_content.json", json.dumps({"pages": [], "is_full_document": True})
+        )
         archive.writestr(prefix + "images/chart.png", b"PNG")
     return output.getvalue()
 
@@ -61,8 +73,23 @@ def test_materialize_zip_requires_safe_complete_artifacts(tmp_path) -> None:
     artifacts = storage.materialize_result(sha256, result_zip(), "application/zip")
 
     assert artifacts.markdown_path.read_text() == "# Manual\n\nContent"
-    assert json.loads(artifacts.middle_json_path.read_text()) == {"pages": []}
+    assert json.loads(artifacts.middle_json_path.read_text())["schema"] == "docvortex.middle"
     assert (artifacts.images_path / "chart.png").read_bytes() == b"PNG"
 
     with pytest.raises(ArtifactValidationError, match="unsafe path"):
         storage.materialize_result("b" * 64, result_zip(unsafe=True), "application/zip")
+
+
+def test_rejects_missing_or_old_native_artifacts(tmp_path):
+    storage = DocumentStorage(tmp_path, max_upload_bytes=1_000_000, max_pages=5)
+    for middle in [None, {"pdf_info": []}]:
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w") as archive:
+            archive.writestr("markdown.md", "# Manual")
+            archive.writestr("structured_content.json", json.dumps({"pages": []}))
+            if middle is not None:
+                archive.writestr("middle_json.json", json.dumps(middle))
+        with pytest.raises(ArtifactValidationError):
+            storage.materialize_result("b" * 64, output.getvalue(), "application/zip")
+    with pytest.raises(ArtifactValidationError, match="ZIP"):
+        storage.materialize_result("b" * 64, b'{"results": {}}', "application/json")

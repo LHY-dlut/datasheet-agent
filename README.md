@@ -318,9 +318,9 @@ runtime/datasheet-agent/
     ├── source.pdf
     ├── mineru-result.zip
     └── parsed/
-        ├── document.md
-        ├── middle.json
-        ├── content_list.json
+        ├── markdown.md
+        ├── middle_json.json
+        ├── structured_content.json
         ├── chunks.jsonl
         └── images/
 ```
@@ -549,3 +549,29 @@ MCP 工具契约保留，Agent 已替换为简易工具调用实现。2026-10-10
 12/13 通过，首次运行全量通过率为 76.9%。提示词实验通过率下降，未采用。
 同模型裁判与黄金集人工终审限制仍在。检索与旧问答质量指标仍未
 达到冻结门槛，见实施计划阶段 4、5。
+
+## MinerU 4.0 接入
+
+服务使用 MinerU 4.x V1 API，默认配置：
+
+```env
+DATASHEET_MINERU_URL=http://your-mineru-host:7000
+DATASHEET_MINERU_HEALTH_PATH=/v1/health
+DATASHEET_MINERU_TIER=advanced
+DATASHEET_MINERU_OCR_MODE=auto
+```
+
+`TIER` 支持 `flash/basic/standard/advanced`，`OCR_MODE` 支持 `auto/txt/ocr`。
+API Key 可选；当前服务匿名访问，无需配置 `DATASHEET_MINERU_API_KEY`。
+旧 backend、effort、language、parse_method 配置已删除。
+
+入库执行上传、创建全页解析任务、轮询和 ZIP 下载；`mineru_task_id` 对应新版 `job_id`。
+产物保存为 `markdown.md`、`middle_json.json`、`structured_content.json` 和 `images/`。
+分块直接读取 structured content，表格 HTML 从新版 middle JSON 补充，保留合并单元格。
+PDF 坐标从 0～1 按页面尺寸换算为 points；API/MCP 产物类型为 `structured_content`。
+新入库必须有完整的新版结构产物，不回退为纯 Markdown。
+
+本次开发升级需要停止服务，清理配置指向的 SQLite（包括 WAL/SHM）、运行产物和
+本项目 Elasticsearch 索引/别名，再启动服务重建并从原始 PDF 重新入库。
+不要删除 `dataset/`、评测集、历史报告或共享 Elasticsearch 的其他索引。
+启动不会自动清理数据；resources 独立脚本不在本次升级范围内。

@@ -27,9 +27,21 @@ def pdf_bytes() -> bytes:
 def result_zip() -> bytes:
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w") as archive:
-        archive.writestr("manual/hybrid_auto/manual.md", "# Parsed")
-        archive.writestr("manual/hybrid_auto/manual_middle.json", json.dumps({}))
-        archive.writestr("manual/hybrid_auto/manual_content_list.json", json.dumps([]))
+        archive.writestr("manual/markdown.md", "# Parsed")
+        archive.writestr(
+            "manual/middle_json.json",
+            json.dumps(
+                {
+                    "schema": "docvortex.middle",
+                    "schema_version": "2.0",
+                    "pages": [],
+                    "is_full_document": True,
+                }
+            ),
+        )
+        archive.writestr(
+            "manual/structured_content.json", json.dumps({"pages": [], "is_full_document": True})
+        )
     return output.getvalue()
 
 
@@ -40,7 +52,7 @@ class FakeMinerU:
 
     async def submit(self, _pdf_path) -> MinerUTask:
         self.submit_calls += 1
-        return MinerUTask(task_id="task-1", status="pending")
+        return MinerUTask(task_id="task-1", status="queued")
 
     async def get_task(self, task_id: str) -> MinerUTask:
         return MinerUTask(task_id=task_id, status="completed")
@@ -69,8 +81,8 @@ class RecoverableMinerU(FakeMinerU):
 
     async def get_task(self, task_id: str) -> MinerUTask:
         if not self.recovered:
-            if self.failure == "failed":
-                return MinerUTask(task_id=task_id, status="failed", error="parse failed")
+            if self.failure in {"failed", "partial", "canceled"}:
+                return MinerUTask(task_id=task_id, status=self.failure, error="parse failed")
             if self.failure == "timeout":
                 raise MinerUError("poll timed out")
         else:
@@ -83,7 +95,7 @@ class RecoverableMinerU(FakeMinerU):
         return await super().download_result(task_id)
 
 
-@pytest.mark.parametrize("failure", ["failed", "timeout", "download"])
+@pytest.mark.parametrize("failure", ["failed", "partial", "canceled", "timeout", "download"])
 async def test_failed_duplicate_retries_and_concurrent_uploads_reuse_task(tmp_path, failure):
     settings = Settings(
         _env_file=None,
@@ -127,7 +139,7 @@ async def test_failed_duplicate_retries_and_concurrent_uploads_reuse_task(tmp_pa
         parsed = await service.get_document(document.document_id)
         assert parsed is not None and parsed.status is DocumentStatus.PARSED
         assert parsed.error is None
-        assert mineru.submit_calls == (2 if failure == "failed" else 1)
+        assert mineru.submit_calls == (2 if failure in {"failed", "partial", "canceled"} else 1)
     finally:
         await service.close()
 
@@ -204,7 +216,7 @@ async def test_service_resumes_persisted_remote_task_after_restart(tmp_path) -> 
     repository.save_job(
         document.document_id,
         task_id="existing-task",
-        remote_status="processing",
+        remote_status="running",
         attempts=1,
     )
     mineru = FakeMinerU()

@@ -33,19 +33,11 @@ class Settings(BaseSettings):
     ingestion_max_attempts: int = Field(default=3, ge=1, le=20)
     ingestion_max_concurrency: int = Field(default=3, ge=1, le=32)
     mineru_request_timeout_seconds: float = Field(default=60.0, gt=0, le=1800)
-    mineru_backend: Literal[
-        "pipeline",
-        "vlm-engine",
-        "hybrid-engine",
-        "vlm-http-client",
-        "hybrid-http-client",
-    ] = "hybrid-engine"
-    mineru_parse_method: Literal["auto", "txt", "ocr"] = "auto"
-    mineru_effort: Literal["medium", "high"] = "medium"
-    mineru_language: str = "ch"
+    mineru_tier: Literal["flash", "basic", "standard", "advanced"] = "advanced"
+    mineru_ocr_mode: Literal["auto", "txt", "ocr"] = "auto"
 
-    mineru_url: HttpUrl | None = HttpUrl("http://your-mineru-host:8000")
-    mineru_health_path: str = "/health"
+    mineru_url: HttpUrl | None = HttpUrl("http://your-mineru-host:7000")
+    mineru_health_path: str = "/v1/health"
     mineru_api_key: SecretStr | None = None
 
     srm_material_split_url: HttpUrl | None = HttpUrl(

@@ -53,14 +53,14 @@ _MIME_TYPES = {
     "markdown": "text/markdown",
     "result_package": "application/zip",
     "middle_json": "application/json",
-    "content_list": "application/json",
+    "structured_content": "application/json",
 }
 _PATH_FIELDS = {
     "pdf": "source_path",
     "markdown": "markdown_path",
     "result_package": "artifact_path",
     "middle_json": "middle_json_path",
-    "content_list": "content_list_path",
+    "structured_content": "structured_content_path",
 }
 
 
@@ -485,7 +485,9 @@ async def read_document_sections_tool(
 async def get_document_artifact_tool(
     *,
     document_id: Annotated[str, Field(min_length=1)],
-    artifact_type: Literal["pdf", "markdown", "result_package", "middle_json", "content_list"],
+    artifact_type: Literal[
+        "pdf", "markdown", "result_package", "middle_json", "structured_content"
+    ],
     ctx: Context,
 ) -> dict[str, Any]:
     """获取原始 PDF、Markdown 或解析产物的短期受控 MCP 资源引用。该工具不直接返回大文件内容。"""

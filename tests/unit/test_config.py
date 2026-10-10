@@ -48,3 +48,27 @@ def test_rrf_weights_reject_non_positive_or_non_finite_values(
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_mineru_v4_defaults() -> None:
+    settings = Settings(_env_file=None)
+    assert str(settings.mineru_url) == "http://your-mineru-host:7000/"
+    assert settings.mineru_health_path == "/v1/health"
+    assert settings.mineru_tier == "advanced"
+    assert settings.mineru_ocr_mode == "auto"
+
+
+@pytest.mark.parametrize(
+    "field,value", [("mineru_tier", "hybrid-engine"), ("mineru_ocr_mode", "invalid")]
+)
+def test_mineru_v4_rejects_invalid_options(field, value) -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, **{field: value})
+
+
+def test_mineru_v4_environment(monkeypatch) -> None:
+    monkeypatch.setenv("DATASHEET_MINERU_TIER", "standard")
+    monkeypatch.setenv("DATASHEET_MINERU_OCR_MODE", "ocr")
+    settings = Settings(_env_file=None)
+    assert settings.mineru_tier == "standard"
+    assert settings.mineru_ocr_mode == "ocr"

@@ -243,7 +243,7 @@ async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path):
             self.submit_calls += 1
             self.started.set()
             await self.release.wait()
-            return MinerUTask(task_id="new-task", status="pending")
+            return MinerUTask(task_id="new-task", status="queued")
 
         async def close(self):
             pass

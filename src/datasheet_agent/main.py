@@ -130,10 +130,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 resolved_settings.mineru_url,
                 timeout_seconds=resolved_settings.mineru_request_timeout_seconds,
                 api_key=resolved_settings.mineru_api_key,
-                backend=resolved_settings.mineru_backend,
-                parse_method=resolved_settings.mineru_parse_method,
-                effort=resolved_settings.mineru_effort,
-                language=resolved_settings.mineru_language,
+                tier=resolved_settings.mineru_tier,
+                ocr_mode=resolved_settings.mineru_ocr_mode,
             )
             service = IngestionService(
                 resolved_settings,

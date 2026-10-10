@@ -23,9 +23,13 @@ async def test_probe_reports_unconfigured_services() -> None:
 async def test_probe_discovers_known_capabilities() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host == "mineru.test":
+            assert request.url.path == "/v1/health"
             return httpx.Response(
                 200,
-                json={"version": "3.4.0", "protocol_version": 2, "max_concurrent_requests": 3},
+                json={
+                    "version": "4.0.2",
+                    "features": {"output_formats": ["zip"], "sources": ["file_id"]},
+                },
             )
         return httpx.Response(200, json={"version": {"number": "8.17.1"}})
 
@@ -40,7 +44,8 @@ async def test_probe_discovers_known_capabilities() -> None:
     )
     report = await HealthProbe(settings, transport=httpx.MockTransport(handler)).probe_all()
 
-    assert report.services["mineru"].capabilities["version"] == "3.4.0"
+    assert report.services["mineru"].capabilities["version"] == "4.0.2"
+    assert report.services["mineru"].capabilities["features"]["output_formats"] == ["zip"]
     assert report.services["elasticsearch"].capabilities["version"] == "8.17.1"
     assert report.services["elasticsearch"].capabilities["rrf_supported"] is True
 

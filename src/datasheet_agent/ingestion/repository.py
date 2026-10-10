@@ -49,7 +49,7 @@ class DocumentRepository:
                     markdown_path TEXT,
                     artifact_path TEXT,
                     middle_json_path TEXT,
-                    content_list_path TEXT,
+                    structured_content_path TEXT,
                     images_path TEXT,
                     chunks_path TEXT,
                     chunk_count INTEGER,
@@ -98,14 +98,14 @@ class DocumentRepository:
                         document_id, sha256, source_name, source_path, source_type,
                         page_count, status, manufacturer, mpn_json, document_type,
                         revision, markdown_path, artifact_path, middle_json_path,
-                        content_list_path, images_path, chunks_path, chunk_count,
+                        structured_content_path, images_path, chunks_path, chunk_count,
                         is_legacy, created_at,
                         updated_at, error
                     ) VALUES (
                         :document_id, :sha256, :source_name, :source_path, :source_type,
                         :page_count, :status, :manufacturer, :mpn_json, :document_type,
                         :revision, :markdown_path, :artifact_path, :middle_json_path,
-                        :content_list_path, :images_path, :chunks_path, :chunk_count,
+                        :structured_content_path, :images_path, :chunks_path, :chunk_count,
                         :is_legacy, :created_at,
                         :updated_at, :error
                     )
@@ -186,7 +186,7 @@ class DocumentRepository:
             "markdown_path",
             "artifact_path",
             "middle_json_path",
-            "content_list_path",
+            "structured_content_path",
             "images_path",
             "chunks_path",
             "chunk_count",
@@ -297,8 +297,8 @@ class DocumentRepository:
             "middle_json_path": (
                 str(document.middle_json_path) if document.middle_json_path else None
             ),
-            "content_list_path": (
-                str(document.content_list_path) if document.content_list_path else None
+            "structured_content_path": (
+                str(document.structured_content_path) if document.structured_content_path else None
             ),
             "images_path": str(document.images_path) if document.images_path else None,
             "chunks_path": str(document.chunks_path) if document.chunks_path else None,
@@ -326,8 +326,8 @@ class DocumentRepository:
             markdown_path=Path(row["markdown_path"]) if row["markdown_path"] else None,
             artifact_path=Path(row["artifact_path"]) if row["artifact_path"] else None,
             middle_json_path=(Path(row["middle_json_path"]) if row["middle_json_path"] else None),
-            content_list_path=(
-                Path(row["content_list_path"]) if row["content_list_path"] else None
+            structured_content_path=(
+                Path(row["structured_content_path"]) if row["structured_content_path"] else None
             ),
             images_path=Path(row["images_path"]) if row["images_path"] else None,
             chunks_path=Path(row["chunks_path"]) if row["chunks_path"] else None,

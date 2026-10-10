@@ -84,7 +84,7 @@ class Document(StrictModel):
     markdown_path: Path | None = None
     artifact_path: Path | None = None
     middle_json_path: Path | None = None
-    content_list_path: Path | None = None
+    structured_content_path: Path | None = None
     images_path: Path | None = None
     chunks_path: Path | None = None
     chunk_count: int | None = Field(default=None, ge=0)

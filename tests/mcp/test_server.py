@@ -81,10 +81,13 @@ async def test_unsupported_search_options_are_domain_error(tmp_path: Path) -> No
 
 
 @pytest.mark.asyncio
-async def test_artifact_resource_is_scoped_to_document(tmp_path: Path) -> None:
+@pytest.mark.parametrize("artifact_type", ["pdf", "structured_content"])
+async def test_artifact_resource_is_scoped_to_document(tmp_path: Path, artifact_type: str) -> None:
     state = _state(tmp_path)
     source = tmp_path / "source.pdf"
     source.write_bytes(b"%PDF-test")
+    structured = tmp_path / "structured_content.json"
+    structured.write_text('{"pages": []}')
     now = datetime.now(timezone.utc)
     document = Document(
         document_id="doc-1",
@@ -92,6 +95,7 @@ async def test_artifact_resource_is_scoped_to_document(tmp_path: Path) -> None:
         source_name="source.pdf",
         source_path=source,
         source_type="pdf",
+        structured_content_path=structured,
         status=DocumentStatus.UPLOADED,
         created_at=now,
         updated_at=now,
@@ -100,13 +104,13 @@ async def test_artifact_resource_is_scoped_to_document(tmp_path: Path) -> None:
     server = create_mcp_server(fixed_state=state)
     async with Client(server) as session:
         result = await session.call_tool_mcp(
-            "get_document_artifact", {"document_id": "doc-1", "artifact_type": "pdf"}
+            "get_document_artifact", {"document_id": "doc-1", "artifact_type": artifact_type}
         )
         uri = result.structured_content["resource"]["uri"]  # type: ignore[index]
         resource = await session.read_resource_mcp(uri)
 
     assert result.is_error is False
-    assert uri == "datasheet://artifact/doc-1/pdf"
+    assert uri == f"datasheet://artifact/doc-1/{artifact_type}"
     assert str(source) not in json.dumps(result.structured_content)
     assert resource.contents[0].blob  # type: ignore[union-attr]
 
