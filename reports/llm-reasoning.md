@@ -16,13 +16,13 @@
 
 当前通用 `ChatOpenAI` 客户端会忽略提供方自定义的 `reasoning_content`，
 保留正文；单元测试覆盖了非流式和流式行为。
-如果后续要启用分离，可在 `init_chat_model` 中传入：
+正式 Agent 已在 `init_chat_model` 中启用分离：
 
 ```python
 extra_body={"reasoning_split": True}
 ```
 
-本次只新增测试，没有改变 Agent 或前端行为。结论适用于当前配置模型及接口，
+Agent 通过接口参数分离推理和正文，前端显示正文。结论适用于当前配置模型及接口，
 其他模型需重新探测。
 
 离线测试：

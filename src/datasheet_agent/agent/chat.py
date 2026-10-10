@@ -44,5 +44,6 @@ async def create_graph() -> Any:
         else "not-configured",
         max_tokens=settings.llm_max_tokens,
         timeout=settings.llm_request_timeout_seconds,
+        extra_body={"reasoning_split": True},
     )
     return create_agent(model=model, tools=tools, system_prompt=SYSTEM_PROMPT)

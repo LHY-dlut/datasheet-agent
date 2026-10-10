@@ -53,7 +53,12 @@ async def test_agent_calls_mcp_tool_and_preserves_conversation(
         return MCPAdapter(server)
 
     monkeypatch.setattr(chat, "MCPAdapter", adapter)
-    monkeypatch.setattr(chat, "init_chat_model", lambda **kwargs: model)
+
+    def init_model(**kwargs: Any) -> ToolCallingModel:
+        assert kwargs["extra_body"] == {"reasoning_split": True}
+        return model
+
+    monkeypatch.setattr(chat, "init_chat_model", init_model)
     monkeypatch.setattr(
         chat,
         "get_settings",
