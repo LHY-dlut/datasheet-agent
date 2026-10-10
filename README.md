@@ -242,6 +242,8 @@ NEXT_PUBLIC_API_URL=http://localhost:2025 ./scripts/start_chat_ui.sh
 ```
 
 本地会话保存在 `.langgraph_api/`。修改 Agent 代码后重启后端。
+开发启动启用 `--allow-blocking`，兼容 MCP stdio 重连时依赖库的同步 I/O；
+否则工具调用可能被开发服务器阻塞检测中止并报 `BlockingError`。
 知识库 `/v1/ask` 保留原有直接 RAG 实现。
 
 也可以不启动 API，直接探测依赖：
