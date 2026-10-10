@@ -19,12 +19,11 @@ DOCUMENT_ID = "doc-reading-test"
 
 
 @pytest.fixture()
-async def reading_env(tmp_path: Path) -> AsyncIterator[dict[str, object]]:
+async def reading_env(tmp_path: Path, database) -> AsyncIterator[dict[str, object]]:
     """One ready document with a rich chunks artifact, served by a real app."""
-    database_path = tmp_path / "metadata.sqlite3"
-    repository = DocumentRepository(database_path)
+    repository = DocumentRepository(database)
     repository.initialize()
-    catalog = ChunkCatalog(database_path)
+    catalog = ChunkCatalog(database)
     catalog.initialize()
 
     chunks_path = tmp_path / "parsed" / "chunks.jsonl"
@@ -47,10 +46,11 @@ async def reading_env(tmp_path: Path) -> AsyncIterator[dict[str, object]]:
     repository.update_document(DOCUMENT_ID, chunks_path=chunks_path, chunk_count=12)
 
     app = create_app(
-        Settings(_env_file=None, environment="test", mineru_url=None, database_path=database_path)
+        Settings(_env_file=None, environment="test", mineru_url=None, database_url=None)
     )
     # httpx.ASGITransport does not run the FastAPI lifespan, so wire the same
     # service the lifespan would build.
+    app.state.repository = repository
     app.state.reading_service = ReadingService(repository, catalog)
 
     transport = httpx.ASGITransport(app=app)

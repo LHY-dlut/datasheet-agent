@@ -1,7 +1,7 @@
 """Persistent reading catalog built from normalized chunks.
 
 The catalog turns the authoritative ``chunks.jsonl`` artifacts into an
-SQLite-addressable index of chunk byte offsets plus a stable section tree, so
+PostgreSQL-addressable index of chunk byte offsets plus a stable section tree, so
 evidence, outline, and section reads never rescan the whole corpus per request.
 ``artifact_version`` is the SHA-256 fingerprint of the chunks file itself and
 is shared by every reading endpoint. Persisted rows additionally carry
@@ -9,20 +9,20 @@ is shared by every reading endpoint. Persisted rows additionally carry
 code, stored catalogs are rebuilt from the artifact instead of being served.
 Per request the fingerprint (a full-file hash) is guarded by an in-memory
 cache keyed on the artifact's file identity, so unchanged documents are served
-without re-hashing, querying SQLite, or reading the artifact.
+without re-hashing, querying PostgreSQL, or reading the artifact.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
 import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from datasheet_agent.database import Database
 from datasheet_agent.domain import Chunk, DocumentStatus, ElementType
 
 # Canonical block kinds shared by the outline statistics and section reads.
@@ -279,32 +279,32 @@ def build_sections(document_id: str, chunks: list[Chunk]) -> tuple[list[SectionR
 
 
 class ChunkCatalog:
-    """SQLite-backed index of chunk offsets and section trees per document."""
+    """PostgreSQL-backed index of chunk offsets and section trees per document."""
 
-    def __init__(self, database_path: Path) -> None:
-        self.database_path = database_path
+    def __init__(self, database: Database) -> None:
+        self.database = database
         self._locks: dict[str, threading.Lock] = {}
         self._guard = threading.Lock()
         self._cache: dict[str, tuple[_ArtifactIdentity, DocumentCatalog]] = {}
 
     def initialize(self) -> None:
-        self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as connection:
-            connection.executescript(
+        with self.database.connection() as connection:
+            connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS reading_documents (
                     document_id TEXT PRIMARY KEY,
                     fingerprint TEXT NOT NULL,
                     chunk_count INTEGER NOT NULL,
                     section_count INTEGER NOT NULL,
-                    built_at TEXT NOT NULL
+                    built_at TEXT NOT NULL,
+                    catalog_version INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS reading_chunks (
                     document_id TEXT NOT NULL,
                     chunk_id TEXT NOT NULL,
                     seq INTEGER NOT NULL,
-                    byte_offset INTEGER NOT NULL,
-                    byte_length INTEGER NOT NULL,
+                    byte_offset BIGINT NOT NULL,
+                    byte_length BIGINT NOT NULL,
                     parent_id TEXT,
                     element_type TEXT NOT NULL,
                     section_id TEXT NOT NULL,
@@ -332,24 +332,12 @@ class ChunkCatalog:
                     ON reading_chunks(document_id, parent_id);
                 """
             )
-            # Minimal migration for databases written before catalog
-            # versioning: add the column with 0 so every legacy row reads as
-            # stale and is rebuilt from the artifact on its next load.
-            columns = {
-                str(row["name"])
-                for row in connection.execute("PRAGMA table_info(reading_documents)")
-            }
-            if "catalog_version" not in columns:
-                connection.execute(
-                    "ALTER TABLE reading_documents "
-                    "ADD COLUMN catalog_version INTEGER NOT NULL DEFAULT 0"
-                )
 
     def resolve_document_id(self, requested: str) -> str | None:
         """Canonical document row id for a document id or legacy alias."""
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             row = connection.execute(
-                "SELECT document_id FROM documents WHERE document_id = ?", (requested,)
+                "SELECT document_id FROM documents WHERE document_id = %s", (requested,)
             ).fetchone()
             if row is not None:
                 return str(row["document_id"])
@@ -358,7 +346,7 @@ class ChunkCatalog:
                 SELECT documents.document_id AS document_id FROM documents
                 JOIN document_aliases
                   ON document_aliases.document_id = documents.document_id
-                WHERE document_aliases.alias_id = ?
+                WHERE document_aliases.alias_id = %s
                 """,
                 (requested,),
             ).fetchone()
@@ -366,15 +354,15 @@ class ChunkCatalog:
 
     def find_chunk_document(self, chunk_id: str) -> str | None:
         """Document owning ``chunk_id`` across every cataloged document."""
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             row = connection.execute(
-                "SELECT document_id FROM reading_chunks WHERE chunk_id = ? LIMIT 1", (chunk_id,)
+                "SELECT document_id FROM reading_chunks WHERE chunk_id = %s LIMIT 1", (chunk_id,)
             ).fetchone()
         return str(row["document_id"]) if row is not None else None
 
     def catalogable_document_ids(self) -> list[str]:
         """Document ids that have a chunks artifact, oldest first."""
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             rows = connection.execute(
                 "SELECT document_id FROM documents WHERE chunks_path IS NOT NULL "
                 "ORDER BY created_at, document_id"
@@ -386,7 +374,7 @@ class ChunkCatalog:
 
         While the artifact's file identity is unchanged, the previous
         ``DocumentCatalog`` is served straight from the in-memory cache: no
-        re-hashing, no SQLite round-trip, no artifact scan. Any change to the
+        re-hashing, no PostgreSQL round-trip, no artifact scan. Any change to the
         path, inode, size, or timestamps falls through to the fingerprint
         check and the usual rebuild, so ``artifact_version`` stays the true
         content hash and previously issued cursors still invalidate.
@@ -431,11 +419,11 @@ class ChunkCatalog:
     def _select(
         self, document_id: str, chunks_path: Path, fingerprint: str
     ) -> DocumentCatalog | None:
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             row = connection.execute(
                 """
                 SELECT fingerprint, chunk_count, section_count, catalog_version
-                FROM reading_documents WHERE document_id = ?
+                FROM reading_documents WHERE document_id = %s
                 """,
                 (document_id,),
             ).fetchone()
@@ -449,7 +437,7 @@ class ChunkCatalog:
                 """
                 SELECT chunk_id, seq, byte_offset, byte_length, parent_id,
                        element_type, section_id, page
-                FROM reading_chunks WHERE document_id = ? ORDER BY seq
+                FROM reading_chunks WHERE document_id = %s ORDER BY seq
                 """,
                 (document_id,),
             ).fetchall()
@@ -457,7 +445,7 @@ class ChunkCatalog:
                 """
                 SELECT section_id, ordinal, parent_section_id, title, level, heading_path,
                        chunk_seq_from, chunk_seq_to, page_from, page_to, element_counts
-                FROM reading_sections WHERE document_id = ? ORDER BY ordinal
+                FROM reading_sections WHERE document_id = %s ORDER BY ordinal
                 """,
                 (document_id,),
             ).fetchall()
@@ -525,24 +513,24 @@ class ChunkCatalog:
 
     def _persist(self, catalog: DocumentCatalog) -> None:
         built_at = datetime.now(timezone.utc).isoformat()
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             connection.execute("BEGIN")
             try:
                 connection.execute(
-                    "DELETE FROM reading_documents WHERE document_id = ?", (catalog.document_id,)
+                    "DELETE FROM reading_documents WHERE document_id = %s", (catalog.document_id,)
                 )
                 connection.execute(
-                    "DELETE FROM reading_chunks WHERE document_id = ?", (catalog.document_id,)
+                    "DELETE FROM reading_chunks WHERE document_id = %s", (catalog.document_id,)
                 )
                 connection.execute(
-                    "DELETE FROM reading_sections WHERE document_id = ?", (catalog.document_id,)
+                    "DELETE FROM reading_sections WHERE document_id = %s", (catalog.document_id,)
                 )
                 connection.execute(
                     """
                     INSERT INTO reading_documents (
                         document_id, fingerprint, chunk_count, section_count,
                         catalog_version, built_at
-                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    ) VALUES (%s, %s, %s, %s, %s, %s)
                     """,
                     (
                         catalog.document_id,
@@ -553,12 +541,12 @@ class ChunkCatalog:
                         built_at,
                     ),
                 )
-                connection.executemany(
+                connection.cursor().executemany(
                     """
                     INSERT INTO reading_chunks (
                         document_id, chunk_id, seq, byte_offset, byte_length,
                         parent_id, element_type, section_id, page
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     [
                         (
@@ -575,13 +563,13 @@ class ChunkCatalog:
                         for entry in catalog.entries
                     ],
                 )
-                connection.executemany(
+                connection.cursor().executemany(
                     """
                     INSERT INTO reading_sections (
                         document_id, section_id, ordinal, parent_section_id, title, level,
                         heading_path, chunk_seq_from, chunk_seq_to, page_from, page_to,
                         element_counts
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     [
                         (
@@ -606,14 +594,8 @@ class ChunkCatalog:
                 connection.rollback()
                 raise
 
-    def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.database_path, timeout=30)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA journal_mode = WAL")
-        return connection
 
-
-def _row_to_section(row: sqlite3.Row) -> SectionRecord:
+def _row_to_section(row: dict[str, Any]) -> SectionRecord:
     return SectionRecord(
         section_id=str(row["section_id"]),
         ordinal=int(row["ordinal"]),

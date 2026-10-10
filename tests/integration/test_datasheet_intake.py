@@ -115,7 +115,6 @@ class IntakeHarness:
             _env_file=None,
             environment="test",
             mineru_url=None,
-            database_path=tmp_path / "documents.db",
             upload_max_bytes=1_000_000,
         )
         self.client = SRMClient(
@@ -232,7 +231,7 @@ async def test_submit_returns_current_status_and_reuse_without_waiting(adapter, 
         assert value.srm.downloads == ["manual.pdf"]
 
 
-async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path):
+async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path, database):
     class PendingMinerU:
         def __init__(self):
             self.submit_calls = 0
@@ -249,7 +248,7 @@ async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path):
             pass
 
     async with harness(tmp_path) as value:
-        repository = DocumentRepository(value.settings.database_path)
+        repository = DocumentRepository(database)
         repository.initialize()
         storage = value.ingestion.storage
         staged = storage.stage_pdf(io.BytesIO(value.body))

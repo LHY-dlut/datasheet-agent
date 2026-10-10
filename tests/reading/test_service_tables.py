@@ -36,11 +36,10 @@ def _table_row(
     )
 
 
-def _build_service(tmp_path: Path, rows: list[Chunk]) -> ReadingService:
-    database_path = tmp_path / "metadata.sqlite3"
-    repository = DocumentRepository(database_path)
+def _build_service(tmp_path: Path, rows: list[Chunk], database) -> ReadingService:
+    repository = DocumentRepository(database)
     repository.initialize()
-    catalog = ChunkCatalog(database_path)
+    catalog = ChunkCatalog(database)
     catalog.initialize()
 
     chunks_path = tmp_path / "parsed" / "chunks.jsonl"
@@ -67,7 +66,7 @@ def _build_service(tmp_path: Path, rows: list[Chunk]) -> ReadingService:
     return ReadingService(repository, catalog)
 
 
-def test_adjacent_different_tables_stay_separate(tmp_path: Path) -> None:
+def test_adjacent_different_tables_stay_separate(tmp_path: Path, database) -> None:
     # Two tables back to back in the same section and page: they share the
     # section-scoped parent_id and even the column headers, so only the
     # differing titles keep them apart.
@@ -101,7 +100,7 @@ def test_adjacent_different_tables_stay_separate(tmp_path: Path) -> None:
             column_headers=["Symbol", "Min", "Max", "Unit"],
         ),
     ]
-    service = _build_service(tmp_path, rows)
+    service = _build_service(tmp_path, rows, database)
 
     table_a = service.get_evidence("a2", expected_document_id=DOCUMENT_ID).table
     assert table_a is not None
@@ -124,7 +123,7 @@ def test_adjacent_different_tables_stay_separate(tmp_path: Path) -> None:
     assert [block.row_count for block in page.blocks] == [2, 2, 2, 2]
 
 
-def test_same_table_continuing_across_pages_merges(tmp_path: Path) -> None:
+def test_same_table_continuing_across_pages_merges(tmp_path: Path, database) -> None:
     # One table split over two pages: the page-scoped parent_id differs, but
     # heading path, title, and column headers all match.
     rows = [
@@ -150,7 +149,7 @@ def test_same_table_continuing_across_pages_merges(tmp_path: Path) -> None:
             column_headers=["Symbol", "Min", "Typ", "Max", "Unit"],
         ),
     ]
-    service = _build_service(tmp_path, rows)
+    service = _build_service(tmp_path, rows, database)
 
     for chunk_id, expected_index in (("c1", 0), ("c2", 1), ("c3", 2)):
         table = service.get_evidence(chunk_id, expected_document_id=DOCUMENT_ID).table
@@ -167,7 +166,7 @@ def test_same_table_continuing_across_pages_merges(tmp_path: Path) -> None:
     assert [block.row_count for block in page.blocks] == [3, 3, 3]
 
 
-def test_untitled_rows_never_merge_across_parents(tmp_path: Path) -> None:
+def test_untitled_rows_never_merge_across_parents(tmp_path: Path, database) -> None:
     # Rows without any table signature carry no positive evidence of a shared
     # table, so a parent change (page turn) must not merge them.
     rows = [
@@ -186,7 +185,7 @@ def test_untitled_rows_never_merge_across_parents(tmp_path: Path) -> None:
             column_headers=[],
         ),
     ]
-    service = _build_service(tmp_path, rows)
+    service = _build_service(tmp_path, rows, database)
 
     for chunk_id in ("d1", "d2"):
         table = service.get_evidence(chunk_id, expected_document_id=DOCUMENT_ID).table

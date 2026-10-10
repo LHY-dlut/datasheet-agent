@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from functools import wraps
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import quote
 
 import uvicorn
@@ -85,7 +85,7 @@ def _bbox(value: Any) -> list[float] | None:
 
 
 def _repository(state: Any) -> DocumentRepository:
-    return DocumentRepository(state.settings.database_path)
+    return cast(DocumentRepository, state.repository)
 
 
 async def _auth(state: Any, headers: Any | None = None) -> SRMAuth:

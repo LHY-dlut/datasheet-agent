@@ -22,7 +22,7 @@
           │                       │                       │
           ▼                       ▼                       ▼
   DocumentPipeline        HybridRetriever       ChunkCatalog + Repository
-  规范化、向量化、索引     BM25 + kNN + RRF       SQLite 索引 + chunks.jsonl
+  规范化、向量化、索引     BM25 + kNN + RRF       PostgreSQL 索引 + chunks.jsonl
           │                       │                       │
           └───────────┬───────────┴───────────────┬───────┘
                       ▼                           ▼
@@ -47,7 +47,7 @@ SRM 手册获取与入库由 `datasheets` module 统一编排。REST 和 MCP 是
 
 `datasheet_agent.main:create_app()` 根据配置增量装配能力：
 
-- SQLite `DocumentRepository`、`ChunkCatalog` 和 `ReadingService` 始终初始化。
+- PostgreSQL `DocumentRepository`、`ChunkCatalog` 和 `ReadingService` 始终初始化。
 - 配置 SRM 地址后创建 `SRMClient`；开发环境还可创建本机 UDS SSO 客户端。
 - 同时配置 Elasticsearch 和 Embedding 后创建 `DocumentPipeline`。
 - 在索引能力基础上配置 Rerank 后创建 `RetrievalService`，检索不依赖 LLM。
@@ -57,7 +57,7 @@ SRM 手册获取与入库由 `datasheets` module 统一编排。REST 和 MCP 是
   Agent 只通过 MCP 获取知识库内容，不直接访问知识库数据库、检索器或产物目录。
 
 因此外部服务未配置或不可用时，FastAPI 应用仍可启动；依赖该服务的上传、检索、问答或
-SRM 接口会报告能力不可用。Evidence、目录和章节读取链只依赖 SQLite 与本地
+SRM 接口会报告能力不可用。Evidence、目录和章节读取链只依赖 PostgreSQL 与本地
 `chunks.jsonl`，不依赖 MinerU、Elasticsearch、Embedding、Rerank 或 LLM。
 
 ### 核心数据流
@@ -105,7 +105,7 @@ POST /v1/documents/{id}/sections:read    ─┘      ├─ DocumentRepository�
                                                   └─ chunks.jsonl：原始 Chunk 内容
 ```
 
-`ChunkCatalog` 在 SQLite 中持久化 Chunk 字节偏移和章节目录，读取单条 Evidence 时无需扫描
+`ChunkCatalog` 在 PostgreSQL 中持久化 Chunk 字节偏移和章节目录，读取单条 Evidence 时无需扫描
 整个产物。分页游标绑定文档、查询条件与 `artifact_version`；`chunks.jsonl` 内容变化后，
 旧游标会失效。
 
@@ -118,7 +118,7 @@ src/datasheet_agent/
 ├── domain/             # Document、Chunk、Evidence、Answer 等领域模型
 ├── api/                # REST 路由、请求响应模型和领域错误映射
 ├── datasheets/         # REST/MCP 共用的候选查询、PDF 选择与下载入库规则
-├── ingestion/          # 上传状态机、SQLite 文档仓库、文件存储与 legacy 导入
+├── ingestion/          # 上传状态机、PostgreSQL 文档仓库、文件存储与 legacy 导入
 ├── normalization/      # MinerU 产物规范化、表格感知切块和检索文本增强
 ├── indexing/           # 规范化、Embedding、ES 写入和单文档重建编排
 ├── retrieval/          # BM25/kNN/RRF 混合召回、批量检索和 Rerank
@@ -143,6 +143,7 @@ src/datasheet_agent/
 
 ```bash
 uv sync --dev
+# 在 .env 中设置 DATASHEET_DATABASE_URL=postgresql://用户:密码@数据库地址:5432/datasheet
 uv run datasheet-agent
 ```
 
@@ -317,7 +318,6 @@ SRM 地址、签名地址、租户和超时可分别通过 `DATASHEET_SRM_MATERI
 
 ```text
 runtime/datasheet-agent/
-├── metadata.sqlite3
 └── objects/<sha-prefix>/<sha256>/
     ├── source.pdf
     ├── mineru-result.zip
@@ -377,9 +377,9 @@ ES 模板文件位于 `deployment/elasticsearch/index-template.json`。当前 `d
 
 ## Evidence、目录与章节读取
 
-读接口只依赖 SQLite 和本地 `chunks.jsonl` 产物，不依赖 MinerU、Elasticsearch 或
+读接口只依赖 PostgreSQL 和本地 `chunks.jsonl` 产物，不依赖 MinerU、Elasticsearch 或
 LLM 的可用性。三者共享同一个 `artifact_version`（`chunks.jsonl` 的 SHA-256 内容指纹
-前 16 位）；产物变化后旧分页游标返回 `409`。读取路径通过 SQLite 持久 chunk 目录
+前 16 位）；产物变化后旧分页游标返回 `409`。读取路径通过 PostgreSQL 持久 chunk 目录
 （chunk 字节偏移 + 章节树）定位，不为单个 evidence 请求全库扫描。
 
 ```bash
@@ -584,7 +584,21 @@ API Key 可选；当前服务匿名访问，无需配置 `DATASHEET_MINERU_API_K
 PDF 坐标从 0～1 按页面尺寸换算为 points；API/MCP 产物类型为 `structured_content`。
 新入库必须有完整的新版结构产物，不回退为纯 Markdown。
 
-本次开发升级需要停止服务，清理配置指向的 SQLite（包括 WAL/SHM）、运行产物和
-本项目 Elasticsearch 索引/别名，再启动服务重建并从原始 PDF 重新入库。
-不要删除 `dataset/`、评测集、历史报告或共享 Elasticsearch 的其他索引。
-启动不会自动清理数据；resources 独立脚本不在本次升级范围内。
+本次部署使用新的 PostgreSQL 数据库、文件目录和 Elasticsearch 索引，从原始 PDF 重新入库。
+不迁移旧 SQLite 数据；旧数据库、运行产物、`dataset/`、评测集和历史报告不删除。
+启动只做幂等建表，不自动清理数据；resources 独立脚本不在本次升级范围内。
+
+## PostgreSQL 与数据库测试
+
+服务仅支持 PostgreSQL，不再读取 `DATASHEET_DATABASE_PATH`。配置
+`DATASHEET_DATABASE_URL` 后启动；缺失时启动报错，不回退到 SQLite。元数据和章节目录
+使用同一个连接池，原 PDF 和解析文件仍保存在 `DATASHEET_STORAGE_ROOT` 下。
+
+数据库测试需要真实 PostgreSQL，测试用户须能创建 schema。每个测试创建独立 schema，
+结束时仅删除该 schema；不清理已有业务表。
+
+```bash
+DATASHEET_TEST_DATABASE_URL=postgresql://用户:密码@127.0.0.1:5432/datasheet_test uv run pytest
+uv run ruff check src tests
+uv run mypy
+```

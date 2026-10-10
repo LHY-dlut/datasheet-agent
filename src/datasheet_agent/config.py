@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     health_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
 
     storage_root: Path = Path("runtime/datasheet-agent")
-    database_path: Path = Path("runtime/datasheet-agent/metadata.sqlite3")
+    database_url: SecretStr | None = None
     upload_max_bytes: int = Field(default=100 * 1024 * 1024, gt=0)
     upload_max_pages: int = Field(default=2000, gt=0)
     ingestion_poll_interval_seconds: float = Field(default=3.0, gt=0, le=300)

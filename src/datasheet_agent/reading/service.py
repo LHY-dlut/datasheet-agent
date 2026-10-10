@@ -108,7 +108,7 @@ def query_fingerprint(*parts: Any) -> str:
 class ReadingService:
     """Evidence, outline, and section reads backed by the chunk catalog.
 
-    The service depends only on SQLite and the local chunks artifacts; it stays
+    The service depends only on PostgreSQL and the local chunks artifacts; it stays
     available when MinerU, Elasticsearch, or the LLM services are down.
     """
 

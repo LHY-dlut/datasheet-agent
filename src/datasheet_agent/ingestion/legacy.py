@@ -12,6 +12,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from datasheet_agent.config import get_settings
+from datasheet_agent.database import Database
 from datasheet_agent.domain import Document, DocumentStatus
 from datasheet_agent.ingestion.repository import DocumentRepository
 
@@ -117,11 +118,18 @@ def import_legacy(dataset_root: Path, repository: DocumentRepository) -> tuple[i
 
 
 def run() -> None:
-    parser = argparse.ArgumentParser(description="Register existing parsed datasheets in SQLite")
+    parser = argparse.ArgumentParser(
+        description="Register existing parsed datasheets in PostgreSQL"
+    )
     parser.add_argument(
         "--dataset-root", type=Path, default=Path("dataset/datasheets"), help="Datasheet root"
     )
     args = parser.parse_args()
     settings = get_settings()
-    imported, reused = import_legacy(args.dataset_root, DocumentRepository(settings.database_path))
+    database = Database.from_settings(settings)
+    try:
+        database.open()
+        imported, reused = import_legacy(args.dataset_root, DocumentRepository(database))
+    finally:
+        database.close()
     print(f"legacy import complete: imported={imported}, reused={reused}")

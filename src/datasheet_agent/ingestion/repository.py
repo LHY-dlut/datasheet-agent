@@ -1,10 +1,10 @@
 import json
-import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from datasheet_agent.database import Database
 from datasheet_agent.domain import Document, DocumentStatus
 
 
@@ -24,15 +24,14 @@ class IngestionJob:
 
 
 class DocumentRepository:
-    """Small SQLite repository with one connection per operation."""
+    """PostgreSQL document and ingestion state repository."""
 
-    def __init__(self, database_path: Path) -> None:
-        self.database_path = database_path
+    def __init__(self, database: Database) -> None:
+        self.database = database
 
     def initialize(self) -> None:
-        self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as connection:
-            connection.executescript(
+        with self.database.connection() as connection:
+            connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS documents (
                     document_id TEXT PRIMARY KEY,
@@ -80,49 +79,44 @@ class DocumentRepository:
                 CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_task_id ON ingestion_jobs(task_id);
                 """
             )
-            columns = {
-                row["name"] for row in connection.execute("PRAGMA table_info(documents)").fetchall()
-            }
-            if "chunks_path" not in columns:
-                connection.execute("ALTER TABLE documents ADD COLUMN chunks_path TEXT")
-            if "chunk_count" not in columns:
-                connection.execute("ALTER TABLE documents ADD COLUMN chunk_count INTEGER")
 
     def create_document(self, document: Document) -> tuple[Document, bool]:
         values = self._document_values(document)
-        with self._connect() as connection:
-            try:
-                connection.execute(
-                    """
-                    INSERT INTO documents (
-                        document_id, sha256, source_name, source_path, source_type,
-                        page_count, status, manufacturer, mpn_json, document_type,
-                        revision, markdown_path, artifact_path, middle_json_path,
-                        structured_content_path, images_path, chunks_path, chunk_count,
-                        is_legacy, created_at,
-                        updated_at, error
-                    ) VALUES (
-                        :document_id, :sha256, :source_name, :source_path, :source_type,
-                        :page_count, :status, :manufacturer, :mpn_json, :document_type,
-                        :revision, :markdown_path, :artifact_path, :middle_json_path,
-                        :structured_content_path, :images_path, :chunks_path, :chunk_count,
-                        :is_legacy, :created_at,
-                        :updated_at, :error
-                    )
-                    """,
-                    values,
+        with self.database.connection() as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO documents (
+                    document_id, sha256, source_name, source_path, source_type,
+                    page_count, status, manufacturer, mpn_json, document_type,
+                    revision, markdown_path, artifact_path, middle_json_path,
+                    structured_content_path, images_path, chunks_path, chunk_count,
+                    is_legacy, created_at,
+                    updated_at, error
+                ) VALUES (
+                    %(document_id)s, %(sha256)s, %(source_name)s, %(source_path)s, %(source_type)s,
+                    %(page_count)s, %(status)s, %(manufacturer)s, %(mpn_json)s, %(document_type)s,
+                    %(revision)s, %(markdown_path)s, %(artifact_path)s, %(middle_json_path)s,
+                    %(structured_content_path)s, %(images_path)s, %(chunks_path)s, %(chunk_count)s,
+                    %(is_legacy)s, %(created_at)s,
+                    %(updated_at)s, %(error)s
                 )
-            except sqlite3.IntegrityError:
-                existing = self.get_by_sha256(document.sha256)
-                if existing is None:
-                    raise
-                return existing, False
+                ON CONFLICT (sha256) DO NOTHING
+                """,
+                values,
+            )
+            if cursor.rowcount == 0:
+                row = connection.execute(
+                    "SELECT * FROM documents WHERE sha256 = %s", (document.sha256,)
+                ).fetchone()
+                if row is None:
+                    raise RuntimeError("conflicting document not found")
+                return self._row_to_document(row), False
         return document, True
 
     def get_document(self, document_id: str) -> Document | None:
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             row = connection.execute(
-                "SELECT * FROM documents WHERE document_id = ?", (document_id,)
+                "SELECT * FROM documents WHERE document_id = %s", (document_id,)
             ).fetchone()
             if row is None:
                 row = connection.execute(
@@ -130,7 +124,7 @@ class DocumentRepository:
                     SELECT documents.* FROM documents
                     JOIN document_aliases
                       ON document_aliases.document_id = documents.document_id
-                    WHERE document_aliases.alias_id = ?
+                    WHERE document_aliases.alias_id = %s
                     """,
                     (document_id,),
                 ).fetchone()
@@ -142,25 +136,26 @@ class DocumentRepository:
         return document
 
     def get_by_sha256(self, sha256: str) -> Document | None:
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             row = connection.execute(
-                "SELECT * FROM documents WHERE sha256 = ?", (sha256,)
+                "SELECT * FROM documents WHERE sha256 = %s", (sha256,)
             ).fetchone()
         return self._row_to_document(row) if row else None
 
     def create_alias(self, alias_id: str, document_id: str) -> bool:
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             cursor = connection.execute(
-                "INSERT OR IGNORE INTO document_aliases (alias_id, document_id) VALUES (?, ?)",
+                "INSERT INTO document_aliases (alias_id, document_id) VALUES (%s, %s) "
+                "ON CONFLICT (alias_id) DO NOTHING",
                 (alias_id, document_id),
             )
         return cursor.rowcount == 1
 
     def list_recoverable(self) -> list[Document]:
         statuses = (DocumentStatus.UPLOADED.value, DocumentStatus.PARSING.value)
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             rows = connection.execute(
-                "SELECT * FROM documents WHERE status IN (?, ?) AND is_legacy = 0",
+                "SELECT * FROM documents WHERE status IN (%s, %s) AND is_legacy = 0",
                 statuses,
             ).fetchall()
         return [self._row_to_document(row) for row in rows]
@@ -168,8 +163,8 @@ class DocumentRepository:
     def list_by_status(self, *statuses: DocumentStatus) -> list[Document]:
         if not statuses:
             return []
-        placeholders = ", ".join("?" for _ in statuses)
-        with self._connect() as connection:
+        placeholders = ", ".join("%s" for _ in statuses)
+        with self.database.connection() as connection:
             rows = connection.execute(
                 f"SELECT * FROM documents WHERE status IN ({placeholders})",
                 tuple(status.value for status in statuses),
@@ -208,10 +203,10 @@ class DocumentRepository:
                 values[key] = value
         values["updated_at"] = utc_now().isoformat()
         values["document_id"] = document_id
-        assignments = ", ".join(f"{key} = :{key}" for key in values if key != "document_id")
-        with self._connect() as connection:
+        assignments = ", ".join(f"{key} = %({key})s" for key in values if key != "document_id")
+        with self.database.connection() as connection:
             cursor = connection.execute(
-                f"UPDATE documents SET {assignments} WHERE document_id = :document_id", values
+                f"UPDATE documents SET {assignments} WHERE document_id = %(document_id)s", values
             )
             if cursor.rowcount != 1:
                 raise KeyError(document_id)
@@ -221,9 +216,9 @@ class DocumentRepository:
         return updated
 
     def get_job(self, document_id: str) -> IngestionJob | None:
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             row = connection.execute(
-                "SELECT * FROM ingestion_jobs WHERE document_id = ?", (document_id,)
+                "SELECT * FROM ingestion_jobs WHERE document_id = %s", (document_id,)
             ).fetchone()
         if row is None:
             return None
@@ -247,12 +242,12 @@ class DocumentRepository:
         error: str | None = None,
     ) -> IngestionJob:
         now = utc_now().isoformat()
-        with self._connect() as connection:
+        with self.database.connection() as connection:
             connection.execute(
                 """
                 INSERT INTO ingestion_jobs (
                     document_id, task_id, remote_status, attempts, error, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT(document_id) DO UPDATE SET
                     task_id = excluded.task_id,
                     remote_status = excluded.remote_status,
@@ -268,15 +263,8 @@ class DocumentRepository:
         return job
 
     def delete_job(self, document_id: str) -> None:
-        with self._connect() as connection:
-            connection.execute("DELETE FROM ingestion_jobs WHERE document_id = ?", (document_id,))
-
-    def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.database_path, timeout=30)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
-        connection.execute("PRAGMA journal_mode = WAL")
-        return connection
+        with self.database.connection() as connection:
+            connection.execute("DELETE FROM ingestion_jobs WHERE document_id = %s", (document_id,))
 
     @staticmethod
     def _document_values(document: Document) -> dict[str, Any]:
@@ -310,7 +298,7 @@ class DocumentRepository:
         }
 
     @staticmethod
-    def _row_to_document(row: sqlite3.Row) -> Document:
+    def _row_to_document(row: dict[str, Any]) -> Document:
         return Document(
             document_id=row["document_id"],
             sha256=row["sha256"],

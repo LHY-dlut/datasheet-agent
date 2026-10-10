@@ -1,6 +1,6 @@
 import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 
 import uvicorn
@@ -18,6 +18,7 @@ from datasheet_agent.api.reading import router as reading_router
 from datasheet_agent.api.retrieval import router as retrieval_router
 from datasheet_agent.api.srm import router as srm_router
 from datasheet_agent.config import Settings, get_settings
+from datasheet_agent.database import Database
 from datasheet_agent.errors import register_error_handlers
 from datasheet_agent.indexing import DocumentPipeline
 from datasheet_agent.ingestion import DocumentRepository, DocumentStorage, IngestionService
@@ -32,111 +33,111 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        repository = DocumentRepository(resolved_settings.database_path)
-        # Reading services only need SQLite and the local chunks artifacts, so
-        # they stay available regardless of MinerU/Elasticsearch/LLM health.
-        await asyncio.to_thread(repository.initialize)
-        reading_catalog = ChunkCatalog(resolved_settings.database_path)
-        await asyncio.to_thread(reading_catalog.initialize)
-        app.state.reading_service = ReadingService(repository, reading_catalog)
-        local_sso = None
-        if resolved_settings.environment == "development":
-            local_sso = LocalUDSSSOClient(
-                resolved_settings.local_sso_url,
-                timeout_seconds=resolved_settings.local_sso_timeout_seconds,
-            )
-        app.state.local_sso_client = local_sso
-        srm = None
-        if resolved_settings.srm_material_split_url is not None:
-            srm = SRMClient(
-                resolved_settings.srm_material_split_url,
-                resolved_settings.srm_signature_url,
-                tenant_id=resolved_settings.srm_tenant_id,
-                timeout_seconds=resolved_settings.srm_request_timeout_seconds,
-            )
-        app.state.srm_client = srm
-        pipeline = None
-        if (
-            resolved_settings.elasticsearch_url
-            and resolved_settings.embedding_url
-            and resolved_settings.embedding_model
-            and resolved_settings.embedding_dimension
-        ):
-            model_key = (
-                resolved_settings.embedding_api_key.get_secret_value()
-                if resolved_settings.embedding_api_key
-                else None
-            )
-            models = XinferenceClient(str(resolved_settings.embedding_url), api_key=model_key)
-            store = ElasticsearchChunkStore(
-                str(resolved_settings.elasticsearch_url),
-                index_name=resolved_settings.elasticsearch_index_name,
-                alias=resolved_settings.elasticsearch_index_alias,
-                dimension=resolved_settings.embedding_dimension,
-                username=resolved_settings.elasticsearch_username,
-                password=(
-                    resolved_settings.elasticsearch_password.get_secret_value()
-                    if resolved_settings.elasticsearch_password
-                    else None
-                ),
-                timeout_seconds=resolved_settings.elasticsearch_request_timeout_seconds,
-            )
-            pipeline = DocumentPipeline(resolved_settings, repository, store, models)
-            await pipeline.start()
-            app.state.document_pipeline = pipeline
-            if resolved_settings.rerank_model:
-                app.state.retrieval_service = RetrievalService(
-                    store=store,
-                    models=models,
-                    embedding_model=resolved_settings.embedding_model,
-                    rerank_model=resolved_settings.rerank_model,
-                    bm25_top_k=resolved_settings.retrieval_bm25_top_k,
-                    vector_top_k=resolved_settings.retrieval_vector_top_k,
-                    num_candidates=resolved_settings.retrieval_num_candidates,
-                    rrf_window=resolved_settings.retrieval_rrf_window,
-                    rank_constant=resolved_settings.retrieval_rrf_rank_constant,
-                    bm25_rrf_weight=resolved_settings.retrieval_bm25_rrf_weight,
-                    vector_rrf_weight=resolved_settings.retrieval_vector_rrf_weight,
-                    rerank_top_n=resolved_settings.rerank_top_n,
-                    rerank_raw_rank_weight=resolved_settings.rerank_raw_rank_weight,
+        async with AsyncExitStack() as stack:
+            database = Database.from_settings(resolved_settings)
+            stack.push_async_callback(asyncio.to_thread, database.close)
+            await asyncio.to_thread(database.open)
+            app.state.database = database
+            repository = DocumentRepository(database)
+            app.state.repository = repository
+            # Reading services only need PostgreSQL and the local chunks artifacts, so
+            # they stay available regardless of MinerU/Elasticsearch/LLM health.
+            await asyncio.to_thread(repository.initialize)
+            reading_catalog = ChunkCatalog(database)
+            await asyncio.to_thread(reading_catalog.initialize)
+            app.state.reading_service = ReadingService(repository, reading_catalog)
+            local_sso = None
+            if resolved_settings.environment == "development":
+                local_sso = LocalUDSSSOClient(
+                    resolved_settings.local_sso_url,
+                    timeout_seconds=resolved_settings.local_sso_timeout_seconds,
                 )
-        else:
-            app.state.document_pipeline = None
+                stack.push_async_callback(local_sso.close)
+            app.state.local_sso_client = local_sso
+            srm = None
+            if resolved_settings.srm_material_split_url is not None:
+                srm = SRMClient(
+                    resolved_settings.srm_material_split_url,
+                    resolved_settings.srm_signature_url,
+                    tenant_id=resolved_settings.srm_tenant_id,
+                    timeout_seconds=resolved_settings.srm_request_timeout_seconds,
+                )
+                stack.push_async_callback(srm.close)
+            app.state.srm_client = srm
+            pipeline = None
+            if (
+                resolved_settings.elasticsearch_url
+                and resolved_settings.embedding_url
+                and resolved_settings.embedding_model
+                and resolved_settings.embedding_dimension
+            ):
+                model_key = (
+                    resolved_settings.embedding_api_key.get_secret_value()
+                    if resolved_settings.embedding_api_key
+                    else None
+                )
+                models = XinferenceClient(str(resolved_settings.embedding_url), api_key=model_key)
+                store = ElasticsearchChunkStore(
+                    str(resolved_settings.elasticsearch_url),
+                    index_name=resolved_settings.elasticsearch_index_name,
+                    alias=resolved_settings.elasticsearch_index_alias,
+                    dimension=resolved_settings.embedding_dimension,
+                    username=resolved_settings.elasticsearch_username,
+                    password=(
+                        resolved_settings.elasticsearch_password.get_secret_value()
+                        if resolved_settings.elasticsearch_password
+                        else None
+                    ),
+                    timeout_seconds=resolved_settings.elasticsearch_request_timeout_seconds,
+                )
+                pipeline = DocumentPipeline(resolved_settings, repository, store, models)
+                stack.push_async_callback(pipeline.close)
+                await pipeline.start()
+                app.state.document_pipeline = pipeline
+                if resolved_settings.rerank_model:
+                    app.state.retrieval_service = RetrievalService(
+                        store=store,
+                        models=models,
+                        embedding_model=resolved_settings.embedding_model,
+                        rerank_model=resolved_settings.rerank_model,
+                        bm25_top_k=resolved_settings.retrieval_bm25_top_k,
+                        vector_top_k=resolved_settings.retrieval_vector_top_k,
+                        num_candidates=resolved_settings.retrieval_num_candidates,
+                        rrf_window=resolved_settings.retrieval_rrf_window,
+                        rank_constant=resolved_settings.retrieval_rrf_rank_constant,
+                        bm25_rrf_weight=resolved_settings.retrieval_bm25_rrf_weight,
+                        vector_rrf_weight=resolved_settings.retrieval_vector_rrf_weight,
+                        rerank_top_n=resolved_settings.rerank_top_n,
+                        rerank_raw_rank_weight=resolved_settings.rerank_raw_rank_weight,
+                    )
+            else:
+                app.state.document_pipeline = None
 
-        service = None
-        if resolved_settings.mineru_url is not None:
-            mineru = MinerUClient(
-                resolved_settings.mineru_url,
-                timeout_seconds=resolved_settings.mineru_request_timeout_seconds,
-                api_key=resolved_settings.mineru_api_key,
-                tier=resolved_settings.mineru_tier,
-                ocr_mode=resolved_settings.mineru_ocr_mode,
-            )
-            service = IngestionService(
-                resolved_settings,
-                repository,
-                DocumentStorage(
-                    resolved_settings.storage_root,
-                    max_upload_bytes=resolved_settings.upload_max_bytes,
-                    max_pages=resolved_settings.upload_max_pages,
-                ),
-                mineru,
-                downstream=pipeline,
-            )
-            app.state.ingestion_service = service
-            await service.start()
+            service = None
+            if resolved_settings.mineru_url is not None:
+                mineru = MinerUClient(
+                    resolved_settings.mineru_url,
+                    timeout_seconds=resolved_settings.mineru_request_timeout_seconds,
+                    api_key=resolved_settings.mineru_api_key,
+                    tier=resolved_settings.mineru_tier,
+                    ocr_mode=resolved_settings.mineru_ocr_mode,
+                )
+                service = IngestionService(
+                    resolved_settings,
+                    repository,
+                    DocumentStorage(
+                        resolved_settings.storage_root,
+                        max_upload_bytes=resolved_settings.upload_max_bytes,
+                        max_pages=resolved_settings.upload_max_pages,
+                    ),
+                    mineru,
+                    downstream=pipeline,
+                )
+                app.state.ingestion_service = service
+                stack.push_async_callback(service.close)
+                await service.start()
 
-        try:
             yield
-        finally:
-            if service is not None:
-                await service.close()
-            if pipeline is not None:
-                await pipeline.close()
-            if srm is not None:
-                await srm.close()
-            if local_sso is not None:
-                await local_sso.close()
 
     app = FastAPI(
         title="Datasheet Agent",

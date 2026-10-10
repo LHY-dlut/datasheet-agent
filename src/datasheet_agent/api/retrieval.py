@@ -96,7 +96,7 @@ def get_pipeline(request: Request) -> DocumentPipeline:
 
 
 def get_repository(request: Request) -> DocumentRepository:
-    return DocumentRepository(request.app.state.settings.database_path)
+    return cast(DocumentRepository, request.app.state.repository)
 
 
 async def _require_ready(repository: DocumentRepository, document_id: str) -> None:

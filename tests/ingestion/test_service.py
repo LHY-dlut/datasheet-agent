@@ -96,15 +96,16 @@ class RecoverableMinerU(FakeMinerU):
 
 
 @pytest.mark.parametrize("failure", ["failed", "partial", "canceled", "timeout", "download"])
-async def test_failed_duplicate_retries_and_concurrent_uploads_reuse_task(tmp_path, failure):
+async def test_failed_duplicate_retries_and_concurrent_uploads_reuse_task(
+    tmp_path, failure, database
+):
     settings = Settings(
         _env_file=None,
         storage_root=tmp_path / "objects",
-        database_path=tmp_path / "metadata.sqlite3",
         ingestion_max_attempts=1,
         ingestion_retry_delay_seconds=0,
     )
-    repository = DocumentRepository(settings.database_path)
+    repository = DocumentRepository(database)
     mineru = RecoverableMinerU(failure)
     service = IngestionService(
         settings,
@@ -144,15 +145,14 @@ async def test_failed_duplicate_retries_and_concurrent_uploads_reuse_task(tmp_pa
         await service.close()
 
 
-async def test_service_parses_and_deduplicates_upload(tmp_path) -> None:
+async def test_service_parses_and_deduplicates_upload(tmp_path, database) -> None:
     settings = Settings(
         _env_file=None,
         storage_root=tmp_path / "objects",
-        database_path=tmp_path / "metadata.sqlite3",
         ingestion_poll_interval_seconds=0.001,
         ingestion_retry_delay_seconds=0,
     )
-    repository = DocumentRepository(settings.database_path)
+    repository = DocumentRepository(database)
     storage = DocumentStorage(
         settings.storage_root,
         max_upload_bytes=settings.upload_max_bytes,
@@ -183,15 +183,14 @@ async def test_service_parses_and_deduplicates_upload(tmp_path) -> None:
     assert pipeline.scheduled == [document.document_id]
 
 
-async def test_service_resumes_persisted_remote_task_after_restart(tmp_path) -> None:
+async def test_service_resumes_persisted_remote_task_after_restart(tmp_path, database) -> None:
     settings = Settings(
         _env_file=None,
         storage_root=tmp_path / "objects",
-        database_path=tmp_path / "metadata.sqlite3",
         ingestion_poll_interval_seconds=0.001,
         ingestion_retry_delay_seconds=0,
     )
-    repository = DocumentRepository(settings.database_path)
+    repository = DocumentRepository(database)
     storage = DocumentStorage(
         settings.storage_root,
         max_upload_bytes=settings.upload_max_bytes,
@@ -231,15 +230,14 @@ async def test_service_resumes_persisted_remote_task_after_restart(tmp_path) -> 
     assert mineru.submit_calls == 0
 
 
-async def test_native_upload_upgrades_matching_legacy_document(tmp_path) -> None:
+async def test_native_upload_upgrades_matching_legacy_document(tmp_path, database) -> None:
     settings = Settings(
         _env_file=None,
         storage_root=tmp_path / "objects",
-        database_path=tmp_path / "metadata.sqlite3",
         ingestion_poll_interval_seconds=0.001,
         ingestion_retry_delay_seconds=0,
     )
-    repository = DocumentRepository(settings.database_path)
+    repository = DocumentRepository(database)
     repository.initialize()
     content = pdf_bytes()
     sha256 = hashlib.sha256(content).hexdigest()

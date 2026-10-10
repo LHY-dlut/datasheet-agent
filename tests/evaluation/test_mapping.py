@@ -20,7 +20,7 @@ from datasheet_agent.evaluation.models import (
 from datasheet_agent.ingestion.repository import DocumentRepository
 
 
-def _fixture(tmp_path: Path) -> tuple[GoldenDataset, DocumentRepository]:
+def _fixture(tmp_path: Path, database) -> tuple[GoldenDataset, DocumentRepository]:
     chunks_path = tmp_path / "chunks.jsonl"
     chunk = Chunk(
         chunk_id="chunk-a",
@@ -31,7 +31,7 @@ def _fixture(tmp_path: Path) -> tuple[GoldenDataset, DocumentRepository]:
     )
     chunks_path.write_text(chunk.model_dump_json() + "\n", encoding="utf-8")
     now = datetime.now(timezone.utc)
-    repository = DocumentRepository(tmp_path / "metadata.sqlite3")
+    repository = DocumentRepository(database)
     repository.initialize()
     repository.create_document(
         Document(
@@ -75,8 +75,8 @@ def _fixture(tmp_path: Path) -> tuple[GoldenDataset, DocumentRepository]:
     return dataset, repository
 
 
-def test_reviewed_map_is_bound_to_current_chunks(tmp_path: Path) -> None:
-    dataset, repository = _fixture(tmp_path)
+def test_reviewed_map_is_bound_to_current_chunks(tmp_path: Path, database) -> None:
+    dataset, repository = _fixture(tmp_path, database)
     result = build_reviewed_evidence_map(
         dataset,
         repository,
@@ -87,8 +87,8 @@ def test_reviewed_map_is_bound_to_current_chunks(tmp_path: Path) -> None:
     assert result.documents["legacy:manual"]["chunk_count"] == 1
 
 
-def test_reviewed_map_rejects_unknown_chunks(tmp_path: Path) -> None:
-    dataset, repository = _fixture(tmp_path)
+def test_reviewed_map_rejects_unknown_chunks(tmp_path: Path, database) -> None:
+    dataset, repository = _fixture(tmp_path, database)
     with pytest.raises(ValueError, match="unknown chunks"):
         build_reviewed_evidence_map(
             dataset,

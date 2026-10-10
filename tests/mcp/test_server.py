@@ -15,20 +15,20 @@ from datasheet_agent.mcp.contract import load_contract
 from datasheet_agent.mcp.server import _auth, create_mcp_server
 
 
-def _state(tmp_path: Path) -> SimpleNamespace:
-    database = tmp_path / "documents.db"
+def _state(tmp_path: Path, database) -> SimpleNamespace:
     repository = DocumentRepository(database)
     repository.initialize()
     return SimpleNamespace(
-        settings=SimpleNamespace(database_path=database),
+        settings=SimpleNamespace(),
+        repository=repository,
         reading_service=None,
     )
 
 
 @pytest.mark.asyncio
-async def test_http_srm_identity_comes_from_request_headers(tmp_path: Path) -> None:
+async def test_http_srm_identity_comes_from_request_headers(tmp_path: Path, database) -> None:
     auth = await _auth(
-        _state(tmp_path),
+        _state(tmp_path, database),
         Headers(
             {
                 "coclaw-empno": "100001",
@@ -44,9 +44,9 @@ async def test_http_srm_identity_comes_from_request_headers(tmp_path: Path) -> N
 
 
 @pytest.mark.asyncio
-async def test_tools_list_matches_yaml_contract(tmp_path: Path) -> None:
+async def test_tools_list_matches_yaml_contract(tmp_path: Path, database) -> None:
     contract = load_contract()
-    server = create_mcp_server(fixed_state=_state(tmp_path))
+    server = create_mcp_server(fixed_state=_state(tmp_path, database))
     async with Client(server) as session:
         result = await session.list_tools_mcp()
 
@@ -62,8 +62,8 @@ async def test_tools_list_matches_yaml_contract(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_unsupported_search_options_are_domain_error(tmp_path: Path) -> None:
-    server = create_mcp_server(fixed_state=_state(tmp_path))
+async def test_unsupported_search_options_are_domain_error(tmp_path: Path, database) -> None:
+    server = create_mcp_server(fixed_state=_state(tmp_path, database))
     async with Client(server) as session:
         result = await session.call_tool_mcp(
             "search_evidence",
@@ -82,8 +82,10 @@ async def test_unsupported_search_options_are_domain_error(tmp_path: Path) -> No
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("artifact_type", ["pdf", "structured_content"])
-async def test_artifact_resource_is_scoped_to_document(tmp_path: Path, artifact_type: str) -> None:
-    state = _state(tmp_path)
+async def test_artifact_resource_is_scoped_to_document(
+    tmp_path: Path, artifact_type: str, database
+) -> None:
+    state = _state(tmp_path, database)
     source = tmp_path / "source.pdf"
     source.write_bytes(b"%PDF-test")
     structured = tmp_path / "structured_content.json"
@@ -100,7 +102,7 @@ async def test_artifact_resource_is_scoped_to_document(tmp_path: Path, artifact_
         created_at=now,
         updated_at=now,
     )
-    DocumentRepository(state.settings.database_path).create_document(document)
+    state.repository.create_document(document)
     server = create_mcp_server(fixed_state=state)
     async with Client(server) as session:
         result = await session.call_tool_mcp(
@@ -149,10 +151,10 @@ async def test_artifact_resource_is_scoped_to_document(tmp_path: Path, artifact_
         ("get_document_artifact", {"document_id": "doc-1", "artifact_type": "exe"}),
     ],
 )
-async def test_invalid_inputs_remain_protocol_errors(tmp_path, name, arguments):
+async def test_invalid_inputs_remain_protocol_errors(tmp_path, name, arguments, database):
     from mcp.shared.exceptions import MCPError
 
-    async with Client(create_mcp_server(fixed_state=_state(tmp_path))) as client:
+    async with Client(create_mcp_server(fixed_state=_state(tmp_path, database))) as client:
         with pytest.raises(MCPError) as error:
             await client.call_tool_mcp(name, arguments)
     assert error.value.error.code == -32602
@@ -190,7 +192,7 @@ async def test_stdio_transport_discovers_tools(tmp_path):
 
 
 @pytest.mark.parametrize("environment", ["development", "test", "production"])
-async def test_http_auth_fallback_is_development_only(tmp_path, monkeypatch, environment):
+async def test_http_auth_fallback_is_development_only(tmp_path, monkeypatch, environment, database):
     from datasheet_agent.adapters.zte_sso import LocalSSOCredentials
     from datasheet_agent.errors import AppError
 
@@ -203,7 +205,7 @@ async def test_http_auth_fallback_is_development_only(tmp_path, monkeypatch, env
             calls.append("local")
             return LocalSSOCredentials("local-user", "local-token", "local-app")
 
-    state = _state(tmp_path)
+    state = _state(tmp_path, database)
     state.settings.environment = environment
     state.local_sso_client = LocalSSO()
     if environment == "development":
@@ -231,17 +233,17 @@ async def test_http_auth_fallback_is_development_only(tmp_path, monkeypatch, env
     assert len(calls) == (1 if environment == "development" else 0)
 
 
-async def test_http_development_auth_prefers_environment(tmp_path, monkeypatch):
+async def test_http_development_auth_prefers_environment(tmp_path, monkeypatch, database):
     monkeypatch.setenv("coclaw_empno", "environment-user")
     monkeypatch.setenv("coclaw_token", "environment-token")
-    state = _state(tmp_path)
+    state = _state(tmp_path, database)
     state.settings.environment = "development"
     state.local_sso_client = None
     auth = await _auth(state, Headers({}))
     assert (auth.employee_number, auth.token) == ("environment-user", "environment-token")
 
 
-async def test_http_local_sso_failure_is_auth_error(tmp_path, monkeypatch):
+async def test_http_local_sso_failure_is_auth_error(tmp_path, monkeypatch, database):
     from datasheet_agent.adapters.zte_sso import LocalSSOError
     from datasheet_agent.errors import AppError
 
@@ -252,7 +254,7 @@ async def test_http_local_sso_failure_is_auth_error(tmp_path, monkeypatch):
         async def get_credentials(self):
             raise LocalSSOError("connection refused")
 
-    state = _state(tmp_path)
+    state = _state(tmp_path, database)
     state.settings.environment = "development"
     state.local_sso_client = LocalSSO()
     with pytest.raises(AppError) as error:

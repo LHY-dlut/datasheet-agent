@@ -109,7 +109,7 @@ async def test_missing_model_config_fails_before_connecting_mcp(
         await chat.create_graph()
 
 
-async def test_ask_http_calls_chat_agent_with_mcp_tools(monkeypatch, tmp_path) -> None:
+async def test_ask_http_calls_chat_agent_with_mcp_tools(monkeypatch, tmp_path, database) -> None:
     from datetime import datetime, timezone
 
     import httpx
@@ -150,11 +150,10 @@ async def test_ask_http_calls_chat_agent_with_mcp_tools(monkeypatch, tmp_path) -
         mineru_url=None,
         elasticsearch_url=None,
         embedding_url=None,
-        database_path=tmp_path / "metadata.sqlite3",
         llm_url="http://model.test/v1",
         llm_model="test-model",
     )
-    repository = DocumentRepository(settings.database_path)
+    repository = DocumentRepository(database)
     repository.initialize()
     now = datetime.now(timezone.utc)
     repository.create_document(
@@ -170,6 +169,7 @@ async def test_ask_http_calls_chat_agent_with_mcp_tools(monkeypatch, tmp_path) -
         )
     )
     app = create_app(settings)
+    app.state.repository = repository
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:

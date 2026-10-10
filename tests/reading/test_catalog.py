@@ -1,7 +1,6 @@
 """Section-tree and catalog persistence tests for the reading services."""
 
 import json
-import sqlite3
 import threading
 from pathlib import Path
 
@@ -188,11 +187,10 @@ def test_repeated_heading_paths_keep_distinct_stable_ids() -> None:
     assert extended_sections[1].section_id == original_sections[0].section_id
 
 
-def test_catalog_rebuilds_when_artifact_changes(tmp_path: Path) -> None:
-    database_path = tmp_path / "metadata.sqlite3"
+def test_catalog_rebuilds_when_artifact_changes(tmp_path: Path, database) -> None:
     chunks_path = tmp_path / "chunks.jsonl"
-    DocumentRepository(database_path).initialize()
-    catalog_repo = ChunkCatalog(database_path)
+    DocumentRepository(database).initialize()
+    catalog_repo = ChunkCatalog(database)
     catalog_repo.initialize()
 
     first = [
@@ -229,12 +227,11 @@ def _write_chunks(path: Path, chunks: list[Chunk]) -> None:
 
 
 def test_load_serves_cache_without_rescanning_unchanged_artifact(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, database
 ) -> None:
-    database_path = tmp_path / "metadata.sqlite3"
     chunks_path = tmp_path / "chunks.jsonl"
-    DocumentRepository(database_path).initialize()
-    catalog_repo = ChunkCatalog(database_path)
+    DocumentRepository(database).initialize()
+    catalog_repo = ChunkCatalog(database)
     catalog_repo.initialize()
     _write_chunks(
         chunks_path,
@@ -276,11 +273,11 @@ def test_load_serves_cache_without_rescanning_unchanged_artifact(
 
 def test_load_rebuilds_and_updates_fingerprint_when_artifact_changes(
     tmp_path: Path,
+    database,
 ) -> None:
-    database_path = tmp_path / "metadata.sqlite3"
     chunks_path = tmp_path / "chunks.jsonl"
-    DocumentRepository(database_path).initialize()
-    catalog_repo = ChunkCatalog(database_path)
+    DocumentRepository(database).initialize()
+    catalog_repo = ChunkCatalog(database)
     catalog_repo.initialize()
     _write_chunks(
         chunks_path,
@@ -312,12 +309,11 @@ def test_load_rebuilds_and_updates_fingerprint_when_artifact_changes(
 
 
 def test_concurrent_first_load_builds_catalog_once(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, database
 ) -> None:
-    database_path = tmp_path / "metadata.sqlite3"
     chunks_path = tmp_path / "chunks.jsonl"
-    DocumentRepository(database_path).initialize()
-    catalog_repo = ChunkCatalog(database_path)
+    DocumentRepository(database).initialize()
+    catalog_repo = ChunkCatalog(database)
     catalog_repo.initialize()
     _write_chunks(
         chunks_path,
@@ -363,15 +359,14 @@ def test_concurrent_first_load_builds_catalog_once(
     assert results[0] is not None
 
 
-def test_resolve_document_id_supports_aliases(tmp_path: Path) -> None:
+def test_resolve_document_id_supports_aliases(tmp_path: Path, database) -> None:
     from datetime import datetime, timezone
 
     from datasheet_agent.domain import Document
 
-    database_path = tmp_path / "metadata.sqlite3"
-    repository = DocumentRepository(database_path)
+    repository = DocumentRepository(database)
     repository.initialize()
-    catalog_repo = ChunkCatalog(database_path)
+    catalog_repo = ChunkCatalog(database)
     catalog_repo.initialize()
 
     now = datetime.now(timezone.utc)
@@ -393,11 +388,10 @@ def test_resolve_document_id_supports_aliases(tmp_path: Path) -> None:
     assert catalog_repo.resolve_document_id("doc-missing") is None
 
 
-def test_stale_catalog_version_rows_are_rebuilt(tmp_path: Path) -> None:
-    database_path = tmp_path / "metadata.sqlite3"
+def test_stale_catalog_version_rows_are_rebuilt(tmp_path: Path, database) -> None:
     chunks_path = tmp_path / "chunks.jsonl"
-    DocumentRepository(database_path).initialize()
-    catalog_repo = ChunkCatalog(database_path)
+    DocumentRepository(database).initialize()
+    catalog_repo = ChunkCatalog(database)
     catalog_repo.initialize()
 
     _write_chunks(
@@ -414,72 +408,34 @@ def test_stale_catalog_version_rows_are_rebuilt(tmp_path: Path) -> None:
     # stored section ids corrupted; neither may be served as-is. A fresh
     # instance simulates a process restart: its in-memory cache is empty, so
     # the persisted rows are re-validated against the artifact.
-    with sqlite3.connect(database_path) as connection:
+    with database.connection() as connection:
         connection.execute("UPDATE reading_documents SET catalog_version = 0")
         connection.execute("UPDATE reading_sections SET section_id = 'sec-stale'")
 
-    restarted = ChunkCatalog(database_path)
+    restarted = ChunkCatalog(database)
     reloaded = restarted.load("doc-1", chunks_path)
 
     assert [section.section_id for section in reloaded.sections] == expected_ids
-    with sqlite3.connect(database_path) as connection:
+    with database.connection() as connection:
         version = connection.execute(
             "SELECT catalog_version FROM reading_documents WHERE document_id = 'doc-1'"
-        ).fetchone()[0]
+        ).fetchone()["catalog_version"]
     assert version == CATALOG_VERSION
 
 
-def test_initialize_adds_version_column_to_legacy_database(tmp_path: Path) -> None:
-    database_path = tmp_path / "metadata.sqlite3"
-    chunks_path = tmp_path / "chunks.jsonl"
-    DocumentRepository(database_path).initialize()
-    _write_chunks(
-        chunks_path,
-        [
-            _chunk("h1", ElementType.HEADING, ["Overview"], page=1),
-            _chunk("p1", ElementType.PARAGRAPH, ["Overview"], page=1),
-        ],
-    )
-
-    # A database written before catalog versioning: the column does not exist
-    # and a row claims the current artifact fingerprint.
-    with sqlite3.connect(database_path) as connection:
-        connection.execute(
-            """
-            CREATE TABLE reading_documents (
-                document_id TEXT PRIMARY KEY,
-                fingerprint TEXT NOT NULL,
-                chunk_count INTEGER NOT NULL,
-                section_count INTEGER NOT NULL,
-                built_at TEXT NOT NULL
-            )
-            """
-        )
-        connection.execute(
-            "INSERT INTO reading_documents VALUES ('doc-1', ?, 99, 99, '2026-01-01')",
-            (fingerprint_of(chunks_path),),
-        )
-
-    catalog_repo = ChunkCatalog(database_path)
-    catalog_repo.initialize()
-
-    # The migration backfills 0, marking the legacy row as stale.
-    with sqlite3.connect(database_path) as connection:
+def test_initialize_is_idempotent(database) -> None:
+    repository = DocumentRepository(database)
+    repository.initialize()
+    repository.initialize()
+    catalog = ChunkCatalog(database)
+    catalog.initialize()
+    catalog.initialize()
+    with database.connection() as connection:
         columns = {
-            str(row[1]) for row in connection.execute("PRAGMA table_info(reading_documents)")
+            row["column_name"]
+            for row in connection.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = current_schema() AND table_name = 'reading_documents'"
+            )
         }
-        version = connection.execute(
-            "SELECT catalog_version FROM reading_documents WHERE document_id = 'doc-1'"
-        ).fetchone()[0]
     assert "catalog_version" in columns
-    assert version == 0
-
-    catalog = catalog_repo.load("doc-1", chunks_path)
-
-    assert [section.title for section in catalog.sections] == ["Overview"]
-    assert "p1" in catalog.chunk_by_id
-    with sqlite3.connect(database_path) as connection:
-        version = connection.execute(
-            "SELECT catalog_version FROM reading_documents WHERE document_id = 'doc-1'"
-        ).fetchone()[0]
-    assert version == CATALOG_VERSION
