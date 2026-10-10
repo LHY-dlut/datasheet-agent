@@ -1,4 +1,5 @@
 import httpx
+from psycopg.conninfo import make_conninfo
 
 from datasheet_agent.adapters.health import HealthProbe
 from datasheet_agent.api.health import get_health_probe
@@ -28,9 +29,33 @@ async def test_health_endpoint_reports_every_dependency() -> None:
     payload = response.json()
     assert payload["status"] == "degraded"
     assert set(payload["services"]) == {
+        "postgresql",
         "mineru",
         "elasticsearch",
         "embedding",
         "rerank",
         "llm",
     }
+
+
+async def test_readiness_checks_storage_and_liveness_ignores_external_models(database) -> None:
+    settings = Settings(_env_file=None, elasticsearch_url="http://elasticsearch.test")
+    app = create_app(settings)
+    app.dependency_overrides[get_health_probe] = lambda: HealthProbe(
+        settings, transport=httpx.MockTransport(lambda _: httpx.Response(200, json={}))
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app), base_url="http://test"
+    ) as client:
+        assert (await client.get("/health/live")).status_code == 200
+        ready = await client.get("/health/ready")
+        assert ready.status_code == 200
+        assert set(ready.json()["services"]) == {"postgresql", "elasticsearch"}
+        settings.database_url = type(settings.database_url)(
+            make_conninfo(settings.database_url.get_secret_value(), port=1)
+        )
+        ready = await client.get("/health/ready")
+        assert ready.status_code == 503
+        assert ready.json()["services"]["postgresql"]["state"] == "unhealthy"
+        assert "datasheet-test-only" not in ready.text
+        assert (await client.get("/health/live")).status_code == 200

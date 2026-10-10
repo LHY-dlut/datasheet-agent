@@ -8,7 +8,7 @@
 ## 代码架构
 
 项目采用“HTTP 接口层 → 应用服务层 → 领域模型与基础设施适配层”的组织方式。
-`main.py` 是组合根，负责读取配置、创建外部客户端和应用服务，并将服务挂载到
+`main.py` 是组合根，负责读取配置、创建 PostgreSQL 连接池、外部客户端和应用服务，并将服务挂载到
 `app.state`；业务模块不自行创建外部连接。
 
 ```text
@@ -56,7 +56,8 @@ SRM 手册获取与入库由 `datasheets` module 统一编排。REST 和 MCP 是
   `/v1/ask` 首次请求时懒加载同一个 Agent 构建逻辑，执行独立单轮问答。
   Agent 只通过 MCP 获取知识库内容，不直接访问知识库数据库、检索器或产物目录。
 
-因此外部服务未配置或不可用时，FastAPI 应用仍可启动；依赖该服务的上传、检索、问答或
+PostgreSQL 是启动必需依赖，连接失败时启动报错。其他外部服务未配置时，FastAPI 应用仍可
+启动；依赖该服务的上传、检索、问答或
 SRM 接口会报告能力不可用。Evidence、目录和章节读取链只依赖 PostgreSQL 与本地
 `chunks.jsonl`，不依赖 MinerU、Elasticsearch、Embedding、Rerank 或 LLM。
 
@@ -113,7 +114,8 @@ POST /v1/documents/{id}/sections:read    ─┘      ├─ DocumentRepository�
 
 ```text
 src/datasheet_agent/
-├── main.py             # FastAPI 组合根、生命周期与依赖装配
+├── main.py             # REST/MCP 组合根、共享生命周期与依赖装配
+├── database.py         # PostgreSQL 连接池
 ├── config.py           # DATASHEET_ 环境配置及校验
 ├── domain/             # Document、Chunk、Evidence、Answer 等领域模型
 ├── api/                # REST 路由、请求响应模型和领域错误映射
@@ -139,7 +141,91 @@ src/datasheet_agent/
 - Python 3.10+
 - uv
 
-## 安装与运行
+## Docker Compose 部署（推荐）
+
+Docker Compose 同时管理主服务、PostgreSQL 17.11 和 Elasticsearch 8.19.22。
+REST 与 MCP 在同一进程运行，共享仓库、连接池和入库/索引后台任务。
+MinerU、Embedding、Rerank、LLM 和 SRM 继续使用现有服务，不在本 Compose 中部署。
+
+新检出项目先复制配置；已有 `.env` 时保留原文件，只补充 `POSTGRES_PASSWORD`：
+
+```bash
+cp .env.example .env
+# 编辑 .env，设置 POSTGRES_PASSWORD 和现有解析/模型服务地址
+# Linux 宿主机设置 Elasticsearch 所需内核参数（已有更高值时无需修改）
+sudo sysctl -w vm.max_map_count=1048576
+docker compose up -d --build
+```
+
+Elasticsearch 分配 2 GiB 容器内存和 1 GiB JVM 堆；宿主机建议至少预留 4 GiB
+可用内存给本部署。镜像构建使用公开 PyPI 锁定依赖，不复制 `.env`、测试数据或运行产物。
+
+默认访问地址：
+
+- REST：`http://127.0.0.1:8001/v1/`，OpenAPI：`http://127.0.0.1:8001/docs`。
+- MCP：`http://127.0.0.1:8001/mcp`，使用 Streamable HTTP。
+- `/health/live`：仅检查主进程，供 Docker 健康检查使用。
+- `/health/ready`：检查 PostgreSQL 和 Elasticsearch；未就绪返回 503。
+- `/health`：报告存储及外部解析/模型服务状态。存储就绪不代表外部模型已配置可用。
+
+可用 `DATASHEET_HTTP_PORT` 修改宿主机端口，用 `DATASHEET_BIND_ADDRESS` 修改监听地址。
+PostgreSQL 和 Elasticsearch 不发布宿主机端口；应用使用 Compose 内部服务地址。
+Elasticsearch 在内部网络关闭认证。主服务按 production 环境运行，调用 SRM 的 REST/MCP
+接口须传入 `coclaw-empno`、`coclaw-token`，不会访问宿主机 UDS。
+容器配置中的 `127.0.0.1` 指向容器自身，外部模型和 MinerU 请配置为容器能访问的地址。
+
+若使用另一个配置文件，在该文件中设置 `DATASHEET_ENV_FILE` 为其路径，再运行
+`docker compose --env-file <配置文件> up -d --build`。Compose 固定覆盖主服务的数据库、
+ES、文件目录和 Agent MCP 地址，其他配置通过环境变量传入。
+数据库密码通过 `PGPASSWORD` 传给 libpq，密码包含 `@`、`:` 等字符时也无需 URL 编码。
+
+### 具名卷与生命周期
+
+| 卷键 | 容器目录 | 保存内容 |
+|---|---|---|
+| `datasheet-files` | `/data` | 源 PDF、解析 ZIP、Markdown、JSON、图片和分块文件 |
+| `postgres-data` | `/var/lib/postgresql/data` | 元数据、任务、别名和章节目录 |
+| `elasticsearch-data` | `/usr/share/elasticsearch/data` | 检索索引 |
+
+所有数据均使用 Docker 具名卷，没有宿主机目录绑定挂载。默认项目名为 `datasheet-agent`，
+实际卷名自动加此前缀；`docker compose -p <项目名>` 可创建独立部署。
+
+```bash
+docker compose ps
+docker compose logs -f app
+docker compose down                 # 停止并删除容器，保留具名卷
+docker compose up -d               # 使用已有具名卷恢复
+```
+
+`docker compose down -v` 会删除此部署的数据卷，仅在明确需要清空数据时使用。
+本次采用新数据库和数据卷，从原始 PDF 重新入库；旧 SQLite 和外部 ES 不自动迁移或删除。
+需要完整检索时，配置 `.env.example` 中的 Embedding 和 Rerank 参数；`/v1/ask` 还需 LLM。
+
+### 备份与恢复
+
+数据库与文件一起备份。先停止 app，避免任务更新时形成不一致备份；下列命令通过
+标准输入输出导出文件，不使用绑定挂载：
+
+```bash
+docker compose stop app
+docker compose exec -T postgres pg_dump -U datasheet -d datasheet -Fc > metadata.dump
+docker compose run --rm -T --no-deps app tar -C /data -czf - . > datasheet-files.tar.gz
+docker compose start app
+```
+
+恢复到同版本、已启动 PostgreSQL 的部署时，保持 app 停止，并仅向目标部署的空文件卷恢复：
+
+```bash
+docker compose exec -T postgres pg_restore -U datasheet -d datasheet --clean --if-exists < metadata.dump
+docker compose run --rm -T --no-deps app tar -C /data -xzf - < datasheet-files.tar.gz
+docker compose start app
+```
+
+ES 索引是可重建数据；恢复数据库和解析产物后，通过
+`POST /v1/documents/{document_id}/reindex` 为各文档重建索引。文件目录固定为 `/data`，
+数据库中的产物路径与具名卷内容保持一致。
+
+## 本地安装与运行
 
 ```bash
 uv sync --dev
@@ -153,13 +239,13 @@ uv run datasheet-agent
 curl http://127.0.0.1:8001/health
 ```
 
-MCP 默认使用 stdio，适合由 Agent 客户端作为子进程启动：
+主服务同时提供 `/mcp`。独立 MCP 命令默认使用 stdio，适合由 Agent 客户端作为子进程启动：
 
 ```bash
 uv run datasheet-agent-mcp
 ```
 
-部署为 Streamable HTTP 时使用独立端口：
+如需独立运行 MCP，也可使用另一个端口（不要与统一主服务连接同一数据库同时启动后台任务）：
 
 ```bash
 uv run datasheet-agent-mcp --transport streamable-http --host 127.0.0.1 --port 8002
@@ -314,7 +400,7 @@ SRM 地址、签名地址、租户和超时可分别通过 `DATASHEET_SRM_MATERI
 可通过 `DATASHEET_LOCAL_SSO_URL`、`DATASHEET_LOCAL_SSO_TIMEOUT_SECONDS` 覆盖。该回退在
 `test` 和 `production` 环境禁用。
 
-运行资产默认保存在：
+文档元数据和章节目录保存在 PostgreSQL；文件默认保存在下列目录，Compose 中根目录为 `/data`：
 
 ```text
 runtime/datasheet-agent/
@@ -594,11 +680,20 @@ PDF 坐标从 0～1 按页面尺寸换算为 points；API/MCP 产物类型为 `s
 `DATASHEET_DATABASE_URL` 后启动；缺失时启动报错，不回退到 SQLite。元数据和章节目录
 使用同一个连接池，原 PDF 和解析文件仍保存在 `DATASHEET_STORAGE_ROOT` 下。
 
-数据库测试需要真实 PostgreSQL，测试用户须能创建 schema。每个测试创建独立 schema，
+数据库测试需要真实 PostgreSQL，测试用户须能创建 schema。可启动隔离测试容器：
+
+```bash
+docker run -d --name datasheet-agent-test-postgres \
+  -e POSTGRES_PASSWORD=datasheet-test-only -e POSTGRES_DB=datasheet_test \
+  -p 127.0.0.1:54329:5432 \
+  -v datasheet-agent-test-postgres:/var/lib/postgresql/data postgres:17.11
+```
+
+每个测试创建独立 schema，
 结束时仅删除该 schema；不清理已有业务表。
 
 ```bash
-DATASHEET_TEST_DATABASE_URL=postgresql://用户:密码@127.0.0.1:5432/datasheet_test uv run pytest
+DATASHEET_TEST_DATABASE_URL=postgresql://postgres:datasheet-test-only@127.0.0.1:54329/datasheet_test uv run pytest
 uv run ruff check src tests
 uv run mypy
 ```

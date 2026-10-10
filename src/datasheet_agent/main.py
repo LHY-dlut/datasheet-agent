@@ -27,7 +27,7 @@ from datasheet_agent.reading import ChunkCatalog, ReadingService
 from datasheet_agent.retrieval.service import RetrievalService
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, mount_mcp: bool = True) -> FastAPI:
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
 
@@ -137,6 +137,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 stack.push_async_callback(service.close)
                 await service.start()
 
+            if mcp_app is not None:
+                await stack.enter_async_context(mcp_app.lifespan(mcp_app))
             yield
 
     app = FastAPI(
@@ -156,6 +158,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ask_router)
     app.include_router(srm_router)
     app.include_router(reading_router)
+    mcp_app = None
+    if mount_mcp:
+        from datasheet_agent.mcp.server import create_mcp_server
+
+        mcp_app = create_mcp_server(fixed_state=app.state).http_app(path="/mcp")
+        # Register last: REST routes take precedence and MCP keeps its exact
+        # /mcp endpoint without the trailing-slash redirect of a /mcp mount.
+        app.mount("/", mcp_app)
     return app
 
 

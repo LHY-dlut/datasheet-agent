@@ -9,6 +9,16 @@ status: 技术验证与一期建设方案
 
 > 核心决策：复用已经部署的 MinerU（Layout+）、本地 Embedding 与 Rerank 服务，以 Elasticsearch 同时承担 BM25、向量索引、元数据过滤和候选召回。RRF 优先在 Elasticsearch 内完成；如果许可证或版本不支持，则在自有 Retrieval Service 中实现。LlamaIndex 不作为核心检索引擎，仅在后续需要查询分解、多工具调用或复杂工作流时作为可选编排层。
 
+## 部署与存储落地
+
+- 主业务、PostgreSQL 和 Elasticsearch 通过 Docker Compose 统一部署；数据库和检索服务使用内部服务地址。
+- REST `/v1/*` 与 Streamable HTTP MCP `/mcp` 共享一个进程、连接池和后台任务生命周期。
+- PostgreSQL 保存文档、任务、别名和章节目录，替换 SQLite；新部署从原始 PDF 重新入库，不迁移旧数据。
+- 原始文件、解析产物和分块文件保存在 `/data` 具名卷；PostgreSQL 和 ES 分别使用具名卷，不使用绑定挂载。
+- MinerU、Embedding、Rerank、LLM 和 SRM 保持外接。ES 使用 Basic 功能，RRF 在应用层完成。
+- 暂不引入 MinIO 或 S3 适配器。后续若需多机器共享文件，再评估对象存储及分块读取缓存方式。
+- `/health/live` 用于容器存活检查，`/health/ready` 检查 PostgreSQL/ES，`/health` 报告全部依赖；备份恢复流程见 README。
+
 ## 1. 方案摘要
 
 本方案面向电子器件数据手册（Datasheet）的精确问答场景。系统目标不是提供一般性的文档聊天，而是从版本明确的器件手册中，稳定检索参数、测试条件、脚注、引脚说明和应用约束，并输出可定位到原始 PDF 页码及区域的证据。

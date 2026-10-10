@@ -1,10 +1,12 @@
 import asyncio
+import math
 import time
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
 import httpx
+import psycopg
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr
 
 from datasheet_agent.config import Settings
@@ -128,6 +130,44 @@ class HealthProbe:
                 *(self._probe_service(client, spec) for spec in specs)
             )
             results = dict(zip((spec.name for spec in specs), health_results, strict=True))
+
+        results["postgresql"] = await asyncio.to_thread(self._probe_database)
+        return self._report(results)
+
+    async def probe_storage(self) -> HealthReport:
+        spec = next(
+            item for item in build_service_specs(self.settings) if item.name == "elasticsearch"
+        )
+        async with httpx.AsyncClient(
+            timeout=self.settings.health_timeout_seconds, transport=self.transport
+        ) as client:
+            postgres, elasticsearch = await asyncio.gather(
+                asyncio.to_thread(self._probe_database), self._probe_service(client, spec)
+            )
+        return self._report({"postgresql": postgres, "elasticsearch": elasticsearch})
+
+    def _probe_database(self) -> ServiceHealth:
+        if self.settings.database_url is None:
+            return ServiceHealth(state=ServiceState.NOT_CONFIGURED)
+        started = time.perf_counter()
+        try:
+            with psycopg.connect(
+                self.settings.database_url.get_secret_value(),
+                connect_timeout=max(1, math.ceil(self.settings.health_timeout_seconds)),
+            ) as connection:
+                connection.execute("SELECT 1")
+            return ServiceHealth(
+                state=ServiceState.HEALTHY,
+                latency_ms=round((time.perf_counter() - started) * 1000, 2),
+            )
+        except psycopg.Error as exc:
+            return ServiceHealth(
+                state=ServiceState.UNHEALTHY,
+                latency_ms=round((time.perf_counter() - started) * 1000, 2),
+                error=type(exc).__name__,
+            )
+
+    def _report(self, results: dict[str, ServiceHealth]) -> HealthReport:
 
         states = {result.state for result in results.values()}
         if ServiceState.UNHEALTHY in states:

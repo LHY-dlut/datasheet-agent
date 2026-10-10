@@ -514,85 +514,79 @@ class ChunkCatalog:
     def _persist(self, catalog: DocumentCatalog) -> None:
         built_at = datetime.now(timezone.utc).isoformat()
         with self.database.connection() as connection:
-            connection.execute("BEGIN")
-            try:
-                connection.execute(
-                    "DELETE FROM reading_documents WHERE document_id = %s", (catalog.document_id,)
-                )
-                connection.execute(
-                    "DELETE FROM reading_chunks WHERE document_id = %s", (catalog.document_id,)
-                )
-                connection.execute(
-                    "DELETE FROM reading_sections WHERE document_id = %s", (catalog.document_id,)
-                )
-                connection.execute(
-                    """
-                    INSERT INTO reading_documents (
-                        document_id, fingerprint, chunk_count, section_count,
-                        catalog_version, built_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s)
-                    """,
+            connection.execute(
+                "DELETE FROM reading_documents WHERE document_id = %s", (catalog.document_id,)
+            )
+            connection.execute(
+                "DELETE FROM reading_chunks WHERE document_id = %s", (catalog.document_id,)
+            )
+            connection.execute(
+                "DELETE FROM reading_sections WHERE document_id = %s", (catalog.document_id,)
+            )
+            connection.execute(
+                """
+                INSERT INTO reading_documents (
+                    document_id, fingerprint, chunk_count, section_count,
+                    catalog_version, built_at
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    catalog.document_id,
+                    catalog.fingerprint,
+                    len(catalog.entries),
+                    len(catalog.sections),
+                    CATALOG_VERSION,
+                    built_at,
+                ),
+            )
+            connection.cursor().executemany(
+                """
+                INSERT INTO reading_chunks (
+                    document_id, chunk_id, seq, byte_offset, byte_length,
+                    parent_id, element_type, section_id, page
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                [
                     (
                         catalog.document_id,
-                        catalog.fingerprint,
-                        len(catalog.entries),
-                        len(catalog.sections),
-                        CATALOG_VERSION,
-                        built_at,
-                    ),
-                )
-                connection.cursor().executemany(
-                    """
-                    INSERT INTO reading_chunks (
-                        document_id, chunk_id, seq, byte_offset, byte_length,
-                        parent_id, element_type, section_id, page
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    [
-                        (
-                            catalog.document_id,
-                            entry.chunk_id,
-                            entry.seq,
-                            entry.byte_offset,
-                            entry.byte_length,
-                            entry.parent_id,
-                            entry.element_type.value,
-                            entry.section_id,
-                            entry.page,
-                        )
-                        for entry in catalog.entries
-                    ],
-                )
-                connection.cursor().executemany(
-                    """
-                    INSERT INTO reading_sections (
-                        document_id, section_id, ordinal, parent_section_id, title, level,
-                        heading_path, chunk_seq_from, chunk_seq_to, page_from, page_to,
-                        element_counts
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    [
-                        (
-                            catalog.document_id,
-                            section.section_id,
-                            section.ordinal,
-                            section.parent_section_id,
-                            section.title,
-                            section.level,
-                            json.dumps(list(section.heading_path), ensure_ascii=False),
-                            section.chunk_seq_from,
-                            section.chunk_seq_to,
-                            section.page_from,
-                            section.page_to,
-                            json.dumps(section.element_counts, ensure_ascii=False),
-                        )
-                        for section in catalog.sections
-                    ],
-                )
-                connection.commit()
-            except BaseException:
-                connection.rollback()
-                raise
+                        entry.chunk_id,
+                        entry.seq,
+                        entry.byte_offset,
+                        entry.byte_length,
+                        entry.parent_id,
+                        entry.element_type.value,
+                        entry.section_id,
+                        entry.page,
+                    )
+                    for entry in catalog.entries
+                ],
+            )
+            connection.cursor().executemany(
+                """
+                INSERT INTO reading_sections (
+                    document_id, section_id, ordinal, parent_section_id, title, level,
+                    heading_path, chunk_seq_from, chunk_seq_to, page_from, page_to,
+                    element_counts
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                [
+                    (
+                        catalog.document_id,
+                        section.section_id,
+                        section.ordinal,
+                        section.parent_section_id,
+                        section.title,
+                        section.level,
+                        json.dumps(list(section.heading_path), ensure_ascii=False),
+                        section.chunk_seq_from,
+                        section.chunk_seq_to,
+                        section.page_from,
+                        section.page_to,
+                        json.dumps(section.element_counts, ensure_ascii=False),
+                    )
+                    for section in catalog.sections
+                ],
+            )
 
 
 def _row_to_section(row: dict[str, Any]) -> SectionRecord:

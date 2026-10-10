@@ -1,0 +1,76 @@
+name: datasheet-agent
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - ${DATASHEET_ENV_FILE:-.env}
+    environment:
+      DATASHEET_ENVIRONMENT: production
+      DATASHEET_HOST: 0.0.0.0
+      DATASHEET_PORT: "8001"
+      DATASHEET_STORAGE_ROOT: /data
+      DATASHEET_DATABASE_URL: postgresql://datasheet@postgres:5432/datasheet
+      # libpq reads PGPASSWORD, so reserved URL characters in passwords work.
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DATASHEET_ELASTICSEARCH_URL: http://elasticsearch:9200
+      DATASHEET_ELASTICSEARCH_USERNAME: ""
+      DATASHEET_ELASTICSEARCH_PASSWORD: ""
+      DATASHEET_ELASTICSEARCH_LICENSE: basic
+      DATASHEET_ELASTICSEARCH_RRF_SUPPORTED: "false"
+      DATASHEET_AGENT_MCP_URL: http://127.0.0.1:8001/mcp
+    ports:
+      - "${DATASHEET_BIND_ADDRESS:-127.0.0.1}:${DATASHEET_HTTP_PORT:-8001}:8001"
+    volumes:
+      - datasheet-files:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  postgres:
+    image: postgres:17.11
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: datasheet
+      POSTGRES_DB: datasheet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.22
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.license.self_generated.type: basic
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    mem_limit: 2g
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' | grep -Eq '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  datasheet-files:
+  postgres-data:
+  elasticsearch-data:

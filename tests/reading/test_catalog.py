@@ -5,6 +5,7 @@ import threading
 from pathlib import Path
 
 import pytest
+from psycopg.errors import UniqueViolation
 
 from datasheet_agent.domain import Chunk, DocumentStatus, ElementType
 from datasheet_agent.ingestion.repository import DocumentRepository
@@ -439,3 +440,22 @@ def test_initialize_is_idempotent(database) -> None:
             )
         }
     assert "catalog_version" in columns
+
+
+def test_catalog_replacement_rolls_back_all_deletes_on_insert_failure(tmp_path, database) -> None:
+    from dataclasses import replace
+
+    DocumentRepository(database).initialize()
+    catalog = ChunkCatalog(database)
+    catalog.initialize()
+    path = tmp_path / "chunks.jsonl"
+    _write_chunks(path, [_chunk("p1", ElementType.PARAGRAPH, ["Overview"])])
+    original = catalog.load("doc-1", path)
+    # Fail after all old rows are deleted: the transaction must restore them.
+    original.sections.append(replace(original.sections[0], title="duplicate section id"))
+    with pytest.raises(UniqueViolation):
+        catalog._persist(original)
+    reloaded = ChunkCatalog(database).load("doc-1", path)
+    assert len(reloaded.sections) == 1
+    assert reloaded.sections[0].title == "Overview"
+    assert reloaded.read_chunk(reloaded.entries[0]).chunk_id == "p1"

@@ -27,7 +27,6 @@ from datasheet_agent.datasheets import ingest_datasheet, resolve_datasheet
 from datasheet_agent.domain import ElementType
 from datasheet_agent.errors import AppError, ErrorCode
 from datasheet_agent.ingestion.repository import DocumentRepository
-from datasheet_agent.main import create_app
 from datasheet_agent.mcp.models import (
     DocumentArtifactResult,
     DocumentOutlineResult,
@@ -530,7 +529,9 @@ def create_mcp_server(*, fixed_state: Any | None = None) -> FastMCP:
         if fixed_state is not None:
             yield {"state": fixed_state}
             return
-        app = create_app()
+        from datasheet_agent.main import create_app
+
+        app = create_app(mount_mcp=False)
         async with app.router.lifespan_context(app):
             yield {"state": app.state}
 
