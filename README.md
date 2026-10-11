@@ -309,7 +309,7 @@ DATASHEET_LOCAL_SSO_TIMEOUT_SECONDS=5
 URL 获取当前本机登录用户的工号和 token。提供该接口的 UDS/SSO 服务需要在 MCP 服务
 所在机器上运行，`127.0.0.1` 指向 MCP 进程所在机器；容器中则指向容器本身。
 
-MCP 使用独立 FastMCP 4；9 个工具的输入由 Python 函数签名和严格类型定义，
+MCP 使用独立 FastMCP 4；8 个工具的输入由 Python 函数签名和严格类型定义，
 输出由 Pydantic DTO 定义，运行时不读取 YAML。SDK v2 客户端使用 `httpx2`，其余 REST
 调用继续使用 `httpx`。工具名称、参数、业务结果和错误格式保持兼容。
 
@@ -327,28 +327,6 @@ uv run datasheet-agent-mcp-export --check
 CI 检查 YAML 与 Python 接口一致性。按照现有契约约定，导出文件的顶层元信息原样保留；
 其中 `mcpProtocolRevision` 保留原值，不表示服务只支持该协议。实际协议支持范围以上述
 说明与传输测试为准。
-
-非 SRM 来源的独立 PDF 可调用 `ingest_pdf(file_name, pdf_base64)` 入库，无需器件代码或
-SRM 凭据。客户端读取本机文件，将原始字节编码为标准 Base64（不含 data URI 前缀）后
-发送，服务端无需访问客户端文件系统，适用于远程 Streamable HTTP 和 stdio：
-
-```python
-import base64
-from pathlib import Path
-
-pdf = Path("manual.pdf")
-# client 为已连接的 fastmcp.Client
-result = await client.call_tool("ingest_pdf", {
-    "file_name": pdf.name,
-    "pdf_base64": base64.b64encode(pdf.read_bytes()).decode("ascii"),
-})
-```
-
-工具返回 `document_id`、`status`、`reused` 和 `mineru_task_id`，通过
-`get_ingestion_status` 查询后台解析与索引进度，达到 `ready` 后可检索和阅读。
-沿用 REST 上传的大小、页数、PDF 格式校验及 SHA-256 去重/失败重试规则。
-Base64 比原文件约大三分之一，大文件建议使用 `POST /v1/documents` 的 multipart 上传。
-客户端应用应在代码中完成文件编码和发送，避免将整份 Base64 内容放入模型上下文。
 
 ### LangGraph Agent 与官方 UI
 
