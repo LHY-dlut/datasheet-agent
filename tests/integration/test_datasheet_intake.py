@@ -314,6 +314,17 @@ async def test_multiple_pdfs_require_exact_selection(adapter, tmp_path):
         assert value.srm.downloads == ["other.pdf"]
 
 
+async def test_duplicate_srm_records_collapse_to_one_candidate(adapter, tmp_path):
+    async with harness(tmp_path) as value:
+        value.srm.documents = [attachment(), attachment()]
+        outcome, payload = await value.call(adapter, resolve=True)
+        assert outcome == (200 if adapter == "rest" else "ok")
+        assert payload["total_count"] == 1
+        outcome, _ = await value.call(adapter)
+        assert outcome == (202 if adapter == "rest" else "ok")
+        assert value.srm.downloads == ["manual.pdf"]
+
+
 @pytest.mark.parametrize("operation", ["query", "download"])
 @pytest.mark.parametrize("status", [401, 403, 500])
 async def test_srm_failure_category_survives_both_adapters(adapter, tmp_path, operation, status):

@@ -77,9 +77,27 @@ def _raise_srm_error(exc: SRMError) -> NoReturn:
 
 async def _query(component_code: str, client: SRMGateway, auth: SRMAuth) -> list[SRMAttachment]:
     try:
-        return await client.query_documents([component_code], auth)
+        attachments = await client.query_documents([component_code], auth)
     except SRMError as exc:
         _raise_srm_error(exc)
+    return _dedupe_attachments(attachments)
+
+
+def _dedupe_attachments(attachments: list[SRMAttachment]) -> list[SRMAttachment]:
+    """Collapse SRM records that repeat the same item attachment.
+
+    SRM may return the same attachment twice for one item (identical item_uuid,
+    file_name and file_url). Those duplicates are data noise, not distinct
+    datasheets, and must not trigger the ambiguity guard during ingestion.
+    """
+    seen: set[tuple[str, str, str]] = set()
+    unique: list[SRMAttachment] = []
+    for item in attachments:
+        key = (item.item_uuid, item.file_name, item.file_url)
+        if key not in seen:
+            seen.add(key)
+            unique.append(item)
+    return unique
 
 
 async def resolve_datasheet(
