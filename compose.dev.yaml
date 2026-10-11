@@ -1,0 +1,11 @@
+# Use with compose.yaml; start only postgres and elasticsearch for host debugging.
+# Separate project/volumes keep host file paths separate from container /data paths.
+name: datasheet-agent-dev
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${DATASHEET_POSTGRES_PORT:-5432}:5432"
+  elasticsearch:
+    ports:
+      - "127.0.0.1:${DATASHEET_ELASTICSEARCH_PORT:-9200}:9200"

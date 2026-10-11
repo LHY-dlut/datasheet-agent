@@ -227,10 +227,42 @@ ES 索引是可重建数据；恢复数据库和解析产物后，通过
 
 ## 本地安装与运行
 
+本地调试时可以只启动依赖服务，主服务通过 `uv` 或 IDE 运行：
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres elasticsearch
+```
+
+该命令不启动 app，只将 PostgreSQL 的 5432 和 Elasticsearch 的 9200 端口发布到
+`127.0.0.1`。调试项目名为 `datasheet-agent-dev`，数据仍使用具名卷，与默认容器部署的
+数据卷独立；本地主服务的文件保存在 `runtime/datasheet-agent`，容器部署的文件则位于
+`/data`，两种运行方式各自入库。
+
+在现有 `.env` 中设置本地连接地址，保留 MinerU 和模型服务配置：
+
+```dotenv
+DATASHEET_ENVIRONMENT=development
+DATASHEET_DATABASE_URL=postgresql://datasheet:你的数据库密码@127.0.0.1:5432/datasheet
+DATASHEET_ELASTICSEARCH_URL=http://127.0.0.1:9200
+DATASHEET_ELASTICSEARCH_USERNAME=
+DATASHEET_ELASTICSEARCH_PASSWORD=
+DATASHEET_AGENT_MCP_URL=http://127.0.0.1:8001/mcp
+```
+
+数据库密码须与 `POSTGRES_PASSWORD` 一致；连接 URL 中的特殊字符需要百分号编码。
+配置 `DATASHEET_AGENT_MCP_URL` 后，`/v1/ask` 会使用本地 HTTP MCP，共享已有后台任务。
+端口冲突时可设置 `DATASHEET_POSTGRES_PORT`、`DATASHEET_ELASTICSEARCH_PORT`，并同步
+修改上述连接地址；修改主服务端口时也需同步更新 MCP 地址。
+
 ```bash
 uv sync --dev
-# 在 .env 中设置 DATASHEET_DATABASE_URL=postgresql://用户:密码@数据库地址:5432/datasheet
 uv run datasheet-agent
+```
+
+停止本地依赖并保留数据卷：
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml down
 ```
 
 默认监听 `http://127.0.0.1:8001`，健康接口为：
