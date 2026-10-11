@@ -12,7 +12,7 @@ purpose: >-
   契约测试的设计期单一事实来源；运行时仍以 MCP tools/list 返回为准。
 
 publication:
-  phase1ToolCount: 8
+  phase1ToolCount: 9
   excluded:
     - name: list_section_elements
       decision: merged
@@ -157,8 +157,8 @@ tools:
 - name: ingest_datasheet
   title: 入库器件手册
   description: 根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 resolve_datasheet 返回的 file_name。根据文件 SHA-256
-    复用已有文档：处理中或成功时返回当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。 用户上传文件目前仍通过 REST POST /v1/documents
-    处理。
+    复用已有文档：处理中或成功时返回当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。非 SRM 文件可通过 ingest_pdf 或 REST POST /v1/documents
+    入库。
   inputSchema:
     additionalProperties: false
     properties:
@@ -221,6 +221,76 @@ tools:
   _meta:
     com.zte.datasheet/implementation:
       restEndpoint: POST /v1/srm/documents:ingest
+      status: implemented
+- name: ingest_pdf
+  title: 上传独立 PDF 入库
+  description: 接收客户端上传的独立 PDF 并发起异步入库，不依赖 SRM 或器件代码。客户端读取文件并发送标准 Base64 内容，支持远程 HTTP 和 stdio；不接收客户端文件路径。复用现有
+    PDF 大小、页数和格式校验，按 SHA-256 去重，失败文档再次上传时自动重试。返回 document_id 后用 get_ingestion_status 查询进度。大文件建议通过 REST
+    POST /v1/documents 上传。
+  inputSchema:
+    additionalProperties: false
+    properties:
+      file_name:
+        description: PDF 文件名。
+        maxLength: 500
+        minLength: 1
+        type: string
+      pdf_base64:
+        description: PDF 原始字节的标准 Base64 编码，不含 data URI 前缀。
+        minLength: 1
+        type: string
+    required:
+    - file_name
+    - pdf_base64
+    type: object
+  outputSchema:
+    additionalProperties: false
+    description: Output of ``ingest_datasheet``.
+    properties:
+      trace_id:
+        title: Trace Id
+        type: string
+      document_id:
+        title: Document Id
+        type: string
+      mineru_task_id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Mineru Task Id
+      status:
+        description: Ingestion lifecycle states shared by ingest and status tools.
+        enum:
+        - legacy
+        - uploaded
+        - parsing
+        - parsed
+        - normalizing
+        - normalized
+        - indexing
+        - ready
+        - failed
+        title: DocumentLifecycleStatus
+        type: string
+      reused:
+        title: Reused
+        type: boolean
+    required:
+    - trace_id
+    - document_id
+    - mineru_task_id
+    - status
+    - reused
+    title: IngestDatasheetResult
+    type: object
+  annotations:
+    readOnlyHint: false
+    destructiveHint: false
+    idempotentHint: true
+    openWorldHint: true
+  _meta:
+    com.zte.datasheet/implementation:
+      restEndpoint: POST /v1/documents
       status: implemented
 - name: get_ingestion_status
   title: 查询手册入库状态

@@ -18,7 +18,7 @@ purpose: >-
   契约测试的设计期单一事实来源；运行时仍以 MCP tools/list 返回为准。
 
 publication:
-  phase1ToolCount: 8
+  phase1ToolCount: 9
   excluded:
     - name: list_section_elements
       decision: merged
@@ -91,6 +91,21 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
         "_meta": {
             "com.zte.datasheet/implementation": {
                 "restEndpoint": "POST /v1/srm/documents:ingest",
+                "status": "implemented",
+            }
+        },
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+    },
+    "ingest_pdf": {
+        "title": "上传独立 PDF 入库",
+        "_meta": {
+            "com.zte.datasheet/implementation": {
+                "restEndpoint": "POST /v1/documents",
                 "status": "implemented",
             }
         },

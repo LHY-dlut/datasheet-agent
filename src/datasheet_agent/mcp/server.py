@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
+import binascii
 import hashlib
+import io
 import json
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -27,6 +30,7 @@ from datasheet_agent.datasheets import ingest_datasheet, resolve_datasheet
 from datasheet_agent.domain import ElementType
 from datasheet_agent.errors import AppError, ErrorCode
 from datasheet_agent.ingestion.repository import DocumentRepository
+from datasheet_agent.ingestion.storage import UploadLimitExceededError, UploadValidationError
 from datasheet_agent.mcp.models import (
     DocumentArtifactResult,
     DocumentOutlineResult,
@@ -222,7 +226,7 @@ async def ingest_datasheet_tool(
     file_name: Annotated[str, Field(min_length=1, max_length=500)] = None,  # type: ignore[assignment]
     ctx: Context,
 ) -> dict[str, Any]:
-    """根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 resolve_datasheet 返回的 file_name。根据文件 SHA-256 复用已有文档：处理中或成功时返回当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。 用户上传文件目前仍通过 REST POST /v1/documents 处理。"""  # noqa: E501
+    """根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 resolve_datasheet 返回的 file_name。根据文件 SHA-256 复用已有文档：处理中或成功时返回当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。非 SRM 文件可通过 ingest_pdf 或 REST POST /v1/documents 入库。"""  # noqa: E501
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -240,6 +244,60 @@ async def ingest_datasheet_tool(
         "mineru_task_id": result.job.task_id if result.job else None,
         "status": result.document.status.value,
         "reused": result.reused,
+    }
+
+
+@_tool("ingest_pdf", IngestDatasheetResult)
+async def ingest_pdf_tool(
+    *,
+    file_name: Annotated[str, Field(min_length=1, max_length=500, description="PDF 文件名。")],
+    pdf_base64: Annotated[
+        str, Field(min_length=1, description="PDF 原始字节的标准 Base64 编码，不含 data URI 前缀。")
+    ],
+    ctx: Context,
+) -> dict[str, Any]:
+    """接收客户端上传的独立 PDF 并发起异步入库，不依赖 SRM 或器件代码。客户端读取文件并发送标准 Base64 内容，支持远程 HTTP 和 stdio；不接收客户端文件路径。复用现有 PDF 大小、页数和格式校验，按 SHA-256 去重，失败文档再次上传时自动重试。返回 document_id 后用 get_ingestion_status 查询进度。大文件建议通过 REST POST /v1/documents 上传。"""  # noqa: E501
+    state = ctx.lifespan_context["state"]
+    max_bytes = state.settings.upload_max_bytes
+    if len(pdf_base64) > 4 * ((max_bytes + 2) // 3):
+        raise AppError(
+            code=ErrorCode.PAYLOAD_TOO_LARGE,
+            message="PDF exceeds the upload byte limit",
+            status_code=413,
+        )
+    try:
+        content = base64.b64decode(pdf_base64, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise AppError(
+            code=ErrorCode.INVALID_REQUEST,
+            message="pdf_base64 must be valid standard Base64 without a data URI prefix",
+            status_code=422,
+        ) from exc
+    if len(content) > max_bytes:
+        raise AppError(
+            code=ErrorCode.PAYLOAD_TOO_LARGE,
+            message="PDF exceeds the upload byte limit",
+            status_code=413,
+        )
+    try:
+        with io.BytesIO(content) as stream:
+            document, reused = await state.ingestion_service.ingest_pdf(
+                file_name, "application/pdf", stream
+            )
+    except UploadValidationError as exc:
+        too_large = isinstance(exc, UploadLimitExceededError)
+        raise AppError(
+            code=ErrorCode.PAYLOAD_TOO_LARGE if too_large else ErrorCode.INVALID_REQUEST,
+            message=str(exc),
+            status_code=413 if too_large else 422,
+        ) from exc
+    job = await state.ingestion_service.get_job(document.document_id)
+    return {
+        "trace_id": _trace_id(_headers()),
+        "document_id": document.document_id,
+        "mineru_task_id": job.task_id if job else None,
+        "status": document.status.value,
+        "reused": reused,
     }
 
 
