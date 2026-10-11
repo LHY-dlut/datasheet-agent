@@ -11,7 +11,7 @@ status: 技术验证与一期建设方案
 
 ## 部署与存储落地
 
-- 主业务、PostgreSQL 和 Elasticsearch 通过 Docker Compose 统一部署；数据库和检索服务使用内部服务地址。
+- 主业务、PostgreSQL 和 Elasticsearch 通过 Docker Compose 统一部署；公共依赖由 `docker-compose-base.yaml` 定义，主业务通过 `docker-compose.yaml` 的 `include` 引入；容器使用内部地址，本地主服务通过已发布的端口连接。
 - REST `/v1/*` 与 Streamable HTTP MCP `/mcp` 共享一个进程、连接池和后台任务生命周期。
 - PostgreSQL 保存文档、任务、别名和章节目录，替换 SQLite；新部署从原始 PDF 重新入库，不迁移旧数据。
 - 原始文件、解析产物和分块文件保存在 `/data` 具名卷；PostgreSQL 和 ES 分别使用具名卷，不使用绑定挂载。

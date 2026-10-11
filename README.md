@@ -143,7 +143,9 @@ src/datasheet_agent/
 
 ## Docker Compose 部署（推荐）
 
-Docker Compose 同时管理主服务、PostgreSQL 17.11 和 Elasticsearch 8.19.22。
+`docker-compose-base.yaml` 定义 PostgreSQL 17.11、Elasticsearch 8.19.22、端口和具名卷。
+`docker-compose.yaml` 通过 `include` 引入公共依赖，再定义主业务服务。需要 Docker Compose
+2.20.0 或更新版本；本地调试与完整部署共用依赖定义。
 REST 与 MCP 在同一进程运行，共享仓库、连接池和入库/索引后台任务。
 MinerU、Embedding、Rerank、LLM 和 SRM 继续使用现有服务，不在本 Compose 中部署。
 
@@ -169,7 +171,9 @@ Elasticsearch 分配 2 GiB 容器内存和 1 GiB JVM 堆；宿主机建议至少
 - `/health`：报告存储及外部解析/模型服务状态。存储就绪不代表外部模型已配置可用。
 
 可用 `DATASHEET_HTTP_PORT` 修改宿主机端口，用 `DATASHEET_BIND_ADDRESS` 修改监听地址。
-PostgreSQL 和 Elasticsearch 不发布宿主机端口；应用使用 Compose 内部服务地址。
+PostgreSQL 和 Elasticsearch 在两种运行方式中都发布宿主机端口，默认仅绑定
+`127.0.0.1:5432` 和 `127.0.0.1:9200`，监听地址由 `DATASHEET_BIND_ADDRESS` 控制。
+容器中的主服务使用内部服务地址，本地主服务使用本机端口。
 Elasticsearch 在内部网络关闭认证。主服务按 production 环境运行，调用 SRM 的 REST/MCP
 接口须传入 `coclaw-empno`、`coclaw-token`，不会访问宿主机 UDS。
 容器配置中的 `127.0.0.1` 指向容器自身，外部模型和 MinerU 请配置为容器能访问的地址。
@@ -230,13 +234,17 @@ ES 索引是可重建数据；恢复数据库和解析产物后，通过
 本地调试时可以只启动依赖服务，主服务通过 `uv` 或 IDE 运行：
 
 ```bash
-docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres elasticsearch
+docker compose -f docker-compose-base.yaml up -d --wait
 ```
 
-该命令不启动 app，只将 PostgreSQL 的 5432 和 Elasticsearch 的 9200 端口发布到
-`127.0.0.1`。调试项目名为 `datasheet-agent-dev`，数据仍使用具名卷，与默认容器部署的
-数据卷独立；本地主服务的文件保存在 `runtime/datasheet-agent`，容器部署的文件则位于
-`/data`，两种运行方式各自入库。
+该命令只启动 PostgreSQL 和 Elasticsearch，不构建或启动 app。两份文件的默认项目名
+均为 `datasheet-agent`，因此依赖容器和具名卷可复用。
+
+本地主服务的文件位于 `runtime/datasheet-agent`，容器主服务的文件位于 `/data`；数据库
+保存具体文件路径，依赖复用不会自动共享这两处文件。切换主服务运行方式时，应确保目标
+进程能访问已有文档路径；也可用 `-p <项目名>` 指定独立依赖实例，并调整端口和连接地址。
+同一套依赖只运行一个主业务进程，避免后台任务重复处理。
+若之前启动过容器中的 app，先执行 `docker compose stop app`，再运行本地主服务。
 
 在现有 `.env` 中设置本地连接地址，保留 MinerU 和模型服务配置：
 
@@ -262,7 +270,7 @@ uv run datasheet-agent
 停止本地依赖并保留数据卷：
 
 ```bash
-docker compose -f compose.yaml -f compose.dev.yaml down
+docker compose -f docker-compose-base.yaml down
 ```
 
 默认监听 `http://127.0.0.1:8001`，健康接口为：
