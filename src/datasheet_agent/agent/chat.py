@@ -8,6 +8,7 @@ from langchain.chat_models import init_chat_model
 from langchain.mcp import MCPAdapter
 from langchain_core.messages import AIMessage, HumanMessage
 
+from datasheet_agent.agent.tool_input import ToolInputRecoveryMiddleware
 from datasheet_agent.config import Settings, get_settings
 
 SYSTEM_PROMPT = (
@@ -18,6 +19,8 @@ SYSTEM_PROMPT = (
     "严格忠实于工具查询到的手册内容，禁止自行发挥或胡编乱造；"
     "没有查到相关信息时直接回复未找到相关信息。"
     "回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的页码或章节。"
+    "工具参数错误不代表手册没有相关内容，应根据错误提示修正调用参数。"
+    "无法完成工具查询时如实说明失败，不得编造查询结果。"
 )
 
 
@@ -52,7 +55,12 @@ async def build_graph(settings: Settings) -> Any:
         timeout=settings.llm_request_timeout_seconds,
         extra_body={"reasoning_split": True},
     )
-    return create_agent(model=model, tools=tools, system_prompt=SYSTEM_PROMPT)
+    return create_agent(
+        model=model,
+        tools=tools,
+        system_prompt=SYSTEM_PROMPT,
+        middleware=[ToolInputRecoveryMiddleware(tools)],
+    )
 
 
 async def answer_question(graph: Any, document_id: str, question: str) -> str:

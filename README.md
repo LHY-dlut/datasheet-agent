@@ -330,6 +330,10 @@ CI 检查 YAML 与 Python 接口一致性。按照现有契约约定，导出文
 
 ### LangGraph Agent 与官方 UI
 
+Agent 按 MCP 实际工具 Schema 在调用前校验参数。参数错误以工具反馈交给模型纠正，
+每个用户问题最多两轮；同一批并行调用的错误算一轮。第三轮仍错误时终止，
+`/v1/ask` 沿用 502 失败响应。网络、鉴权和其他异常继续向上传递。
+
 Agent 仿照 `agent_demo.py`，使用 `MCPAdapter` 加载知识库工具、
 `init_chat_model` 连接模型、`create_agent` 完成工具调用和回答。
 LangGraph Server 管理会话、checkpoint、流式输出和取消，Graph ID 为 `datasheet_agent`。
