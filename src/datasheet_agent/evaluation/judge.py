@@ -9,9 +9,10 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Sequence
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 
 import httpx
+from pydantic import BaseModel
 
 from datasheet_agent.config import Settings
 from datasheet_agent.domain import Answer
@@ -57,6 +58,7 @@ with integer score and short reason. Do not copy or wrap the input case object.
 Return one JSON object matching the requested schema. Give only concise outcome reasons;
 do not reveal private chain-of-thought or reproduce the full input."""
 JUDGE_RUBRIC_VERSION = "datasheet-answer-judge-v1"
+Judgment = TypeVar("Judgment", bound=BaseModel)
 
 
 class AnswerJudge(Protocol):
@@ -115,8 +117,21 @@ class OpenAICompatibleJudge:
 
     async def evaluate(self, case: GoldenCase, answer: Answer | AnswerPrediction) -> JudgeResult:
         payload = _judge_payload(case, answer, self.model)
+        return await self.request_judgment(
+            case.id, payload, JUDGE_SYSTEM_PROMPT, JudgeResult, self.rubric_version
+        )
+
+    async def request_judgment(
+        self,
+        case_id: int,
+        payload: dict[str, Any],
+        system_prompt: str,
+        result_type: type[Judgment],
+        rubric_version: str,
+    ) -> Judgment:
+        """Share transport/retries without coupling independent evaluation rubrics."""
         messages = [
-            {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ]
         request: dict[str, Any] = {
@@ -139,10 +154,12 @@ class OpenAICompatibleJudge:
                 last_content = content
                 parsed = _last_json_object(content)
                 parsed["judge_model"] = self.model
-                parsed["rubric_version"] = self.rubric_version
-                result = JudgeResult.model_validate(parsed)
-                if result.case_id != case.id:
-                    raise ValueError(f"judge returned case_id={result.case_id}, expected {case.id}")
+                parsed["rubric_version"] = rubric_version
+                result = result_type.model_validate(parsed)
+                if result.model_dump().get("case_id") != case_id:
+                    raise ValueError(
+                        f"judge returned case_id={parsed.get('case_id')}, expected {case_id}"
+                    )
                 return result
             except (
                 httpx.TransportError,
