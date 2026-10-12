@@ -574,31 +574,6 @@ uv run datasheet-agent-evaluate-chat --split test --report reports/agent/test.js
 默认并发 2、单题 Agent 超时 600 秒，支持 `--case-ids` 小范围检查。
 `runnable=false` 明确列为跳过，Agent/裁判失败计入全量通过率分母。
 
-### 双服务答案正确性小样本对比
-
-```bash
-uv run --frozen datasheet-agent-compare --report reports/comparison/first-round.json
-# 只补评裁判失败的已保存答案，不重跑问答
-uv run --frozen datasheet-agent-compare --report reports/comparison/first-round.json --rejudge
-```
-
-默认选取题目 1、7、9、14、42、49、54、64，保留原 tuning/test 标签，属于探索性小样本。
-`dataset/golden/service_comparison.yaml` 保存物料代码、完整文件名和黄金集 `document_id`；
-可选 `agent_document_id` 是当前服务实际入库 ID（已核对本地源文件 SHA-256），换环境时需更新。
-A 使用现有 Agent 和 `DATASHEET_AGENT_MCP_URL`，提供已入库文档定位上下文；
-B 通过 MCP Client 直接调用简易版的 `datasheet_interpretation`，默认地址为
-`http://your-mcp-host:3002/mcp`，可用 `--simple-mcp-url` 覆盖。
-共同问题包含物料代码、完整手册文件名和原问题；不提供黄金答案或参考证据。
-
-每题两边各运行一次，串行且交替先后顺序；超时默认 600 秒，Agent 递归上限 40。
-准备检查仅接纳本服务文档为 ready 的题目，不自动入库。简易版运行失败不事后剔除。
-独立正确性裁判复用现有裁判配置，只检查问题要求的语义、数值、单位、限定词、条件和计算，
-不评引用。JSON 保存原始响应、答案及裁判结果，Markdown 展示逐题对比；问答失败计入分母，
-裁判失败标记待评，全部补评完成前不报告最终通过率。双方通过状态不同的题目需人工复核。
-简易版真实响应的摘要与结论均保留用于评分；`--rejudge` 也会从保存的原始响应重新尝试解析，
-记录解析修复前的错误，不再次调用问答服务。
-已有报告禁止覆盖；新一轮使用新路径。`--case-ids` 可进一步缩小样本。
-
 ```bash
 uv run python dataset/golden/validate_golden.py
 uv run datasheet-agent-evaluate \
