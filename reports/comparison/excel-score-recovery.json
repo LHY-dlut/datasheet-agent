@@ -1,0 +1,246 @@
+{
+  "0001-B": {
+    "answer_sha256": "8228c8de3aa4ad6fea184f95ad5dd8d852940cedfcb66e145f45060a7769bb85",
+    "reference_sha256": "b4c2ce60157de88f264fa38685e428674d465e0c0aaa81b42c25838c33643500",
+    "at": "2026-10-12T04:05:54.458909+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "judgment": {
+      "case_id": 1,
+      "verdict": "fail",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 2,
+        "reason": "额定电流回答正确。然而参考明确标注该器件为陶瓷保险丝，候选回答却以'未明确标注'为由给出'无法确定'的错误结论，属于材料类型问题的事实性错误"
+      },
+      "numeric_correctness": {
+        "score": 4,
+        "reason": "额定电流8.0A~15.0A及各规格电流值与参考完全一致"
+      },
+      "unit_correctness": {
+        "score": 4,
+        "reason": "电流单位A使用正确"
+      },
+      "qualifier_correctness": null,
+      "condition_completeness": {
+        "score": 2,
+        "reason": "额定电流部分完整，但材质类型（陶瓷保险丝）这一必答项给出错误结论而非正确答案"
+      },
+      "rationale": "问题包含两项必答内容。候选回答正确给出S1206-FA系列额定电流范围8.0A~15.0A及各具体规格，但参考明确指出该器件为陶瓷保险丝，候选回答声称'手册未明确标注'并给出'无法确定'的错误结论，构成核心事实错误，因此判为fail。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    },
+    "method": "使用已有裁判输出；将不适用维度的 score=null 对象规范化为 null"
+  },
+  "0003-A": {
+    "answer_sha256": "9a633423f2560317c6e186fdc2e43ab1c976352a71e28d26bdd0b7a9251c68c9",
+    "reference_sha256": "fab9443cc84a8da79ef145d886d592d71218c712cd40e8982f2538223a3b9d16",
+    "at": "2026-10-12T04:05:54.460462+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "judgment": {
+      "case_id": 3,
+      "verdict": "pass",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 4,
+        "reason": "正确识别了器件为陶瓷保险丝，额定电流范围为0.375A至40A，与参考答案完全一致"
+      },
+      "numeric_correctness": {
+        "score": 4,
+        "reason": "额定电流范围0.375A到40A，准确无误"
+      },
+      "unit_correctness": {
+        "score": 4,
+        "reason": "电流单位A使用正确"
+      },
+      "qualifier_correctness": null,
+      "condition_completeness": {
+        "score": 4,
+        "reason": "两个被问及的信息（额定电流、材质）均已完整回答，并附有详细表格和原文引用"
+      },
+      "rationale": "候选回答完整覆盖了两个被问及的关键信息：额定电流范围0.375A到40A，保险丝材质为陶瓷。回答还提供了详细的电流档位列表和原文章节引用，虽然超出题目要求但不影响正确性。核心结论与参考答案一致。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    },
+    "method": "使用已有裁判输出；将不适用维度的 score=null 对象规范化为 null"
+  },
+  "0009-B": {
+    "answer_sha256": "707ef972e39ae87fb0f8edada2e8ca26d17800554957110cf5369d39956a2b50",
+    "reference_sha256": "4d6ddfde3faf0525d34c35dffdff8639887e32624a57879e9db0696fa36e169b",
+    "at": "2026-10-12T04:05:54.461772+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "judgment": {
+      "case_id": 9,
+      "verdict": "pass",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 4,
+        "reason": "候选答案正确判定该连接器为低速连接器，与golden_response结论完全一致"
+      },
+      "numeric_correctness": null,
+      "unit_correctness": null,
+      "qualifier_correctness": null,
+      "condition_completeness": {
+        "score": 4,
+        "reason": "覆盖了所有关键检查点：频率范围描述（缺失）、连接器类型（非OCP 3.0/MCIO）、电气特性参数（全部为'/'），推理充分"
+      },
+      "rationale": "候选答案与参考答案结论一致，均判定为低速连接器。候选答案提供了详尽的判断依据：高速电气参数全部标注为'/'、非OCP 3.0/MCIO类型、无GHz级频率描述、额定参数符合低速特征。三个关键检查点均已覆盖，逻辑链完整。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    },
+    "method": "仅对保存的答案补跑相同裁判提示词；规范化不适用维度"
+  },
+  "0029-B": {
+    "answer_sha256": "4b336ea01795f8246e7f0f091726db6cfd05102c0d54d4ccb649226192701379",
+    "reference_sha256": "d46fbf9e02831aa03a1d6c667c15c7c68d8c34b83a23760d1d50a9bd8568771b",
+    "at": "2026-10-12T04:45:09.071925+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "judgment": {
+      "case_id": 29,
+      "verdict": "partial",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 3,
+        "reason": "三个问题均已回答且方向正确：开漏输出能力、默认弱下拉配置、I2C硬件接口且无专用SMBus/PMBus。但问题1未明确点出参考中强调的INITN、DONE这两个专用开漏输出引脚，属于实质性遗漏。"
+      },
+      "numeric_correctness": null,
+      "unit_correctness": null,
+      "qualifier_correctness": {
+        "score": 4,
+        "reason": "使用的限定词（weak pull-down、默认tri-state、可按pin编程）均恰当准确，与参考信息一致。"
+      },
+      "condition_completeness": {
+        "score": 3,
+        "reason": "问题2和3回答较为完整（含PROGRAMN/JTAG上拉的注意事项，I2C双核、SPI均提及）；但问题1未具体列出INITN和DONE这两个专用开漏引脚，是参考明确要求的内容。"
+      },
+      "rationale": "候选回答整体技术准确，对Lattice MachXO3L/LF的开漏I/O能力、内部端接默认配置以及I2C/SPI硬核接口描述正确，且正确指出无专用SMBus/PMBus。但参考明确将INITN、DONE列为专用开漏输出管脚，而候选回答仅从可编程I/O的LVCMOS开漏标准角度作答，遗漏了这两个器件级的关键专用开漏引脚，属于实质缺失，因此判定为partial。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    },
+    "method": "仅对保存的答案补跑相同裁判提示词；规范化不适用维度"
+  },
+  "0030-A": {
+    "answer_sha256": "4d8e647007ebfde029c9acb4860b6fb71ca5a3fd0a154413e21d57c756cd5da4",
+    "reference_sha256": "3d4f20b7de5a48724e5d29c2f8bbf4e0e8323ab9e0939ca3156c35eb3cac9898",
+    "at": "2026-10-12T04:46:41.187920+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "judgment": {
+      "case_id": 30,
+      "verdict": "pass",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 4,
+        "reason": "准确识别为4通道2:1总线开关，描述了16引脚、双向I/O、控制输入等关键特征，整体语义正确。"
+      },
+      "numeric_correctness": {
+        "score": 4,
+        "reason": "引脚数量(16)、通道数(4)、双向I/O数量(12)、控制输入数(2)等数值正确。"
+      },
+      "unit_correctness": {
+        "score": 4,
+        "reason": "电压范围提及0-5V/5.5V，与参考一致。"
+      },
+      "qualifier_correctness": null,
+      "condition_completeness": {
+        "score": 3,
+        "reason": "回答涵盖了四个问题的所有方面，但关于控制输入结构明确表示'未明确标注CMOS/TTL/BJT'，而参考答案为CMOS结构，这是一个小的遗漏/差异。"
+      },
+      "rationale": "候选答案非常详尽，正确识别了TPW3257为2:1总线开关，列出了所有16个引脚的功能，准确说明无OC/OD输出、无内部上拉/下拉电阻、信号范围0-5V，并指出该器件不专门实现SPI/I2C协议。唯一小的遗漏是控制输入结构，参考明确指出为CMOS，而候选答案表述为'手册未明确标注'，属于轻微遗漏。总体是一份高质量的回答。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    },
+    "method": "仅对保存的答案补跑相同裁判提示词；规范化不适用维度"
+  },
+  "0037-A": {
+    "answer_sha256": "63f8f84a8a83d2319a3b609ea5c2f173b2fddaad9276bd4c2267ef85b6520ba8",
+    "reference_sha256": "a4a1103d9b0bed78563cd2739dff7d264a6c572638642ec150ac5cdc10c6a511",
+    "at": "2026-10-12T04:54:06.942904+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "judgment": {
+      "case_id": 37,
+      "verdict": "pass",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 4,
+        "reason": "完整识别了所有漏极开路输出引脚（AVRRDY、VRHOT#、MP_BVRRDY、SDA、SCL、MP_SMBALERT#、MP_PINALRT#、VALRT#、VDIO、MP_IMON、MP_FAULT1），正确指出未发现带内部下拉电阻的输入引脚，并准确识别了I2C/SMBus/PMBus相关引脚（SDA、SCL、MP_SMBALERT#、XADDR）。"
+      },
+      "numeric_correctness": {
+        "score": 4,
+        "reason": "引脚编号与golden_response中的引脚名称完全对应，无数值错误。"
+      },
+      "unit_correctness": null,
+      "qualifier_correctness": {
+        "score": 4,
+        "reason": "正确区分了Open Drain与Open Drain/CMOS类型，并对内部下拉电阻与外部板上电阻做了准确区分，未混淆相关修饰条件。"
+      },
+      "condition_completeness": {
+        "score": 4,
+        "reason": "三个要求的识别类别（OC/OD输出引脚、内部下拉电阻输入引脚、I2C/SMBus/PMBus引脚）均已完整覆盖，回答还提供了额外的有用上下文信息。"
+      },
+      "rationale": "候选答案与golden_response高度一致：所有漏极开路引脚名称完全匹配；正确声明未发现内部下拉电阻引脚；I2C/SMBus/PMBus引脚识别完整且正确（SDA、SCL、MP_SMBALERT#、XADDR）。答案还提供了引脚编号、功能描述和章节引用等额外细节，整体准确且全面。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    },
+    "method": "仅对保存的答案补跑相同裁判提示词；规范化不适用维度"
+  },
+  "0038-B": {
+    "answer_sha256": "c4c5542a3a6fd5a91efa52c0d1d8ed225b98aee7b6ed0ffc817bc1fe9b6a1fbd",
+    "reference_sha256": "fed8f8a6bdbc770970ba45fd1b2aebac1b2b67fb3e1d8e5118ae9d65e9dd17f9",
+    "at": "2026-10-12T04:57:07.831135+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "method": "保持相同输入及裁判提示词，对保存答案取得合法 JSON 补评分",
+    "judgment": {
+      "case_id": 38,
+      "verdict": "partial",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 3,
+        "reason": "整体分析方向正确，但遗漏VRHOT#作为Open-Drain引脚的标注，参考明确列出11个OD引脚包含VRHOT#"
+      },
+      "numeric_correctness": {
+        "score": 2,
+        "reason": "Open-Drain引脚数量错误：候选答案列10个，参考答案为11个（缺少VRHOT#）"
+      },
+      "unit_correctness": null,
+      "qualifier_correctness": {
+        "score": 4,
+        "reason": "关于无内部下拉电阻的判断与参考一致，PWM为CMOS输出的标注也正确"
+      },
+      "condition_completeness": {
+        "score": 4,
+        "reason": "完整回答了三个子问题（OD输出、内部下拉电阻、总线接口），覆盖了所有提问维度"
+      },
+      "rationale": "候选答案对XDPE152C4D管脚分析整体详尽，正确识别了I2C/SMBus/PMBus接口（SDA/SCL），正确指出无内部下拉电阻，并详细列出PWM CMOS输出。但关键遗漏：参考明确列出11个Open-Drain引脚（含VRHOT#），候选答案仅列10个，遗漏VRHOT#引脚。虽然答案末尾多用途引脚段落提及VRHOT#，但未将其归入Open-Drain类别，导致分类不完整，属于材料性遗漏。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    }
+  },
+  "0038-A": {
+    "answer_sha256": "ed673cab95c0e56ffdd88abcb340df40d9867ba917d19f885027048f70eaa242",
+    "reference_sha256": "fed8f8a6bdbc770970ba45fd1b2aebac1b2b67fb3e1d8e5118ae9d65e9dd17f9",
+    "at": "2026-10-12T04:58:29.331165+00:00",
+    "previous_error": "RuntimeError: judge failed after 3 attempt(s): ValidationError",
+    "judgment": {
+      "case_id": 38,
+      "verdict": "partial",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 3,
+        "reason": "三个核心子问题（OD/OC输出、内部下拉电阻、I2C/SMBus/PMBus接口）结论均正确，11个OD管脚识别完整。"
+      },
+      "numeric_correctness": {
+        "score": 4,
+        "reason": "所有列出的管脚编号（13-24、41）及名称均与参考一致。"
+      },
+      "unit_correctness": null,
+      "qualifier_correctness": null,
+      "condition_completeness": {
+        "score": 2,
+        "reason": "题目开头要求列出'所有可能作为输出'的管脚，但完全遗漏了参考中明确指出的12个CMOS PWM输出管脚（PWM1-PWM12），属材料性遗漏。"
+      },
+      "rationale": "候选答案对三个具体子问题回答正确：11个Open-Drain输出管脚（SDA、SCL、MP_SMBALERT#、AVRRDY、VRHOT#、MP_PINALRT#、MP_BVRRDY、VDIO、VALRT#、MP_IMON、MP_FAULT1）均正确列出并标注管脚编号；未发现内部下拉电阻的结论正确；I2C/SMBus/PMBus接口（SDA、SCL、MP_SMBALERT#）识别准确并补充了SVID总线。但题目要求列出所有输出管脚，候选答案完全遗漏了12个CMOS PWM输出（PWM1-PWM12），属材料性遗漏。核心技术结论正确但列表不完整，判为partial。",
+      "judge_model": "yjq-minimax-m3-openai",
+      "rubric_version": "excel-golden-response-correctness-v1"
+    },
+    "method": "仅对保存的答案补跑相同裁判提示词；规范化不适用维度"
+  }
+}
