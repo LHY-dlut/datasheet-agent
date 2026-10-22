@@ -28,6 +28,7 @@ class DocumentResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     document_id: str
+    component_code: str | None = None
     source_name: str
     source_type: str
     sha256: str
@@ -61,6 +62,7 @@ def response_for(
 ) -> DocumentResponse:
     return DocumentResponse(
         document_id=document.document_id,
+        component_code=document.component_code,
         source_name=document.source_name,
         source_type=document.source_type,
         sha256=document.sha256,

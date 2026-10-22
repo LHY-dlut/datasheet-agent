@@ -50,6 +50,7 @@ async def test_upload_document_returns_accepted_metadata() -> None:
     assert response.status_code == 202
     assert response.json()["document_id"] == "doc-test"
     assert response.json()["page_count"] == 1
+    assert response.json()["component_code"] is None
 
 
 async def test_upload_document_rejects_invalid_pdf() -> None:

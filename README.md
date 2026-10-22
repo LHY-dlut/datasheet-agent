@@ -413,6 +413,13 @@ curl -X POST http://127.0.0.1:8001/v1/documents/<document_id>/retry
 
 ## 从器件代码获取手册
 
+文档元数据保存可空的 `component_code`（公司 12 位数字器件代码），仅 SRM 入库自动填写。
+如果相同 SHA-256 的手册已被手动上传，SRM 入库会补齐器件代码并复用原 `document_id`，
+不会仅因补齐属性重新解析或向量化；手动重复上传保留已有归属。同一手册只允许归属一个
+器件代码，若已绑定其他代码，REST 返回 HTTP 409 / `document_component_conflict`，
+MCP 返回 `DOCUMENT_COMPONENT_CONFLICT`，不覆盖归属或启动失败重试。
+旧文档通过数据库初始化自动增加可空字段，未经过 SRM 入库的记录保持为空。
+
 SRM 接入优先沿用调用方身份：请求头传入 `coclaw-empno`、`coclaw-token`，可选传入
 `coclaw-appcode`。服务不会保存凭证。先查询候选文档：
 

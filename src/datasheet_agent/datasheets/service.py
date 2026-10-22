@@ -35,7 +35,12 @@ class SRMGateway(Protocol):
 
 class IngestionGateway(Protocol):
     async def ingest_pdf(
-        self, source_name: str, content_type: str | None, stream: BinaryIO
+        self,
+        source_name: str,
+        content_type: str | None,
+        stream: BinaryIO,
+        *,
+        component_code: str | None = None,
     ) -> tuple[Document, bool]: ...
 
     async def get_job(self, document_id: str) -> IngestionJob | None: ...
@@ -146,7 +151,7 @@ async def ingest_datasheet(
         downloaded = await client.download(candidates[0], auth, max_bytes=max_bytes)
         with io.BytesIO(downloaded.body) as stream:
             document, reused = await ingestion.ingest_pdf(
-                downloaded.file_name, "application/pdf", stream
+                downloaded.file_name, "application/pdf", stream, component_code=component_code
             )
     except SRMError as exc:
         _raise_srm_error(exc)

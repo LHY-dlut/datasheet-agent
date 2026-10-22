@@ -182,6 +182,8 @@ def _tool(name: str, output: type[BaseModel]) -> Callable[..., Any]:
                     502: "DEPENDENCY_UNAVAILABLE",
                     503: "DEPENDENCY_UNAVAILABLE",
                 }.get(exc.status_code, "INTERNAL_ERROR")
+                if exc.code is ErrorCode.DOCUMENT_COMPONENT_CONFLICT:
+                    code = "DOCUMENT_COMPONENT_CONFLICT"
                 return _error(code, exc.message, trace_id, exc.details)
             except Exception:
                 return _error("INTERNAL_ERROR", "internal MCP adapter error", trace_id)
@@ -237,6 +239,7 @@ async def ingest_datasheet_tool(
     return {
         "trace_id": trace_id,
         "document_id": result.document.document_id,
+        "component_code": result.document.component_code,
         "mineru_task_id": result.job.task_id if result.job else None,
         "status": result.document.status.value,
         "reused": result.reused,
@@ -262,6 +265,7 @@ async def get_ingestion_status_tool(
     return {
         "trace_id": trace_id,
         "document_id": document.document_id,
+        "component_code": document.component_code,
         "status": document.status.value,
         "mineru_task_id": response.mineru_task_id,
         "remote_status": response.remote_status,

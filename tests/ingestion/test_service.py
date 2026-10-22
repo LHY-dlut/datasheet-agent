@@ -230,7 +230,10 @@ async def test_service_resumes_persisted_remote_task_after_restart(tmp_path, dat
     assert mineru.submit_calls == 0
 
 
-async def test_native_upload_upgrades_matching_legacy_document(tmp_path, database) -> None:
+@pytest.mark.parametrize("component_code", [None, "002010300023"])
+async def test_native_upload_upgrades_matching_legacy_document(
+    tmp_path, database, component_code
+) -> None:
     settings = Settings(
         _env_file=None,
         storage_root=tmp_path / "objects",
@@ -271,7 +274,7 @@ async def test_native_upload_upgrades_matching_legacy_document(tmp_path, databas
     await service.start()
 
     upgraded, reused = await service.ingest_pdf(
-        "uploaded.pdf", "application/pdf", io.BytesIO(content)
+        "uploaded.pdf", "application/pdf", io.BytesIO(content), component_code=component_code
     )
     await service.wait_for(upgraded.document_id)
     parsed = await service.get_document(upgraded.document_id)
@@ -281,4 +284,92 @@ async def test_native_upload_upgrades_matching_legacy_document(tmp_path, databas
     assert upgraded.document_id == "legacy:manual"
     assert parsed is not None and parsed.status is DocumentStatus.PARSED
     assert parsed.is_legacy is False
+    assert parsed.component_code == component_code
     assert mineru.submit_calls == 1
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        DocumentStatus.UPLOADED,
+        DocumentStatus.PARSING,
+        DocumentStatus.READY,
+        DocumentStatus.FAILED,
+    ],
+)
+async def test_srm_binds_preuploaded_document_before_reuse_or_retry(
+    tmp_path, database, monkeypatch, status
+):
+    from datasheet_agent.errors import AppError
+
+    settings = Settings(_env_file=None, storage_root=tmp_path)
+    repository = DocumentRepository(database)
+    repository.initialize()
+    storage = DocumentStorage(tmp_path, max_upload_bytes=1_000_000, max_pages=5)
+    mineru = FakeMinerU()
+    service = IngestionService(settings, repository, storage, mineru)
+    scheduled = []
+    monkeypatch.setattr(service, "_schedule", scheduled.append)
+    content = pdf_bytes()
+    document, reused = await service.ingest_pdf("upload.pdf", None, io.BytesIO(content))
+    assert not reused and document.component_code is None
+    repository.update_document(document.document_id, status=status)
+    scheduled.clear()
+
+    bound, reused = await service.ingest_pdf(
+        "srm.pdf", None, io.BytesIO(content), component_code="002010300023"
+    )
+    assert reused and bound.document_id == document.document_id
+    assert bound.component_code == "002010300023"
+    assert scheduled == ([bound.document_id] if status is DocumentStatus.FAILED else [])
+    scheduled.clear()
+    again, _ = await service.ingest_pdf(
+        "srm.pdf", None, io.BytesIO(content), component_code="002010300023"
+    )
+    manual, _ = await service.ingest_pdf("upload.pdf", None, io.BytesIO(content))
+    assert again.component_code == manual.component_code == "002010300023"
+    assert not scheduled
+    # A conflicting owner must not restart a failed document.
+    repository.update_document(bound.document_id, status=DocumentStatus.FAILED)
+    with pytest.raises(AppError):
+        await service.ingest_pdf(
+            "srm.pdf", None, io.BytesIO(content), component_code="002010300024"
+        )
+    assert repository.get_document(bound.document_id).status is DocumentStatus.FAILED
+    assert not scheduled and mineru.submit_calls == 0
+    assert not list((tmp_path / "tmp").iterdir())
+
+
+@pytest.mark.parametrize("existing_code", [None, "002010300023", "002010300024"])
+async def test_srm_checks_owner_after_insert_deduplication_race(
+    tmp_path, database, monkeypatch, existing_code
+):
+    from datasheet_agent.errors import AppError
+
+    repository = DocumentRepository(database)
+    repository.initialize()
+    storage = DocumentStorage(tmp_path, max_upload_bytes=1_000_000, max_pages=5)
+    service = IngestionService(Settings(_env_file=None), repository, storage, FakeMinerU())
+    scheduled = []
+    monkeypatch.setattr(service, "_schedule", scheduled.append)
+    content = pdf_bytes()
+    existing, _ = await service.ingest_pdf(
+        "manual.pdf", None, io.BytesIO(content), component_code=existing_code
+    )
+    assert existing.component_code == existing_code
+    scheduled.clear()
+    # Another process inserts between the initial lookup and CREATE ... ON CONFLICT.
+    monkeypatch.setattr(repository, "get_by_sha256", lambda _: None)
+    if existing_code == "002010300024":
+        with pytest.raises(AppError):
+            await service.ingest_pdf(
+                "srm.pdf", None, io.BytesIO(content), component_code="002010300023"
+            )
+        assert repository.get_document(existing.document_id).component_code == existing_code
+    else:
+        bound, reused = await service.ingest_pdf(
+            "srm.pdf", None, io.BytesIO(content), component_code="002010300023"
+        )
+        assert reused and bound.document_id == existing.document_id
+        assert bound.component_code == "002010300023"
+    assert not scheduled

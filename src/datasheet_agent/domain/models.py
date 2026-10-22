@@ -70,6 +70,7 @@ class BoundingBox(StrictModel):
 
 
 class Document(StrictModel):
+    component_code: str | None = Field(default=None, pattern=r"^[0-9]{12}$")
     document_id: str = Field(min_length=1)
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_name: str = Field(min_length=1)

@@ -34,6 +34,7 @@ class DomainErrorCode(str, Enum):
     NOT_FOUND = "NOT_FOUND"
     DOCUMENT_NOT_READY = "DOCUMENT_NOT_READY"
     AMBIGUOUS_DOCUMENT = "AMBIGUOUS_DOCUMENT"
+    DOCUMENT_COMPONENT_CONFLICT = "DOCUMENT_COMPONENT_CONFLICT"
     EVIDENCE_NOT_FOUND = "EVIDENCE_NOT_FOUND"
     ACCESS_DENIED = "ACCESS_DENIED"
     STALE_ARTIFACT = "STALE_ARTIFACT"
@@ -118,6 +119,7 @@ class IngestDatasheetResult(DTOModel):
 
     trace_id: str
     document_id: str
+    component_code: ComponentCode | None = None
     mineru_task_id: str | None
     status: DocumentLifecycleStatus
     reused: bool
@@ -139,6 +141,7 @@ class IngestionStatusResult(DTOModel):
 
     trace_id: str
     document_id: str
+    component_code: ComponentCode | None = None
     status: DocumentLifecycleStatus
     mineru_task_id: str | None
     remote_status: str | None

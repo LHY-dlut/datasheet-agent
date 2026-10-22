@@ -72,3 +72,93 @@ def test_constraint_failure_rolls_back_and_connection_remains_usable(database) -
     with pytest.raises(ForeignKeyViolation):
         repository.create_alias("alias", "missing")
     assert repository.get_document("alias") is None
+
+
+def test_component_code_migration_and_idempotent_binding(tmp_path, database) -> None:
+    from datasheet_agent.errors import AppError, ErrorCode
+
+    repository = DocumentRepository(database)
+    repository.initialize()
+    now = datetime.now(timezone.utc)
+    document = Document(
+        document_id="doc-owner",
+        sha256="c" * 64,
+        source_name="manual.pdf",
+        source_path=tmp_path / "manual.pdf",
+        source_type="application/pdf",
+        created_at=now,
+        updated_at=now,
+    )
+    repository.create_document(document)
+    # Recreate the pre-feature schema while retaining a historical document.
+    with database.connection() as connection:
+        connection.execute("ALTER TABLE documents DROP COLUMN component_code")
+    repository.initialize()
+    repository.initialize()
+    assert repository.get_document(document.document_id).component_code is None
+    bound = repository.bind_component_code(document.document_id, "002010300023")
+    assert bound.component_code == "002010300023"
+    assert repository.bind_component_code(document.document_id, "002010300023") == bound
+    with pytest.raises(AppError) as caught:
+        repository.bind_component_code(document.document_id, "002010300024")
+    assert caught.value.code is ErrorCode.DOCUMENT_COMPONENT_CONFLICT
+    assert caught.value.status_code == 409
+    assert caught.value.details == {
+        "document_id": document.document_id,
+        "existing_component_code": "002010300023",
+        "requested_component_code": "002010300024",
+    }
+    assert repository.get_by_sha256(document.sha256) == bound
+    # Multiple documents may share the same company component code.
+    other, _ = repository.create_document(
+        document.model_copy(
+            update={
+                "document_id": "doc-other",
+                "sha256": "d" * 64,
+                "component_code": bound.component_code,
+            }
+        )
+    )
+    assert repository.get_document(other.document_id).component_code == bound.component_code
+
+
+@pytest.mark.parametrize("different_codes", [False, True])
+def test_concurrent_component_bindings_cannot_overwrite(tmp_path, database, different_codes):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from datasheet_agent.errors import AppError
+
+    repository = DocumentRepository(database)
+    repository.initialize()
+    now = datetime.now(timezone.utc)
+    repository.create_document(
+        Document(
+            document_id="doc-owner",
+            sha256="c" * 64,
+            source_name="manual.pdf",
+            source_path=tmp_path / "manual.pdf",
+            source_type="application/pdf",
+            created_at=now,
+            updated_at=now,
+        )
+    )
+    barrier = Barrier(2)
+
+    def bind(code):
+        barrier.wait(timeout=5)
+        try:
+            return repository.bind_component_code("doc-owner", code)
+        except AppError as exc:
+            return exc
+
+    codes = ["002010300023", "002010300024" if different_codes else "002010300023"]
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(bind, codes))
+    errors = [result for result in results if isinstance(result, AppError)]
+    assert len(errors) == int(different_codes)
+    winners = [result for result in results if isinstance(result, Document)]
+    stored = repository.get_document("doc-owner")
+    assert all(result.component_code == stored.component_code for result in winners)
+    if errors:
+        assert errors[0].details["existing_component_code"] == stored.component_code

@@ -10,6 +10,7 @@ class ErrorCode(str, Enum):
     UNAUTHORIZED = "unauthorized"
     NOT_FOUND = "not_found"
     CONFLICT = "conflict"
+    DOCUMENT_COMPONENT_CONFLICT = "document_component_conflict"
     PAYLOAD_TOO_LARGE = "payload_too_large"
     DEPENDENCY_UNAVAILABLE = "dependency_unavailable"
     CONFIGURATION_ERROR = "configuration_error"

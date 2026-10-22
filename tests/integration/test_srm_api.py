@@ -28,7 +28,8 @@ class FakeSRM:
 
 
 class FakeIngestion:
-    async def ingest_pdf(self, source_name, content_type, stream):
+    async def ingest_pdf(self, source_name, content_type, stream, *, component_code=None):
+        assert component_code == "002010300023"
         assert source_name == "manual.pdf"
         assert content_type == "application/pdf"
         assert stream.read() == b"%PDF-test"
@@ -36,6 +37,7 @@ class FakeIngestion:
         return (
             Document(
                 document_id="doc-srm",
+                component_code=component_code,
                 sha256="b" * 64,
                 source_name=source_name,
                 source_path="source.pdf",

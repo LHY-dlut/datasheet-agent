@@ -6,6 +6,7 @@ from typing import Any
 
 from datasheet_agent.database import Database
 from datasheet_agent.domain import Document, DocumentStatus
+from datasheet_agent.errors import AppError, ErrorCode
 
 
 def utc_now() -> datetime:
@@ -36,6 +37,7 @@ class DocumentRepository:
                 CREATE TABLE IF NOT EXISTS documents (
                     document_id TEXT PRIMARY KEY,
                     sha256 TEXT NOT NULL UNIQUE,
+                    component_code TEXT,
                     source_name TEXT NOT NULL,
                     source_path TEXT NOT NULL,
                     source_type TEXT NOT NULL,
@@ -57,6 +59,8 @@ class DocumentRepository:
                     updated_at TEXT NOT NULL,
                     error TEXT
                 );
+
+                ALTER TABLE documents ADD COLUMN IF NOT EXISTS component_code TEXT;
 
                 CREATE TABLE IF NOT EXISTS ingestion_jobs (
                     document_id TEXT PRIMARY KEY
@@ -86,14 +90,15 @@ class DocumentRepository:
             cursor = connection.execute(
                 """
                 INSERT INTO documents (
-                    document_id, sha256, source_name, source_path, source_type,
+                    document_id, sha256, component_code, source_name, source_path, source_type,
                     page_count, status, manufacturer, mpn_json, document_type,
                     revision, markdown_path, artifact_path, middle_json_path,
                     structured_content_path, images_path, chunks_path, chunk_count,
                     is_legacy, created_at,
                     updated_at, error
                 ) VALUES (
-                    %(document_id)s, %(sha256)s, %(source_name)s, %(source_path)s, %(source_type)s,
+                    %(document_id)s, %(sha256)s, %(component_code)s, %(source_name)s,
+                    %(source_path)s, %(source_type)s,
                     %(page_count)s, %(status)s, %(manufacturer)s, %(mpn_json)s, %(document_type)s,
                     %(revision)s, %(markdown_path)s, %(artifact_path)s, %(middle_json_path)s,
                     %(structured_content_path)s, %(images_path)s, %(chunks_path)s, %(chunk_count)s,
@@ -141,6 +146,34 @@ class DocumentRepository:
                 "SELECT * FROM documents WHERE sha256 = %s", (sha256,)
             ).fetchone()
         return self._row_to_document(row) if row else None
+
+    def bind_component_code(self, document_id: str, component_code: str) -> Document:
+        """Fill an unknown owner without overwriting a concurrent binding."""
+        with self.database.connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM documents WHERE document_id = %s FOR UPDATE", (document_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError(document_id)
+            if row["component_code"] not in {None, component_code}:
+                raise AppError(
+                    code=ErrorCode.DOCUMENT_COMPONENT_CONFLICT,
+                    message="document already belongs to another component code",
+                    status_code=409,
+                    details={
+                        "document_id": document_id,
+                        "existing_component_code": row["component_code"],
+                        "requested_component_code": component_code,
+                    },
+                )
+            if row["component_code"] is None:
+                row = connection.execute(
+                    "UPDATE documents SET component_code = %s, updated_at = %s "
+                    "WHERE document_id = %s RETURNING *",
+                    (component_code, utc_now().isoformat(), document_id),
+                ).fetchone()
+                assert row is not None
+            return self._row_to_document(row)
 
     def create_alias(self, alias_id: str, document_id: str) -> bool:
         with self.database.connection() as connection:
@@ -271,6 +304,7 @@ class DocumentRepository:
         return {
             "document_id": document.document_id,
             "sha256": document.sha256,
+            "component_code": document.component_code,
             "source_name": document.source_name,
             "source_path": str(document.source_path),
             "source_type": document.source_type,
@@ -302,6 +336,7 @@ class DocumentRepository:
         return Document(
             document_id=row["document_id"],
             sha256=row["sha256"],
+            component_code=row["component_code"],
             source_name=row["source_name"],
             source_path=Path(row["source_path"]),
             source_type=row["source_type"],

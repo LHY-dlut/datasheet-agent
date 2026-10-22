@@ -54,6 +54,7 @@ errorContract:
     - NOT_FOUND
     - DOCUMENT_NOT_READY
     - AMBIGUOUS_DOCUMENT
+    - DOCUMENT_COMPONENT_CONFLICT
     - EVIDENCE_NOT_FOUND
     - ACCESS_DENIED
     - STALE_ARTIFACT
@@ -183,6 +184,13 @@ tools:
       document_id:
         title: Document Id
         type: string
+      component_code:
+        anyOf:
+        - pattern: ^[0-9]{12}$
+          type: string
+        - type: 'null'
+        default: null
+        title: Component Code
       mineru_task_id:
         anyOf:
         - type: string
@@ -244,6 +252,13 @@ tools:
       document_id:
         title: Document Id
         type: string
+      component_code:
+        anyOf:
+        - pattern: ^[0-9]{12}$
+          type: string
+        - type: 'null'
+        default: null
+        title: Component Code
       status:
         description: Ingestion lifecycle states shared by ingest and status tools.
         enum:

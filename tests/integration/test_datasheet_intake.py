@@ -81,7 +81,8 @@ class FakeIngestion:
         self.reused = False
         self.calls = 0
 
-    async def ingest_pdf(self, source_name, content_type, stream):
+    async def ingest_pdf(self, source_name, content_type, stream, *, component_code=None):
+        assert component_code == COMPONENT_CODE
         assert content_type == "application/pdf"
         self.calls += 1
         staged = self.storage.stage_pdf(stream)
@@ -90,6 +91,7 @@ class FakeIngestion:
         return (
             Document(
                 document_id="doc-srm",
+                component_code=component_code,
                 sha256=staged.sha256,
                 source_name=source_name,
                 source_path=self.storage.root / "source.pdf",
@@ -225,6 +227,7 @@ async def test_submit_returns_current_status_and_reuse_without_waiting(adapter, 
         outcome, payload = await value.call(adapter)
         assert outcome == (202 if adapter == "rest" else "ok")
         assert payload["document_id"] == "doc-srm"
+        assert payload["component_code"] == COMPONENT_CODE
         assert payload["mineru_task_id"] == "task-1"
         assert payload["status"] == ("ready" if reused else "parsing")
         assert payload["reused"] is reused
@@ -274,6 +277,7 @@ async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path, data
             outcome, payload = await value.call(adapter)
             assert outcome == (202 if adapter == "rest" else "ok")
             assert payload["document_id"] == "doc-failed"
+            assert payload["component_code"] == COMPONENT_CODE
             assert payload["status"] == "uploaded"
             assert payload["reused"] is True
             assert payload["mineru_task_id"] is None
@@ -364,3 +368,89 @@ async def test_invalid_pdf_is_not_a_dependency_error(adapter, tmp_path, body):
     async with harness(tmp_path) as value:
         value.body = body
         assert_error(adapter, await value.call(adapter), 422, "invalid_request", "INVALID_REQUEST")
+
+
+@pytest.mark.parametrize("preuploaded", [False, True])
+async def test_srm_persists_owner_and_returns_it_in_status(
+    adapter, tmp_path, database, monkeypatch, preuploaded
+):
+    async with harness(tmp_path) as value:
+        repository = DocumentRepository(database)
+        repository.initialize()
+        value.ingestion = IngestionService(
+            value.settings, repository, value.ingestion.storage, SimpleNamespace()
+        )
+        scheduled = []
+        monkeypatch.setattr(value.ingestion, "_schedule", scheduled.append)
+        if preuploaded:
+            previous, _ = await value.ingestion.ingest_pdf(
+                "uploaded.pdf", "application/pdf", io.BytesIO(value.body)
+            )
+            assert previous.component_code is None
+            scheduled.clear()
+        outcome, payload = await value.call(adapter)
+        assert outcome == (202 if adapter == "rest" else "ok")
+        assert payload["component_code"] == COMPONENT_CODE
+        assert payload["reused"] is preuploaded
+        document_id = payload["document_id"]
+        assert repository.get_document(document_id).component_code == COMPONENT_CODE
+        if preuploaded:
+            assert document_id == previous.document_id
+            assert not scheduled
+
+        if adapter == "rest":
+            app = create_app(value.settings)
+            app.dependency_overrides[get_ingestion_service] = lambda: value.ingestion
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app), base_url="http://test"
+            ) as client:
+                response = await client.get(f"/v1/documents/{document_id}")
+                assert response.status_code == 200
+                status = response.json()
+                repository.update_document(document_id, status=DocumentStatus.FAILED)
+                retry = await client.post(f"/v1/documents/{document_id}/retry")
+                assert retry.status_code == 202
+                assert retry.json()["component_code"] == COMPONENT_CODE
+        else:
+            state = SimpleNamespace(repository=repository, settings=value.settings)
+            async with Client(create_mcp_server(fixed_state=state)) as session:
+                result = await session.call_tool_mcp(
+                    "get_ingestion_status", {"document_id": document_id}
+                )
+                assert not result.is_error
+                status = result.structured_content
+        assert status["component_code"] == COMPONENT_CODE
+
+
+async def test_component_owner_conflict_survives_both_adapters(
+    adapter, tmp_path, database, monkeypatch
+):
+    async with harness(tmp_path) as value:
+        repository = DocumentRepository(database)
+        repository.initialize()
+        value.ingestion = IngestionService(
+            value.settings, repository, value.ingestion.storage, SimpleNamespace()
+        )
+        scheduled = []
+        monkeypatch.setattr(value.ingestion, "_schedule", scheduled.append)
+        existing, _ = await value.ingestion.ingest_pdf(
+            "manual.pdf", "application/pdf", io.BytesIO(value.body), component_code="002010300024"
+        )
+        scheduled.clear()
+        repository.update_document(existing.document_id, status=DocumentStatus.FAILED)
+        error = assert_error(
+            adapter,
+            await value.call(adapter),
+            409,
+            "document_component_conflict",
+            "DOCUMENT_COMPONENT_CONFLICT",
+        )
+        assert error["details"] == {
+            "document_id": existing.document_id,
+            "existing_component_code": "002010300024",
+            "requested_component_code": COMPONENT_CODE,
+        }
+        stored = repository.get_document(existing.document_id)
+        assert stored.component_code == "002010300024"
+        assert stored.status is DocumentStatus.FAILED
+        assert not scheduled and repository.get_job(existing.document_id) is None
