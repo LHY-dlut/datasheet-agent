@@ -30,8 +30,7 @@ mineru服务访问方式见@resources/pdfmanual-to-markdown
 
 # 工程约束
 采用uv管理依赖
+原子功能开发完成，需要使用git commit提交代码，提交信息主体用中文
 
-# Token节省
-为了节省Codex Plus计划的Token和5h额度限制，
-你应该只做架构判断、决策，任务规划
-将任务执行可以下发给本机的claude，将简单任务用 `claude --dangerously-skip-permissions -p <指令>` 交给cladue完成
+# 实现要求
+只根据用户要求做最小必要实现，不自行扩展
