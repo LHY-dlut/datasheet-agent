@@ -1,34 +1,14 @@
 """The ask endpoint uses the chat graph, without the old RAG answer pipeline."""
 
 import asyncio
-from datetime import datetime, timezone
 
 import httpx
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from datasheet_agent.agent import chat
-from datasheet_agent.api.retrieval import get_repository
 from datasheet_agent.config import Settings
-from datasheet_agent.domain import Document, DocumentStatus
 from datasheet_agent.main import create_app
-
-
-class Repository:
-    def get_document(self, document_id):
-        if document_id == "missing":
-            return None
-        now = datetime.now(timezone.utc)
-        return Document(
-            document_id=document_id,
-            sha256="a" * 64,
-            source_name="manual.pdf",
-            source_path="manual.pdf",
-            source_type="pdf",
-            status=DocumentStatus.PARSING if document_id == "pending" else DocumentStatus.READY,
-            created_at=now,
-            updated_at=now,
-        )
 
 
 def app_for_test(**settings):
@@ -44,7 +24,6 @@ def app_for_test(**settings):
             **settings,
         )
     )
-    app.dependency_overrides[get_repository] = Repository
     return app
 
 
@@ -83,31 +62,23 @@ async def test_ask_lazily_reuses_graph_and_keeps_questions_independent(monkeypat
     ) as c:
         results = await asyncio.gather(
             *[
-                c.post("/v1/ask", json={"document_id": doc, "question": question})
-                for doc, question in [("doc-a", "VIH最小值？"), ("doc-b", "最大电压？")]
+                c.post("/v1/ask", json={"question": f"{doc}：{question}"})
+                for doc, question in [
+                    ("document_id=doc-a", "VIH最小值？"),
+                    ("TPS5430", "最大电压？"),
+                ]
             ]
         )
     assert builds == [app.state.settings]
     assert [r.status_code for r in results] == [200, 200]
-    assert results[0].json() == {"document_id": "doc-a", "answer": "最终回答：1.2 V（第3页）。"}
-    assert results[1].json()["document_id"] == "doc-b"
-    for call, doc in zip(graph.calls, ["doc-a", "doc-b"], strict=True):
+    assert results[0].json() == {"answer": "最终回答：1.2 V（第3页）。"}
+    assert results[1].json() == results[0].json()
+    for call, question in zip(
+        graph.calls, ["document_id=doc-a：VIH最小值？", "TPS5430：最大电压？"], strict=True
+    ):
         assert len(call["messages"]) == 1
         assert isinstance(call["messages"][0], HumanMessage)
-        assert f"document_id={doc}" in call["messages"][0].content
-
-
-@pytest.mark.parametrize("document_id,status", [("missing", 404), ("pending", 409)])
-async def test_ask_checks_document_before_building_agent(monkeypatch, document_id, status):
-    def unexpected_build(settings):
-        pytest.fail("agent must not be built")
-
-    monkeypatch.setattr(chat, "build_graph", unexpected_build)
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app_for_test()), base_url="http://test"
-    ) as c:
-        r = await c.post("/v1/ask", json={"document_id": document_id, "question": "voltage?"})
-    assert r.status_code == status
+        assert call["messages"][0].content == question
 
 
 async def test_ask_reports_missing_model_config():
@@ -116,7 +87,7 @@ async def test_ask_reports_missing_model_config():
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as c:
-        r = await c.post("/v1/ask", json={"document_id": "doc", "question": "voltage?"})
+        r = await c.post("/v1/ask", json={"question": "voltage?"})
     assert r.status_code == 503
     assert r.json()["error"]["code"] == "configuration_error"
 
@@ -140,7 +111,7 @@ async def test_ask_rejects_missing_final_answer(monkeypatch, final):
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app_for_test()), base_url="http://test"
     ) as c:
-        r = await c.post("/v1/ask", json={"document_id": "doc", "question": "voltage?"})
+        r = await c.post("/v1/ask", json={"question": "voltage?"})
     assert r.status_code == 502
     assert r.json()["error"]["code"] == "dependency_unavailable"
 
@@ -158,8 +129,8 @@ async def test_ask_reports_initialization_failure_and_allows_retry(monkeypatch):
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app_for_test()), base_url="http://test"
     ) as c:
-        first = await c.post("/v1/ask", json={"document_id": "doc", "question": "voltage?"})
-        second = await c.post("/v1/ask", json={"document_id": "doc", "question": "voltage?"})
+        first = await c.post("/v1/ask", json={"question": "voltage?"})
+        second = await c.post("/v1/ask", json={"question": "voltage?"})
     assert first.status_code == 502 and "secret" not in first.text
     assert second.status_code == 200
 
@@ -179,6 +150,6 @@ async def test_ask_preserves_text_blocks_and_omits_reasoning(monkeypatch):
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app_for_test()), base_url="http://test"
     ) as c:
-        r = await c.post("/v1/ask", json={"document_id": "doc", "question": "voltage?"})
+        r = await c.post("/v1/ask", json={"question": "voltage?"})
     assert r.status_code == 200
     assert r.json()["answer"] == "最终回答来自 Agent。"

@@ -93,7 +93,7 @@ POST /v1/search 或 /v1/search:batch
 POST /v1/ask
   └─ agent/chat.py 的 Agent
        ├─ MCP 检索与阅读工具（search_evidence 等）
-       └─ 最终回答文本 ─> {document_id, answer}
+       └─ 最终回答文本 ─> {answer}
 ```
 
 读取链直接访问持久化产物，与在线检索链解耦：
@@ -376,8 +376,8 @@ NEXT_PUBLIC_API_URL=http://localhost:2025 ./scripts/start_chat_ui.sh
 本地会话保存在 `.langgraph_api/`。修改 Agent 代码后重启后端。
 开发启动启用 `--allow-blocking`，兼容 MCP stdio 重连时依赖库的同步 I/O；
 否则工具调用可能被开发服务器阻塞检测中止并报 `BlockingError`。
-知识库 `/v1/ask` 直接调用 `agent/chat.py` 的 Agent，输入仍为 `document_id + question`，
-返回 `{document_id, answer}`；`answer` 是最终回答文本，可包含 Markdown。
+知识库 `/v1/ask` 直接调用 `agent/chat.py` 的 Agent，仅接收 `question`，在问题中指定 `document_id` 或器件代码，
+返回 `{answer}`；`answer` 是最终回答文本，可包含 Markdown。
 每次请求独立，不共享对话历史。模型配置缺失返回 503；Agent 失败或没有最终回答返回 502。
 旧固定 RAG、JSON 输出约束及参数/引用校验已移除。
 
@@ -475,8 +475,7 @@ Rerank 的排名/分数，且所有查询强制使用 `document_id` 过滤。
 curl -X POST http://127.0.0.1:8001/v1/search \
   -H 'Content-Type: application/json' \
   -d '{
-    "document_id": "<document_id>",
-    "question": "What is the maximum supply voltage?",
+    "question": "document_id=<document_id> 的最大供电电压是多少？",
     "mode": "hybrid",
     "rerank": true,
     "limit": 10
@@ -485,15 +484,14 @@ curl -X POST http://127.0.0.1:8001/v1/search \
 curl -X POST http://127.0.0.1:8001/v1/ask \
   -H 'Content-Type: application/json' \
   -d '{
-    "document_id": "<document_id>",
-    "question": "What is the maximum supply voltage?"
+    "question": "document_id=<document_id> 的最大供电电压是多少？"
   }'
 ```
 
 `/v1/ask` 返回示例：
 
 ```json
-{"document_id": "<document_id>", "answer": "最大额定电压为32 V，来自手册第1页。"}
+{"answer": "最大额定电压为32 V，来自手册第1页。"}
 ```
 
 REST 文本响应不再包含 `parameter_values`、`evidence` 或 `confidence`。

@@ -1039,12 +1039,11 @@ class HttpEvaluationGateway:
 
     async def answer(self, *, document_id: str, question: str) -> Answer:
         response = await self._client.post(
-            "/v1/ask", json={"document_id": document_id, "question": question}
+            "/v1/ask",
+            json={"question": f"请仅使用已入库手册 document_id={document_id} 回答：\n{question}"},
         )
         response.raise_for_status()
         payload = response.json()
-        if payload.get("document_id") != document_id:
-            raise ValueError("agent response document_id mismatch")
         # HTTP returns the agent's natural-language answer. It does not expose
         # structured parameters or citations; use evaluate-chat for tool evidence.
         return Answer(conclusion=payload["answer"], confidence=AnswerConfidence.LOW)

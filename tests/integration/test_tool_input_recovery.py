@@ -293,7 +293,7 @@ async def test_exhausted_recovery_keeps_existing_http_502(monkeypatch: pytest.Mo
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:
-        response = await client.post("/v1/ask", json={"document_id": "doc", "question": "查询"})
+        response = await client.post("/v1/ask", json={"question": "document_id=doc 查询"})
     assert response.status_code == 502
     assert response.json()["error"]["code"] == "dependency_unavailable"
     assert calls == []

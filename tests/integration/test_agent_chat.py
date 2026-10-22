@@ -174,11 +174,10 @@ async def test_ask_http_calls_chat_agent_with_mcp_tools(monkeypatch, tmp_path, d
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:
         response = await client.post(
-            "/v1/ask", json={"document_id": "doc-1", "question": "VIH最小值？"}
+            "/v1/ask", json={"question": "document_id=doc-1 的 VIH最小值？"}
         )
     assert response.status_code == 200
     assert response.json() == {
-        "document_id": "doc-1",
         "answer": "VIH最小值1.2 V，VCC=3.3 V（第3页）。",
     }
     assert calls == [("doc-1", "VIH")]

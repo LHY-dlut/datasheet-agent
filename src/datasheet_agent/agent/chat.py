@@ -63,20 +63,9 @@ async def build_graph(settings: Settings) -> Any:
     )
 
 
-async def answer_question(graph: Any, document_id: str, question: str) -> str:
+async def answer_question(graph: Any, question: str) -> str:
     """Run one independent question through the same graph used by chat."""
-    result = await graph.ainvoke(
-        {
-            "messages": [
-                HumanMessage(
-                    content=(
-                        f"请仅使用已入库手册 document_id={document_id}，"
-                        f"通过工具查询后回答：\n{question}"
-                    )
-                )
-            ]
-        }
-    )
+    result = await graph.ainvoke({"messages": [HumanMessage(content=question)]})
     messages = result.get("messages", [])
     final = messages[-1] if messages else None
     if not isinstance(final, AIMessage) or final.tool_calls:

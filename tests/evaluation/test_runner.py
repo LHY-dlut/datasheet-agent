@@ -1142,10 +1142,10 @@ async def test_http_gateway_reads_agent_answer_contract() -> None:
 
     def handler(request):
         assert request.url.path == "/v1/ask"
-        assert json.loads(request.content) == {"document_id": "doc-1", "question": "Voltage?"}
-        return httpx.Response(
-            200, json={"document_id": "doc-1", "answer": "最大电压32 V（第1页）。"}
-        )
+        assert json.loads(request.content) == {
+            "question": "请仅使用已入库手册 document_id=doc-1 回答：\nVoltage?"
+        }
+        return httpx.Response(200, json={"answer": "最大电压32 V（第1页）。"})
 
     gateway._client = httpx.AsyncClient(
         base_url="http://service.test", transport=httpx.MockTransport(handler)
