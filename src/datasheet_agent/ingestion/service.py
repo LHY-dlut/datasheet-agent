@@ -7,7 +7,8 @@ from typing import BinaryIO, Protocol
 
 from datasheet_agent.adapters.mineru import MinerUError, MinerUResult, MinerUTask
 from datasheet_agent.config import Settings
-from datasheet_agent.domain import Document, DocumentStatus
+from datasheet_agent.domain import Document, DocumentStatus, SRMSource
+from datasheet_agent.domain.srm import merge_srm_sources
 from datasheet_agent.errors import AppError
 from datasheet_agent.ingestion.repository import DocumentRepository, IngestionJob
 from datasheet_agent.ingestion.storage import DocumentStorage, UploadValidationError
@@ -69,9 +70,12 @@ class IngestionService:
         stream: BinaryIO,
         *,
         component_code: str | None = None,
+        srm_sources: list[SRMSource] | None = None,
     ) -> tuple[Document, bool]:
         if component_code is not None and re.fullmatch(r"[0-9]{12}", component_code) is None:
             raise UploadValidationError("component_code must contain exactly 12 digits")
+        if srm_sources and any(source.item_no != component_code for source in srm_sources):
+            raise UploadValidationError("SRM sources must match component_code")
         if not source_name.lower().endswith(".pdf"):
             raise UploadValidationError("only .pdf uploads are supported")
         if content_type not in {"application/pdf", "application/octet-stream", None, ""}:
@@ -87,6 +91,7 @@ class IngestionService:
                             self.repository.bind_component_code,
                             existing.document_id,
                             component_code,
+                            srm_sources=srm_sources,
                         )
                     except AppError:
                         await asyncio.to_thread(self.storage.discard_staged, staged)
@@ -124,6 +129,7 @@ class IngestionService:
                 document_id=f"doc-{staged.sha256[:32]}",
                 sha256=staged.sha256,
                 component_code=component_code,
+                srm_sources=merge_srm_sources([], srm_sources or []),
                 source_name=Path(source_name).name,
                 source_path=source_path,
                 source_type="application/pdf",
@@ -135,7 +141,10 @@ class IngestionService:
             document, created = await asyncio.to_thread(self.repository.create_document, document)
             if not created and component_code is not None:
                 document = await asyncio.to_thread(
-                    self.repository.bind_component_code, document.document_id, component_code
+                    self.repository.bind_component_code,
+                    document.document_id,
+                    component_code,
+                    srm_sources=srm_sources,
                 )
         if created:
             self._schedule(document.document_id)

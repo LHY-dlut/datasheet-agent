@@ -1,8 +1,9 @@
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 
 class StrictModel(BaseModel):
@@ -69,6 +70,38 @@ class BoundingBox(StrictModel):
         return self
 
 
+class SRMSource(StrictModel):
+    item_no: str
+    item_uuid: str
+    item_name: str = ""
+    brand_no: str = ""
+    brand_name: str = ""
+    brand_enname: str = ""
+    brand_style: str = ""
+    srm_mpn: str = ""
+    supplier_no: str = ""
+    supplier_name: str = ""
+    supplier_record_id: str = ""
+    material_status: str = ""
+    material_status_name: str = ""
+    attachment_field: Literal["specpdfFile", "specwordFile"]
+    original_file_name: str
+    file_url: str
+    spec_updated_at: str | None = None
+    param_raw: str = ""
+    fetched_at: AwareDatetime
+
+    @property
+    def identity(self) -> tuple[str, str, str, str, str]:
+        return (
+            self.item_no,
+            self.item_uuid,
+            self.supplier_record_id,
+            self.attachment_field,
+            self.file_url,
+        )
+
+
 class Document(StrictModel):
     component_code: str | None = Field(default=None, pattern=r"^[0-9]{12}$")
     document_id: str = Field(min_length=1)
@@ -82,6 +115,7 @@ class Document(StrictModel):
     mpn: list[str] = Field(default_factory=list)
     document_type: str | None = None
     revision: str | None = None
+    srm_sources: list[SRMSource] = Field(default_factory=list)
     markdown_path: Path | None = None
     artifact_path: Path | None = None
     middle_json_path: Path | None = None

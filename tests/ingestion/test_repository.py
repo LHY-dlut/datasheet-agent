@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from psycopg.errors import ForeignKeyViolation, UniqueViolation
@@ -162,3 +162,84 @@ def test_concurrent_component_bindings_cannot_overwrite(tmp_path, database, diff
     assert all(result.component_code == stored.component_code for result in winners)
     if errors:
         assert errors[0].details["existing_component_code"] == stored.component_code
+
+
+def test_srm_sources_migration_defaults_existing_documents_to_empty_list(tmp_path, database):
+    repository = DocumentRepository(database)
+    repository.initialize()
+    now = datetime.now(timezone.utc)
+    document = Document(
+        document_id="doc-old",
+        sha256="e" * 64,
+        source_name="manual.pdf",
+        source_path=tmp_path / "manual.pdf",
+        source_type="application/pdf",
+        created_at=now,
+        updated_at=now,
+    )
+    repository.create_document(document)
+    with database.connection() as connection:
+        connection.execute("ALTER TABLE documents DROP COLUMN srm_sources")
+    repository.initialize()
+    repository.initialize()
+    assert repository.get_document(document.document_id).srm_sources == []
+    with database.connection() as connection:
+        row = connection.execute(
+            "SELECT pg_typeof(srm_sources)::text AS storage_type FROM documents"
+        ).fetchone()
+    assert row["storage_type"] == "jsonb"
+
+
+def test_srm_sources_merge_concurrently_and_refresh_without_duplicates(
+    tmp_path, database, srm_source
+):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    repository = DocumentRepository(database)
+    repository.initialize()
+    now = datetime.now(timezone.utc)
+    document = Document(
+        document_id="doc-sources",
+        sha256="f" * 64,
+        component_code=srm_source.item_no,
+        source_name="manual.pdf",
+        source_path=tmp_path / "manual.pdf",
+        source_type="application/pdf",
+        srm_sources=[srm_source],
+        created_at=now,
+        updated_at=now,
+    )
+    repository.create_document(document)
+    assert repository.get_document(document.document_id).srm_sources == [srm_source]
+    barrier = Barrier(4)
+
+    def merge(index):
+        source = srm_source.model_copy(update={"supplier_record_id": f"supplier-{index}"})
+        barrier.wait(timeout=5)
+        repository.bind_component_code(
+            document.document_id, srm_source.item_no, srm_sources=[source]
+        )
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        list(executor.map(merge, range(4)))
+    sources = repository.get_document(document.document_id).srm_sources
+    assert {source.supplier_record_id for source in sources} == {
+        srm_source.supplier_record_id,
+        "supplier-0",
+        "supplier-1",
+        "supplier-2",
+        "supplier-3",
+    }
+
+    fresh = srm_source.model_copy(
+        update={"material_status": "QX", "fetched_at": srm_source.fetched_at + timedelta(seconds=1)}
+    )
+    repository.bind_component_code(document.document_id, srm_source.item_no, srm_sources=[fresh])
+    # A delayed old query and a repeated upload must not overwrite the newer snapshot.
+    repository.bind_component_code(
+        document.document_id, srm_source.item_no, srm_sources=[srm_source, fresh]
+    )
+    stored = DocumentRepository(database).get_document(document.document_id)
+    assert len(stored.srm_sources) == 5
+    assert stored.srm_sources[0] == fresh

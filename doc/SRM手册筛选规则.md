@@ -12,7 +12,7 @@
 | 附件选择 | 先检查 `specpdfFile`，仅当其无有效附件时才检查 `specwordFile`；每条记录最多选一份附件 |
 | 格式校验 | 附件地址必须为非空字符串；从 URL 路径解码并提取文件名，扩展名仅接受 `.pdf`、`.docx`、`.doc`，忽略扩展名大小写；RAR 等格式排除 |
 | 排序 | 先按器件代码排序，再按 PDF、DOCX、DOC 的顺序排列 |
-| 重复记录去重 | `(item_uuid, file_name, file_url)` 三者完全相同时只保留第一条；仅 URL 相同但 `item_uuid` 不同的记录仍会保留 |
+| 重复记录去重 | `(item_uuid, file_name, file_url)` 三者完全相同时合并为一个候选，同时合并其 SRM 来源信息；仅 URL 相同但 `item_uuid` 不同的记录仍会保留 |
 | 返回候选 | `total_count` 为去重后的候选数；仅 PDF 标记 `ingestible=true`；响应不暴露下载 URL |
 
 注意：
@@ -35,6 +35,8 @@
 | 大于 1 | REST 返回 409：存在歧义，需要明确选择；不会自动选择“最新”文件 |
 
 `file_name` 也不能消除歧义时仍返回 409。下载及入库阶段另行校验大小、空文件和 PDF 有效性。
+
+选中附件的 SRM 来源随文件入库到 `documents.srm_sources`，规则见 [SRM 来源入库说明](SRM来源入库说明.md)。
 
 ## 3. 示例：044050400033
 

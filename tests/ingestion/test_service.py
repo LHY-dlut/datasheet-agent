@@ -342,7 +342,7 @@ async def test_srm_binds_preuploaded_document_before_reuse_or_retry(
 
 @pytest.mark.parametrize("existing_code", [None, "002010300023", "002010300024"])
 async def test_srm_checks_owner_after_insert_deduplication_race(
-    tmp_path, database, monkeypatch, existing_code
+    tmp_path, database, monkeypatch, existing_code, srm_source
 ):
     from datasheet_agent.errors import AppError
 
@@ -363,13 +363,23 @@ async def test_srm_checks_owner_after_insert_deduplication_race(
     if existing_code == "002010300024":
         with pytest.raises(AppError):
             await service.ingest_pdf(
-                "srm.pdf", None, io.BytesIO(content), component_code="002010300023"
+                "srm.pdf",
+                None,
+                io.BytesIO(content),
+                component_code="002010300023",
+                srm_sources=[srm_source],
             )
         assert repository.get_document(existing.document_id).component_code == existing_code
     else:
         bound, reused = await service.ingest_pdf(
-            "srm.pdf", None, io.BytesIO(content), component_code="002010300023"
+            "srm.pdf",
+            None,
+            io.BytesIO(content),
+            component_code="002010300023",
+            srm_sources=[srm_source],
         )
         assert reused and bound.document_id == existing.document_id
         assert bound.component_code == "002010300023"
+        assert bound.srm_sources == [srm_source]
+        assert repository.get_document(bound.document_id).srm_sources == [srm_source]
     assert not scheduled

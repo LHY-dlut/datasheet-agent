@@ -1,12 +1,15 @@
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import unquote, urlparse
 
 import httpx
 from pydantic import HttpUrl
+
+from datasheet_agent.domain import SRMSource
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +43,7 @@ class SRMAttachment:
     file_url: str
     file_type: str
     file_size: int = 0
+    srm_sources: list[SRMSource] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -103,6 +107,7 @@ class SRMClient:
             raise SRMError("SRM query returned an invalid item list")
 
         attachments: list[SRMAttachment] = []
+        fetched_at = datetime.now(timezone.utc)
         for item in items:
             if not isinstance(item, dict) or item.get("status") == "QX":
                 continue
@@ -112,10 +117,41 @@ class SRMClient:
                 "brand_style": str(item.get("brandStyle") or ""),
                 "item_name": str(item.get("itemName") or ""),
             }
+            attachment_field: Literal["specpdfFile", "specwordFile"] = "specpdfFile"
             attachment = self._attachment(item.get("specpdfFile"), metadata)
             if attachment is None:
+                attachment_field = "specwordFile"
                 attachment = self._attachment(item.get("specwordFile"), metadata)
             if attachment is not None:
+                attachment.srm_sources.append(
+                    SRMSource(
+                        item_no=metadata["material_code"],
+                        item_uuid=metadata["item_uuid"],
+                        item_name=metadata["item_name"],
+                        brand_no=str(item.get("brandNo") or ""),
+                        brand_name=str(item.get("brandName") or ""),
+                        brand_enname=str(item.get("brandEnname") or ""),
+                        brand_style=metadata["brand_style"],
+                        srm_mpn=str(item.get("mpn") or ""),
+                        supplier_no=str(item.get("supplierNo") or ""),
+                        supplier_name=str(item.get("supplierName") or ""),
+                        supplier_record_id=str(item.get("baItemSupplierId") or ""),
+                        material_status=str(item.get("status") or ""),
+                        material_status_name=str(item.get("statusName") or ""),
+                        attachment_field=attachment_field,
+                        original_file_name=str(
+                            item.get(f"{attachment_field}Name") or attachment.file_name
+                        ),
+                        file_url=attachment.file_url,
+                        spec_updated_at=(
+                            str(item["specLastUpdateDate"])
+                            if item.get("specLastUpdateDate")
+                            else None
+                        ),
+                        param_raw=str(item.get("param") or ""),
+                        fetched_at=fetched_at,
+                    )
+                )
                 attachments.append(attachment)
 
         order = {"PDF": 0, "DOCX": 1, "DOC": 2}

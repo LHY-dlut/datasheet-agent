@@ -9,6 +9,7 @@ from datasheet_agent.domain.models import (
     Evidence,
     ParameterKind,
     ParameterValue,
+    SRMSource,
     ValueQualifier,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "Evidence",
     "ParameterKind",
     "ParameterValue",
+    "SRMSource",
     "ValueQualifier",
 ]

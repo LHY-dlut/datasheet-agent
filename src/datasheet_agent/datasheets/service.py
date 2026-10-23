@@ -5,7 +5,7 @@ download URLs and do not wait for parsing; transport adapters own serialization.
 """
 
 import io
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import BinaryIO, NoReturn, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -17,7 +17,8 @@ from datasheet_agent.adapters.srm import (
     SRMDownloadTooLargeError,
     SRMError,
 )
-from datasheet_agent.domain import Document
+from datasheet_agent.domain import Document, SRMSource
+from datasheet_agent.domain.srm import merge_srm_sources
 from datasheet_agent.errors import AppError, ErrorCode
 from datasheet_agent.ingestion.repository import IngestionJob
 from datasheet_agent.ingestion.storage import UploadLimitExceededError, UploadValidationError
@@ -41,6 +42,7 @@ class IngestionGateway(Protocol):
         stream: BinaryIO,
         *,
         component_code: str | None = None,
+        srm_sources: list[SRMSource] | None = None,
     ) -> tuple[Document, bool]: ...
 
     async def get_job(self, document_id: str) -> IngestionJob | None: ...
@@ -91,17 +93,23 @@ async def _query(component_code: str, client: SRMGateway, auth: SRMAuth) -> list
 def _dedupe_attachments(attachments: list[SRMAttachment]) -> list[SRMAttachment]:
     """Collapse SRM records that repeat the same item attachment.
 
-    SRM may return the same attachment twice for one item (identical item_uuid,
-    file_name and file_url). Those duplicates are data noise, not distinct
-    datasheets, and must not trigger the ambiguity guard during ingestion.
+    SRM may return one attachment for multiple suppliers (identical item_uuid,
+    file_name and file_url). Keep one candidate and merge its source records
+    so duplicates do not trigger ambiguity or discard supplier metadata.
     """
-    seen: set[tuple[str, str, str]] = set()
+    seen: dict[tuple[str, str, str], int] = {}
     unique: list[SRMAttachment] = []
     for item in attachments:
         key = (item.item_uuid, item.file_name, item.file_url)
         if key not in seen:
-            seen.add(key)
+            seen[key] = len(unique)
             unique.append(item)
+        else:
+            index = seen[key]
+            unique[index] = replace(
+                unique[index],
+                srm_sources=merge_srm_sources(unique[index].srm_sources, item.srm_sources),
+            )
     return unique
 
 
@@ -113,6 +121,7 @@ async def resolve_datasheet(
     for attachment in attachments:
         values = asdict(attachment)
         values.pop("file_url")
+        values.pop("srm_sources")
         candidates.append(CandidateDocument(**values, ingestible=attachment.file_type == "PDF"))
     return candidates
 
@@ -151,7 +160,11 @@ async def ingest_datasheet(
         downloaded = await client.download(candidates[0], auth, max_bytes=max_bytes)
         with io.BytesIO(downloaded.body) as stream:
             document, reused = await ingestion.ingest_pdf(
-                downloaded.file_name, "application/pdf", stream, component_code=component_code
+                downloaded.file_name,
+                "application/pdf",
+                stream,
+                component_code=component_code,
+                srm_sources=candidates[0].srm_sources,
             )
     except SRMError as exc:
         _raise_srm_error(exc)

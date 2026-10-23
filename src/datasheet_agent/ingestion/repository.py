@@ -4,8 +4,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from psycopg.types.json import Jsonb
+
 from datasheet_agent.database import Database
-from datasheet_agent.domain import Document, DocumentStatus
+from datasheet_agent.domain import Document, DocumentStatus, SRMSource
+from datasheet_agent.domain.srm import merge_srm_sources
 from datasheet_agent.errors import AppError, ErrorCode
 
 
@@ -61,6 +64,8 @@ class DocumentRepository:
                 );
 
                 ALTER TABLE documents ADD COLUMN IF NOT EXISTS component_code TEXT;
+                ALTER TABLE documents ADD COLUMN IF NOT EXISTS
+                    srm_sources JSONB NOT NULL DEFAULT '[]'::jsonb;
 
                 CREATE TABLE IF NOT EXISTS ingestion_jobs (
                     document_id TEXT PRIMARY KEY
@@ -95,7 +100,7 @@ class DocumentRepository:
                     revision, markdown_path, artifact_path, middle_json_path,
                     structured_content_path, images_path, chunks_path, chunk_count,
                     is_legacy, created_at,
-                    updated_at, error
+                    updated_at, error, srm_sources
                 ) VALUES (
                     %(document_id)s, %(sha256)s, %(component_code)s, %(source_name)s,
                     %(source_path)s, %(source_type)s,
@@ -103,7 +108,7 @@ class DocumentRepository:
                     %(revision)s, %(markdown_path)s, %(artifact_path)s, %(middle_json_path)s,
                     %(structured_content_path)s, %(images_path)s, %(chunks_path)s, %(chunk_count)s,
                     %(is_legacy)s, %(created_at)s,
-                    %(updated_at)s, %(error)s
+                    %(updated_at)s, %(error)s, %(srm_sources)s
                 )
                 ON CONFLICT (sha256) DO NOTHING
                 """,
@@ -147,8 +152,14 @@ class DocumentRepository:
             ).fetchone()
         return self._row_to_document(row) if row else None
 
-    def bind_component_code(self, document_id: str, component_code: str) -> Document:
-        """Fill an unknown owner without overwriting a concurrent binding."""
+    def bind_component_code(
+        self,
+        document_id: str,
+        component_code: str,
+        *,
+        srm_sources: list[SRMSource] | None = None,
+    ) -> Document:
+        """Bind the owner and merge source snapshots under the same row lock."""
         with self.database.connection() as connection:
             row = connection.execute(
                 "SELECT * FROM documents WHERE document_id = %s FOR UPDATE", (document_id,)
@@ -166,11 +177,18 @@ class DocumentRepository:
                         "requested_component_code": component_code,
                     },
                 )
-            if row["component_code"] is None:
+            existing_sources = [SRMSource.model_validate(source) for source in row["srm_sources"]]
+            merged_sources = merge_srm_sources(existing_sources, srm_sources or [])
+            if row["component_code"] is None or merged_sources != existing_sources:
                 row = connection.execute(
-                    "UPDATE documents SET component_code = %s, updated_at = %s "
+                    "UPDATE documents SET component_code = %s, srm_sources = %s, updated_at = %s "
                     "WHERE document_id = %s RETURNING *",
-                    (component_code, utc_now().isoformat(), document_id),
+                    (
+                        component_code,
+                        Jsonb([source.model_dump(mode="json") for source in merged_sources]),
+                        utc_now().isoformat(),
+                        document_id,
+                    ),
                 ).fetchone()
                 assert row is not None
             return self._row_to_document(row)
@@ -314,6 +332,9 @@ class DocumentRepository:
             "mpn_json": json.dumps(document.mpn, ensure_ascii=False),
             "document_type": document.document_type,
             "revision": document.revision,
+            "srm_sources": Jsonb(
+                [source.model_dump(mode="json") for source in document.srm_sources]
+            ),
             "markdown_path": str(document.markdown_path) if document.markdown_path else None,
             "artifact_path": str(document.artifact_path) if document.artifact_path else None,
             "middle_json_path": (
@@ -346,6 +367,7 @@ class DocumentRepository:
             mpn=json.loads(row["mpn_json"]),
             document_type=row["document_type"],
             revision=row["revision"],
+            srm_sources=row["srm_sources"],
             markdown_path=Path(row["markdown_path"]) if row["markdown_path"] else None,
             artifact_path=Path(row["artifact_path"]) if row["artifact_path"] else None,
             middle_json_path=(Path(row["middle_json_path"]) if row["middle_json_path"] else None),

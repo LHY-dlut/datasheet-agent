@@ -5,6 +5,7 @@ import io
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -81,7 +82,9 @@ class FakeIngestion:
         self.reused = False
         self.calls = 0
 
-    async def ingest_pdf(self, source_name, content_type, stream, *, component_code=None):
+    async def ingest_pdf(
+        self, source_name, content_type, stream, *, component_code=None, srm_sources=None
+    ):
         assert component_code == COMPONENT_CODE
         assert content_type == "application/pdf"
         self.calls += 1
@@ -372,9 +375,17 @@ async def test_invalid_pdf_is_not_a_dependency_error(adapter, tmp_path, body):
 
 @pytest.mark.parametrize("preuploaded", [False, True])
 async def test_srm_persists_owner_and_returns_it_in_status(
-    adapter, tmp_path, database, monkeypatch, preuploaded
+    adapter, tmp_path, database, monkeypatch, preuploaded, srm_source
 ):
     async with harness(tmp_path) as value:
+        other_supplier = srm_source.model_copy(
+            update={"supplier_record_id": "second-supplier", "supplier_name": "另一供应商"}
+        )
+        # Duplicate attachment candidates must collapse without losing source records.
+        value.srm.documents = [
+            replace(attachment(), srm_sources=[srm_source]),
+            replace(attachment(), srm_sources=[other_supplier]),
+        ]
         repository = DocumentRepository(database)
         repository.initialize()
         value.ingestion = IngestionService(
@@ -394,6 +405,10 @@ async def test_srm_persists_owner_and_returns_it_in_status(
         assert payload["reused"] is preuploaded
         document_id = payload["document_id"]
         assert repository.get_document(document_id).component_code == COMPONENT_CODE
+        assert repository.get_document(document_id).srm_sources == [srm_source, other_supplier]
+        _, repeated = await value.call(adapter)
+        assert repeated["reused"] is True
+        assert repository.get_document(document_id).srm_sources == [srm_source, other_supplier]
         if preuploaded:
             assert document_id == previous.document_id
             assert not scheduled
@@ -423,9 +438,10 @@ async def test_srm_persists_owner_and_returns_it_in_status(
 
 
 async def test_component_owner_conflict_survives_both_adapters(
-    adapter, tmp_path, database, monkeypatch
+    adapter, tmp_path, database, monkeypatch, srm_source
 ):
     async with harness(tmp_path) as value:
+        value.srm.documents = [replace(attachment(), srm_sources=[srm_source])]
         repository = DocumentRepository(database)
         repository.initialize()
         value.ingestion = IngestionService(
@@ -453,4 +469,5 @@ async def test_component_owner_conflict_survives_both_adapters(
         stored = repository.get_document(existing.document_id)
         assert stored.component_code == "002010300024"
         assert stored.status is DocumentStatus.FAILED
+        assert stored.srm_sources == []
         assert not scheduled and repository.get_job(existing.document_id) is None
