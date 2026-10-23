@@ -1,8 +1,10 @@
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 
-from datasheet_agent.adapters.srm import SRMAttachment, SRMDownload
+from datasheet_agent.adapters.srm import SRMAttachment, SRMClient, SRMDownload
 from datasheet_agent.adapters.zte_sso import LocalSSOCredentials
 from datasheet_agent.api.documents import get_ingestion_service
 from datasheet_agent.api.srm import get_local_sso_provider, get_srm_client
@@ -84,6 +86,52 @@ async def test_list_component_documents_does_not_expose_download_url() -> None:
     assert response.status_code == 200
     assert response.json()["documents"][0]["file_name"] == "manual.pdf"
     assert "file_url" not in response.json()["documents"][0]
+
+
+async def test_real_srm_client_preserves_models_with_shared_filename_prefix() -> None:
+    # Reduced from the actual 12-record response: retain discovery fields only.
+    payload = json.loads(
+        (Path(__file__).parents[1] / "fixtures" / "srm_044050400033.json").read_text()
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/signature":
+            return httpx.Response(200, json={"data": "signed-request-value"})
+        assert request.url.path == "/query"
+        assert json.loads(request.content)["itemNo"] == "044050400033"
+        return httpx.Response(200, json=payload)
+
+    srm = SRMClient(
+        httpx.URL("https://srm.test/query"),
+        httpx.URL("https://srm.test/signature"),
+        tenant_id="tenant",
+        timeout_seconds=1,
+        transport=httpx.MockTransport(handler),
+    )
+    app = create_app(Settings(_env_file=None, environment="test", mineru_url=None))
+    app.dependency_overrides[get_srm_client] = lambda: srm
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app), base_url="http://test"
+        ) as client:
+            response = await client.get(
+                "/v1/components/044050400033/documents",
+                headers={"coclaw-empno": "000001", "coclaw-token": "secret"},
+            )
+    finally:
+        await srm.close()
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["total_count"] == 2
+    assert [
+        (item["item_uuid"], item["brand_style"], item["file_name"], item["ingestible"])
+        for item in result["documents"]
+    ] == [
+        ("4380972", "1252100002ZT", "Spec2022051600143.pdf", True),
+        ("4584125", "S1206-FA-10.0A", "Spec2023061100165.pdf", True),
+    ]
+    assert all("file_url" not in item for item in result["documents"])
 
 
 async def test_ingest_srm_document_downloads_then_uses_existing_pipeline() -> None:

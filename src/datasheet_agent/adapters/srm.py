@@ -120,7 +120,8 @@ class SRMClient:
 
         order = {"PDF": 0, "DOCX": 1, "DOC": 2}
         attachments.sort(key=lambda item: (item.material_code, order.get(item.file_type, 99)))
-        return keep_latest_specs(attachments)
+        # SRM filenames are storage identifiers, not evidence of revision order.
+        return attachments
 
     async def download(
         self, attachment: SRMAttachment, auth: SRMAuth, *, max_bytes: int
@@ -260,27 +261,3 @@ class SRMClient:
             (value for value in payload.values() if isinstance(value, str) and len(value) > 10),
             None,
         )
-
-
-def keep_latest_specs(attachments: list[SRMAttachment]) -> list[SRMAttachment]:
-    """For each material and alphabetic prefix, retain the newest numeric revision."""
-    grouped: dict[tuple[str, str], list[tuple[int, str]]] = {}
-    for index, attachment in enumerate(attachments):
-        stem = Path(attachment.file_name).stem
-        prefix_length = 0
-        while prefix_length < len(stem) and stem[prefix_length].isalpha():
-            prefix_length += 1
-        if prefix_length < 3:
-            continue
-        suffix = stem[prefix_length:]
-        grouped.setdefault((attachment.material_code, stem[:prefix_length].lower()), []).append(
-            (index, suffix)
-        )
-
-    dropped: set[int] = set()
-    for revisions in grouped.values():
-        if len(revisions) < 2 or any(not suffix.isdigit() for _, suffix in revisions):
-            continue
-        latest_index, _ = max(revisions, key=lambda pair: pair[1])
-        dropped.update(index for index, _ in revisions if index != latest_index)
-    return [attachment for index, attachment in enumerate(attachments) if index not in dropped]

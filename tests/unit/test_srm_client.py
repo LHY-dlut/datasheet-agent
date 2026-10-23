@@ -11,7 +11,7 @@ from datasheet_agent.adapters.srm import (
 )
 
 
-async def test_srm_client_signs_query_and_keeps_latest_revision() -> None:
+async def test_srm_client_signs_query_and_preserves_distinct_attachment_urls() -> None:
     requests: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -58,7 +58,9 @@ async def test_srm_client_signs_query_and_keeps_latest_revision() -> None:
     documents = await client.query_documents(["002010300023"], SRMAuth("000001", "secret", "app"))
     await client.close()
 
-    assert [document.file_name for document in documents] == ["SPEC002.pdf"]
+    # Numeric filename suffixes do not establish a revision relationship,
+    # even when both attachments belong to the same item and model.
+    assert [document.file_name for document in documents] == ["SPEC001.pdf", "SPEC002.pdf"]
     assert len(requests) == 2
 
 
