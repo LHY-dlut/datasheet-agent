@@ -122,6 +122,10 @@ class GoldenCase(StrictModel):
     difficulty: Difficulty
     data_source: DataSource
     datasheet_name: str = Field(min_length=1)
+    material_code: str | None = Field(
+        default=None,
+        description="SRM 物料代码；来自评测导出表，无法对应时为空",
+    )
     document_page_count: int | None = Field(ge=1)
     document_id: str = Field(min_length=1)
     split: EvaluationSplit

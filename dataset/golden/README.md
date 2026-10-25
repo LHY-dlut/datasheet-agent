@@ -73,6 +73,7 @@ dataset/golden/
 | `difficulty`        | `easy`、`medium` 或 `hard`                                                      |
 | `data_source`       | 原题来源：`Generated`（AI 合成）或 `Trajectory`（真实轨迹）                    |
 | `datasheet_name`     | 与原题一致                                                                      |
+| `material_code`     | SRM 物料代码（来自评测导出表，按 datasheet 名对齐）；无对应记录时缺省              |
 | `document_page_count`     | 原生 PDF 或 DOCX 的总页数；源文件缺失时为 `null`                              |
 | `document_id`       | 使用 `legacy:<datasheet_name>`                                                  |
 | `split`             | `tuning` 或 `test`                                                              |
