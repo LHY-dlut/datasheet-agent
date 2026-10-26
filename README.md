@@ -494,8 +494,33 @@ curl -X POST http://127.0.0.1:8001/v1/ask \
 {"answer": "最大额定电压为32 V，来自手册第1页。"}
 ```
 
-REST 文本响应不再包含 `parameter_values`、`evidence` 或 `confidence`。
+`/v1/ask` 文本响应不再包含 `parameter_values`、`evidence` 或 `confidence`。
 需要评测 Agent 工具证据时，使用 `datasheet-agent-evaluate-chat`。
+
+原理图评审专属入口使用独立的 LangGraph 流程，自动准备手册并逐项查证：
+
+```bash
+curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"请查询器件代码030000000001对应LDO的最小输出电容要求。"}'
+```
+
+示例代码仅为格式示意。请求只有 `question`，须包含一个不同的连续12位器件代码。
+响应包含 `status`、`answer`、`items`、`evidence`、`warnings`；业务状态为
+`answered`、`partial`、`unresolved` 或 `failed`。接口不进行人工确认，首次解析会增加耗时。
+设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
+预算默认总时长300秒、每文档6轮和12次工具调用，可通过
+`DATASHEET_REVIEW_TIMEOUT_SECONDS`、`DATASHEET_REVIEW_MAX_ROUNDS`、
+`DATASHEET_REVIEW_MAX_TOOL_CALLS` 调整。
+
+首版框架的无外部服务测试：
+
+```bash
+uv run pytest tests/integration/test_review_agent.py
+```
+
+完整设计见 [首版实现方案](doc/原理图评审器件手册Agent首版实现方案.md)。
+框架测试验证流程与证据归属；真实问题的答案效果仍需使用实际器件代码和手册评测。
 
 单文档重建不会影响其他文档：
 

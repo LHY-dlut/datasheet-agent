@@ -16,6 +16,7 @@ from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
 from datasheet_agent.api.reading import router as reading_router
 from datasheet_agent.api.retrieval import router as retrieval_router
+from datasheet_agent.api.sch_review_ask import router as review_agent_router
 from datasheet_agent.api.srm import router as srm_router
 from datasheet_agent.config import Settings, get_settings
 from datasheet_agent.database import Database
@@ -150,12 +151,15 @@ def create_app(settings: Settings | None = None, *, mount_mcp: bool = True) -> F
     app.state.retrieval_service = None
     app.state.agent_graph = None
     app.state.agent_lock = asyncio.Lock()
+    app.state.review_agent_graph = None
+    app.state.review_agent_lock = asyncio.Lock()
     register_request_logging(app)
     register_error_handlers(app)
     app.include_router(health_router)
     app.include_router(documents_router)
     app.include_router(retrieval_router)
     app.include_router(ask_router)
+    app.include_router(review_agent_router)
     app.include_router(srm_router)
     app.include_router(reading_router)
     mcp_app = None

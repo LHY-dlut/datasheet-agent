@@ -110,6 +110,9 @@ class Settings(BaseSettings):
 
     # Optional remote MCP; otherwise the agent starts the local stdio server.
     agent_mcp_url: HttpUrl | None = None
+    review_timeout_seconds: float = Field(default=300.0, gt=5, le=3600)
+    review_max_rounds: int = Field(default=6, ge=1, le=30)
+    review_max_tool_calls: int = Field(default=12, ge=1, le=100)
 
 
 @lru_cache
