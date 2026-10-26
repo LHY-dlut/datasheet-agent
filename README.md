@@ -497,7 +497,8 @@ curl -X POST http://127.0.0.1:8001/v1/ask \
 `/v1/ask` 文本响应不再包含 `parameter_values`、`evidence` 或 `confidence`。
 需要评测 Agent 工具证据时，使用 `datasheet-agent-evaluate-chat`。
 
-原理图评审专属入口使用独立的 LangGraph 流程，自动准备手册并逐项查证：
+原理图评审专属入口采用最小实现：程序化准备手册（解析、入库、等待 ready），
+每个手册由标准工具调用 Agent 自主检索并给出带页码引用的最终答案：
 
 ```bash
 curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
@@ -508,10 +509,11 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 示例代码仅为格式示意。请求只有 `question`，须包含一个不同的连续12位器件代码。
 响应包含 `status`、`answer`、`items`、`evidence`、`warnings`；业务状态为
 `answered`、`partial`、`unresolved` 或 `failed`。接口不进行人工确认，首次解析会增加耗时。
+每个手册对应一个 `answer` 级 item，查证失败的手册标记为 `failed` 并在 `warnings` 说明；
+`evidence` 仅收录工具返回的原文 chunk（含页码与章节）。
 设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
-预算默认总时长300秒、每文档6轮和12次工具调用，可通过
-`DATASHEET_REVIEW_TIMEOUT_SECONDS`、`DATASHEET_REVIEW_MAX_ROUNDS`、
-`DATASHEET_REVIEW_MAX_TOOL_CALLS` 调整。
+预算默认总时长300秒，可通过 `DATASHEET_REVIEW_TIMEOUT_SECONDS` 调整；
+`DATASHEET_REVIEW_MAX_TOOL_CALLS` 限制单文档工具调用轮数。
 
 首版框架的无外部服务测试：
 

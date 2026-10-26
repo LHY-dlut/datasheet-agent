@@ -1,6 +1,11 @@
-"""Wire models and task state for review-oriented datasheet investigation."""
+"""Wire models for review-oriented datasheet investigation.
 
-from typing import Any, Literal
+Only the API response contract lives here: the MVP review agent investigates
+documents through a standard tool-calling agent loop and no longer exchanges
+intermediate Plan/Decision/Assessment schemas with the model.
+"""
+
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -17,39 +22,6 @@ class Evidence(ReviewModel):
     page: int | None = None
     section: str | None = None
     quote: str
-
-
-class Check(ReviewModel):
-    id: str
-    question: str
-    depends_on: list[str] = Field(default_factory=list)
-    activation_condition: str = "始终执行"
-    status: Literal[
-        "pending", "supported", "not_found", "ambiguous", "not_applicable", "failed"
-    ] = "pending"
-    fact: str = ""
-    conclusion: str = ""
-    conditions: list[str] = Field(default_factory=list)
-    evidence_ids: list[str] = Field(default_factory=list)
-
-
-class Plan(ReviewModel):
-    checks: list[Check] = Field(min_length=1, max_length=30)
-
-
-class Action(ReviewModel):
-    tool: Literal[
-        "search_evidence", "get_evidence", "get_document_outline", "read_document_sections"
-    ]
-    arguments: dict[str, Any]
-
-
-class Decision(ReviewModel):
-    actions: list[Action] = Field(default_factory=list, max_length=8)
-
-
-class Assessment(Plan):
-    done: bool
 
 
 class Item(ReviewModel):
@@ -70,7 +42,3 @@ class ReviewResponse(ReviewModel):
     items: list[Item] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
-
-
-class Summary(ReviewModel):
-    answer: str = Field(min_length=1)

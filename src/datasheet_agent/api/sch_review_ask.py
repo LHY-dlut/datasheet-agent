@@ -65,7 +65,7 @@ async def ask(body: ReviewRequest, request: Request) -> ReviewResponse:
                 "component_code": extract_component_code(body.question),
                 "deadline": deadline,
             },
-            config={"recursion_limit": settings.review_max_rounds * 4 + 10},
+            config={"recursion_limit": settings.review_max_tool_calls * 4 + 10},
         )
         return ReviewResponse.model_validate(result["response"])
     except AppError:
