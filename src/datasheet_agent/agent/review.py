@@ -113,7 +113,11 @@ class ReviewRuntime:
             model=self.model,
             tools=tools,
             system_prompt=SYSTEM_PROMPT,
-            middleware=[ToolInputRecoveryMiddleware(tools)],
+            middleware=[
+                ToolInputRecoveryMiddleware(
+                    tools, max_corrections=self.settings.tool_input_max_corrections
+                )
+            ],
         )
 
     async def tool(self, name: str, arguments: dict[str, Any], deadline: float) -> dict[str, Any]:

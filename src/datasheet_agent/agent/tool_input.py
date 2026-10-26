@@ -14,7 +14,7 @@ from mcp.shared.exceptions import MCPError
 from pydantic import BaseModel
 
 _ERROR_MARKER = "datasheet_agent_tool_input_error"
-_MAX_CORRECTIONS = 2
+DEFAULT_MAX_CORRECTIONS = 4
 
 
 class ToolInputRecoveryExhaustedError(RuntimeError):
@@ -66,7 +66,10 @@ def _validation_hint(error: ValidationError) -> str:
 class ToolInputRecoveryMiddleware(AgentMiddleware[AgentState[Any], Any, Any]):
     """Validate discovered schemas and let the model correct rejected arguments."""
 
-    def __init__(self, tools: Sequence[BaseTool]) -> None:
+    def __init__(
+        self, tools: Sequence[BaseTool], *, max_corrections: int = DEFAULT_MAX_CORRECTIONS
+    ) -> None:
+        self._max_corrections = max_corrections
         self._validators: dict[str, Draft202012Validator] = {}
         for tool in tools:
             schema = tool.args_schema
@@ -80,9 +83,9 @@ class ToolInputRecoveryMiddleware(AgentMiddleware[AgentState[Any], Any, Any]):
             self._validators[tool.name] = Draft202012Validator(schema)
 
     def before_model(self, state: AgentState[Any], runtime: Runtime[Any]) -> dict[str, Any] | None:
-        if invalid_input_rounds(state["messages"]) > _MAX_CORRECTIONS:
+        if invalid_input_rounds(state["messages"]) > self._max_corrections:
             raise ToolInputRecoveryExhaustedError(
-                "工具参数纠正失败：本问题已用完两轮纠正机会，无法继续工具查询"
+                f"工具参数纠正失败：本问题已用完{self._max_corrections}轮纠正机会，无法继续工具查询"
             )
         return None
 

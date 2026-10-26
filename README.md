@@ -514,6 +514,8 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
 预算默认总时长300秒，可通过 `DATASHEET_REVIEW_TIMEOUT_SECONDS` 调整；
 `DATASHEET_REVIEW_MAX_TOOL_CALLS` 限制单文档工具调用轮数。
+两个 Agent 共用 `DATASHEET_TOOL_INPUT_MAX_CORRECTIONS`（默认 4）控制工具参数
+错误时回馈模型自纠的最大轮数，超出后该问题终止并如实报错。
 
 首版框架的无外部服务测试：
 

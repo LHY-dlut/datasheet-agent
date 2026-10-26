@@ -59,7 +59,9 @@ async def build_graph(settings: Settings) -> Any:
         model=model,
         tools=tools,
         system_prompt=SYSTEM_PROMPT,
-        middleware=[ToolInputRecoveryMiddleware(tools)],
+        middleware=[
+            ToolInputRecoveryMiddleware(tools, max_corrections=settings.tool_input_max_corrections)
+        ],
     )
 
 

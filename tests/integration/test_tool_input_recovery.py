@@ -45,7 +45,10 @@ VALID = {"document_id": "doc", "queries": [{"query_id": "q1", "query": "VIH"}]}
 
 
 async def build(
-    monkeypatch: pytest.MonkeyPatch, responses: list[AIMessage]
+    monkeypatch: pytest.MonkeyPatch,
+    responses: list[AIMessage],
+    *,
+    settings: Settings | None = None,
 ) -> tuple[Any, list[Any]]:
     server = FastMCP("recovery-test")
     calls: list[Any] = []
@@ -72,7 +75,7 @@ async def build(
     monkeypatch.setattr(chat, "MCPAdapter", lambda target: MCPAdapter(server))
     monkeypatch.setattr(chat, "init_chat_model", lambda **kwargs: model)
     graph = await chat.build_graph(
-        Settings(_env_file=None, llm_url="http://model.test/v1", llm_model="test")
+        settings or Settings(_env_file=None, llm_url="http://model.test/v1", llm_model="test")
     )
     return graph, calls
 
@@ -168,10 +171,10 @@ async def test_third_invalid_round_stops_without_another_model_call(
     bad = {**VALID, "queries": "[]"}
     graph, calls = await build(
         monkeypatch,
-        [call("search_evidence", bad, f"bad-{i}") for i in range(3)]
+        [call("search_evidence", bad, f"bad-{i}") for i in range(5)]
         + [AIMessage(content="不应返回")],
     )
-    with pytest.raises(ToolInputRecoveryExhaustedError, match="两轮纠正"):
+    with pytest.raises(ToolInputRecoveryExhaustedError, match="4轮纠正"):
         await graph.ainvoke({"messages": [HumanMessage(content="查询手册")]})
     assert calls == []
 
@@ -279,7 +282,7 @@ async def test_exhausted_recovery_keeps_existing_http_502(monkeypatch: pytest.Mo
 
     bad = {**VALID, "queries": "[]"}
     graph, calls = await build(
-        monkeypatch, [call("search_evidence", bad, f"bad-{i}") for i in range(3)]
+        monkeypatch, [call("search_evidence", bad, f"bad-{i}") for i in range(5)]
     )
     app = FastAPI()
     app.include_router(router)
@@ -296,4 +299,23 @@ async def test_exhausted_recovery_keeps_existing_http_502(monkeypatch: pytest.Mo
         response = await client.post("/v1/ask", json={"question": "document_id=doc 查询"})
     assert response.status_code == 502
     assert response.json()["error"]["code"] == "dependency_unavailable"
+    assert calls == []
+
+
+async def test_correction_budget_is_configurable(monkeypatch: pytest.MonkeyPatch) -> None:
+    bad = {**VALID, "queries": "[]"}
+    strict = Settings(
+        _env_file=None,
+        llm_url="http://model.test/v1",
+        llm_model="test",
+        tool_input_max_corrections=0,
+    )
+    graph, calls = await build(
+        monkeypatch,
+        [call("search_evidence", bad, f"bad-{i}") for i in range(3)]
+        + [AIMessage(content="不应返回")],
+        settings=strict,
+    )
+    with pytest.raises(ToolInputRecoveryExhaustedError, match="0轮纠正"):
+        await graph.ainvoke({"messages": [HumanMessage(content="查询手册")]})
     assert calls == []
