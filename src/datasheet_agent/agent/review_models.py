@@ -1,13 +1,10 @@
-"""Wire models for review-oriented datasheet investigation.
-
-Only the API response contract lives here: the MVP review agent investigates
-documents through a standard tool-calling agent loop and no longer exchanges
-intermediate Plan/Decision/Assessment schemas with the model.
-"""
+"""API responses and the final per-document assessment submitted by the agent."""
 
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+ItemStatus = Literal["supported", "not_found", "ambiguous", "not_applicable", "failed"]
 
 
 class ReviewModel(BaseModel):
@@ -29,11 +26,30 @@ class Item(ReviewModel):
     target: str
     document_ids: list[str]
     question: str
-    status: Literal["supported", "not_found", "ambiguous", "not_applicable", "failed"]
+    status: ItemStatus
     fact: str = ""
     conclusion: str = ""
     conditions: list[str] = Field(default_factory=list)
     evidence_ids: list[str] = Field(default_factory=list)
+
+
+class Finding(ReviewModel):
+    """One requested check; source identity and quotes are supplied by the application."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    question: str = Field(min_length=1, description="一个查询项，如某引脚方向或某参数")
+    status: ItemStatus
+    fact: str = Field(description="手册事实，保留单位及 Min/Typ/Max；未找到时为空")
+    conclusion: str = Field(description="该项结论，或未找到、歧义、不适用、失败的原因")
+    conditions: list[str] = Field(description="适用型号、测试条件等原文限制")
+    chunk_ids: list[str] = Field(description="仅引用支持本项的工具原始 chunk_id；无引用填空数组")
+
+
+class DocumentAssessment(ReviewModel):
+    """Submit every requested check, including missing or inapplicable checks."""
+
+    items: list[Finding] = Field(min_length=1)
 
 
 class ReviewResponse(ReviewModel):

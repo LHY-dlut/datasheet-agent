@@ -509,8 +509,13 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 示例代码仅为格式示意。请求只有 `question`，须包含一个不同的连续12位器件代码。
 响应包含 `status`、`answer`、`items`、`evidence`、`warnings`；业务状态为
 `answered`、`partial`、`unresolved` 或 `failed`。接口不进行人工确认，首次解析会增加耗时。
-每个手册对应一个 `answer` 级 item，查证失败的手册标记为 `failed` 并在 `warnings` 说明；
-`evidence` 仅收录工具返回的原文 chunk（含页码与章节）。
+`items` 按各手册内的引脚、参数或条件分支逐项返回事实、结论、条件和状态：
+`supported`、`not_found`、`ambiguous`、`not_applicable` 或 `failed`。
+`supported` 必须包含有效证据引用；引用不存在或缺少引用的项标记为 `failed`，
+其他有效项继续保留。`evidence` 仅收录各项实际引用、且由工具返回的原文或检索摘要，
+按文档和 chunk 去重，不包含全部检索命中。`answer` 由逐项结果生成。
+所有项均已证实或不适用、且没有覆盖遗漏时为 `answered`；部分完成为 `partial`；
+没有明确结果但存在查证失败时为 `failed`，否则为 `unresolved`。
 设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
 预算默认总时长300秒，可通过 `DATASHEET_REVIEW_TIMEOUT_SECONDS` 调整；
 `DATASHEET_REVIEW_MAX_TOOL_CALLS` 限制单文档工具调用轮数。

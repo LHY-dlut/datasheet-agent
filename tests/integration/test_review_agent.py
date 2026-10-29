@@ -13,6 +13,7 @@ from datasheet_agent.agent.review import (
     decode_tool_result,
 )
 from datasheet_agent.agent.review_models import (
+    DocumentAssessment,
     Evidence,
     Item,
     ReviewResponse,
@@ -86,8 +87,32 @@ async def test_scoped_tool_rejects_foreign_document_and_injects_expected(setting
     runtime.tool.assert_awaited_once()
 
 
-def agent_result(*messages, answer="引脚是输出"):
-    return {"messages": [HumanMessage(content="q"), *messages, AIMessage(content=answer)]}
+def finding(*, question="引脚方向", status="supported", fact="引脚是输出", chunk_ids=None):
+    return {
+        "question": question,
+        "status": status,
+        "fact": fact,
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": ["c1"] if chunk_ids is None else chunk_ids,
+    }
+
+
+def agent_result(*messages, answer="引脚是输出", findings=None):
+    return {
+        "messages": [HumanMessage(content="q"), *messages, AIMessage(content=answer)],
+        "structured_response": DocumentAssessment.model_validate(
+            {"items": [finding(fact=answer)] if findings is None else findings}
+        ),
+    }
+
+
+def search_message(*chunks, document_id="d1"):
+    return ToolMessage(
+        content="ok",
+        tool_call_id="t1",
+        artifact={"structured_content": search_payload(*chunks, document_id=document_id)},
+    )
 
 
 def search_payload(*chunks, document_id="d1"):
@@ -117,11 +142,11 @@ async def test_investigate_collects_evidence_and_answers_per_document(settings):
         )
     )
     result = await runtime.investigate(investigation_documents())
-    assert result["answer"] == "引脚是输出"
+    assert result["answer"] == "引脚方向：引脚是输出"
     assert len(result["items"]) == 1
     assert result["items"][0].status == "supported"
-    assert result["items"][0].evidence_ids == ["d1:c1", "d1:c2"]
-    assert {e.id for e in result["evidence"]} == {"d1:c1", "d1:c2"}
+    assert result["items"][0].evidence_ids == ["d1:c1"]
+    assert {e.id for e in result["evidence"]} == {"d1:c1"}
     message = runtime.agent.ainvoke.await_args.args[0]
     assert "document_id=d1" in message["messages"][0].content
     assert "a.pdf" in message["messages"][0].content
@@ -140,8 +165,8 @@ async def test_investigate_merges_multiple_documents(settings):
     runtime = ReviewRuntime(settings, None, {})
     runtime.agent = StubAgent(
         side_effect=[
-            agent_result(answer="手册A的结论"),
-            agent_result(answer="手册B的结论"),
+            agent_result(search_message("c1"), answer="手册A的结论"),
+            agent_result(search_message("c1", document_id="d2"), answer="手册B的结论"),
         ]
     )
     state = {
@@ -307,14 +332,201 @@ async def test_expired_budget_never_starts_investigation(settings):
         ("supported", ["未覆盖手册"], "partial"),
         ("ambiguous", [], "unresolved"),
         ("not_found", [], "unresolved"),
+        ("not_applicable", [], "answered"),
         ("failed", [], "failed"),
     ],
 )
 def test_status_computation(settings, item_status, warnings, expected):
     runtime = ReviewRuntime(settings, None, {})
-    item = Item(id="x", target="a.pdf", document_ids=["d1"], question="方向", status=item_status)
-    response = runtime.finalize({"items": [item], "warnings": warnings})["response"]
+    item = Item(
+        id="x",
+        target="a.pdf",
+        document_ids=["d1"],
+        question="方向",
+        status=item_status,
+        fact="引脚为输出" if item_status == "supported" else "",
+        evidence_ids=["d1:c1"] if item_status == "supported" else [],
+    )
+    response = runtime.finalize({"items": [item], "warnings": warnings, "evidence": [evidence()]})[
+        "response"
+    ]
     assert response.status == expected
+
+
+@pytest.mark.parametrize("status", ["not_found", "ambiguous", "not_applicable", "failed"])
+async def test_non_supported_findings_keep_status_without_claiming_evidence(settings, status):
+    runtime = ReviewRuntime(settings, None, {})
+    runtime.agent = StubAgent(
+        agent_result(
+            search_message("c1", "c2"),
+            findings=[finding(status=status, fact="", chunk_ids=[])],
+        )
+    )
+    result = await runtime.investigate(investigation_documents())
+    response = runtime.finalize(result)["response"]
+    assert response.items[0].status == status
+    assert response.evidence == []
+    assert (
+        response.status
+        == {
+            "not_found": "unresolved",
+            "ambiguous": "unresolved",
+            "not_applicable": "answered",
+            "failed": "failed",
+        }[status]
+    )
+
+
+@pytest.mark.parametrize("other_status", ["not_found", "ambiguous", "failed"])
+async def test_mixed_findings_are_partial_and_retain_each_question(settings, other_status):
+    runtime = ReviewRuntime(settings, None, {})
+    runtime.agent = StubAgent(
+        agent_result(
+            search_message("c1", "c2"),
+            findings=[
+                finding(),
+                finding(question="VOH", status=other_status, fact="", chunk_ids=[]),
+            ],
+        )
+    )
+    result = await runtime.investigate(investigation_documents())
+    response = runtime.finalize(result)["response"]
+    assert response.status == "partial"
+    assert [i.question for i in response.items] == ["引脚方向", "VOH"]
+    assert [i.status for i in response.items] == ["supported", other_status]
+    assert len({i.id for i in response.items}) == 2
+    assert "VOH" in response.answer
+    assert [e.chunk_id for e in response.evidence] == ["c1"]
+
+
+@pytest.mark.parametrize("bad_refs", [[], ["unknown"], ["c1", "unknown"], ["d2:c1"]])
+async def test_invalid_citation_fails_only_affected_finding(settings, bad_refs):
+    runtime = ReviewRuntime(settings, None, {})
+    runtime.agent = StubAgent(
+        agent_result(
+            search_message("c1", "c2"),
+            findings=[finding(), finding(question="VOH", fact="VOH=5V", chunk_ids=bad_refs)],
+        )
+    )
+    result = await runtime.investigate(investigation_documents())
+    response = runtime.finalize(result)["response"]
+    assert response.status == "partial"
+    good, invalid = response.items
+    assert good.status == "supported"
+    assert invalid.status == "failed"
+    assert invalid.fact == "" and invalid.evidence_ids == []
+    assert "5V" not in response.answer
+    assert response.warnings
+    assert [e.chunk_id for e in response.evidence] == ["c1"]
+
+
+async def test_foreign_document_evidence_cannot_back_a_finding(settings):
+    runtime = ReviewRuntime(settings, None, {})
+    runtime.agent = StubAgent(agent_result(search_message("c1", document_id="d2")))
+    result = await runtime.investigate(investigation_documents())
+    response = runtime.finalize(result)["response"]
+    assert response.status == "failed"
+    assert response.items[0].status == "failed"
+    assert response.evidence == []
+
+
+async def test_shared_actual_citations_are_deduplicated_and_conditions_preserved(settings):
+    runtime = ReviewRuntime(settings, None, {})
+    first = finding(chunk_ids=["c1", "c1"])
+    first["conditions"] = ["VCC=3.3 V"]
+    runtime.agent = StubAgent(
+        agent_result(
+            search_message("c1", "c2", "c3"),
+            findings=[first, finding(question="VOH", fact="VOH min 2.4 V", chunk_ids=["c1", "c2"])],
+        )
+    )
+    result = await runtime.investigate(investigation_documents())
+    response = runtime.finalize(result)["response"]
+    assert response.status == "answered"
+    assert response.items[0].evidence_ids == ["d1:c1"]
+    assert response.items[1].evidence_ids == ["d1:c1", "d1:c2"]
+    assert len(response.evidence) == 2
+    assert response.items[0].conditions == ["VCC=3.3 V"]
+    assert "VCC=3.3 V" in response.answer
+
+
+@pytest.mark.parametrize("payload", [None, {"items": []}, {"items": [{"status": "supported"}]}])
+async def test_malformed_assessment_is_failed_not_not_found(settings, payload):
+    runtime = ReviewRuntime(settings, None, {})
+    runtime.agent = StubAgent({"messages": [], "structured_response": payload})
+    result = await runtime.investigate(investigation_documents())
+    response = runtime.finalize(result)["response"]
+    assert response.status == "failed"
+    assert response.evidence == []
+
+
+def test_finalize_rejects_missing_or_cross_document_citations(settings):
+    runtime = ReviewRuntime(settings, None, {})
+    item = Item(
+        id="x",
+        target="a.pdf",
+        document_ids=["d1"],
+        question="方向",
+        status="supported",
+        fact="输出",
+    )
+    with pytest.raises(ValueError, match="缺少证据"):
+        runtime.finalize({"items": [item]})
+    item.evidence_ids = ["d1:c1"]
+    with pytest.raises(ValueError, match="引用无效"):
+        runtime.finalize({"items": [item]})
+    item.document_ids = ["d2"]
+    with pytest.raises(ValueError, match="其他文档"):
+        runtime.finalize({"items": [item], "evidence": [evidence()]})
+
+
+async def test_real_tool_agent_submits_assessment_and_filters_unused_chunks(settings):
+    from fastmcp import FastMCP
+    from langchain.mcp import MCPAdapter
+    from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
+
+    class ToolCallingModel(FakeMessagesListChatModel):
+        def bind_tools(self, *args, **kwargs):
+            return self
+
+    server = FastMCP("review-assessment-test")
+
+    @server.tool
+    async def search_evidence(document_id: str) -> dict:
+        return search_payload("c1", "c2", document_id=document_id)
+
+    async with MCPAdapter(server) as adapter:
+        tools = await adapter.list_tools()
+    model = ToolCallingModel(
+        responses=[
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "search_evidence",
+                        "args": {"document_id": "d1"},
+                        "id": "s1",
+                    }
+                ],
+            ),
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "DocumentAssessment",
+                        "args": {"items": [finding()]},
+                        "id": "a1",
+                    }
+                ],
+            ),
+        ]
+    )
+    runtime = ReviewRuntime(settings, model, {tool.name: tool for tool in tools})
+    result = await runtime.investigate(investigation_documents())
+    response = runtime.finalize(result)["response"]
+    assert response.status == "answered"
+    assert response.items[0].evidence_ids == ["d1:c1"]
+    assert [e.chunk_id for e in response.evidence] == ["c1"]
 
 
 def test_decode_structured_artifact_and_error():
