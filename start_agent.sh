@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+
+# 由langgraph server承载
 # 独立启动 Agent 后端；默认通过 stdio 自动调用知识库 MCP。
 # MCP stdio 重连涉及依赖库同步 I/O，开发服务器需要允许阻塞调用。
 set -euo pipefail

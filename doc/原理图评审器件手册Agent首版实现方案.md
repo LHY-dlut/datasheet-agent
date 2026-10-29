@@ -222,7 +222,7 @@ SRM 当前入库以 `component_code + file_name` 定位候选。如果候选同�
 
 | 文件 | 职责 |
 |---|---|
-| `src/datasheet_agent/api/datasheet_agent.py` | 请求响应模型、代码提取、HTTP 入口 |
+| `src/datasheet_agent/api/sch_review_ask.py` | 请求响应模型、代码提取、HTTP 入口 |
 | `src/datasheet_agent/agent/review.py` | 主图、查证子图、节点和提示词 |
 | `src/datasheet_agent/agent/review_models.py` | 查询项、证据和结构化输出模型 |
 
