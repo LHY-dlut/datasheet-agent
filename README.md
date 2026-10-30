@@ -518,7 +518,11 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 没有明确结果但存在查证失败时为 `failed`，否则为 `unresolved`。
 设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
 预算默认总时长300秒，可通过 `DATASHEET_REVIEW_TIMEOUT_SECONDS` 调整；
-`DATASHEET_REVIEW_MAX_TOOL_CALLS` 限制单文档工具调用轮数。
+`DATASHEET_REVIEW_MAX_TOOL_CALLS`（默认 12）限制每份手册实际执行的查证工具次数，
+并行调用逐个计数；参数校验拒绝的调用不计入，已发起但失败的调用计入。
+`DATASHEET_REVIEW_MAX_MODEL_CALLS`（默认 16）独立限制查证模型调用次数。
+任一预算用尽后停止检索，仅允许提交已有结果，并额外预留一次提交及一次纠错；
+已完成项保留，未完成项如实返回失败状态。图递归上限仅作安全保护。
 两个 Agent 共用 `DATASHEET_TOOL_INPUT_MAX_CORRECTIONS`（默认 4）控制工具参数
 错误时回馈模型自纠的最大轮数，超出后该问题终止并如实报错。
 
