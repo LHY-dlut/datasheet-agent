@@ -50,6 +50,24 @@ def investigation_documents():
     }
 
 
+def runtime_with_evidence(settings):
+    from langchain_core.tools import StructuredTool
+
+    async def get_evidence(chunk_id: str, expected_document_id: str) -> dict:
+        return {
+            "document_id": expected_document_id,
+            "evidence": {
+                "chunk_id": chunk_id,
+                "content": "原始完整正文\n" * 300,
+                "page": 2,
+                "section_title": "Electrical characteristics",
+            },
+        }
+
+    tool = StructuredTool.from_function(coroutine=get_evidence, description="完整原文")
+    return ReviewRuntime(settings, None, {"get_evidence": tool})
+
+
 def evidence():
     return Evidence(
         id="d1:c1",
@@ -81,7 +99,7 @@ def test_repeated_code_and_whitespace():
 
 
 async def test_scoped_tool_rejects_foreign_document_and_injects_expected(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.tool = AsyncMock(return_value={"document_id": "d1"})
     await runtime.tool("search_evidence", {"document_id": "d1"}, monotonic() + 10)
     runtime.tool.assert_awaited_once()
@@ -131,7 +149,7 @@ def search_payload(*chunks, document_id="d1"):
 
 
 async def test_investigate_collects_evidence_and_answers_per_document(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent(
         agent_result(
             ToolMessage(
@@ -153,7 +171,7 @@ async def test_investigate_collects_evidence_and_answers_per_document(settings):
 
 
 async def test_investigate_failure_reports_failed_item(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent(side_effect=RuntimeError("model unavailable"))
     result = await runtime.investigate(investigation_documents())
     assert result["items"][0].status == "failed"
@@ -162,7 +180,7 @@ async def test_investigate_failure_reports_failed_item(settings):
 
 
 async def test_investigate_merges_multiple_documents(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent(
         side_effect=[
             agent_result(search_message("c1"), answer="手册A的结论"),
@@ -184,7 +202,7 @@ async def test_investigate_merges_multiple_documents(settings):
 
 
 async def test_agent_failure_propagates_out_of_investigate_document(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent({"messages": [HumanMessage(content="q"), AIMessage(content="")]})
     with pytest.raises(ValueError):
         await runtime.investigate_document(
@@ -193,7 +211,7 @@ async def test_agent_failure_propagates_out_of_investigate_document(settings):
 
 
 async def test_preparation_waits_deduplicates_and_reports_partial_failure(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.tool = AsyncMock(
         side_effect=[
             {"candidates": [{"file_name": name, "file_type": "PDF"} for name in ["a", "b", "c"]]},
@@ -210,7 +228,7 @@ async def test_preparation_waits_deduplicates_and_reports_partial_failure(settin
 
 
 async def test_same_filename_candidates_are_not_arbitrarily_ingested(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.tool = AsyncMock(
         return_value={"candidates": [{"file_name": "a.pdf", "file_type": "PDF"}] * 2}
     )
@@ -221,11 +239,12 @@ async def test_same_filename_candidates_are_not_arbitrarily_ingested(settings):
 
 
 async def test_full_graph_and_request_state_are_independent(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.tool = AsyncMock(
         side_effect=[
             {"candidates": [{"file_name": "a.pdf", "file_type": "PDF"}]},
             {"document_id": "d1", "status": "ready"},
+            {"document_id": "d1", "evidence": {"chunk_id": "c1", "content": "输出"}},
         ]
     )
     runtime.agent = StubAgent(
@@ -314,7 +333,7 @@ async def test_real_mcp_adapter_preserves_structured_result_and_validates_input(
 
 
 async def test_expired_budget_never_starts_investigation(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.tool = AsyncMock(
         return_value={"candidates": [{"file_name": "a.pdf", "file_type": "PDF"}]}
     )
@@ -337,7 +356,7 @@ async def test_expired_budget_never_starts_investigation(settings):
     ],
 )
 def test_status_computation(settings, item_status, warnings, expected):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     item = Item(
         id="x",
         target="a.pdf",
@@ -355,7 +374,7 @@ def test_status_computation(settings, item_status, warnings, expected):
 
 @pytest.mark.parametrize("status", ["not_found", "ambiguous", "not_applicable", "failed"])
 async def test_non_supported_findings_keep_status_without_claiming_evidence(settings, status):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent(
         agent_result(
             search_message("c1", "c2"),
@@ -379,7 +398,7 @@ async def test_non_supported_findings_keep_status_without_claiming_evidence(sett
 
 @pytest.mark.parametrize("other_status", ["not_found", "ambiguous", "failed"])
 async def test_mixed_findings_are_partial_and_retain_each_question(settings, other_status):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent(
         agent_result(
             search_message("c1", "c2"),
@@ -401,7 +420,7 @@ async def test_mixed_findings_are_partial_and_retain_each_question(settings, oth
 
 @pytest.mark.parametrize("bad_refs", [[], ["unknown"], ["c1", "unknown"], ["d2:c1"]])
 async def test_invalid_citation_fails_only_affected_finding(settings, bad_refs):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent(
         agent_result(
             search_message("c1", "c2"),
@@ -421,7 +440,7 @@ async def test_invalid_citation_fails_only_affected_finding(settings, bad_refs):
 
 
 async def test_foreign_document_evidence_cannot_back_a_finding(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent(agent_result(search_message("c1", document_id="d2")))
     result = await runtime.investigate(investigation_documents())
     response = runtime.finalize(result)["response"]
@@ -431,7 +450,7 @@ async def test_foreign_document_evidence_cannot_back_a_finding(settings):
 
 
 async def test_shared_actual_citations_are_deduplicated_and_conditions_preserved(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     first = finding(chunk_ids=["c1", "c1"])
     first["conditions"] = ["VCC=3.3 V"]
     runtime.agent = StubAgent(
@@ -452,7 +471,7 @@ async def test_shared_actual_citations_are_deduplicated_and_conditions_preserved
 
 @pytest.mark.parametrize("payload", [None, {"items": []}, {"items": [{"status": "supported"}]}])
 async def test_malformed_assessment_is_failed_not_not_found(settings, payload):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     runtime.agent = StubAgent({"messages": [], "structured_response": payload})
     result = await runtime.investigate(investigation_documents())
     response = runtime.finalize(result)["response"]
@@ -461,7 +480,7 @@ async def test_malformed_assessment_is_failed_not_not_found(settings, payload):
 
 
 def test_finalize_rejects_missing_or_cross_document_citations(settings):
-    runtime = ReviewRuntime(settings, None, {})
+    runtime = runtime_with_evidence(settings)
     item = Item(
         id="x",
         target="a.pdf",
@@ -494,6 +513,13 @@ async def test_real_tool_agent_submits_assessment_and_filters_unused_chunks(sett
     @server.tool
     async def search_evidence(document_id: str) -> dict:
         return search_payload("c1", "c2", document_id=document_id)
+
+    @server.tool
+    async def get_evidence(chunk_id: str, expected_document_id: str) -> dict:
+        return {
+            "document_id": expected_document_id,
+            "evidence": {"chunk_id": chunk_id, "content": "原始全文"},
+        }
 
     async with MCPAdapter(server) as adapter:
         tools = await adapter.list_tools()
@@ -540,3 +566,59 @@ def test_decode_structured_artifact_and_error():
     assert decode_tool_result(message) == {"document_id": "d1"}
     with pytest.raises(ValueError):
         decode_tool_result(ToolMessage(content="failure", tool_call_id="t", status="error"))
+
+
+async def test_hydration_failure_invalidates_only_dependent_items(settings):
+    runtime = runtime_with_evidence(settings)
+    runtime.agent = StubAgent(
+        agent_result(
+            search_message("c1", "c2"),
+            findings=[finding(), finding(question="VOH", chunk_ids=["c2"])],
+        )
+    )
+    runtime.tool = AsyncMock(
+        side_effect=[
+            {"document_id": "d1", "evidence": {"chunk_id": "c1", "content": "完整正文"}},
+            TimeoutError("读取超时"),
+        ]
+    )
+    response = runtime.finalize(await runtime.investigate(investigation_documents()))["response"]
+    assert response.status == "partial"
+    assert response.items[1].status == "failed"
+    assert response.items[1].fact == "" and response.items[1].evidence_ids == []
+    assert [e.chunk_id for e in response.evidence] == ["c1"]
+    assert any("回填失败" in w and "c2" in w for w in response.warnings)
+
+
+async def test_full_raw_quote_survives_later_search_summary(settings):
+    runtime = runtime_with_evidence(settings)
+    runtime.agent = StubAgent(agent_result(search_message("c1", "c2"), search_message("c1")))
+    response = runtime.finalize(await runtime.investigate(investigation_documents()))["response"]
+    quote = response.evidence[0]
+    assert quote.quote == "原始完整正文\n" * 300
+    assert quote.page == 2 and quote.section == "Electrical characteristics"
+    registry = {quote.id: quote}
+    runtime.register_evidence(
+        search_payload("c1"), investigation_documents()["documents"][0], registry
+    )
+    assert registry[quote.id] == quote
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"document_id": "d2", "evidence": {"chunk_id": "c1", "content": "错误文档"}},
+        {"document_id": "d1", "evidence": {"chunk_id": "other", "content": "错误分块"}},
+        {"document_id": "d1", "evidence": {"chunk_id": "c1", "excerpt": "摘要"}},
+        {"document_id": "d1", "evidence": {"chunk_id": "c1", "content": ""}},
+    ],
+)
+async def test_invalid_hydration_never_returns_summary_as_valid_evidence(settings, payload):
+    runtime = runtime_with_evidence(settings)
+    runtime.agent = StubAgent(agent_result(search_message("c1")))
+    runtime.tool = AsyncMock(return_value=payload)
+    response = runtime.finalize(await runtime.investigate(investigation_documents()))["response"]
+    assert response.status == "failed"
+    assert response.evidence == []
+    assert response.items[0].fact == ""
+    assert "完整证据回填失败" in response.answer

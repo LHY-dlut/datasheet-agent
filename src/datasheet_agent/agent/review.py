@@ -325,6 +325,7 @@ class ReviewRuntime:
                 budget.final_calls,
                 budget.stop_reason,
             )
+        seen: set[str] = set()
         registry: dict[str, Evidence] = {}
         for entry in result.get("messages", []):
             if not isinstance(entry, ToolMessage):
@@ -335,10 +336,43 @@ class ReviewRuntime:
                 continue
             if payload.get("document_id") != document["document_id"]:
                 continue
-            self.register_evidence(payload, document, registry)
+            rows = list(payload.get("blocks", []))
+            if isinstance(payload.get("evidence"), dict):
+                rows.append(payload["evidence"])
+            for group in payload.get("results", []):
+                rows.extend(group.get("evidence", []))
+            seen.update(row["chunk_id"] for row in rows if row.get("chunk_id"))
+            if entry.name == "get_evidence":
+                self.register_evidence(payload, document, registry)
         assessment = DocumentAssessment.model_validate(result.get("structured_response"))
-        items: list[Item] = []
         warnings: list[str] = []
+        cited = dict.fromkeys(c for finding in assessment.items for c in finding.chunk_ids)
+        failed_refs: set[str] = set()
+        for chunk_id in cited:
+            if f"{document['document_id']}:{chunk_id}" in registry:
+                continue
+            if chunk_id not in seen:
+                continue
+            try:
+                payload = await self.tool(
+                    "get_evidence",
+                    {"chunk_id": chunk_id, "expected_document_id": document["document_id"]},
+                    state["deadline"] - 5,
+                )
+                row = payload.get("evidence", {})
+                if (
+                    payload.get("document_id") != document["document_id"]
+                    or row.get("chunk_id") != chunk_id
+                    or not isinstance(row.get("content"), str)
+                    or not row["content"].strip()
+                ):
+                    raise ValueError("完整原文缺失或证据归属不匹配")
+                self.register_evidence(payload, document, registry)
+            except Exception:
+                logger.warning("Review evidence hydration failed chunk=%s", chunk_id, exc_info=True)
+                failed_refs.add(f"{document['document_id']}:{chunk_id}")
+                warnings.append(f"{document['file_name']}：完整证据回填失败（chunk_id={chunk_id}）")
+        items: list[Item] = []
         for index, finding in enumerate(assessment.items, start=1):
             refs = list(dict.fromkeys(f"{document['document_id']}:{c}" for c in finding.chunk_ids))
             invalid = any(ref not in registry for ref in refs)
@@ -353,7 +387,13 @@ class ReviewRuntime:
                 question=finding.question,
                 status="failed" if invalid else finding.status,
                 fact="" if invalid else finding.fact,
-                conclusion="结果缺少有效证据引用或结论" if invalid else finding.conclusion,
+                conclusion=(
+                    "完整证据回填失败"
+                    if failed_refs.intersection(refs)
+                    else "结果缺少有效证据引用或结论"
+                )
+                if invalid
+                else finding.conclusion,
                 conditions=[] if invalid else finding.conditions,
                 evidence_ids=[] if invalid else refs,
             )
@@ -371,26 +411,24 @@ class ReviewRuntime:
     def register_evidence(
         result: dict[str, Any], document: dict[str, str], registry: dict[str, Evidence]
     ) -> None:
-        rows = list(result.get("blocks", []))
-        if isinstance(result.get("evidence"), dict):
-            rows.append(result["evidence"])
-        for group in result.get("results", []):
-            rows.extend(group.get("evidence", []))
-        for row in rows:
-            text = row.get("content") or row.get("excerpt")
-            if not text or not row.get("chunk_id"):
-                continue
-            identity = f"{document['document_id']}:{row['chunk_id']}"
-            # Only source text enters the response; the model never supplies quotes.
-            registry[identity] = Evidence(
-                id=identity,
-                document_id=document["document_id"],
-                file_name=document["file_name"],
-                chunk_id=row["chunk_id"],
-                page=row.get("page"),
-                section=row.get("section_title") or row.get("section_id"),
-                quote=text,
-            )
+        # Only get_evidence.content is raw chunk.text; search/section text may be enhanced.
+        row = result.get("evidence")
+        if not isinstance(row, dict):
+            return
+        text = row.get("content")
+        if not text or not row.get("chunk_id"):
+            return
+        identity = f"{document['document_id']}:{row['chunk_id']}"
+        # Only source text enters the response; the model never supplies quotes.
+        registry[identity] = Evidence(
+            id=identity,
+            document_id=document["document_id"],
+            file_name=document["file_name"],
+            chunk_id=row["chunk_id"],
+            page=row.get("page"),
+            section=row.get("section_title") or row.get("section_id"),
+            quote=text,
+        )
 
     def finalize(self, state: State) -> dict[str, Any]:
         items = state.get("items", [])
