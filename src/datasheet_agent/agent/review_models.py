@@ -52,6 +52,16 @@ class DocumentAssessment(ReviewModel):
     items: list[Finding] = Field(min_length=1)
 
 
+class SynthesisGroup(ReviewModel):
+    item_ids: list[str] = Field(min_length=1, description="本结论覆盖的原始查询项 ID")
+    text: str = Field(min_length=1, pattern=r"\S", description="精简结论、型号差异及必要条件")
+    conflict: bool = Field(description="同型号、同参数、同条件的来源是否矛盾")
+
+
+class ReviewSynthesis(ReviewModel):
+    groups: list[SynthesisGroup] = Field(min_length=1)
+
+
 class ReviewResponse(ReviewModel):
     status: Literal["answered", "partial", "unresolved", "failed"]
     answer: str = Field(min_length=1)

@@ -622,3 +622,41 @@ async def test_invalid_hydration_never_returns_summary_as_valid_evidence(setting
     assert response.evidence == []
     assert response.items[0].fact == ""
     assert "完整证据回填失败" in response.answer
+
+
+async def test_prepare_preserves_all_models_and_sources_when_documents_deduplicate(settings):
+    runtime = runtime_with_evidence(settings)
+    candidates = [
+        {"file_name": "a.pdf", "file_type": "PDF", "brand_style": "MOS-A", "item_uuid": "s1"},
+        {"file_name": "alias.pdf", "file_type": "PDF", "brand_style": "MOS-B", "item_uuid": "s2"},
+    ]
+    runtime.tool = AsyncMock(
+        side_effect=[
+            {"candidates": candidates},
+            {"document_id": "d1", "status": "ready"},
+            {"document_id": "d1", "status": "ready"},
+        ]
+    )
+    result = await runtime.prepare(initial())
+    assert len(result["documents"]) == 1
+    document = result["documents"][0]
+    assert document["file_name"] == "a.pdf"
+    assert [s["file_name"] for s in document["sources"]] == ["a.pdf", "alias.pdf"]
+    assert [s["brand_style"] for s in document["sources"]] == ["MOS-A", "MOS-B"]
+    assert [s["item_uuid"] for s in document["sources"]] == ["s1", "s2"]
+
+
+async def test_investigation_receives_model_mapping_and_returns_model_target(settings):
+    runtime = runtime_with_evidence(settings)
+    runtime.agent = StubAgent(agent_result(search_message("c1")))
+    state = investigation_documents()
+    state["documents"][0]["sources"] = [
+        {"file_name": "opaque.pdf", "brand_style": "MOS-A", "item_uuid": "s1"},
+        {"file_name": "series.pdf", "brand_style": "MOS-B", "item_uuid": "s2"},
+    ]
+    result = await runtime.investigate(state)
+    message = runtime.agent.ainvoke.await_args.args[0]["messages"][0].content
+    assert "MOS-A" in message and "MOS-B" in message
+    assert "opaque.pdf" in message and "series.pdf" in message
+    assert result["items"][0].target == "MOS-A、MOS-B"
+    assert "MOS-A、MOS-B" in result["answer"]
