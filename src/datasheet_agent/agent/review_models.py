@@ -38,11 +38,19 @@ class Finding(ReviewModel):
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    question: str = Field(min_length=1, description="一个查询项，如某引脚方向或某参数")
+    question: str = Field(
+        min_length=1, description="简短查询项名称，如某引脚方向或某参数，不复述原问题"
+    )
     status: ItemStatus
-    fact: str = Field(description="手册事实，保留单位及 Min/Typ/Max；未找到时为空")
-    conclusion: str = Field(description="该项结论，或未找到、歧义、不适用、失败的原因")
-    conditions: list[str] = Field(description="适用型号、测试条件等原文限制")
+    fact: str = Field(
+        description="所问事实、单位及 Min/Typ/Max 属性；只问最大值则只写最大值；未找到时为空"
+    )
+    conclusion: str = Field(
+        description="额外判断，无需补充时为空，不重复 fact；或未找到、歧义、不适用、失败的原因"
+    )
+    conditions: list[str] = Field(
+        description="会改变结论的适用型号、测试条件等原文限制，集中写在此处"
+    )
     chunk_ids: list[str] = Field(description="仅引用支持本项的工具原始 chunk_id；无引用填空数组")
 
 
