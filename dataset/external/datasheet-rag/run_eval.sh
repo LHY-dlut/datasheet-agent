@@ -14,9 +14,9 @@ cd "$ROOT"
 REPORT="${REPORT:-reports/agent/external-datasheet-rag-golden-test.json}"
 SPLIT="${SPLIT:-test}"
 CONCURRENCY="${CONCURRENCY:-2}"
-# .env 原配 MiniMax 系模型欠费时的替代型号；可用环境变量覆盖
-AGENT_MODEL="${AGENT_MODEL:-glm-5}"
-JUDGE_MODEL="${JUDGE_MODEL:-deepseek-v4-flash-yjq}"
+# 默认模型与 .env 一致；可用环境变量覆盖
+AGENT_MODEL="${AGENT_MODEL:-glm-5.3}"
+JUDGE_MODEL="${JUDGE_MODEL:-glm-5}"
 
 echo "== 1/3 语料预检 =="
 uv run python dataset/external/datasheet-rag/prepare_corpus.py
