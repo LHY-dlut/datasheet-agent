@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -19,7 +20,7 @@ class UploadValidationError(ValueError):
 
 
 class UploadLimitExceededError(UploadValidationError):
-    """A PDF exceeds an upload byte or page limit."""
+    """An uploaded document exceeds a byte or page limit."""
 
 
 class ArtifactValidationError(ValueError):
@@ -31,7 +32,8 @@ class StagedUpload:
     path: Path
     sha256: str
     size_bytes: int
-    page_count: int
+    page_count: int | None
+    source_suffix: str = ".pdf"
 
 
 @dataclass(frozen=True)
@@ -64,11 +66,19 @@ class DocumentStorage:
         (self.root / "tmp").mkdir(parents=True, exist_ok=True)
 
     def stage_pdf(self, stream: BinaryIO) -> StagedUpload:
+        """Backward-compatible PDF-only entry point."""
+        return self.stage_document(stream, "upload.pdf")
+
+    def stage_document(self, stream: BinaryIO, source_name: str) -> StagedUpload:
+        suffix = Path(source_name).suffix.lower()
+        if suffix not in {".pdf", ".docx"}:
+            raise UploadValidationError("only .pdf and .docx uploads are supported")
+        label = "PDF" if suffix == ".pdf" else "DOCX"
         self.initialize()
         digest = hashlib.sha256()
         size = 0
         descriptor, raw_path = tempfile.mkstemp(
-            prefix="upload-", suffix=".pdf", dir=self.root / "tmp"
+            prefix="upload-", suffix=suffix, dir=self.root / "tmp"
         )
         staged_path = Path(raw_path)
         try:
@@ -77,39 +87,80 @@ class DocumentStorage:
                     size += len(chunk)
                     if size > self.max_upload_bytes:
                         raise UploadLimitExceededError(
-                            f"PDF exceeds the {self.max_upload_bytes}-byte upload limit"
+                            f"{label} exceeds the {self.max_upload_bytes}-byte upload limit"
                         )
                     digest.update(chunk)
                     target.write(chunk)
             if size == 0:
-                raise UploadValidationError("uploaded PDF is empty")
-            with staged_path.open("rb") as staged_stream:
-                signature = staged_stream.read(5)
-            if signature != b"%PDF-":
-                raise UploadValidationError("file signature is not PDF")
+                raise UploadValidationError(f"uploaded {label} is empty")
+            page_count: int | None
+            if suffix == ".pdf":
+                page_count = self._validate_pdf(staged_path)
+            else:
+                page_count = self._validate_docx(staged_path)
+            if page_count is not None and page_count > self.max_pages:
+                raise UploadLimitExceededError(
+                    f"{label} has {page_count} pages; limit is {self.max_pages}"
+                )
+            return StagedUpload(
+                staged_path,
+                digest.hexdigest(),
+                size,
+                page_count,
+                source_suffix=suffix,
+            )
+        except Exception:
+            staged_path.unlink(missing_ok=True)
+            raise
+
+    def _validate_pdf(self, staged_path: Path) -> int:
+        with staged_path.open("rb") as staged_stream:
+            signature = staged_stream.read(5)
+        if signature != b"%PDF-":
+            raise UploadValidationError("file signature is not PDF")
+        try:
             reader = PdfReader(staged_path)
             if reader.is_encrypted:
                 raise UploadValidationError("encrypted PDFs are not supported")
             page_count = len(reader.pages)
-            if page_count == 0:
-                raise UploadValidationError("PDF contains no pages")
-            if page_count > self.max_pages:
-                raise UploadLimitExceededError(
-                    f"PDF has {page_count} pages; limit is {self.max_pages}"
-                )
-            return StagedUpload(staged_path, digest.hexdigest(), size, page_count)
         except PdfReadError as exc:
-            staged_path.unlink(missing_ok=True)
             raise UploadValidationError("invalid PDF structure") from exc
-        except Exception:
-            staged_path.unlink(missing_ok=True)
-            raise
+        if page_count == 0:
+            raise UploadValidationError("PDF contains no pages")
+        return page_count
+
+    def _validate_docx(self, staged_path: Path) -> int | None:
+        with staged_path.open("rb") as staged_stream:
+            signature = staged_stream.read(4)
+        if signature != b"PK\x03\x04":
+            raise UploadValidationError("file signature is not DOCX")
+        try:
+            with zipfile.ZipFile(staged_path) as archive:
+                names = set(archive.namelist())
+                if "[Content_Types].xml" not in names or "word/document.xml" not in names:
+                    raise UploadValidationError("invalid DOCX structure")
+                if len(names) > self.max_archive_files:
+                    raise ArtifactValidationError("DOCX archive contains too many files")
+                if sum(info.file_size for info in archive.infolist()) > self.max_archive_bytes:
+                    raise ArtifactValidationError("DOCX archive exceeds the extraction limit")
+                try:
+                    root = ET.fromstring(archive.read("docProps/app.xml"))
+                except (KeyError, ET.ParseError):
+                    return None
+        except zipfile.BadZipFile as exc:
+            raise UploadValidationError("invalid DOCX structure") from exc
+        pages = root.find(
+            "{http://schemas.openxmlformats.org/officeDocument/2006/extended-properties}Pages"
+        )
+        if pages is None or not pages.text or not pages.text.isdigit():
+            return None
+        return int(pages.text)
 
     def discard_staged(self, staged: StagedUpload) -> None:
         staged.path.unlink(missing_ok=True)
 
     def commit_source(self, staged: StagedUpload) -> Path:
-        source_path = self.document_dir(staged.sha256) / "source.pdf"
+        source_path = self.document_dir(staged.sha256) / f"source{staged.source_suffix}"
         source_path.parent.mkdir(parents=True, exist_ok=True)
         if source_path.exists():
             self.discard_staged(staged)

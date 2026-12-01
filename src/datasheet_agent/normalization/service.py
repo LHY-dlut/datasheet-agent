@@ -56,8 +56,10 @@ class DatasheetNormalizer:
             content = json.loads(document.structured_content_path.read_text(encoding="utf-8"))
             middle = json.loads(document.middle_json_path.read_text(encoding="utf-8"))
             validate_artifacts(middle, content)
-            if document.page_count and [p["page_idx"] for p in content["pages"]] != list(
-                range(document.page_count)
+            if (
+                document.source_type == "application/pdf"
+                and document.page_count
+                and [p["page_idx"] for p in content["pages"]] != list(range(document.page_count))
             ):
                 raise ValueError("parsed pages do not cover the full source PDF")
             records = [

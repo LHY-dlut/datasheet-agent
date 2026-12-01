@@ -90,11 +90,11 @@ def response_for(
 
 @router.post("", response_model=DocumentResponse, status_code=status.HTTP_202_ACCEPTED)
 async def upload_document(
-    file: Annotated[UploadFile, File(description="PDF datasheet")],
+    file: Annotated[UploadFile, File(description="PDF or DOCX datasheet")],
     service: Annotated[IngestionService, Depends(get_ingestion_service)],
 ) -> DocumentResponse:
     try:
-        document, reused = await service.ingest_pdf(
+        document, reused = await service.ingest_document(
             file.filename or "upload.pdf", file.content_type, file.file
         )
     except UploadValidationError as exc:

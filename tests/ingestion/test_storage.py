@@ -21,6 +21,21 @@ def pdf_bytes(pages: int = 1) -> bytes:
     return output.getvalue()
 
 
+def docx_bytes(pages: int = 3) -> bytes:
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        archive.writestr("word/document.xml", "<w:document/>")
+        archive.writestr(
+            "docProps/app.xml",
+            (
+                '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/'
+                f'extended-properties"><Pages>{pages}</Pages></Properties>'
+            ),
+        )
+    return output.getvalue()
+
+
 def result_zip(*, unsafe: bool = False) -> bytes:
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w") as archive:
@@ -64,6 +79,29 @@ def test_stage_pdf_rejects_non_pdf_and_page_limit(tmp_path) -> None:
         storage.stage_pdf(io.BytesIO(b"%PDF-corrupt"))
     with pytest.raises(UploadValidationError, match="limit is 1"):
         storage.stage_pdf(io.BytesIO(pdf_bytes(2)))
+
+
+def test_stage_docx_validates_and_commits_with_original_suffix(tmp_path) -> None:
+    storage = DocumentStorage(tmp_path, max_upload_bytes=1_000_000, max_pages=5)
+
+    staged = storage.stage_document(io.BytesIO(docx_bytes(3)), "manual.docx")
+    source_path = storage.commit_source(staged)
+
+    assert staged.page_count == 3
+    assert staged.source_suffix == ".docx"
+    assert source_path == storage.document_dir(staged.sha256) / "source.docx"
+    assert source_path.exists()
+
+
+def test_stage_docx_rejects_wrong_signature_and_structure(tmp_path) -> None:
+    storage = DocumentStorage(tmp_path, max_upload_bytes=1_000_000, max_pages=5)
+
+    with pytest.raises(UploadValidationError, match="signature"):
+        storage.stage_document(io.BytesIO(b"not a DOCX"), "manual.docx")
+    with pytest.raises(UploadValidationError, match="DOCX structure"):
+        storage.stage_document(io.BytesIO(b"PK\x03\x04broken"), "manual.docx")
+    with pytest.raises(UploadValidationError, match="only .pdf and .docx"):
+        storage.stage_document(io.BytesIO(b"data"), "manual.txt")
 
 
 def test_materialize_zip_requires_safe_complete_artifacts(tmp_path) -> None:

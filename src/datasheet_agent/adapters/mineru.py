@@ -104,16 +104,23 @@ class MinerUClient:
             raise MinerUError(f"MinerU response has no valid {field}")
         return value
 
-    async def submit(self, pdf_path: Path) -> MinerUTask:
-        body = await asyncio.to_thread(pdf_path.read_bytes)
+    async def submit(self, source_path: Path) -> MinerUTask:
+        suffix = source_path.suffix.lower()
+        if suffix == ".pdf":
+            mime_type = "application/pdf"
+        elif suffix == ".docx":
+            mime_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        else:
+            raise MinerUError(f"unsupported document type: {source_path.suffix}")
+        body = await asyncio.to_thread(source_path.read_bytes)
         digest = hashlib.sha256(body).hexdigest()
         upload = await self._json(
             "POST",
             "/v1/uploads",
             json={
-                "filename": pdf_path.name,
+                "filename": source_path.name,
                 "bytes": len(body),
-                "mime_type": "application/pdf",
+                "mime_type": mime_type,
                 "purpose": "parse",
                 "sha256sum": digest,
             },
@@ -137,11 +144,14 @@ class MinerUClient:
         if upload.get("status") != "completed" or not isinstance(upload.get("file"), dict):
             raise MinerUError("MinerU upload did not complete with a file")
         file_id = self._id(upload["file"], "id")
+        entry: dict[str, Any] = {"source": {"type": "file_id", "file_id": file_id}}
+        if suffix == ".pdf":
+            entry["page_range"] = "all"
         payload = await self._json(
             "POST",
             "/v1/parse/jobs",
             json={
-                "files": [{"source": {"type": "file_id", "file_id": file_id}, "page_range": "all"}],
+                "files": [entry],
                 "tier": self.tier,
                 "ocr_mode": self.ocr_mode,
                 "output_formats": ["zip"],

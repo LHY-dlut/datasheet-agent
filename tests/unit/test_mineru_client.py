@@ -83,6 +83,50 @@ async def test_upload_parse_and_download(tmp_path: Path, reuse: bool) -> None:
     assert ("GET", "/v1/files/zip-1/content") in calls
 
 
+async def test_docx_submit_omits_page_range(tmp_path: Path) -> None:
+    docx = tmp_path / "manual.docx"
+    docx.write_bytes(b"PK-test")
+
+    def handler(request):
+        path = request.url.path
+        if path == "/v1/uploads":
+            assert json.loads(request.content) == {
+                "filename": "manual.docx",
+                "bytes": 7,
+                "mime_type": (
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                ),
+                "purpose": "parse",
+                "sha256sum": hashlib.sha256(docx.read_bytes()).hexdigest(),
+            }
+            return httpx.Response(
+                200,
+                json={
+                    "id": "up-1",
+                    "status": "completed",
+                    "file": {"id": "file-1"},
+                },
+            )
+        if path == "/v1/parse/jobs":
+            assert json.loads(request.content) == {
+                "files": [{"source": {"type": "file_id", "file_id": "file-1"}}],
+                "tier": "advanced",
+                "ocr_mode": "auto",
+                "output_formats": ["zip"],
+            }
+            return httpx.Response(202, json=job("queued"))
+        return httpx.Response(200, json=job())
+
+    c = MinerUClient(
+        httpx.URL("http://mineru.test"), timeout_seconds=1, transport=httpx.MockTransport(handler)
+    )
+    try:
+        submitted = await c.submit(docx)
+        assert submitted.task_id == "job-1" and submitted.status == "queued"
+    finally:
+        await c.close()
+
+
 @pytest.mark.parametrize(
     "target",
     ["http://storage.test/content", "http://mineru.test:81/content", "https://mineru.test/content"],

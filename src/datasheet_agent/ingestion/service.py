@@ -63,7 +63,7 @@ class IngestionService:
             await asyncio.gather(*tasks, return_exceptions=True)
         await self.mineru.close()
 
-    async def ingest_pdf(
+    async def ingest_document(
         self,
         source_name: str,
         content_type: str | None,
@@ -76,12 +76,19 @@ class IngestionService:
             raise UploadValidationError("component_code must contain exactly 12 digits")
         if srm_sources and any(source.item_no != component_code for source in srm_sources):
             raise UploadValidationError("SRM sources must match component_code")
-        if not source_name.lower().endswith(".pdf"):
-            raise UploadValidationError("only .pdf uploads are supported")
-        if content_type not in {"application/pdf", "application/octet-stream", None, ""}:
+        suffix = Path(source_name).suffix.lower()
+        if suffix == ".pdf":
+            source_type = "application/pdf"
+            allowed_types = {"application/pdf", "application/octet-stream", None, ""}
+        elif suffix == ".docx":
+            source_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            allowed_types = {source_type, "application/octet-stream", None, ""}
+        else:
+            raise UploadValidationError("only .pdf and .docx uploads are supported")
+        if content_type not in allowed_types:
             raise UploadValidationError(f"unsupported content type: {content_type}")
 
-        staged = await asyncio.to_thread(self.storage.stage_pdf, stream)
+        staged = await asyncio.to_thread(self.storage.stage_document, stream, source_name)
         async with self._upload_lock:
             existing = await asyncio.to_thread(self.repository.get_by_sha256, staged.sha256)
             if existing is not None:
@@ -107,7 +114,7 @@ class IngestionService:
                     existing.document_id,
                     source_name=Path(source_name).name,
                     source_path=source_path,
-                    source_type="application/pdf",
+                    source_type=source_type,
                     page_count=staged.page_count,
                     status=DocumentStatus.UPLOADED,
                     markdown_path=None,
@@ -132,7 +139,7 @@ class IngestionService:
                 srm_sources=merge_srm_sources([], srm_sources or []),
                 source_name=Path(source_name).name,
                 source_path=source_path,
-                source_type="application/pdf",
+                source_type=source_type,
                 page_count=staged.page_count,
                 status=DocumentStatus.UPLOADED,
                 created_at=now,
@@ -149,6 +156,24 @@ class IngestionService:
         if created:
             self._schedule(document.document_id)
         return document, not created
+
+    async def ingest_pdf(
+        self,
+        source_name: str,
+        content_type: str | None,
+        stream: BinaryIO,
+        *,
+        component_code: str | None = None,
+        srm_sources: list[SRMSource] | None = None,
+    ) -> tuple[Document, bool]:
+        """Compatibility entry point for the PDF-only SRM intake path."""
+        return await self.ingest_document(
+            source_name,
+            content_type,
+            stream,
+            component_code=component_code,
+            srm_sources=srm_sources,
+        )
 
     async def get_document(self, document_id: str) -> Document | None:
         return await asyncio.to_thread(self.repository.get_document, document_id)
