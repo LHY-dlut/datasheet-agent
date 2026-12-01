@@ -82,3 +82,34 @@ async def test_bm25_multi_match_uses_normalized_query() -> None:
     multi_match = query["bool"]["must"][0]["multi_match"]
     assert "125" in multi_match["query"]
     assert "PDMAX" in multi_match["query"]
+
+
+@pytest.mark.asyncio
+async def test_replace_document_batches_bulk_requests() -> None:
+    bulk_bodies: list[str] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("_delete_by_query"):
+            return httpx.Response(200, json={"deleted": 0})
+        if request.url.path == "/_bulk":
+            bulk_bodies.append(request.content.decode())
+            return httpx.Response(200, json={"errors": False, "items": []})
+        return httpx.Response(404)
+
+    chunk = _chunk()
+    chunks = [chunk.model_copy(update={"chunk_id": f"chunk-{index}"}) for index in range(600)]
+    store = ElasticsearchChunkStore(
+        "http://elasticsearch",
+        index_name="chunks-v2",
+        alias="current",
+        dimension=2,
+        transport=httpx.MockTransport(handler),
+    )
+    try:
+        await store.replace_document("doc-1", chunks)
+    finally:
+        await store.close()
+
+    assert len(bulk_bodies) == 3
+    assert all(body.endswith("\n") for body in bulk_bodies)
+    assert sum(body.count('"_index"') for body in bulk_bodies) == 600

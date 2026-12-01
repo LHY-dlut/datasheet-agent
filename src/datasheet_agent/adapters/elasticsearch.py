@@ -120,6 +120,11 @@ class ElasticsearchChunkStore:
         }
 
     async def replace_document(self, document_id: str, chunks: Sequence[Chunk]) -> None:
+        """Replace one document's chunks, keeping each bulk request bounded.
+
+        Large manuals (4000+ chunks with 1024-d vectors) exceed Elasticsearch's
+        default HTTP request size in a single bulk call, so write in batches.
+        """
         deleted = await self._client.post(
             f"/{self.index_name}/_delete_by_query?refresh=true&conflicts=proceed",
             json={"query": {"term": {"document_id": document_id}}},
@@ -128,23 +133,31 @@ class ElasticsearchChunkStore:
             self._raise(deleted, "delete old document chunks")
         if not chunks:
             return
-        lines: list[str] = []
-        for chunk in chunks:
-            if chunk.text_vector is None or len(chunk.text_vector) != self.dimension:
-                raise ElasticsearchError(f"chunk {chunk.chunk_id} has invalid embedding dimension")
-            lines.append(json.dumps({"index": {"_index": self.index_name, "_id": chunk.chunk_id}}))
-            lines.append(json.dumps(self._source(chunk), ensure_ascii=False))
-        response = await self._client.post(
-            "/_bulk?refresh=wait_for",
-            content="\n".join(lines) + "\n",
-            headers={"Content-Type": "application/x-ndjson"},
-        )
-        payload = self._json(response, "bulk index")
-        if payload.get("errors"):
-            failures = [
-                item for item in payload.get("items", []) if item.get("index", {}).get("error")
-            ]
-            raise ElasticsearchError(f"bulk index failed for {len(failures)} chunks")
+        batch_size = 250
+        for offset in range(0, len(chunks), batch_size):
+            lines: list[str] = []
+            for chunk in chunks[offset : offset + batch_size]:
+                if chunk.text_vector is None or len(chunk.text_vector) != self.dimension:
+                    raise ElasticsearchError(
+                        f"chunk {chunk.chunk_id} has invalid embedding dimension"
+                    )
+                lines.append(
+                    json.dumps({"index": {"_index": self.index_name, "_id": chunk.chunk_id}})
+                )
+                lines.append(json.dumps(self._source(chunk), ensure_ascii=False))
+            response = await self._client.post(
+                "/_bulk?refresh=wait_for",
+                content="\n".join(lines) + "\n",
+                headers={"Content-Type": "application/x-ndjson"},
+            )
+            payload = self._json(response, "bulk index")
+            if payload.get("errors"):
+                failures = [
+                    item for item in payload.get("items", []) if item.get("index", {}).get("error")
+                ]
+                raise ElasticsearchError(
+                    f"bulk index failed for {len(failures)} chunks in batch {offset // batch_size}"
+                )
 
     async def bm25_search(self, document_id: str, query: str, size: int) -> list[dict[str, Any]]:
         normalized = normalize_query(query)
