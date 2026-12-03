@@ -41,6 +41,7 @@ class JsonFormatter(logging.Formatter):
             "document_id",
             "stage",
             "error_type",
+            "error_kind",
             "event",
             "task_id",
             "tier",
@@ -69,12 +70,20 @@ def trace_stage(stage: str, **fields: Any) -> Iterator[None]:
     try:
         yield
     except (Exception, asyncio.CancelledError) as exc:
+        # ReadingError 的受控分类能区分参数错误与旧索引，不能把任意异常内容写入追踪。
+        kind = getattr(exc, "kind", None)
+        error_fields = (
+            {"error_kind": kind}
+            if isinstance(kind, str) and kind in {"invalid", "stale", "not_found", "not_ready"}
+            else {}
+        )
         logger.warning(
             "Stage failed",
             extra={
                 **data,
                 "event": "failed",
                 "error_type": type(exc).__name__,
+                **error_fields,
                 "duration_ms": round((time.perf_counter() - started) * 1000, 2),
             },
         )

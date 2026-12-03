@@ -6,7 +6,10 @@ import pytest
 from datasheet_agent.observability import JsonFormatter, request_id_context
 
 
-def test_stage_failure_records_ids_duration_without_exception_text(tmp_path):
+@pytest.mark.parametrize(
+    "kind,expected_kind", [(None, None), ("invalid", "invalid"), ("private-code", None)]
+)
+def test_stage_failure_records_ids_duration_without_exception_text(tmp_path, kind, expected_kind):
     from datasheet_agent.observability import trace_stage
 
     path = tmp_path / "trace.jsonl"
@@ -21,7 +24,9 @@ def test_stage_failure_records_ids_duration_without_exception_text(tmp_path):
             pytest.raises(ValueError),
             trace_stage("mineru.download", document_id="doc-1", task_id="job-1"),
         ):
-            raise ValueError("private-provider-error")
+            error = ValueError("private-provider-error")
+            error.kind = kind
+            raise error
     finally:
         request_id_context.reset(token)
         logger.removeHandler(handler)
@@ -29,10 +34,12 @@ def test_stage_failure_records_ids_duration_without_exception_text(tmp_path):
     events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     assert [e["event"] for e in events] == ["started", "failed"]
     assert events[-1]["error_type"] == "ValueError"
+    assert events[-1].get("error_kind") == expected_kind
     assert events[-1]["duration_ms"] >= 0
     assert all(e["request_id"] == "upload-request" for e in events)
     assert all(e["document_id"] == "doc-1" and e["task_id"] == "job-1" for e in events)
     assert "private-provider-error" not in path.read_text(encoding="utf-8")
+    assert "private-code" not in path.read_text(encoding="utf-8")
 
 
 def test_review_diagnostics_survive_json_formatting():

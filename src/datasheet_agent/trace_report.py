@@ -62,6 +62,7 @@ def render_html(events: list[dict[str, Any]]) -> str:
         "tier",
         "remote_status",
         "error_type",
+        "error_kind",
         "stop_reason",
         "tool_calls",
         "model_calls",
