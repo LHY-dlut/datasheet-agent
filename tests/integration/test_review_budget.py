@@ -350,10 +350,24 @@ async def test_hard_deadline_during_submission_discloses_failure_without_claims(
     assert "结果提交超时" in warnings[0]
 
 
-async def test_slow_first_document_leaves_time_for_later_documents_and_synthesis(monkeypatch):
+@pytest.mark.parametrize(
+    ("synthesis_enabled", "expected_deadlines"),
+    [(True, [130, 160, 190]), (False, [140, 180, 220])],
+)
+async def test_slow_first_document_leaves_time_for_later_documents_and_synthesis(
+    monkeypatch, synthesis_enabled, expected_deadlines
+):
     from datasheet_agent.agent import review
 
-    runtime = ReviewRuntime(Settings(_env_file=None, review_synthesis_reserve_seconds=30), None, {})
+    runtime = ReviewRuntime(
+        Settings(
+            _env_file=None,
+            review_synthesis_enabled=synthesis_enabled,
+            review_synthesis_reserve_seconds=30,
+        ),
+        None,
+        {},
+    )
     clock = [100.0]
     deadlines = []
     monkeypatch.setattr(review, "monotonic", lambda: clock[0])
@@ -370,7 +384,7 @@ async def test_slow_first_document_leaves_time_for_later_documents_and_synthesis
     result = await runtime.investigate(
         {"question": "引脚", "deadline": 225, "documents": documents}
     )
-    assert deadlines == [130, 160, 190]
+    assert deadlines == expected_deadlines
     assert [item.status for item in result["items"]] == [
         "failed",
         "not_applicable",

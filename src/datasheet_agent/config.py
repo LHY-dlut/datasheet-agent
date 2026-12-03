@@ -117,6 +117,7 @@ class Settings(BaseSettings):
     agent_mcp_url: HttpUrl | None = None
     review_timeout_seconds: float = Field(default=300.0, gt=5, le=3600)
     review_document_concurrency: int = Field(default=1, ge=1, le=16)
+    review_synthesis_enabled: bool = True
     review_synthesis_reserve_seconds: float = Field(default=30.0, ge=0, le=600)
     review_max_tool_calls: int = Field(default=12, ge=1, le=100)
     review_max_model_calls: int = Field(default=16, ge=1, le=200)

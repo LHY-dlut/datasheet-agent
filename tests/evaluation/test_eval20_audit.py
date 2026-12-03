@@ -60,6 +60,9 @@ async def test_unready_case_stays_in_report_without_model_call(monkeypatch, tmp_
             judge_llm_model="test",
             trace_enabled=False,
             log_level="INFO",
+            review_document_concurrency=3,
+            review_synthesis_enabled=False,
+            review_synthesis_reserve_seconds=60,
         ),
     )
     monkeypatch.setattr(runner, "configure_logging", lambda *_: None)
@@ -81,6 +84,9 @@ async def test_unready_case_stays_in_report_without_model_call(monkeypatch, tmp_
         await runner.run(args)
     report = json.loads(path.read_text(encoding="utf-8"))
     assert report["selected_ids"] == report["skipped_ids"] == [7]
+    assert report["review_document_concurrency"] == 3
+    assert report["review_synthesis_enabled"] is False
+    assert report["review_synthesis_reserve_seconds"] == 60
     row = report["cases"][0]
     assert row["question_id"] == "q009"
     assert len(row["expected_document_ids"]) == len(row["missing_documents"]) == 4
@@ -99,6 +105,9 @@ async def test_concurrent_reviews_and_failed_judges_keep_case_trace(monkeypatch,
         log_level="INFO",
         storage_root=tmp_path,
         review_max_tool_calls=4,
+        review_document_concurrency=1,
+        review_synthesis_enabled=True,
+        review_synthesis_reserve_seconds=30,
     )
     reviews, judgments = {}, {}
 

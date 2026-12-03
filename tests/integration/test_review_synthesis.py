@@ -76,6 +76,31 @@ async def aggregate(runtime, input_state):
     return runtime.finalize({**input_state, **result})["response"]
 
 
+async def test_disabled_synthesis_preserves_investigation_and_skips_model(monkeypatch):
+    from datasheet_agent.agent import review
+
+    runtime = ReviewRuntime(Settings(_env_file=None, review_synthesis_enabled=False), None, {})
+    input_state = state(second_status="failed")
+    items = input_state["items"]
+    entry = input_state["evidence"][0]
+
+    async def investigate(document, _state):
+        if document["document_id"] == "d1":
+            return [items[0]], {entry.id: entry}, []
+        return [items[1]], {}, ["2.pdf：查证超时"]
+
+    monkeypatch.setattr(runtime, "investigate_document", investigate)
+    monkeypatch.setattr(review, "create_agent", lambda **_: pytest.fail("unexpected synthesis"))
+    found = await runtime.investigate(input_state)
+    response = await aggregate(runtime, {**input_state, **found})
+    assert response.answer == found["answer"]
+    assert response.answer.index("1.pdf") < response.answer.index("2.pdf")
+    assert "Max=1.5 V" in response.answer and "未完成查证" in response.answer
+    assert response.items == items and response.evidence == [entry]
+    assert response.items[0].evidence_ids == [entry.id]
+    assert response.status == "partial" and response.warnings == ["2.pdf：查证超时"]
+
+
 async def test_common_conclusion_merges_and_keeps_models_sources_and_raw_evidence():
     runtime = ReviewRuntime(
         Settings(_env_file=None),

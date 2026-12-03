@@ -326,8 +326,8 @@ class ReviewRuntime:
         concurrency = self.settings.review_document_concurrency
         slots = asyncio.Semaphore(concurrency)
         investigation_end = state["deadline"] - 5
-        if len(documents) > 1:
-            # 短请求最多留出剩余时间的四分之一；单手册无需合成。
+        if self.settings.review_synthesis_enabled and len(documents) > 1:
+            # 仅给启用的跨册合成留时，短请求最多留出剩余时间的四分之一。
             available = max(0.0, investigation_end - monotonic())
             investigation_end -= min(self.settings.review_synthesis_reserve_seconds, available / 4)
 
@@ -398,6 +398,9 @@ class ReviewRuntime:
             return [failed_item], {}, [f"{document['file_name']}：{reason}"]
 
     async def aggregate(self, state: State) -> dict[str, Any]:
+        if not self.settings.review_synthesis_enabled:
+            # investigate 已按手册顺序生成正文，沿用所有状态及引用交给 finalize 校验。
+            return {}
         items = state.get("items", [])
         supported = [item for item in items if item.status == "supported"]
         if len(state["documents"]) < 2 or not supported:
