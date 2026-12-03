@@ -12,6 +12,24 @@ from datasheet_agent.evaluation.judge import judge_evidence_window
 EVAL20 = Path(__file__).resolve().parents[2] / "dataset" / "eval_20"
 
 
+def test_q010_shared_public_manual_retains_both_source_models(monkeypatch):
+    monkeypatch.syspath_prepend(str(EVAL20))
+    runner = importlib.import_module("run_multi_manual_local")
+    record = runner.source_by_question(runner.SOURCE)["q010"]
+    sources = runner.documents_for(record, {})
+    mxic = [doc for doc in sources if doc["sources"][0]["brand_style"].startswith("MX25L")]
+    assert len(mxic) == 2
+    remap = {doc["document_id"]: "doc-public-mxic" for doc in mxic}
+    merged = runner.documents_for(record, remap)
+    assert len(sources) == 7 and len(merged) == 6
+    (manual,) = [doc for doc in merged if doc["document_id"] == "doc-public-mxic"]
+    assert manual["file_name"] == mxic[0]["file_name"]
+    assert {(s["brand_style"], s["file_name"]) for s in manual["sources"]} == {
+        ("MX25L51245GMI-08G", "FDS2019031310253287.pdf"),
+        ("MX25L51245GMI-10G", "Spec2026020200201.pdf"),
+    }
+
+
 def test_judge_keeps_second_manual_and_records_excerpt_truncation():
     evidence = [Evidence(document_id="large", chunk_id=f"row-{i}", text="value") for i in range(25)]
     evidence.append(Evidence(document_id="small", chunk_id="only-row", text="x" * 3001))

@@ -76,31 +76,29 @@ def documents_for(
     record: dict[str, Any], remap: dict[str, str]
 ) -> list[dict[str, Any]]:
     """根据原始记录和入库映射选择本次评测的 PDF 与 DOCX。"""
-    documents = []
+    documents: dict[str, dict[str, Any]] = {}
     for item in record["document_answers"]:
         rel = item["attachment_path"]
         file_name = rel.rsplit("/", 1)[-1]
         if not file_name.lower().endswith((".pdf", ".docx")):
             continue
         sha_dir = rel.split("/")[2]
-        sources = [
-            {
+        original_id = "doc-" + sha_dir[:32]
+        doc_id = remap.get(original_id, original_id)
+        # 公开手册可能同时覆盖两个原附件。按实际入库 ID 查证一次，每个源型号和文件名仍参与查证。
+        document = documents.setdefault(
+            doc_id, {"document_id": doc_id, "file_name": file_name, "sources": []}
+        )
+        for source in item.get("sources") or []:
+            provenance = {
                 "file_name": file_name,
                 "brand_style": source.get("brand_style") or "",
                 "item_uuid": source.get("item_uuid") or "",
                 "material_code": source.get("item_no") or "",
             }
-            for source in item.get("sources") or []
-        ]
-        original_id = "doc-" + sha_dir[:32]
-        documents.append(
-            {
-                "document_id": remap.get(original_id, original_id),
-                "file_name": file_name,
-                "sources": sources,
-            }
-        )
-    return documents
+            if provenance not in document["sources"]:
+                document["sources"].append(provenance)
+    return list(documents.values())
 
 
 async def document_status(
@@ -280,7 +278,7 @@ async def run(args: argparse.Namespace) -> None:
                 raise SystemExit(f"题目 {qid} 的源记录与黄金集不匹配")
             documents = documents_for(record, remap)
             gold_ids = raw["metadata"]["document_ids"][str(case.id)]
-            expected_ids = [remap.get(doc_id, doc_id) for doc_id in gold_ids]
+            expected_ids = list(dict.fromkeys(remap.get(doc_id, doc_id) for doc_id in gold_ids))
             if set(expected_ids) != {d["document_id"] for d in documents}:
                 raise SystemExit(f"题目 {qid} 的源手册与黄金集不匹配")
             ready_documents = []
@@ -357,6 +355,7 @@ async def run(args: argparse.Namespace) -> None:
                 expected_ids=expected_ids,
                 timeout=args.review_timeout,
             )
+            row["original_document_ids"] = raw["metadata"]["document_ids"][str(case.id)]
             report["cases"].append(row)
             report["cases"].sort(key=lambda item: item["id"])
             write_report(args.report, report)
