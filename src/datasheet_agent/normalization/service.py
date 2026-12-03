@@ -474,6 +474,8 @@ class DatasheetNormalizer:
         banners: list[str] = []
         numeric_headers = {"min", "typ", "max", "minimum", "typical", "maximum"}
         for index, row in enumerate(rows[: min(4, len(rows) - 1)]):
+            if index + 2 < len(rows) and _has_values_subheaders(row, rows[index + 1]):
+                return rows[index + 1], rows[index + 2 :], banners
             if banners:
                 labels = {cell.strip().casefold().rstrip(".") for cell in row}
                 if len(labels & numeric_headers) >= 2:
@@ -649,6 +651,25 @@ def _is_label_cell(cell: str) -> bool:
     if not value or _is_value_cell(value):
         return False
     return bool(_LABEL_LATEX.search(value))
+
+
+def _has_values_subheaders(parent: list[str], child: list[str]) -> bool:
+    """识别展开后的两层规格表头，保留数值以外的列及其位置。"""
+    if len(parent) != len(child) or len(parent) <= 3:
+        return False
+    upper = [cell.strip().casefold() for cell in parent]
+    if upper.count("values") != 3:
+        return False
+    start = upper.index("values")
+    if upper[start : start + 3] != ["values"] * 3:
+        return False
+    lower = [cell.strip().casefold() for cell in child]
+    # 只消耗明示 min / typ / max 的子表头；其余跨行单元格必须与父表头一致。
+    return (
+        lower[:start] == upper[:start]
+        and [cell.rstrip(".") for cell in lower[start : start + 3]] == ["min", "typ", "max"]
+        and lower[start + 3 :] == upper[start + 3 :]
+    )
 
 
 def _looks_like_header_row(rows: list[list[str]]) -> bool:

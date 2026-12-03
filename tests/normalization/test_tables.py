@@ -1,20 +1,21 @@
 from datetime import datetime, timezone
 
+import pytest
+
 from datasheet_agent.domain import Document
 from datasheet_agent.normalization.service import DatasheetNormalizer
 from datasheet_agent.normalization.tables import (
     clip_head_tail,
+    expand_html_table,
     is_synthetic_column_name,
     retrieval_column_headers,
 )
 
 
-def test_full_width_specification_banner_does_not_replace_numeric_headers(tmp_path):
-    banner = ["SPECIFICATIONS TJ=25°C"] * 7
-    columns = ["Parameter", "Symbol", "Conditions", "Min", "Typ", "Max", "Unit"]
-    data = ["Gate Threshold Voltage", "VGS(th)", "ID=-250 µA", "-1.0", "", "-3.0", "V"]
+@pytest.fixture
+def document(tmp_path):
     now = datetime.now(timezone.utc)
-    doc = Document(
+    return Document(
         document_id="doc-specs",
         sha256="a" * 64,
         source_name="manual.pdf",
@@ -23,8 +24,14 @@ def test_full_width_specification_banner_does_not_replace_numeric_headers(tmp_pa
         created_at=now,
         updated_at=now,
     )
+
+
+def test_full_width_specification_banner_does_not_replace_numeric_headers(document):
+    banner = ["SPECIFICATIONS TJ=25°C"] * 7
+    columns = ["Parameter", "Symbol", "Conditions", "Min", "Typ", "Max", "Unit"]
+    data = ["Gate Threshold Voltage", "VGS(th)", "ID=-250 µA", "-1.0", "", "-3.0", "V"]
     chunks = DatasheetNormalizer()._table_chunks(
-        doc, [banner, columns, data], [], None, [], 1, None, 0
+        document, [banner, columns, data], [], None, [], 1, None, 0
     )
     assert len(chunks) == 1
     chunk = chunks[0]
@@ -33,6 +40,52 @@ def test_full_width_specification_banner_does_not_replace_numeric_headers(tmp_pa
     assert "Typ:" not in chunk.text
     assert chunk.text == f"{banner[0]}\n{chunk.row_text}"
     assert chunk.text in chunk.retrieval_text
+
+
+@pytest.mark.parametrize("with_banner", [False, True])
+def test_bso_two_level_header_assigns_each_threshold_and_keeps_conditions(document, with_banner):
+    banner = '<tr><td colspan="7">Electrical characteristics at TJ=25°C</td></tr>'
+    rows = expand_html_table(
+        "<table>"
+        + (banner if with_banner else "")
+        + '<tr><td rowspan="2">Parameter</td><td rowspan="2">Symbol</td>'
+        '<td rowspan="2">Conditions</td><td colspan="3">Values</td><td rowspan="2">Unit</td></tr>'
+        "<tr><td>min.</td><td>typ.</td><td>max.</td></tr>"
+        "<tr><td>Gate threshold voltage</td><td>VGS(th)</td><td>ID=-250 µA</td>"
+        "<td>-1</td><td>-1.5</td><td>-2</td><td>V</td></tr></table>"
+    )
+    chunks = DatasheetNormalizer()._table_chunks(document, rows, [], None, [], 1, None, 0)
+    assert len(chunks) == 1
+    chunk = chunks[0]
+    assert chunk.column_headers == [
+        "Parameter",
+        "Symbol",
+        "Conditions",
+        "min.",
+        "typ.",
+        "max.",
+        "Unit",
+    ]
+    assert "Conditions: ID=-250 µA | min.: -1 | typ.: -1.5 | max.: -2 | Unit: V" in chunk.text
+    assert chunk.conditions == (["Electrical characteristics at TJ=25°C"] if with_banner else [])
+    assert chunk.text in chunk.retrieval_text
+
+
+@pytest.mark.parametrize(
+    "candidate",
+    [
+        ["VGS(th)", "VGS", "ID=-250 µA", "-1", "-1.5", "-2", "V"],
+        ["Parameter", "Symbol", "Conditions", "", "", "", "Unit"],
+        ["Other heading", "Symbol", "Conditions", "min.", "typ.", "max.", "Unit"],
+    ],
+)
+def test_unconfirmed_values_subheaders_leave_the_row_in_place(candidate):
+    parent = ["Parameter", "Symbol", "Conditions", "Values", "Values", "Values", "Unit"]
+    data = ["On-resistance", "Rds(on)", "ID=1A", "2", "3", "4", "Ohm"]
+    headers, body, conditions = DatasheetNormalizer._table_header_and_rows(
+        [parent, candidate, data]
+    )
+    assert headers == parent and body == [candidate, data] and conditions == []
 
 
 def test_header_search_does_not_skip_a_real_data_row():
