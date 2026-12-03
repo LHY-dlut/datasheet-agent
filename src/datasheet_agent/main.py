@@ -30,7 +30,12 @@ from datasheet_agent.retrieval.service import RetrievalService
 
 def create_app(settings: Settings | None = None, *, mount_mcp: bool = True) -> FastAPI:
     resolved_settings = settings or get_settings()
-    configure_logging(resolved_settings.log_level)
+    configure_logging(
+        resolved_settings.log_level,
+        resolved_settings.storage_root / "traces.jsonl"
+        if resolved_settings.trace_enabled
+        else None,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

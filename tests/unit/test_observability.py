@@ -1,7 +1,38 @@
 import json
 import logging
 
+import pytest
+
 from datasheet_agent.observability import JsonFormatter, request_id_context
+
+
+def test_stage_failure_records_ids_duration_without_exception_text(tmp_path):
+    from datasheet_agent.observability import trace_stage
+
+    path = tmp_path / "trace.jsonl"
+    handler = logging.FileHandler(path, encoding="utf-8")
+    handler.setFormatter(JsonFormatter(include_exceptions=False))
+    logger = logging.getLogger("datasheet_agent.trace")
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    token = request_id_context.set("upload-request")
+    try:
+        with (
+            pytest.raises(ValueError),
+            trace_stage("mineru.download", document_id="doc-1", task_id="job-1"),
+        ):
+            raise ValueError("private-provider-error")
+    finally:
+        request_id_context.reset(token)
+        logger.removeHandler(handler)
+        handler.close()
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert [e["event"] for e in events] == ["started", "failed"]
+    assert events[-1]["error_type"] == "ValueError"
+    assert events[-1]["duration_ms"] >= 0
+    assert all(e["request_id"] == "upload-request" for e in events)
+    assert all(e["document_id"] == "doc-1" and e["task_id"] == "job-1" for e in events)
+    assert "private-provider-error" not in path.read_text(encoding="utf-8")
 
 
 def test_review_diagnostics_survive_json_formatting():

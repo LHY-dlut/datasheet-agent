@@ -7,6 +7,7 @@ import json
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from functools import wraps
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -37,6 +38,7 @@ from datasheet_agent.mcp.models import (
     SearchEvidenceResult,
     SectionReadResult,
 )
+from datasheet_agent.observability import request_id_context, trace_stage
 from datasheet_agent.reading import ReadingError
 from datasheet_agent.reading.catalog import element_block_kind
 from datasheet_agent.reading.service import section_title_for
@@ -146,7 +148,11 @@ def _headers() -> Any | None:
 
 
 def _trace_id(headers: Any | None) -> str:
-    return (headers.get("x-request-id") if headers is not None else None) or uuid.uuid4().hex
+    return (
+        (headers.get("x-request-id") if headers is not None else None)
+        or request_id_context.get()
+        or uuid.uuid4().hex
+    )
 
 
 # Registration happens per server; these functions define the Python interface.
@@ -158,9 +164,14 @@ def _tool(name: str, output: type[BaseModel]) -> Callable[..., Any]:
         @wraps(fn)
         async def invoke(*args: Any, **kwargs: Any) -> Any:
             trace_id = _trace_id(_headers())
+            token = request_id_context.set(trace_id)
             try:
-                result = await fn(*args, **kwargs)
-                output.model_validate(result)
+                with trace_stage(
+                    "mcp." + name,
+                    document_id=kwargs.get("document_id") or kwargs.get("expected_document_id"),
+                ):
+                    result = await fn(*args, **kwargs)
+                    output.model_validate(result)
                 return result
             except ReadingError as exc:
                 code = {
@@ -187,6 +198,8 @@ def _tool(name: str, output: type[BaseModel]) -> Callable[..., Any]:
                 return _error(code, exc.message, trace_id, exc.details)
             except Exception:
                 return _error("INTERNAL_ERROR", "internal MCP adapter error", trace_id)
+            finally:
+                request_id_context.reset(token)
 
         _TOOLS.append((name, output, invoke))
         return invoke
@@ -300,7 +313,7 @@ async def search_evidence_tool(
     reading = state.reading_service
     if any(query.filters or query.cursor for query in queries):
         raise ReadingError(kind="invalid", message="search filters and cursors are not implemented")
-    page = await asyncio.to_thread(reading.get_outline, document_id, limit=1)
+    document, catalog = await asyncio.to_thread(reading.document_catalog, document_id)
     batch_queries = [SearchBatchQuery(q.query_id, q.query, q.limit) for q in queries]
     if state.retrieval_service is None:
         raise AppError(
@@ -309,7 +322,7 @@ async def search_evidence_tool(
             status_code=503,
         )
     ranked = await state.retrieval_service.search_batch(
-        document_id,
+        document.document_id,
         batch_queries,
         mode=RetrievalMode(mode),
         rerank=rerank,
@@ -319,6 +332,13 @@ async def search_evidence_tool(
         evidence = []
         for node in nodes:
             metadata = node.node.metadata
+            # 章节读取使用目录生成的 section_id，ES 的 parent_id 沿页面划分，不能替代。
+            entry = catalog.chunk_by_id.get(node.node.node_id)
+            if entry is None:
+                raise ReadingError(
+                    kind="stale", message="search hit is absent from current catalog"
+                )
+            section = catalog.section_by_id.get(entry.section_id)
             text = node.node.get_content()
             excerpt = text[:1200]
             evidence.append(
@@ -326,8 +346,8 @@ async def search_evidence_tool(
                     "chunk_id": node.node.node_id,
                     "excerpt": excerpt,
                     "page": metadata.get("page"),
-                    "section_id": metadata.get("section_id"),
-                    "section_title": (metadata.get("heading_path") or [None])[-1],
+                    "section_id": entry.section_id,
+                    "section_title": section_title_for(section),
                     "element_type": element_block_kind(
                         ElementType(metadata.get("element_type", "paragraph"))
                     ),
@@ -348,9 +368,9 @@ async def search_evidence_tool(
         )
     return {
         "trace_id": trace_id,
-        "document_id": page.document.document_id,
-        "revision": page.document.revision,
-        "artifact_version": page.artifact_version,
+        "document_id": document.document_id,
+        "revision": document.revision,
+        "artifact_version": catalog.fingerprint,
         "results": results,
     }
 
@@ -360,6 +380,9 @@ async def get_evidence_tool(
     *,
     chunk_id: Annotated[str, Field(min_length=1)],
     expected_document_id: Annotated[str, Field(min_length=1)] = None,  # type: ignore[assignment]
+    max_table_rows: Annotated[
+        int, Field(ge=0, le=25, description="表格行窗口上限，0 表示只取当前块的原文。")
+    ] = 5,
     ctx: Context,
 ) -> dict[str, Any]:
     """按 chunk_id 展开完整原文、条件、表格上下文、页码和 bbox，用于核对检索摘要和引用定位。"""
@@ -371,6 +394,7 @@ async def get_evidence_tool(
         reading.get_evidence,
         chunk_id,
         expected_document_id=expected_document_id,
+        max_table_rows=max_table_rows,
     )
     chunk = detail.chunk
     return {
@@ -389,6 +413,7 @@ async def get_evidence_tool(
             "element_type": element_block_kind(chunk.element_type),
             "applicable_mpn": chunk.applicable_mpn,
             "source_uri": None,
+            **({"table": asdict(detail.table)} if detail.table else {}),
         },
     }
 
@@ -482,6 +507,17 @@ async def read_document_sections_tool(
                 "content": b.chunk.text,
                 "page": b.chunk.page,
                 "bbox": _bbox(b.chunk.bbox),
+                **(
+                    {
+                        "table_title": b.chunk.table_title,
+                        "column_headers": b.chunk.column_headers,
+                        "footnotes": b.chunk.footnotes,
+                        "row_index": b.row_index,
+                        "row_count": b.row_count,
+                    }
+                    if b.chunk.element_type is ElementType.TABLE_ROW
+                    else {}
+                ),
             }
             for b in page.blocks
         ],

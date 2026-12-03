@@ -8,6 +8,8 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from datasheet_agent.reading.service import TableContext
+
 # Contract identifiers --------------------------------------------------------
 
 _COMPONENT_CODE_PATTERN = r"^[0-9]{12}$"
@@ -241,6 +243,7 @@ class EvidenceDetail(DTOModel):
     element_type: str
     applicable_mpn: list[str] = Field(default_factory=list)
     source_uri: str | None = None
+    table: TableContext | None = None
 
 
 class EvidenceDetailResult(DocumentScopedResult):
@@ -297,6 +300,11 @@ class SectionBlock(DTOModel):
     content: str
     page: int | None = Field(default=None, ge=1)
     bbox: BBox | None = None
+    table_title: str | None = None
+    column_headers: list[str] = Field(default_factory=list)
+    footnotes: list[str] = Field(default_factory=list)
+    row_index: int | None = Field(default=None, ge=0)
+    row_count: int | None = Field(default=None, ge=1)
 
 
 class SectionReadResult(DocumentScopedResult):

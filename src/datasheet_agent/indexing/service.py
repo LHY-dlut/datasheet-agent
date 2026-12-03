@@ -11,6 +11,7 @@ from datasheet_agent.config import Settings
 from datasheet_agent.domain import Chunk, Document, DocumentStatus
 from datasheet_agent.ingestion.repository import DocumentRepository
 from datasheet_agent.normalization import DatasheetNormalizer
+from datasheet_agent.observability import trace_stage
 
 logger = logging.getLogger(__name__)
 
@@ -147,11 +148,13 @@ class DocumentPipeline:
                     status=DocumentStatus.NORMALIZING,
                     error=None,
                 )
-                result = await asyncio.to_thread(self.normalizer.normalize, document)
+                with trace_stage("normalize", document_id=document_id):
+                    result = await asyncio.to_thread(self.normalizer.normalize, document)
                 if not result.chunks:
                     raise ValueError("normalization produced no searchable chunks")
                 chunks_path = self._chunks_path(document)
-                await asyncio.to_thread(self.normalizer.write_jsonl, result, chunks_path)
+                with trace_stage("chunks.write", document_id=document_id):
+                    await asyncio.to_thread(self.normalizer.write_jsonl, result, chunks_path)
                 await asyncio.to_thread(
                     self.repository.update_document,
                     document_id,
@@ -165,8 +168,10 @@ class DocumentPipeline:
                     document_id,
                     status=DocumentStatus.INDEXING,
                 )
-                embedded = await self._embed(result.chunks)
-                await self.store.replace_document(document_id, embedded)
+                with trace_stage("embedding", document_id=document_id):
+                    embedded = await self._embed(result.chunks)
+                with trace_stage("index.write", document_id=document_id):
+                    await self.store.replace_document(document_id, embedded)
                 return await asyncio.to_thread(
                     self.repository.update_document,
                     document_id,
@@ -176,7 +181,15 @@ class DocumentPipeline:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.exception("document indexing failed", extra={"document_id": document_id})
+                logger.exception(
+                    "document indexing failed",
+                    extra={
+                        "document_id": document_id,
+                        "stage": "indexing",
+                        "event": "failed",
+                        "error_type": type(exc).__name__,
+                    },
+                )
                 await asyncio.to_thread(
                     self.repository.update_document,
                     document_id,

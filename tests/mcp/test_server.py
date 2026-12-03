@@ -4,15 +4,17 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from fastmcp import Client
 from starlette.datastructures import Headers
 
-from datasheet_agent.domain import Document, DocumentStatus
+from datasheet_agent.domain import Chunk, Document, DocumentStatus, ElementType
 from datasheet_agent.ingestion import DocumentRepository
 from datasheet_agent.mcp.contract import load_contract
 from datasheet_agent.mcp.server import _auth, create_mcp_server
+from datasheet_agent.reading import ChunkCatalog, ReadingService
 
 
 def _state(tmp_path: Path, database) -> SimpleNamespace:
@@ -23,6 +25,95 @@ def _state(tmp_path: Path, database) -> SimpleNamespace:
         repository=repository,
         reading_service=None,
     )
+
+
+async def test_search_section_and_bounded_table_evidence_share_real_row_ids(tmp_path, database):
+    state = _state(tmp_path, database)
+    chunks_path = tmp_path / "chunks.jsonl"
+    rows = [
+        Chunk(
+            document_id="doc-pins",
+            chunk_id=f"pin-{pin}",
+            parent_id="page-local-parent",
+            element_type=ElementType.TABLE_ROW,
+            page=1,
+            heading_path=["Pinout"],
+            table_title="Pin assignment",
+            column_headers=["Pin", "Name"],
+            footnotes=["When OE is low"],
+            row_text=f"{pin} | P{pin}",
+            text=f"{pin} | P{pin}",
+            retrieval_text=f"Pin {pin}",
+        )
+        for pin in range(7)
+    ]
+    chunks_path.write_text("\n".join(r.model_dump_json() for r in rows), encoding="utf-8")
+    now = datetime.now(timezone.utc)
+    state.repository.create_document(
+        Document(
+            document_id="doc-pins",
+            sha256="b" * 64,
+            source_name="pins.pdf",
+            source_path=tmp_path / "pins.pdf",
+            source_type="application/pdf",
+            chunks_path=chunks_path,
+            status=DocumentStatus.READY,
+            created_at=now,
+            updated_at=now,
+        )
+    )
+    state.repository.create_alias("legacy:pins", "doc-pins")
+    catalog = ChunkCatalog(database)
+    catalog.initialize()
+    state.reading_service = ReadingService(state.repository, catalog)
+    hit = SimpleNamespace(
+        node=SimpleNamespace(
+            node_id="pin-3",
+            metadata={"page": 1, "element_type": "table_row"},
+            get_content=lambda: "Pin 3",
+        )
+    )
+    search = AsyncMock(return_value=[[hit]])
+    state.retrieval_service = SimpleNamespace(search_batch=search)
+    async with Client(create_mcp_server(fixed_state=state)) as session:
+        result = await session.call_tool_mcp(
+            "search_evidence",
+            {"document_id": "legacy:pins", "queries": [{"query_id": "pin", "query": "pin 3"}]},
+        )
+        assert not result.is_error
+        result = result.structured_content
+        assert result["document_id"] == search.await_args.args[0] == "doc-pins"
+        section_id = result["results"][0]["evidence"][0]["section_id"]
+        assert section_id and section_id != "page-local-parent"
+        section = await session.call_tool_mcp(
+            "read_document_sections",
+            {"document_id": "doc-pins", "section_ids": [section_id]},
+        )
+        assert not section.is_error
+        row = section.structured_content["blocks"][3]
+        assert (row["chunk_id"], row["row_index"], row["row_count"]) == ("pin-3", 3, 7)
+        assert row["column_headers"] == ["Pin", "Name"]
+        assert row["footnotes"] == ["When OE is low"]
+        args = {"chunk_id": "pin-3", "expected_document_id": "doc-pins"}
+        detail = await session.call_tool_mcp("get_evidence", args)
+        assert not detail.is_error
+        assert detail.structured_content["artifact_version"] == result["artifact_version"]
+        table = detail.structured_content["evidence"]["table"]
+        assert (table["row_index"], table["row_count"], table["truncated"]) == (3, 7, True)
+        assert [r["chunk_id"] for r in table["rows"]] == [f"pin-{pin}" for pin in range(1, 6)]
+        neighbor = await session.call_tool_mcp(
+            "get_evidence", {**args, "chunk_id": table["rows"][0]["chunk_id"], "max_table_rows": 0}
+        )
+        assert not neighbor.is_error
+        content = neighbor.structured_content["evidence"]
+        assert content["content"] == table["rows"][0]["row_text"]
+        assert content.get("table") is None
+        hit.node.node_id = "removed-row"
+        stale = await session.call_tool_mcp(
+            "search_evidence",
+            {"document_id": "doc-pins", "queries": [{"query_id": "p", "query": "pin 3"}]},
+        )
+        assert stale.is_error and json.loads(stale.content[0].text)["code"] == "STALE_ARTIFACT"
 
 
 @pytest.mark.asyncio

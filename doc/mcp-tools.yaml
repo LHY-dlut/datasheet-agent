@@ -580,6 +580,12 @@ tools:
         default: null
         minLength: 1
         type: string
+      max_table_rows:
+        default: 5
+        description: 表格行窗口上限，0 表示只取当前块的原文。
+        maximum: 25
+        minimum: 0
+        type: integer
     required:
     - chunk_id
     type: object
@@ -658,6 +664,67 @@ tools:
             - type: 'null'
             default: null
             title: Source Uri
+          table:
+            anyOf:
+            - properties:
+                table_title:
+                  anyOf:
+                  - type: string
+                  - type: 'null'
+                  title: Table Title
+                column_headers:
+                  items:
+                    type: string
+                  title: Column Headers
+                  type: array
+                footnotes:
+                  items:
+                    type: string
+                  title: Footnotes
+                  type: array
+                row_index:
+                  title: Row Index
+                  type: integer
+                row_count:
+                  title: Row Count
+                  type: integer
+                rows:
+                  items:
+                    properties:
+                      chunk_id:
+                        title: Chunk Id
+                        type: string
+                      page:
+                        anyOf:
+                        - type: integer
+                        - type: 'null'
+                        title: Page
+                      row_text:
+                        title: Row Text
+                        type: string
+                    required:
+                    - chunk_id
+                    - page
+                    - row_text
+                    title: TableRowRef
+                    type: object
+                  title: Rows
+                  type: array
+                truncated:
+                  title: Truncated
+                  type: boolean
+              required:
+              - table_title
+              - column_headers
+              - footnotes
+              - row_index
+              - row_count
+              - rows
+              - truncated
+              title: TableContext
+              type: object
+            - type: 'null'
+            default: null
         required:
         - chunk_id
         - content
@@ -930,6 +997,36 @@ tools:
               - type: 'null'
               default: null
               title: Bbox
+            table_title:
+              anyOf:
+              - type: string
+              - type: 'null'
+              default: null
+              title: Table Title
+            column_headers:
+              items:
+                type: string
+              title: Column Headers
+              type: array
+            footnotes:
+              items:
+                type: string
+              title: Footnotes
+              type: array
+            row_index:
+              anyOf:
+              - minimum: 0
+                type: integer
+              - type: 'null'
+              default: null
+              title: Row Index
+            row_count:
+              anyOf:
+              - minimum: 1
+                type: integer
+              - type: 'null'
+              default: null
+              title: Row Count
           required:
           - block_id
           - section_id

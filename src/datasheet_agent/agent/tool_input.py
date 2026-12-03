@@ -1,5 +1,6 @@
 """Return invalid MCP arguments to the model without repeating a tool operation."""
 
+import logging
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any, cast
 
@@ -12,6 +13,8 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command
 from mcp.shared.exceptions import MCPError
 from pydantic import BaseModel
+
+from datasheet_agent.observability import trace_stage
 
 _ERROR_MARKER = "datasheet_agent_tool_input_error"
 DEFAULT_MAX_CORRECTIONS = 4
@@ -123,7 +126,30 @@ class ToolInputRecoveryMiddleware(AgentMiddleware[AgentState[Any], Any, Any]):
             if error is not None:
                 return self._feedback(request, _validation_hint(error))
         try:
-            return await handler(request)
+            with trace_stage(
+                "agent.tool." + request.tool_call["name"],
+                document_id=request.tool_call["args"].get("document_id")
+                or request.tool_call["args"].get("expected_document_id"),
+            ):
+                result = await handler(request)
+            if isinstance(result, ToolMessage):
+                artifact = result.artifact
+                content = (
+                    artifact.get("structured_content")
+                    if isinstance(artifact, dict)
+                    else (getattr(artifact, "structured_content", None))
+                )
+                logging.getLogger(__name__).info(
+                    "MCP trace linked",
+                    extra={
+                        "stage": "agent.tool.result",
+                        "mcp_trace_id": content.get("trace_id")
+                        if isinstance(content, dict)
+                        else None,
+                        "event": "failed" if result.status == "error" else "completed",
+                    },
+                )
+            return result
         except MCPError as exc:
             if exc.code != -32602:
                 raise

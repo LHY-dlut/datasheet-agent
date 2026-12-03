@@ -10,6 +10,7 @@ from llama_index.core.schema import NodeWithScore, QueryBundle
 from datasheet_agent.adapters.elasticsearch import ElasticsearchChunkStore
 from datasheet_agent.adapters.xinference import XinferenceClient
 from datasheet_agent.domain import Evidence
+from datasheet_agent.observability import trace_stage
 from datasheet_agent.retrieval.hybrid import HybridRetriever, RetrievalMode
 
 
@@ -134,9 +135,11 @@ class RetrievalService:
             vector_rrf_weight=self.vector_rrf_weight,
         )
         query = QueryBundle(question)
-        nodes = cast(list[NodeWithScore], await retriever.aretrieve(query))
+        with trace_stage("retrieve", document_id=document_id):
+            nodes = cast(list[NodeWithScore], await retriever.aretrieve(query))
         if rerank and nodes:
-            nodes = await self.reranker.apostprocess_nodes(nodes, query)
+            with trace_stage("rerank", document_id=document_id):
+                nodes = await self.reranker.apostprocess_nodes(nodes, query)
         return nodes[:limit]
 
     async def search_batch(

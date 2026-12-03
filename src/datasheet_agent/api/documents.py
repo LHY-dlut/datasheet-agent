@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from typing import Annotated, cast
 
@@ -11,6 +12,7 @@ from datasheet_agent.ingestion.service import IngestionService
 from datasheet_agent.ingestion.storage import UploadLimitExceededError, UploadValidationError
 
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
+logger = logging.getLogger(__name__)
 
 
 class ArtifactAvailability(BaseModel):
@@ -109,6 +111,14 @@ async def upload_document(
     finally:
         await file.close()
     job = await service.get_job(document.document_id)
+    logger.info(
+        "Document accepted",
+        extra={
+            "stage": "upload",
+            "event": "accepted",
+            "document_id": document.document_id,
+        },
+    )
     return response_for(document, reused=reused, job=job)
 
 

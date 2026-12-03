@@ -3,6 +3,7 @@ import logging
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from time import monotonic
 from typing import BinaryIO, Protocol
 
 from datasheet_agent.adapters.mineru import MinerUError, MinerUResult, MinerUTask
@@ -12,6 +13,7 @@ from datasheet_agent.domain.srm import merge_srm_sources
 from datasheet_agent.errors import AppError
 from datasheet_agent.ingestion.repository import DocumentRepository, IngestionJob
 from datasheet_agent.ingestion.storage import DocumentStorage, UploadValidationError
+from datasheet_agent.observability import trace_stage
 
 logger = logging.getLogger(__name__)
 
@@ -237,6 +239,17 @@ class IngestionService:
             await self._process_document(document_id)
 
     async def _process_document(self, document_id: str) -> None:
+        started = monotonic()
+        last_remote_status = None
+        logger.info(
+            "Parsing started",
+            extra={
+                "stage": "parse_total",
+                "event": "started",
+                "document_id": document_id,
+                "tier": self.settings.mineru_tier,
+            },
+        )
         try:
             document = await self.get_document(document_id)
             if document is None:
@@ -264,7 +277,10 @@ class IngestionService:
                         attempts=attempts,
                     )
                     try:
-                        submitted = await self.mineru.submit(document.source_path)
+                        with trace_stage(
+                            "mineru.submit", document_id=document_id, tier=self.settings.mineru_tier
+                        ):
+                            submitted = await self.mineru.submit(document.source_path)
                     except MinerUError:
                         if attempts >= self.settings.ingestion_max_attempts:
                             raise
@@ -303,6 +319,18 @@ class IngestionService:
                     attempts=attempts,
                     error=remote.error,
                 )
+                if remote.status != last_remote_status:
+                    logger.info(
+                        "MinerU state changed",
+                        extra={
+                            "stage": "mineru.state",
+                            "document_id": document_id,
+                            "task_id": task_id,
+                            "remote_status": remote.status,
+                            "duration_ms": round((monotonic() - started) * 1000, 2),
+                        },
+                    )
+                    last_remote_status = remote.status
                 if remote.status in {"queued", "running"}:
                     await asyncio.sleep(self.settings.ingestion_poll_interval_seconds)
                     continue
@@ -317,13 +345,15 @@ class IngestionService:
                 if remote.status != "completed":
                     raise MinerUError(f"unsupported MinerU task status: {remote.status}")
 
-                result = await self.mineru.download_result(task_id)
-                artifacts = await asyncio.to_thread(
-                    self.storage.materialize_result,
-                    document.sha256,
-                    result.body,
-                    result.content_type,
-                )
+                with trace_stage("mineru.download", document_id=document_id, task_id=task_id):
+                    result = await self.mineru.download_result(task_id)
+                with trace_stage("parse.materialize", document_id=document_id, task_id=task_id):
+                    artifacts = await asyncio.to_thread(
+                        self.storage.materialize_result,
+                        document.sha256,
+                        result.body,
+                        result.content_type,
+                    )
                 await asyncio.to_thread(
                     self.repository.update_document,
                     document_id,
@@ -337,11 +367,32 @@ class IngestionService:
                 )
                 if self.downstream is not None:
                     self.downstream.schedule(document_id)
+                logger.info(
+                    "Parsing completed",
+                    extra={
+                        "stage": "parse_total",
+                        "event": "completed",
+                        "document_id": document_id,
+                        "task_id": task_id,
+                        "tier": self.settings.mineru_tier,
+                        "duration_ms": round((monotonic() - started) * 1000, 2),
+                    },
+                )
                 return
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.exception("document ingestion failed", extra={"document_id": document_id})
+            logger.exception(
+                "document ingestion failed",
+                extra={
+                    "document_id": document_id,
+                    "stage": "parse_total",
+                    "event": "failed",
+                    "error_type": type(exc).__name__,
+                    "tier": self.settings.mineru_tier,
+                    "duration_ms": round((monotonic() - started) * 1000, 2),
+                },
+            )
             await asyncio.to_thread(
                 self.repository.update_document,
                 document_id,

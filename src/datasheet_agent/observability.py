@@ -1,9 +1,13 @@
+import asyncio
 import contextvars
 import json
 import logging
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -14,6 +18,10 @@ request_id_context: contextvars.ContextVar[str | None] = contextvars.ContextVar(
 
 
 class JsonFormatter(logging.Formatter):
+    def __init__(self, *, include_exceptions: bool = True) -> None:
+        super().__init__()
+        self.include_exceptions = include_exceptions
+
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -33,21 +41,67 @@ class JsonFormatter(logging.Formatter):
             "document_id",
             "stage",
             "error_type",
+            "event",
+            "task_id",
+            "tier",
+            "remote_status",
+            "mcp_trace_id",
         ):
             if hasattr(record, field):
                 payload[field] = getattr(record, field)
-        if record.exc_info:
+        if record.exc_info and self.include_exceptions:
             payload["exception"] = self.formatException(record.exc_info)
         return json.dumps(payload, ensure_ascii=False)
 
 
-def configure_logging(level: str) -> None:
+@contextmanager
+def trace_stage(stage: str, **fields: Any) -> Iterator[None]:
+    """记录阶段边界与关联 ID，失败时只留异常类型，不复制远端敏感消息。"""
+    logger = logging.getLogger("datasheet_agent.trace")
+    started = time.perf_counter()
+    data = {"stage": stage, **fields}
+    logger.info("Stage started", extra={**data, "event": "started"})
+    try:
+        yield
+    except (Exception, asyncio.CancelledError) as exc:
+        logger.warning(
+            "Stage failed",
+            extra={
+                **data,
+                "event": "failed",
+                "error_type": type(exc).__name__,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+            },
+        )
+        raise
+    else:
+        logger.info(
+            "Stage completed",
+            extra={
+                **data,
+                "event": "completed",
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+            },
+        )
+
+
+def configure_logging(level: str, trace_file: Path | None = None) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
     root_logger = logging.getLogger()
+    for old in root_logger.handlers:
+        if old.get_name() == "datasheet.trace":
+            old.close()
     root_logger.handlers.clear()
     root_logger.addHandler(handler)
     root_logger.setLevel(level.upper())
+    if trace_file is not None:
+        trace_file.parent.mkdir(parents=True, exist_ok=True)
+        trace = logging.FileHandler(trace_file, encoding="utf-8")
+        trace.set_name("datasheet.trace")
+        trace.setFormatter(JsonFormatter(include_exceptions=False))
+        trace.addFilter(lambda record: record.name.startswith("datasheet_agent."))
+        root_logger.addHandler(trace)
 
 
 def register_request_logging(app: FastAPI) -> None:

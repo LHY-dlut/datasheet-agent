@@ -306,7 +306,7 @@ class DatasheetNormalizer:
     ) -> list[Chunk]:
         if not table:
             return []
-        headers, data_rows = self._table_header_and_rows(table)
+        headers, data_rows, conditions = self._table_header_and_rows(table)
         # The Columns context keeps only headers the parser actually read; the
         # synthetic column_N placeholders would bury them and bloat the chunk.
         context_headers = retrieval_column_headers(headers)
@@ -329,12 +329,14 @@ class DatasheetNormalizer:
             if context_headers:
                 columns = clip_head_tail(" | ".join(context_headers), self.max_columns_chars)
                 parts.append("Columns: " + columns)
-            parts.append(row_text)
+            # 保留原表说明及表行的顺序，检索和最终引用都能读到同一测试条件。
+            source_text = "\n".join([*conditions, row_text])
+            parts.append(source_text)
             if footnotes:
                 parts.append("Notes: " + " ".join(footnotes))
             retrieval_text = enrich_retrieval_text("\n".join(parts))
             chunk_id = self._chunk_id(
-                document.document_id, "table_row", page, headings, row_text, ordinal, row_index
+                document.document_id, "table_row", page, headings, source_text, ordinal, row_index
             )
             result.append(
                 Chunk(
@@ -346,12 +348,13 @@ class DatasheetNormalizer:
                     table_title=title,
                     column_headers=headers,
                     row_text=row_text,
+                    conditions=conditions,
                     footnotes=footnotes,
                     manufacturer=document.manufacturer,
                     mpn=document.mpn,
                     page=page,
                     bbox=bbox,
-                    text=row_text,
+                    text=source_text,
                     retrieval_text=retrieval_text,
                 )
             )
@@ -461,15 +464,29 @@ class DatasheetNormalizer:
         return [row + [""] * (width - len(row)) for row in rows]
 
     @staticmethod
-    def _table_header_and_rows(rows: list[list[str]]) -> tuple[list[str], list[list[str]]]:
+    def _table_header_and_rows(
+        rows: list[list[str]],
+    ) -> tuple[list[str], list[list[str]], list[str]]:
         if len(rows) == 1:
-            return [], rows
+            return [], rows, []
+        # 仅在连续全宽文字说明后找到明确的数值列和数据行时，才按整表条件处理。
+        # 单列清单和重复的数值行沿用原先的表头判断，防止将第一行数据传播给整张表。
+        banners: list[str] = []
+        numeric_headers = {"min", "typ", "max", "minimum", "typical", "maximum"}
+        for index, row in enumerate(rows[: min(4, len(rows) - 1)]):
+            if banners:
+                labels = {cell.strip().casefold().rstrip(".") for cell in row}
+                if len(labels & numeric_headers) >= 2:
+                    return row, rows[index + 1 :], banners
+            if len(row) < 2 or len(set(row)) != 1 or not _is_label_cell(row[0]):
+                break
+            banners.append(row[0])
         # MinerU often serializes every cell as <td>.  Treat the first row as a
         # header only when its labels look structural; otherwise retain it as data.
         if _looks_like_header_row(rows):
             headers = [value or f"column_{index + 1}" for index, value in enumerate(rows[0])]
-            return headers, rows[1:]
-        return [f"column_{index + 1}" for index in range(len(rows[0]))], rows
+            return headers, rows[1:], []
+        return [f"column_{index + 1}" for index in range(len(rows[0]))], rows, []
 
     @staticmethod
     def _as_text_list(value: Any) -> list[str]:
