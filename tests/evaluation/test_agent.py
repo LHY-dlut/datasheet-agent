@@ -7,6 +7,10 @@ from datasheet_agent.domain import Answer
 from datasheet_agent.evaluation import agent
 from datasheet_agent.evaluation.loader import load_golden_dataset
 
+SINGLE_GOLDEN = (
+    Path(__file__).resolve().parents[2] / "dataset/eval_20/single_manual_3.eval_golden.yaml"
+)
+
 
 def tool(document_id: str, text: str = "typ 2.2 uA") -> ToolMessage:
     return ToolMessage(
@@ -41,10 +45,13 @@ def test_evidence_comes_only_from_tools_for_the_selected_document() -> None:
 
 
 class Graph:
+    def __init__(self, document_id: str) -> None:
+        self.document_id = document_id
+
     async def astream(self, inputs: Any, config: Any, **kwargs: Any) -> Any:
         assert "gold_answer" not in str(inputs)
-        assert "legacy:SPEC2025111900060" in str(inputs)
-        yield {"tools": {"messages": [tool("legacy:SPEC2025111900060")]}}
+        assert self.document_id in str(inputs)
+        yield {"tools": {"messages": [tool(self.document_id)]}}
         yield {
             "model": {
                 "messages": [
@@ -64,8 +71,10 @@ class Judge:
 
 
 async def test_judge_failure_preserves_answer_and_tool_trace() -> None:
-    case = load_golden_dataset(Path("dataset/golden/eval_golden.yaml")).cases[0]
-    row = await agent.evaluate_case(Graph(), Judge(), case, timeout=2, recursion_limit=10)
+    case = load_golden_dataset(SINGLE_GOLDEN).cases[0]
+    row = await agent.evaluate_case(
+        Graph(case.document_id), Judge(), case, timeout=2, recursion_limit=10
+    )
     assert row["answer"] == "结果 2.2 uA [chunk-1]"
     assert row["agent_error"] is None
     assert "judge unavailable" in row["judge_error"]
@@ -80,7 +89,7 @@ async def test_timeout_is_reported_as_agent_failure() -> None:
             await asyncio.sleep(1)
             yield {}
 
-    case = load_golden_dataset(Path("dataset/golden/eval_golden.yaml")).cases[0]
+    case = load_golden_dataset(SINGLE_GOLDEN).cases[0]
     row = await agent.evaluate_case(SlowGraph(), Judge(), case, timeout=0.01, recursion_limit=10)
     assert "TimeoutError" in row["agent_error"]
     assert row["answer"] is None

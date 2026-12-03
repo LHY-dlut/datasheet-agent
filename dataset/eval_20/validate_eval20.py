@@ -8,13 +8,13 @@ Usage:
     python3 dataset/eval_20/validate_eval20.py
 """
 
+import argparse
 import re
 import sys
 from pathlib import Path
 
 import yaml
 
-SRC = Path("/home/10362846/下载/langfuse_questions_selected_20_answers_merged.yaml")
 BASE = Path(__file__).resolve().parent
 
 REQUIRED = {
@@ -60,8 +60,15 @@ def manual_count(record):
 
 
 def main():
-    source_text = SRC.read_text(encoding="utf-8")
-    source = load(SRC)
+    parser = argparse.ArgumentParser(description="校验 20 题原始记录与适配后的黄金集")
+    parser.add_argument("--source", type=Path, help="可选：对照独立的 20 题合并源 YAML")
+    args = parser.parse_args()
+    # 新检出默认对照仓库随附的逐手册原始记录，保留外部合并源的独立复核入口。
+    source = (
+        load(args.source)
+        if args.source
+        else load(BASE / "single_manual_3.yaml") + load(BASE / "multi_manual_17.yaml")
+    )
     if len(source) != 20:
         fail("source has %d records, expected 20" % len(source))
     by_qid = {record["question_id"]: record for record in source}
@@ -167,7 +174,8 @@ def main():
             % (name, len(cases), sum(len(case["evidence"]) for case in cases), (BASE / name).stat().st_size)
         )
 
-    print("source: 20 questions, single=3, multi=17")
+    print("source:", args.source or "repository single_manual_3.yaml + multi_manual_17.yaml")
+    print("20 questions, single=3, multi=17")
     print("single ids: " + ", ".join(singles))
     print("multi ids: " + ", ".join(multis))
     print("evidence total: %d" % total_evidence)

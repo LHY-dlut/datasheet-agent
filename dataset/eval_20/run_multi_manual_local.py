@@ -19,7 +19,6 @@ import argparse
 import asyncio
 import json
 import os
-import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,14 +33,13 @@ from datasheet_agent.agent import review
 from datasheet_agent.config import get_settings
 from datasheet_agent.domain import Answer, AnswerConfidence, Evidence
 from datasheet_agent.evaluation.agent import write_report
-from datasheet_agent.evaluation.judge import OpenAICompatibleJudge
+from datasheet_agent.evaluation.judge import OpenAICompatibleJudge, judge_evidence_window
 from datasheet_agent.evaluation.loader import load_golden_dataset
 
-SOURCE = Path("/home/10362846/下载/langfuse_questions_selected_20_answers_merged.yaml")
+SOURCE = Path(__file__).with_name("multi_manual_17.yaml")
 DEFAULT_GOLDEN = Path(__file__).with_name("multi_manual_17.eval_golden.yaml")
 DEFAULT_AGENT_MODEL = "glm-5.3"
 DEFAULT_JUDGE_MODEL = "glm-5"
-CODE_RE = re.compile(r"(?<!\d)([0-9]{12})(?!\d)")
 
 
 class LocalReviewRuntime(review.ReviewRuntime):
@@ -59,9 +57,12 @@ class LocalReviewRuntime(review.ReviewRuntime):
         }
 
 
-def source_by_question() -> dict[str, dict[str, Any]]:
-    records = yaml.safe_load(SOURCE.read_text(encoding="utf-8"))
-    return {record["question_id"]: record for record in records}
+def source_by_question(path: Path) -> dict[str, dict[str, Any]]:
+    records = yaml.safe_load(path.read_text(encoding="utf-8"))
+    by_id = {record["question_id"]: record for record in records}
+    if len(by_id) != len(records):
+        raise ValueError(f"duplicate question_id in {path}")
+    return by_id
 
 
 def load_remap(path: Path | None) -> dict[str, str]:
@@ -74,7 +75,7 @@ def load_remap(path: Path | None) -> dict[str, str]:
 def documents_for(
     record: dict[str, Any], remap: dict[str, str]
 ) -> list[dict[str, Any]]:
-    """Build review documents from the source record, PDFs only."""
+    """根据原始记录和入库映射选择本次评测的 PDF 与 DOCX。"""
     documents = []
     for item in record["document_answers"]:
         rel = item["attachment_path"]
@@ -124,7 +125,10 @@ def answer_from_response(response: Any) -> Answer:
         )
         for item in response.evidence
     ]
-    return Answer(conclusion=response.answer, evidence=evidence, confidence=AnswerConfidence.LOW)
+    return Answer(
+        conclusion=response.answer, evidence=evidence, warnings=response.warnings,
+        confidence=AnswerConfidence.LOW,
+    )
 
 
 async def build_runtime(
@@ -163,12 +167,13 @@ async def build_runtime(
 
 async def run_case(
     settings: Any,
-    judge: OpenAICompatibleJudge,
+    judge: OpenAICompatibleJudge | None,
     case: Any,
     record: dict[str, Any],
     documents: list[dict[str, Any]],
     missing: list[str],
     *,
+    expected_ids: list[str],
     timeout: float,
 ) -> dict[str, Any]:
     started = time.monotonic()
@@ -177,6 +182,7 @@ async def run_case(
         "question_id": record["question_id"],
         "document_id": case.document_id,
         "document_ids": [item["document_id"] for item in documents],
+        "expected_document_ids": expected_ids,
         "question": case.question,
         "category": case.category.value,
         "answer": None,
@@ -186,11 +192,15 @@ async def run_case(
         "judge": None,
         "agent_error": None,
         "judge_error": None,
-        "messages": [],
-        "tool_calls": [],
+        "messages": None,
+        "tool_calls": None,
         "retrieved_evidence": [],
         "missing_documents": missing,
     }
+    if not documents:
+        row.update(agent_error="没有已就绪的手册", agent_seconds=0, review_status="failed")
+        return row
+    assert judge is not None
     answer: Answer | None = None
     try:
         runtime = await build_runtime(settings, documents)
@@ -214,6 +224,11 @@ async def run_case(
         row["review_items"] = [item.model_dump(mode="json") for item in response.items]
         row["warnings"] = response.warnings
         answer = answer_from_response(response)
+        if missing:
+            warnings = [*answer.warnings, *(f"评测准备未覆盖：{doc}" for doc in missing)]
+            answer = answer.model_copy(update={"warnings": warnings})
+            row["warnings"] = warnings
+        row["judge_evidence_window"] = judge_evidence_window(answer.evidence)[1]
         row["retrieved_evidence"] = [
             item.model_dump(mode="json") for item in answer.evidence
         ]
@@ -246,37 +261,43 @@ async def run(args: argparse.Namespace) -> None:
         dataset = dataset.model_copy(
             update={"cases": [case for case in dataset.cases if case.id in set(args.case_ids)]}
         )
-    source = source_by_question()
+    if args.case_ids and set(args.case_ids) != {case.id for case in dataset.cases}:
+        raise SystemExit("case-ids 包含此黄金集中不存在的题号")
+    source = source_by_question(args.source)
     remap = load_remap(args.document_map)
 
-    prepared: list[tuple[Any, dict[str, Any], list[dict[str, Any]], list[str]]] = []
-    skipped: list[int] = []
-    skip_reasons: dict[int, str] = {}
+    prepared: list[tuple[Any, dict[str, Any], list[dict[str, Any]], list[str], list[str]]] = []
     async with httpx.AsyncClient(
         base_url=args.base_url.rstrip("/"), timeout=httpx.Timeout(30)
     ) as client:
         for case in dataset.cases:
-            record = source[meta[str(case.id)]["question_id"]]
+            qid = meta[str(case.id)]["question_id"]
+            record = source.get(qid)
+            if (
+                record is None or record["question"] != case.question
+                or record["material_code"] != case.material_code
+            ):
+                raise SystemExit(f"题目 {qid} 的源记录与黄金集不匹配")
             documents = documents_for(record, remap)
-            if not documents:
-                skipped.append(case.id)
-                skip_reasons[case.id] = "no ingestible PDF (DOCX-only)"
-                continue
+            gold_ids = raw["metadata"]["document_ids"][str(case.id)]
+            expected_ids = [remap.get(doc_id, doc_id) for doc_id in gold_ids]
+            if set(expected_ids) != {d["document_id"] for d in documents}:
+                raise SystemExit(f"题目 {qid} 的源手册与黄金集不匹配")
             ready_documents = []
             missing: list[str] = []
             for document in documents:
-                status, error = await document_status(client, document["document_id"])
+                try:
+                    status, error = await document_status(client, document["document_id"])
+                except httpx.HTTPError as exc:
+                    status, error = None, type(exc).__name__
                 if status == "ready":
                     ready_documents.append(document)
                 else:
                     missing.append(
                         f"{document['document_id']}: {status or error}"
                     )
-            if not ready_documents:
-                skipped.append(case.id)
-                skip_reasons[case.id] = "; ".join(missing)
-                continue
-            prepared.append((case, record, ready_documents, missing))
+            # 保留无可用手册的题目和部分就绪时的预期手册，分母固定为用户选择的全部题。
+            prepared.append((case, record, ready_documents, missing, expected_ids))
 
     print(
         json.dumps(
@@ -288,9 +309,8 @@ async def run(args: argparse.Namespace) -> None:
                         "documents": [item["file_name"] for item in documents],
                         "missing": missing,
                     }
-                    for case, record, documents, missing in prepared
+                    for case, record, documents, missing, _ in prepared
                 ],
-                "skipped": skip_reasons,
             },
             ensure_ascii=False,
             indent=2,
@@ -300,17 +320,21 @@ async def run(args: argparse.Namespace) -> None:
         return
 
     settings = get_settings()
-    judge = OpenAICompatibleJudge.from_settings(settings)
+    judge = (
+        OpenAICompatibleJudge.from_settings(settings)
+        if any(ready for _, _, ready, _, _ in prepared) else None
+    )
     report: dict[str, Any] = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "split": "test",
         "model": settings.llm_model,
-        "judge_model": judge.model,
+        "judge_model": judge.model if judge else settings.judge_llm_model,
         "golden": str(args.golden),
         "base_url": args.base_url,
         "concurrency": args.concurrency,
-        "selected_ids": [case.id for case, _, _, _ in prepared],
-        "skipped_ids": skipped,
+        "selected_ids": [case.id for case in dataset.cases],
+        "skipped_ids": [case.id for case, _, ready, _, _ in prepared if not ready],
+        "skip_reasons": {case.id: missing for case, _, ready, missing, _ in prepared if not ready},
         "cases": [],
     }
     semaphore = asyncio.Semaphore(args.concurrency)
@@ -320,6 +344,7 @@ async def run(args: argparse.Namespace) -> None:
         record: dict[str, Any],
         documents: list[dict[str, Any]],
         missing: list[str],
+        expected_ids: list[str],
     ) -> None:
         async with semaphore:
             row = await run_case(
@@ -329,6 +354,7 @@ async def run(args: argparse.Namespace) -> None:
                 record,
                 documents,
                 missing,
+                expected_ids=expected_ids,
                 timeout=args.review_timeout,
             )
             report["cases"].append(row)
@@ -349,13 +375,15 @@ async def run(args: argparse.Namespace) -> None:
     try:
         await asyncio.gather(*(one(*item) for item in prepared))
     finally:
-        await judge.aclose()
+        if judge is not None:
+            await judge.aclose()
         write_report(args.report, report)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate multi-manual cases with local documents")
     parser.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
+    parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--report", type=Path, default=Path("reports/eval20/multi_manual.json"))
     parser.add_argument("--base-url", default="http://127.0.0.1:8001")
     parser.add_argument("--concurrency", type=int, default=1)
@@ -364,7 +392,7 @@ def main() -> None:
     parser.add_argument(
         "--document-map",
         type=Path,
-        default=Path("dataset/eval_20/local_document_ids_multi.json"),
+        default=Path(__file__).with_name("local_document_map.json"),
         help="ingestion output containing remap for decrypted PDFs",
     )
     parser.add_argument("--agent-model", default=DEFAULT_AGENT_MODEL)

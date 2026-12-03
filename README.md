@@ -646,6 +646,40 @@ Markdown 而跳过结构化产物生成。
 
 ## 开发检查
 
+### 阶段追溯
+
+默认将应用阶段事件追加到 `DATASHEET_STORAGE_ROOT/traces.jsonl`，可用
+`DATASHEET_TRACE_ENABLED=false` 关闭文件记录。事件包含请求 ID、文档 ID、MinerU 任务 ID、
+解析档位、阶段、墙钟耗时及失败类型。`parse_total` 包含提交、远端排队/处理等待、下载与产物整理，
+首次加载模型也可能计入等待。模型供应商报告的实际计算耗时应单独读取，不能用总等待代替。
+服务重启恢复后按本次执行分别计时。日志文件应由部署环境定期归档。
+
+```bash
+uv run datasheet-agent-trace --document-id <document_id> --output runtime/document-trace.html
+uv run datasheet-agent-trace --request-id <request_id> --output runtime/request-trace.html
+```
+
+HTML 按时间列出关联阶段并标红失败。MCP 返回的 trace_id 与 Agent 工具结果相连。
+阶段日志覆盖解析提交、状态变化、下载、产物整理、规范化、向量化、索引、召回、重排和 Agent 工具调用。
+JSONL 不保存题目、证据原文或凭据，HTML 只导出固定的定位字段。
+
+### 多手册时间分配与表格补读
+
+`DATASHEET_REVIEW_DOCUMENT_CONCURRENCY` 默认为 1，可设为 2 做有限并发实验。
+已就绪手册按剩余批次分配时间，`DATASHEET_REVIEW_SYNTHESIS_RESERVE_SECONDS` 默认预留
+30 秒给跨册合成，短请求自动缩减。每册软截止后尝试提交已有结果并回填引用，输出仍按
+输入手册顺序排列。此上限控制单请求内的文档数，题间并发和服务商配额需要另行控制。
+首次 SRM 文档准备仍会消耗请求总预算，冷入库与已有文档问答应分开测量。
+
+MCP `get_evidence` 默认返回最多 5 行同表窗口，`max_table_rows` 支持 0～25；
+0 表示仅回填当前块，超出窗口时用目录和章节分页读取。窗口携带真实行 chunk_id、
+列头、脚注及截断标记。搜索命中的 section_id 来自阅读目录，可直接用于章节读取。
+索引命中已不存在于当前产物时返回 STALE_ARTIFACT，需重建该文档索引。
+
+表格首行是全宽说明、后面有明确 Min/Typ/Max 列时，规范化保留说明并采用真正列名。
+该变化只在重新规范化/索引后生效，旧证据映射需随新产物版本更新。
+
+
 ```bash
 uv run ruff format --check .
 uv run ruff check .

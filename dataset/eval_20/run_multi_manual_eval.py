@@ -34,7 +34,7 @@ import yaml
 from datasheet_agent.config import get_settings
 from datasheet_agent.domain import Answer, AnswerConfidence, Evidence
 from datasheet_agent.evaluation.agent import write_report
-from datasheet_agent.evaluation.judge import OpenAICompatibleJudge
+from datasheet_agent.evaluation.judge import OpenAICompatibleJudge, judge_evidence_window
 from datasheet_agent.evaluation.loader import load_golden_dataset
 
 DEFAULT_GOLDEN = Path(__file__).with_name("multi_manual_17.eval_golden.yaml")
@@ -82,7 +82,10 @@ def answer_from_payload(payload: dict[str, Any]) -> Answer:
     answer = str(payload.get("answer") or "").strip()
     if not answer:
         raise ValueError("review response did not contain an answer")
-    return Answer(conclusion=answer, evidence=evidence, confidence=AnswerConfidence.LOW)
+    return Answer(
+        conclusion=answer, evidence=evidence, warnings=payload.get("warnings") or [],
+        confidence=AnswerConfidence.LOW,
+    )
 
 
 async def evaluate_case(
@@ -108,8 +111,8 @@ async def evaluate_case(
         "judge": None,
         "agent_error": None,
         "judge_error": None,
-        "messages": [],
-        "tool_calls": [],
+        "messages": None,
+        "tool_calls": None,
         "retrieved_evidence": [],
     }
     payload: dict[str, Any] | None = None
@@ -126,6 +129,7 @@ async def evaluate_case(
         row["review_items"] = payload.get("items") or []
         row["warnings"] = payload.get("warnings") or []
         answer = answer_from_payload(payload)
+        row["judge_evidence_window"] = judge_evidence_window(answer.evidence)[1]
         row["retrieved_evidence"] = [item.model_dump(mode="json") for item in answer.evidence]
     except Exception as exc:
         row["agent_error"] = f"{type(exc).__name__}: {exc}"

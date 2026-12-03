@@ -163,7 +163,7 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
         f"Agent 完成：{report['agent_completed']}/{len(rows)}；"
         f"全量通过率：{report['pass_rate_all_attempted']:.1%}",
         "",
-        f"跳过（runnable=false）：{report['skipped_ids']}",
+        f"跳过的题目：{report['skipped_ids']}",
         "",
         "裁判仅使用答案明确引用的 chunk_id/章节对应工具证据；"
         "同模型裁判和未经人工终审的黄金集限制了结论可信度。",
@@ -182,9 +182,11 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
         verdict = row["judge"]["verdict"] if row["judge"] else "error"
         reason = row["agent_error"] or row["judge_error"] or row["judge"]["rationale"]
         reason = reason.replace("|", "/").replace("\n", " ")
+        calls = row.get("tool_calls")
+        count = str(len(calls)) if calls is not None else "未采集"
         lines.append(
             f"| {row['id']} | {row['category']} | {verdict} | "
-            f"{len(row['tool_calls'])} | {row['agent_seconds']} | {reason} |"
+            f"{count} | {row['agent_seconds']} | {reason} |"
         )
     path.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

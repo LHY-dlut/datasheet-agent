@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections import defaultdict
 from collections.abc import Sequence
+from itertools import islice, zip_longest
 from typing import Any, Literal, Protocol
 
 import httpx
 
 from datasheet_agent.config import Settings
-from datasheet_agent.domain import Answer
+from datasheet_agent.domain import Answer, Evidence
 from datasheet_agent.evaluation.models import (
     AnswerPrediction,
     GoldenCase,
@@ -235,6 +237,29 @@ def aggregate_judgments(
     )
 
 
+def judge_evidence_window(evidence: Sequence[Evidence]) -> tuple[list[Evidence], dict[str, Any]]:
+    """选出裁判实际可见的证据，同时保留截断范围供报告审计。"""
+    limit = 20
+    if len(evidence) <= limit:
+        selected = list(evidence)
+    else:
+        # 每轮从每份手册取一条，保留各手册内部的顺序，避免先处理的大手册独占额度。
+        groups: dict[str, list[Evidence]] = defaultdict(list)
+        for item in evidence:
+            groups[item.document_id].append(item)
+        rounds = zip_longest(*groups.values())
+        selected = list(islice((e for row in rounds for e in row if e is not None), limit))
+    clipped = [e.chunk_id for e in selected if len(e.text) > 3000]
+    return selected, {
+        "policy": "document_round_robin_v1",
+        "total": len(evidence),
+        "included": len(selected),
+        "included_chunk_ids": [e.chunk_id for e in selected],
+        "text_truncated_chunk_ids": clipped,
+        "truncated": len(selected) < len(evidence) or bool(clipped),
+    }
+
+
 def _judge_payload(
     case: GoldenCase, answer: Answer | AnswerPrediction, judge_model: str
 ) -> dict[str, Any]:
@@ -253,12 +278,14 @@ def _judge_payload(
         ],
     }
     if isinstance(answer, Answer):
+        selected, window = judge_evidence_window(answer.evidence)
         candidate: dict[str, Any] = {
             "conclusion": answer.conclusion,
             "parameter_values": [item.model_dump(mode="json") for item in answer.parameter_values],
             "conditions": answer.conditions,
             "warnings": answer.warnings,
             "confidence": answer.confidence.value,
+            "evidence_window": window,
             "cited_evidence": [
                 {
                     "chunk_id": item.chunk_id,
@@ -267,7 +294,7 @@ def _judge_payload(
                     "section": item.section_title,
                     "text": item.text[:3000],
                 }
-                for item in answer.evidence[:20]
+                for item in selected
             ],
         }
     else:
