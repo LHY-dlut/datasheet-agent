@@ -203,13 +203,32 @@ class ReviewRuntime:
         if remaining <= 0:
             raise TimeoutError("请求预算耗尽")
         # A complete ToolCall retains the structured artifact in a ToolMessage.
-        result = await asyncio.wait_for(
-            self.tools[name].ainvoke(
-                {"name": name, "args": arguments, "id": "review", "type": "tool_call"}
-            ),
-            timeout=min(remaining, self.settings.llm_request_timeout_seconds),
-        )
-        return decode_tool_result(result)
+        started = monotonic()
+        error_type = None
+        try:
+            result = await asyncio.wait_for(
+                self.tools[name].ainvoke(
+                    {"name": name, "args": arguments, "id": "review", "type": "tool_call"}
+                ),
+                timeout=min(remaining, self.settings.llm_request_timeout_seconds),
+            )
+            return decode_tool_result(result)
+        except Exception as exc:
+            error_type = type(exc).__name__
+            raise
+        finally:
+            # 只记录定位与耗时，不把工具参数、认证信息或证据原文写入诊断字段。
+            logger.info(
+                "Review tool finished: %s",
+                name,
+                extra={
+                    "stage": "tool",
+                    "document_id": arguments.get("document_id")
+                    or arguments.get("expected_document_id"),
+                    "duration_ms": round((monotonic() - started) * 1000, 2),
+                    "error_type": error_type,
+                },
+            )
 
     async def prepare(self, state: State) -> dict[str, Any]:
         deadline = state["deadline"] - 5  # Reserve time for final output.
@@ -278,12 +297,22 @@ class ReviewRuntime:
         warnings = list(state.get("warnings", []))
         answers: list[tuple[str, str]] = []
         for document in state["documents"]:
+            started = monotonic()
             try:
                 document_items, registry, item_warnings = await self.investigate_document(
                     document, state
                 )
             except Exception as exc:
-                logger.warning("Review investigation failed", exc_info=True)
+                logger.warning(
+                    "Review investigation failed",
+                    exc_info=True,
+                    extra={
+                        "stage": "investigate",
+                        "document_id": document["document_id"],
+                        "duration_ms": round((monotonic() - started) * 1000, 2),
+                        "error_type": type(exc).__name__,
+                    },
+                )
                 reason = "查证失败"
                 if isinstance(exc, TimeoutError):
                     reason = "查证超时"
@@ -324,6 +353,7 @@ class ReviewRuntime:
         if len(state["documents"]) < 2 or not supported:
             return {}
         warnings = list(state.get("warnings", []))
+        started = monotonic()
         try:
             remaining = state["deadline"] - 5 - monotonic()
             if remaining <= 0:
@@ -359,10 +389,22 @@ class ReviewRuntime:
                 synthesis, supported, state.get("evidence", [])
             )
             warnings.extend(conflicts)
-        except Exception:
-            logger.warning("Review answer synthesis failed", exc_info=True)
+        except Exception as exc:
+            logger.warning(
+                "Review answer synthesis failed",
+                exc_info=True,
+                extra={
+                    "stage": "aggregate",
+                    "duration_ms": round((monotonic() - started) * 1000, 2),
+                    "error_type": type(exc).__name__,
+                },
+            )
             warnings.append("多手册答案合成失败，已保留各手册查证结果")
             return {"warnings": warnings}
+        logger.info(
+            "Review answer synthesis completed",
+            extra={"stage": "aggregate", "duration_ms": round((monotonic() - started) * 1000, 2)},
+        )
         for item in items:
             if item.status != "supported":
                 answer += f"\n{item.target}：{self.render_items([item])}"
@@ -453,6 +495,7 @@ class ReviewRuntime:
             max_tool_calls=self.settings.review_max_tool_calls,
             max_model_calls=self.settings.review_max_model_calls,
         )
+        started = monotonic()
         try:
             result = await asyncio.wait_for(
                 self.agent.ainvoke(
@@ -470,6 +513,11 @@ class ReviewRuntime:
                 budget.model_calls,
                 budget.final_calls,
                 budget.stop_reason,
+                extra={
+                    "stage": "agent",
+                    "document_id": document["document_id"],
+                    "duration_ms": round((monotonic() - started) * 1000, 2),
+                },
             )
         seen: set[str] = set()
         registry: dict[str, Evidence] = {}
@@ -494,6 +542,7 @@ class ReviewRuntime:
         warnings: list[str] = []
         cited = dict.fromkeys(c for finding in assessment.items for c in finding.chunk_ids)
         failed_refs: set[str] = set()
+        hydration_started = monotonic()
         for chunk_id in cited:
             if f"{document['document_id']}:{chunk_id}" in registry:
                 continue
@@ -518,6 +567,16 @@ class ReviewRuntime:
                 logger.warning("Review evidence hydration failed chunk=%s", chunk_id, exc_info=True)
                 failed_refs.add(f"{document['document_id']}:{chunk_id}")
                 warnings.append(f"{document['file_name']}：完整证据回填失败（chunk_id={chunk_id}）")
+        logger.info(
+            "Review evidence hydration completed: cited=%d failed=%d",
+            len(cited),
+            len(failed_refs),
+            extra={
+                "stage": "hydrate",
+                "document_id": document["document_id"],
+                "duration_ms": round((monotonic() - hydration_started) * 1000, 2),
+            },
+        )
         items: list[Item] = []
         for index, finding in enumerate(assessment.items, start=1):
             refs = list(dict.fromkeys(f"{document['document_id']}:{c}" for c in finding.chunk_ids))

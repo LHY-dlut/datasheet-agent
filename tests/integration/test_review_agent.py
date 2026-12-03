@@ -184,7 +184,7 @@ async def test_investigate_failure_reports_failed_item(settings):
 @pytest.mark.parametrize("failure", [RuntimeError("upstream private detail"), TimeoutError()])
 @pytest.mark.parametrize("synthesis_fails", [True, False])
 async def test_full_graph_renders_every_document_when_investigation_fails(
-    settings, monkeypatch, failure, synthesis_fails
+    settings, monkeypatch, caplog, failure, synthesis_fails
 ):
     from datasheet_agent.agent import review
 
@@ -228,6 +228,12 @@ async def test_full_graph_renders_every_document_when_investigation_fails(
     assert response.items[1].status == "failed"
     assert response.items[1].conclusion == reason
     assert "upstream private detail" not in response.answer
+    errors = [
+        record for record in caplog.records if getattr(record, "stage", None) == "investigate"
+    ]
+    assert len(errors) == (1 if synthesis_fails else 3)
+    assert all(record.error_type == type(failure).__name__ for record in errors)
+    assert all(record.duration_ms >= 0 and record.document_id for record in errors)
     if synthesis_fails:
         assert response.status == "partial"
         assert "第一册已证实" in response.answer and "第三册已证实" in response.answer

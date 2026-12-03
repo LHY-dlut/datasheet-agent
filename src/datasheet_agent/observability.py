@@ -24,7 +24,16 @@ class JsonFormatter(logging.Formatter):
         request_id = request_id_context.get()
         if request_id:
             payload["request_id"] = request_id
-        for field in ("method", "path", "status_code", "duration_ms", "service"):
+        for field in (
+            "method",
+            "path",
+            "status_code",
+            "duration_ms",
+            "service",
+            "document_id",
+            "stage",
+            "error_type",
+        ):
             if hasattr(record, field):
                 payload[field] = getattr(record, field)
         if record.exc_info:

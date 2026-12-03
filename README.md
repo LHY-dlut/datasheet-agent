@@ -516,6 +516,9 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 按文档和 chunk 去重，不包含全部检索命中。`answer` 由逐项结果生成。
 单册失败时，正文保留对应型号、文件名及失败原因；跨册合成失败时返回完整逐册结果，
 其中成功项的事实、条件及结构化证据继续保留。
+诊断日志的 `stage` 区分 `agent`（单册模型查证）、`hydrate`（原文回填）、
+`tool`（程序工具调用）、`investigate`（单册查证失败）及 `aggregate`（跨册合成）。
+日志保留 `document_id`、`duration_ms` 及可捕获的 `error_type`，用于区分合成异常与查证超时。
 所有项均已证实或不适用、且没有覆盖遗漏时为 `answered`；部分完成为 `partial`；
 没有明确结果但存在查证失败时为 `failed`，否则为 `unresolved`。
 设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
