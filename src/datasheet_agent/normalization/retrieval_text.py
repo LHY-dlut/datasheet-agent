@@ -49,6 +49,8 @@ _THRESHOLD_WORDS: dict[str, tuple[str, ...]] = {
     "vol": ("output low",),
 }
 _THRESHOLD_SYMBOL = re.compile(r"\bV(?:IH|IL|OH|OL)\b", re.IGNORECASE)
+_PIN = re.compile(r"\bpin\s*(\d+)\b|引脚\s*(\d+)", re.IGNORECASE)
+_BALL = re.compile(r"\bball\s*([A-Z]\d+)\b", re.IGNORECASE)
 
 _ALIASES: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
     (re.compile(r"\btPLH\b", re.IGNORECASE), ("propagation delay", "传播延迟")),
@@ -67,6 +69,35 @@ _ALIASES: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
     # I²C -> I2C is a pure spelling normalisation; SMBus and PMBus are distinct
     # protocols and must not be cross-listed as synonyms.
     (re.compile(r"\bI²C\b"), ("I2C",)),
+    # Classification vocabulary used by schematic-review questions.  Keeping both
+    # directions lets a Chinese query match an English manual and vice versa.
+    (
+        re.compile(
+            r"\b(?:tri[- ]?state|3[- ]?state|high[- ]?impedance|hi[- ]?z)\b|三态|高阻",
+            re.IGNORECASE,
+        ),
+        ("tri-state", "3-state", "high-impedance", "Hi-Z", "三态", "高阻态"),
+    ),
+    (
+        re.compile(r"\bBus[ -]?Hold\b|总线保持", re.IGNORECASE),
+        ("Bus Hold", "bus-hold", "总线保持"),
+    ),
+    (
+        re.compile(r"\bP[ -]?Channel\b|P\s*沟道", re.IGNORECASE),
+        ("P-channel", "P-Channel", "P沟道"),
+    ),
+    (
+        re.compile(r"\bN[ -]?Channel\b|N\s*沟道", re.IGNORECASE),
+        ("N-channel", "N-Channel", "N沟道"),
+    ),
+    (
+        re.compile(r"\blevel[ -]?(?:translator|shifter|translation)\b|电平转换", re.IGNORECASE),
+        ("level translator", "level shifter", "电平转换", "电平转换器"),
+    ),
+    (re.compile(r"阈值"), ("threshold",)),
+    (re.compile(r"额定"), ("rated", "rating")),
+    (re.compile(r"材质|陶瓷"), ("material", "ceramic")),
+    (re.compile(r"连接器"), ("connector",)),
 )
 
 
@@ -122,6 +153,13 @@ def _collect_aliases(text: str) -> list[str]:
     for unit in _UNIT.findall(original):
         canonical = unit.replace("u", "μ").replace("µ", "μ").lower()
         aliases.extend(_unit_aliases(canonical))
+
+    for match in _PIN.finditer(original):
+        number = match.group(1) or match.group(2)
+        aliases.extend((f"pin {number}", f"引脚{number}", f"P{number}"))
+    for match in _BALL.finditer(original):
+        ball = match.group(1)
+        aliases.extend((f"ball {ball}", f"BGA {ball}", f"球{ball}"))
 
     symbol_aliases: list[str] = []
     for span in _math_spans(original):

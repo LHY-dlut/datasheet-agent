@@ -415,6 +415,34 @@ def test_normalize_case64_reset_io_symbol_aliases() -> None:
         assert alias in normalized, alias
 
 
+def test_normalize_query_covers_classification_and_pin_aliases() -> None:
+    query = (
+        "判断是否为P沟道器件，pin 1 是否三态输出，是否支持总线保持和电平转换，"
+        "ball N9 的阈值是否额定"
+    )
+
+    normalized = normalize_query(query)
+
+    assert normalized.startswith(query)
+    for alias in (
+        "P-channel",
+        "P沟道",
+        "pin 1",
+        "引脚1",
+        "P1",
+        "tri-state",
+        "high-impedance",
+        "Bus Hold",
+        "总线保持",
+        "level translator",
+        "ball N9",
+        "BGA N9",
+        "threshold",
+        "rated",
+    ):
+        assert alias in normalized, alias
+
+
 def test_ocr_digits_are_not_merged_outside_math() -> None:
     # "1 2 5" / "4 8" in plain prose must not be fused into 125 / 48.
     query = "Ambient temperature is 1 2 5 C and 4 8 C/W for the TPV6823C device."
