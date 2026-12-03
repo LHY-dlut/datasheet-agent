@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datasheet Agent 20 题评测结果与分析</title>
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --bg: #f8fafc;
+    --brand: #0f766e;
+    --pass: #15803d;
+    --partial: #b45309;
+    --fail: #b91c1c;
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; }
+  header { border-bottom: 3px solid var(--brand); padding-bottom: 18px; margin-bottom: 26px; }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: .2px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  h2 { margin: 34px 0 12px; font-size: 20px; border-left: 4px solid var(--brand); padding-left: 10px; }
+  h3 { margin: 22px 0 8px; font-size: 16px; }
+  p { margin: 8px 0; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 8px; }
+  .card { flex: 1 1 160px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .kpi { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .card .label { color: var(--muted); font-size: 12px; }
+  .note { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .danger { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; background: #fff; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+  tr:nth-child(even) td { background: #fcfcfd; }
+  .pass { color: var(--pass); font-weight: 700; }
+  .partial { color: var(--partial); font-weight: 700; }
+  .fail { color: var(--fail); font-weight: 700; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: #fff; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .bar-label { width: 150px; color: var(--muted); font-size: 12px; }
+  .bar-track { flex: 1; background: #eef2f7; border-radius: 6px; height: 18px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--brand); }
+  .bar-value { width: 60px; text-align: right; font-size: 12px; color: var(--muted); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  ul, ol { margin: 8px 0 8px 22px; padding: 0; }
+  li { margin: 4px 0; }
+  footer { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .small { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>Datasheet Agent 20 题评测结果与分析</h1>
+  <div class="meta">
+    评测日期：2026-12-01 ～ 2026-12-03　|　模型：agent <code>glm-5.3</code>，judge <code>glm-5</code>　|　范围：单手册 3 题 + 多手册 17 题
+  </div>
+</header>
+
+<div class="cards">
+  <div class="card"><div class="label">总题数</div><div class="kpi">20</div></div>
+  <div class="card"><div class="label">总通过率</div><div class="kpi">65.0%</div><div class="small">13 pass / 5 partial / 2 fail</div></div>
+  <div class="card"><div class="label">单手册</div><div class="kpi">3 / 3</div><div class="small">100%</div></div>
+  <div class="card"><div class="label">多手册</div><div class="kpi">10 / 17</div><div class="small">58.8%</div></div>
+  <div class="card"><div class="label">“干净 pass”</div><div class="kpi">5 / 17</div><div class="small">多手册 answered 且无 warnings</div></div>
+</div>
+
+<div class="note">
+  <b>一句话结论：</b>单手册 3/3 全通过；多手册 10 pass / 5 partial / 2 fail，但“干净通过”只有 5/17。
+  主要问题不是数值能力，而是覆盖、条件、表格穷举和查证预算；结果适合做方向性基线，不宜直接作为最终验收。
+</div>
+
+<h2>1. 结果总览</h2>
+
+<table>
+  <thead><tr><th>组别</th><th>题数</th><th>pass</th><th>partial</th><th>fail</th><th>通过率</th><th>平均耗时</th><th>最大耗时</th></tr></thead>
+  <tbody>
+    <tr><td>单手册</td><td>3</td><td class="pass">3</td><td>0</td><td>0</td><td>100%</td><td>110s</td><td>121s</td></tr>
+    <tr><td>多手册</td><td>17</td><td class="pass">10</td><td class="partial">5</td><td class="fail">2</td><td>58.8%</td><td>477s</td><td>895s</td></tr>
+    <tr><td><b>合计</b></td><td><b>20</b></td><td class="pass"><b>13</b></td><td class="partial"><b>5</b></td><td class="fail"><b>2</b></td><td><b>65.0%</b></td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <b>样本量提醒：</b>20 题的 95% Wilson 区间约为 43%–82%；单手册 3 题的区间为 44%–100%。
+  这组结果适合发现问题和比较方向，不适合对外宣称“系统整体 65% 可用”。
+</div>
+
+<div class="two-col">
+  <div>
+    <h3>判定分布</h3>
+    <div class="bar-row"><div class="bar-label">pass 13</div><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><div class="bar-value">65%</div></div>
+    <div class="bar-row"><div class="bar-label">partial 5</div><div class="bar-track"><div class="bar-fill" style="width:25%;background:#b45309"></div></div><div class="bar-value">25%</div></div>
+    <div class="bar-row"><div class="bar-label">fail 2</div><div class="bar-track"><div class="bar-fill" style="width:10%;background:#b91c1c"></div></div><div class="bar-value">10%</div></div>
+  </div>
+  <div>
+    <h3>多手册 Judge 分项</h3>
+    <div class="bar-row"><div class="bar-label">numeric</div><div class="bar-track"><div class="bar-fill" style="width:93.8%"></div></div><div class="bar-value">0.938</div></div>
+    <div class="bar-row"><div class="bar-label">unit</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-value">1.000</div></div>
+    <div class="bar-row"><div class="bar-label">semantic</div><div class="bar-track"><div class="bar-fill" style="width:77.9%"></div></div><div class="bar-value">0.779</div></div>
+    <div class="bar-row"><div class="bar-label">condition</div><div class="bar-track"><div class="bar-fill" style="width:79.4%"></div></div><div class="bar-value">0.794</div></div>
+    <div class="bar-row"><div class="bar-label">citation</div><div class="bar-track"><div class="bar-fill" style="width:82.4%"></div></div><div class="bar-value">0.824</div></div>
+  </div>
+</div>
+
+<h2>2. 本轮做了哪些“优化”</h2>
+
+<p>本轮优化集中在<b>可用性、数据完整性和评测口径</b>，不是针对 20 题刷分；没有做提示词/检索算法的过拟合调参。</p>
+
+<table>
+  <thead><tr><th>优化项</th><th>类型</th><th>优化前</th><th>优化后</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td>DOCX 入库支持（提交 <code>f8129a5</code>）</td><td>产品能力</td><td>q009 的 4 份 DOCX 被跳过</td><td>q009 可入库并评测</td><td>q009：skip → pass</td></tr>
+    <tr><td>q016 embedding 输入上限 + ES 分批 bulk（提交 <code>8ca8adf</code>）</td><td>稳定性</td><td>372 页 PDF embedding 500，ES bulk 413</td><td>reindex 到 ready，3 份手册可用</td><td>q016：fail → partial</td></tr>
+    <tr><td>加密 PDF 自动解密、DOCX EMF 占位替换</td><td>评测数据</td><td>7 份加密 PDF / 3 份 EMF DOCX 不可解析</td><td>可入库</td><td>扩大可评测范围</td></tr>
+    <tr><td>多手册本地 review runner + document_id remap</td><td>评测工程</td><td>SRM 无凭证，生产 prepare 失败</td><td>可基于已入库文档评测</td><td>能产出多手册结果；<b>不代表生产 SRM 链路</b></td></tr>
+    <tr><td>q009/q016 单独重跑并合并报告</td><td>评测执行</td><td>q009 skip、q016 fail</td><td>q009 pass、q016 partial</td><td>总体从 60% 提升到 65%</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <b>没有做的优化：</b>没有针对这 20 题改提示词、改检索参数或选择性重跑“刷分”。
+  原因是要保留这组题作为方向性基线；要优化检索质量，应使用独立的 tuning 集和 atomic retrieval benchmark。
+</div>
+
+<h2>3. 逐题结果</h2>
+
+<table>
+  <thead><tr><th>组别</th><th>题号</th><th>类型</th><th>结果</th><th>耗时</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>单手册</td><td>q006</td><td>pinout</td><td class="pass">pass</td><td>121s</td><td>3 个 pin 类型/信号名正确</td></tr>
+    <tr><td>单手册</td><td>q007</td><td>pinout</td><td class="pass">pass</td><td>99s</td><td>正确指出三项振荡器参数均未提供</td></tr>
+    <tr><td>单手册</td><td>q012</td><td>pinout</td><td class="pass">pass</td><td>112s</td><td>正确判断文档是封装图、无引脚映射</td></tr>
+    <tr><td>多手册</td><td>q001</td><td>parameter_lookup</td><td class="pass">pass</td><td>191s</td><td>5 份 LDO，最小输出电容正确</td></tr>
+    <tr><td>多手册</td><td>q002</td><td>parameter_lookup</td><td class="pass">pass</td><td>174s</td><td>4 份 MOSFET，Vgs(th)max 正确</td></tr>
+    <tr><td>多手册</td><td>q003</td><td>pinout</td><td class="pass">pass</td><td>496s</td><td>4 份手册，Y 脚 VOH_min 正确；合成失败但答案通过</td></tr>
+    <tr><td>多手册</td><td>q004</td><td>pinout</td><td class="pass">pass</td><td>818s</td><td>7 份手册，pin 映射正确</td></tr>
+    <tr><td>多手册</td><td>q005</td><td>parameter_lookup</td><td class="pass">pass</td><td>165s</td><td>保险丝额定电流/材质正确</td></tr>
+    <tr><td>多手册</td><td>q008</td><td>device_type</td><td class="pass">pass</td><td>190s</td><td>晶振参数/类型判定正确</td></tr>
+    <tr><td>多手册</td><td>q009</td><td>device_type</td><td class="pass">pass</td><td>224s</td><td>4 份 DOCX；Judge pass，内部 status=partial</td></tr>
+    <tr><td>多手册</td><td>q010</td><td>pinout</td><td class="partial">partial</td><td>895s</td><td>3 份超时 + 合成失败；S25FL512S 缺失</td></tr>
+    <tr><td>多手册</td><td>q011</td><td>pinout</td><td class="pass">pass</td><td>879s</td><td>1 份手册查证失败 + 合成失败，仍判 pass</td></tr>
+    <tr><td>多手册</td><td>q013</td><td>pinout</td><td class="partial">partial</td><td>261s</td><td>TI DIR 上拉/下拉输入管脚问题未答</td></tr>
+    <tr><td>多手册</td><td>q014</td><td>pinout</td><td class="fail">fail</td><td>746s</td><td>三态清单 3/5 器件缺失或答错</td></tr>
+    <tr><td>多手册</td><td>q015</td><td>pinout</td><td class="fail">fail</td><td>183s</td><td>pin 1 分类 c 错，参考 e；无 warnings</td></tr>
+    <tr><td>多手册</td><td>q016</td><td>pinout</td><td class="partial">partial</td><td>665s</td><td>2 份手册查证失败，仅 1 份产出部分结论</td></tr>
+    <tr><td>多手册</td><td>q017</td><td>pinout</td><td class="partial">partial</td><td>895s</td><td>2 份超时 + 合成失败；漏 3 个 3PEAK 型号</td></tr>
+    <tr><td>多手册</td><td>q018</td><td>pinout</td><td class="pass">pass</td><td>490s</td><td>NC7SV126 复位判定正确；工具有预算告警</td></tr>
+    <tr><td>多手册</td><td>q019</td><td>pinout</td><td class="partial">partial</td><td>326s</td><td>BSO301SP 引脚缺失，Min/Typ 写反</td></tr>
+    <tr><td>多手册</td><td>q020</td><td>pinout</td><td class="pass">pass</td><td>509s</td><td>6 个器件 VIL(max) 与引脚号正确</td></tr>
+  </tbody>
+</table>
+
+<h2>4. 关键问题分析</h2>
+
+<h3>4.1 “pass” 含水分：10 个 pass 中只有 5 个干净通过</h3>
+<table>
+  <thead><tr><th>指标</th><th>数量</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>Judge pass</td><td>10 / 17</td><td>表面通过率 58.8%</td></tr>
+    <tr><td>内部 review_status=partial</td><td>11 / 17</td><td>多数题存在手册未覆盖/合成失败</td></tr>
+    <tr><td>带 warnings</td><td>9 / 17</td><td>查证失败、超时、预算耗尽、合成失败</td></tr>
+    <tr><td>“干净 pass”</td><td><b>5 / 17</b></td><td>q001/q002/q004/q005/q020；answered 且无 warnings</td></tr>
+  </tbody>
+</table>
+<p>Judge 只看最终答案和引用证据，看不到“还有手册没查完”；因此 partial 状态下仍可能判 pass。对外汇报应同时给出“干净 pass”口径。</p>
+
+<h3>4.2 失败全部集中在多手册 pinout</h3>
+<table>
+  <thead><tr><th>类别</th><th>n</th><th>pass</th><th>partial</th><th>fail</th></tr></thead>
+  <tbody>
+    <tr><td>parameter_lookup</td><td>3</td><td>3</td><td>0</td><td>0</td></tr>
+    <tr><td>device_type</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+    <tr><td>pinout</td><td>12</td><td>5</td><td>5</td><td>2</td></tr>
+  </tbody>
+</table>
+<p>单手册 3 题也全是 pinout，但都是单文档/局部问题，3/3 pass；多手册 pinout 是多文档、表格、穷举问题。不能把单/多差异简单归因于“手册数量”。</p>
+
+<h3>4.3 主要错误类型</h3>
+<table>
+  <thead><tr><th>根因</th><th>代表题</th><th>表现</th></tr></thead>
+  <tbody>
+    <tr><td>覆盖/穷举</td><td>q010、q014、q017、q019</td><td>漏型号、漏管脚、漏表行</td></tr>
+    <tr><td>条件/qualifier</td><td>q013、q019</td><td>DIR 条件未答、Min/Typ 写反</td></tr>
+    <tr><td>预算/编排</td><td>q010、q011、q017、q019</td><td>超时、工具预算耗尽、合成失败</td></tr>
+    <tr><td>证据缺失时过度推断</td><td>q015</td><td>手册未描述内部上拉，却判为 c 类；参考要求 e</td></tr>
+    <tr><td>数据不完整</td><td>q016、q009</td><td>q016 两份手册查证失败；q009 EMF 图片占位</td></tr>
+  </tbody>
+</table>
+
+<h3>4.4 时间与预算</h3>
+<ul>
+  <li>多手册平均 477s，最大 895s；3 题 ≥850s（q010/q011/q017）。</li>
+  <li>7 份手册、1000+ chunks 的题，900s 预算不足；当前是逐手册串行查证。</li>
+  <li>q019 在 326s 就出现“工具调用预算耗尽”，说明不只是总时长问题，单手册 tool budget 也需要按题调整。</li>
+</ul>
+
+<h2>5. 与阶段 4 / 生产的关系</h2>
+
+<table>
+  <thead><tr><th>问题</th><th>含义</th><th>下一步</th></tr></thead>
+  <tbody>
+    <tr><td>这 20 题没有 chunk 级<code>required_evidence_ids</code></td><td>算不出 Evidence hit/recall，不能替代阶段 4 的 atomic retrieval 评测</td><td>恢复 <code>dataset/golden</code>，重锚定 atomic/evidence_map</td></tr>
+    <tr><td>多手册失败集中在表格/穷举/覆盖</td><td>与阶段 4 的 table、mixed、exhaustive 短板一致</td><td>表格字段化、同表扩展、穷举查询拆解</td></tr>
+    <tr><td>多手册走本地注入文档</td><td>没有验证 SRM resolve/ingest 生产链路</td><td>用 <code>verify_srm_path.py</code> 跑 q001/q009/q016 smoke</td></tr>
+    <tr><td>Judge 与 agent 同属 GLM 系列</td><td>不是独立人工裁判</td><td>人工终审黄金答案 + 双人抽检</td></tr>
+  </tbody>
+</table>
+
+<h2>6. 结论与建议</h2>
+
+<div class="note">
+  <b>可以对外说：</b>单手册 3/3 通过；多手册数值/单位较强；主要短板是覆盖、条件、表格穷举和预算；q009 已可跑、q016 从 fail 提升到 partial。
+</div>
+<div class="danger">
+  <b>不能对外说：</b>“单手册 100%、多手册 58.8%，所以多手册差一半”；“整体 65% 是生产可用率”；“q016 已完全解决”；“生产 SRM 链路已验证”。
+</div>
+
+<h3>建议的下一步（按优先级）</h3>
+<ol>
+  <li><b>冻结一次完整 20 题运行</b>：同一 commit、同一 app 配置、同一索引/document map；报告记录 prompt hash、index version、embedding limit、并发/超时。</li>
+  <li><b>把“干净 pass”作为主指标之一</b>：pass + <code>review_status=answered</code> + 无 warnings；当前仅 5/17。</li>
+  <li><b>补失败归因</b>：检索命中、实际读到的证据、合成状态、tool 次数；多手册加 callback。</li>
+  <li><b>人工终审黄金答案</b>：修 q002 笔误、q009 partial；明确 q009 EMF、q016 数据缺失的限制。</li>
+  <li><b>定向重跑 q010/q014/q016/q017/q019</b>：并发 1、预算 1800s、工具 30 次；仍失败则拆手册/按页段查证。</li>
+  <li><b>生产 SRM smoke</b>：q001（5 手册）、q009（DOCX）、q016（大文档）各跑一次；通过后再考虑全量 17 题生产基线。</li>
+</ol>
+
+<footer>
+  数据来源：<code>reports/eval20/single_manual.json</code>、<code>multi_manual.json</code>、<code>q009.json</code>、<code>q016.json</code>；
+  汇总：<code>reports/eval20/SUMMARY.md</code>；分析与溯源：<code>reports/eval20/EVALUATION_REPORT.md</code>；
+  过程说明：<code>dataset/eval_20/EVALUATION_PROCESS.md</code>。
+  <br>注：Judge 与 agent 同属 GLM 系列，黄金答案未经工程师 PDF 终审；结果用于方向性评估，不作为最终验收。
+</footer>
+
+</div>
+</body>
+</html>

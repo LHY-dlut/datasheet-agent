@@ -1,0 +1,312 @@
+- question_id: q006
+  source_index: 18
+  question:
+    "器件代码为003030200180，请判断器件XDPE152C4D的pin14, pin15, pin48管脚类型和引脚名称。请仔细查找器件手册中的引脚封装图和引脚功能描述表的对应关系，确定物理封装pin14、pin15、pin48分别对应哪个信号引脚名称，并判断这些引脚类型。分类及判断标准：
+
+    a.OC（Open-Collector）/OD（Open-Drain）类型的输出管脚；
+
+    b.会拉低信号的输入管脚；
+
+    c.不会拉低的输入管脚；
+
+    d.三极管的输入管脚；
+
+    e.其他输入管脚；
+
+    f.其他输出管脚。
+
+    "
+  material_code: 003030200180
+  answer: 'XDPE152C4D 的 48 引脚 QFN 封装图与引脚功能表对应关系如下：
+
+
+    | 物理引脚 | 信号名称 | 手册类型 | 题目分类 |
+
+    | --- | --- | --- | --- |
+
+    | pin14 | SCL | I/O，Open Drain，SMBus/I²C 双向串行时钟 | 输出功能属于 a 类（OD），同时具有输入功能 |
+
+    | pin15 | MP_SMBALERT# | O，Open Drain/CMOS，多功能可配置输出 | 开漏输出模式为 a 类；CMOS 输出模式为 f 类 |
+
+    | pin48 | VD12 | S，Internal Supply，内部生成的 1.2 V 电源/参考 | 电源引脚，题目 a～f 未覆盖 |
+
+
+    pin15 不能在未指定配置时唯一归为 a 类或 f 类。pin48 用于连接外部去耦电容，应接 1.0 μF 与 0.1 μF 陶瓷电容，不得外加电压或接地。'
+  status: completed
+  issues: []
+  review_status: 已确认
+  document_answers:
+    - attachment_path: answer_artifacts/documents/264144be672025deddd3f4ca0c408e1c8388b50e9c7d97ca6e44d418a007cd95/NewItemSSCM202112022961782.pdf
+      sources:
+        - item_no: 003030200180
+          item_uuid: "4370958"
+          item_name: 12 Phase 控制器
+          brand_no: "20219"
+          brand_name: INFINEON
+          brand_enname: INFINEON
+          brand_style: XDPE152C4D-0000
+          srm_mpn: M22031800109
+          supplier_no: "14004100"
+          supplier_name: Infineon Technologies (Shanghai) Co., Ltd.
+          supplier_record_id: "108569473"
+          material_status: PL
+          material_status_name: 批量
+          attachment_field: specwordFile
+          original_file_name: DS-XDPE152C4D-V1.0.pdf
+          file_url: http://srm-file-server.internal/STEP_FILE/TECH/NewItemSSCM/NewItemSSCM202112022961782.pdf
+          spec_updated_at: "2022-04-24 17:28:00"
+          param_raw: 输出电流范围:Typ50mA~;工作频率:Max1.5MHz;工作电压:Typ3.3V~;硫化风险等级:低;
+          fetched_at: "2026-11-01T11:38:23.654197Z"
+      answer: |-
+        XDPE152C4D（48 引脚 QFN）：pin14 = SCL（I/O，Open Drain，a 类且具输入功能）；pin15 = MP_SMBALERT#（O，Open Drain/CMOS，OD 模式 a 类、CMOS 模式 f 类，未指定配置不能唯一归类）；pin48 = VD12（S，Internal Supply，内部生成的 1.2 V 电源/参考，不适用 a–f）。pin48 用于外接去耦电容（1.0 μF + 0.1 μF 陶瓷），不得外加电压或接地。
+      原文引用:
+        - "| 14 | SCL | I/O | Open Drain | SMBus/I2C bi-directional serial clock interface. |
+
+          | 15 | MP_SMBALERT# | O | Open Drain/ CMOS | Multipurpose pin configurable as SMBALERT# signal for a PMBus
+          device, Low-power Mode (LPM#) enable, BVREN, or GPIO. |"
+        - <table><tr><td>Pin#</td><td>Pin name</td><td>I/O</td><td>Type</td><td>Pin description</td></tr><tr><td>47</td><td>VDD</td><td>S</td><td>External
+          Supply</td><td>3.3 V power supply input to the controller. This pin should be connected to the system +3.3
+          V supply and decoupled using high quality 1.0 μF + 0.1 μF ceramic capacitors.</td></tr><tr><td>48</td><td>VD12</td><td>S</td><td>Internal
+          Supply</td><td>Internally generated 1.2 V voltage reference used to power digital core logic and to provide
+          a reference voltage for external Power Stages. The pin is provided for attaching external decoupling capacitors.
+          Decouple using high quality 1.0 μF + 0.1 μF ceramic capacitors. Do not apply voltage to or ground this pin.</td></tr><tr><td
+          colspan="2">Die paddle</td><td>S</td><td>Ground</td><td>Exposed Ground pad beneath the device must be soldered
+          to the PCB ground for proper operation.</td></tr></table>
+        - "Key: I = Input / O = Output / S = Supply
+
+
+          | Pin# | Pin name | I/O | Type | Pin description |"
+        - "| XDPE152C4D | 48-lead 6 mm x 6 mm QFNPG-VQFN-48 |"
+- question_id: q007
+  source_index: 105
+  question:
+    "器件代码为012100300046，请提供该以太网PHY芯片振荡器相关参数：1) XI引脚的寄生电容Cpin_XI（pF）；2) XO引脚的寄生电容Cpin_XO（pF）；3) 芯片振荡器最小负阻Rneg_min（Ω）。如果芯片手册中未明确给出以上参数，请明确指出哪些参数未提供以及原因的说明。
+
+    "
+  material_code: "012100300046"
+  answer: '器件代码 012100300046 对应手册 RTL8211FS(I)(-VS)-CG，振荡器相关参数如下：
+
+
+    | 参数 | 手册结果 |
+
+    | --- | --- |
+
+    | XI 引脚寄生电容 Cpin_XI（pF） | 未提供数值或测试条件 |
+
+    | XO 引脚寄生电容 Cpin_XO（pF） | 未提供数值或测试条件 |
+
+    | 芯片振荡器最小负阻 Rneg_min（Ω） | 未提供数值或测试条件 |
+
+
+    手册的晶体引脚名为 XTAL_IN（45 脚）和 XTAL_OUT/EXT_CLK（46 脚）。Crystal Requirements 与 Oscillator/External Clock Requirements 章节均未列出上述三项参数，也未说明省略原因。晶体 ESR、外接晶体电容相关信息不等于芯片引脚寄生电容或振荡器负阻，不能据此换算所问数值。'
+  status: completed
+  issues: []
+  review_status: 已确认
+  document_answers:
+    - attachment_path: answer_artifacts/documents/7dd6022f36d6235fb8d237aecb02521a144aa3b834158a0617f7cc9c6807f422/Spec2023082500114.pdf
+      sources:
+        - item_no: "012100300046"
+          item_uuid: "3853974"
+          item_name: 单口千兆以太网PHY
+          brand_no: "20393"
+          brand_name: REALTEK
+          brand_enname: REALTEK
+          brand_style: RTL8211FSI-VS-CG
+          srm_mpn: M19042100020
+          supplier_no: "12109811"
+          supplier_name: G.M.I.Technology Inc.
+          supplier_record_id: "107038556"
+          material_status: SY
+          material_status_name: 试样
+          attachment_field: specpdfFile
+          original_file_name: RTL8211FS(I)(-VS)-CG_DataSheet_1.7 .pdf
+          file_url: http://srm-file-server.internal/STEP_FILE/Tech/Research/SpecFile/Spec2023082500114.pdf
+          spec_updated_at: "2023-08-28 21:12:00"
+          param_raw: 功耗:Min,Nom,Max(W/S);光纤接口类型:1000Base-X;供电种类:;自环功能:;万兆线路侧接口类型:;万兆系统侧接口类型:;万兆接口数量:Max;同步以太网:;上电顺序:;千兆接口数量:Max;电缆检测功能:;Jumbo帧支持:Max(KB);JTAG功能:;IEEE1588功能:;节能以太网功能支持:;百兆以太网接口数量:Max;MDI自动交叉功能:;MDI接口类型:;MAC接口类型:;
+          fetched_at: "2026-11-01T11:38:23.966096Z"
+      answer: |-
+        器件代码 012100300046 对应手册 RTL8211FS(I)(-VS)-CG（型号 RTL8211FSI-VS-CG）：Cpin_XI、Cpin_XO、Rneg_min 三项手册均未提供，也未说明省略原因。手册的晶体引脚名为 XTAL_IN（45 脚）与 XTAL_OUT/EXT_CLK（46 脚），Crystal Requirements 与 Oscillator/External Clock Requirements 两节均未列出上述参数；晶体 ESR 与外接晶体电容不等于芯片引脚寄生电容或振荡器负阻，不能据此换算。
+      原文引用:
+        - "## 6.2. Clock
+
+
+          Table 2. Clock
+
+
+          | Pin No. | Pin Name | Type | Description |
+
+          | --- | --- | --- | --- |
+
+          | 45 | XTAL_IN | I | 25MHz Crystal Input.Connect to GND if an external 25MHz oscillator drives XTAL_OUT/EXT_CLK
+          pin. |
+
+          | 46 | XTAL_OUT/EXT_CLK | O | 25MHz Crystal Output.If a 25MHz oscillator is used, connect XTAL_OUT/EXT_CLK
+          pin to the oscillator's output (see section 10.3, page 77 for clock source specifications). |
+
+          | 44 | CLKOUT | O | 1. Reference Clock Generated from Internal PLL.This pin should be kept floating if the
+          clock is not used by the MAC.2. UTP recovery receive clock for Sync Ethernet.3. Fiber recovery receive clock
+          for Sync Ethernet.4. PTP synchronized clock output.Note: The above sources of CLKOUT pin can be selected via
+          Page 0xa43, Reg 25, bit[13:12], see section 8.6.17, page 49. |"
+        - '## 10.3. Crystal Requirements
+
+
+          Table 101. Crystal Requirements
+
+
+          | Symbol | Description/Condition | Minimum | Typical | Maximum | Unit |
+
+          | --- | --- | --- | --- | --- | --- |
+
+          | $F_{ref}$ | Parallel Resonant Crystal Reference Frequency, Fundamental Mode, AT-Cut Type. | - | 25 | - |
+          MHz |
+
+          | $F_{ref}$ Tolerance | Parallel Resonant Crystal Frequency Tolerance, Fundamental Mode, AT-Cut Type. $T_a=0°C~70°C$.
+          | -50 | - | +50 | ppm |
+
+          | $F_{ref}$ Duty Cycle | Reference Clock Input Duty Cycle. | 40 | - | 60 | % |
+
+          | ESR | Equivalent Series Resistance. | - | - | 50 | Ω |
+
+          | DL | Drive Level. | - | - | 0.5 | mW |
+
+          | $V_{ih\_CKXTAL}$ | Crystal Output High Level | 1.4 | - | - | V |
+
+          | $V_{il\_CKXTAL}$ | Crystal Output Low Level | - | - | 0.4 | V |
+
+
+          Note 1: $F _ { r e f }$ Tolerance +/- 50ppm including effects of aging of the first year, external crystal
+          capacitors, and PCB layout.'
+        - "## 10.4. Oscillator/External Clock Requirements
+
+
+          Table 102. Oscillator/External Clock Requirements
+
+
+          | Parameter | Condition | Minimum | Typical | Maximum | Unit |
+
+          | --- | --- | --- | --- | --- | --- |
+
+          | Frequency | - | - | 25 | - | MHz |
+
+          | Frequency Tolerance (RTL8211FS/RTL8211FS-VS) | Ta=0°C~70°C | -50 | - | 50 | ppm |
+
+          | Frequency Tolerance (RTL8211FSI/RTL8211FSI-VS) | Ta=-40°C~85°C | -50 | - | 50 | ppm |
+
+          | Duty Cycle | - | 40 | - | 60 | % |
+
+          | Broadband Peak-to-Peak Jitter$^{1,2}$ | - | - | - | 200 | ps |
+
+          | $V_{ih}$ | - | 1.4 |  | - | V |
+
+          | $V_{il}$ | - | - | - | 0.4 | V |
+
+          | Rise Time (10%~90%) | - | - | - | 10 | ns |
+
+          | Fall Time (10%~90%) | - | - | - | 10 | ns |
+
+          | Operating Temperature Range | - | -40 | - | 85 | °C |
+
+
+          Note 1: 25kHz to 25MHz RMS < 3ps.
+
+
+          Note 2: Broadband RMS < 9ps.
+
+
+          Note 3: Frequency Tolerance +/- 50ppm including effects of aging of the first year, external crystal capacitors,
+          and PCB layout."
+- question_id: q012
+  source_index: 63
+  question:
+    "器件代码为007010100129，For the Lattice LCMXO3LF-1300C FPGA (BGA256 package): \n1. List the dedicated global\
+    \ clock input pins / primary clock pins (e.g., PCLKT*, PCLKC*, CCLK) and their package pin numbers in BGA256\
+    \ package if available. \n2. List the configuration pins (PROGRAMN, DONE, INITN, JTAGENB, M[2:0], VS[2:0]) and\
+    \ package pins. \n3. List IP_xxxx dedicated input pins and their direction. \n4. List config standby / dual-function\
+    \ IO pins (config mode reuse IO). \n5. List high-speed SerDes / hard IP differential pin pairs and pairing rules.\
+    \ \n6. Clarify whether the physical pins named PT20D/PB25A/PT24C/PT24D/PT20C (BGA pins B10, R12, A13, C13, C10)\
+    \ map to PROGRAMN, INITN, DONE, JTAGENB configuration functions respectively on this part.\n"
+  material_code: 007010100129
+  answer: '共同结论：两个 SRM 型号 LCMXO3LF-1300C-5BG256I、LCMXO3LF-1300C-5BG256I3K 关联同一份去重后的 PackageDiagrams 文档（Lattice 家族通用封装图纸集，约 100 页，16-Ball 至 672-Ball 各封装的机械尺寸图）。该文档全部为封装外形/尺寸公差图纸，无任何引脚功能定义或球号-信号映射；文档内部亦不声明 LCMXO3LF-1300C 型号（附件与题设器件的关联仅来自 SRM 元数据）。经 MinerU MD 全册扫描、batch_b 全册网页核验、2026-11-18 盲检索（前 43 页关键词全阴性）三源验证：
+
+
+    1. 全局时钟输入（PCLKT*/PCLKC*/CCLK）及 BGA256 球号：无答案，全册无这些引脚名及球号表。
+
+
+    2. 配置引脚 PROGRAMN、DONE、INITN、JTAGENB、M[2:0]、VS[2:0] 及球号：无答案，全册未出现这些字符串。
+
+
+    3. IP_xxxx 专用输入引脚及方向：无答案，全册无 IP_ 前缀引脚名。
+
+
+    4. 配置待机／配置模式复用 IO：无答案，全册无双功能 IO 定义及复用条件。
+
+
+    5. SerDes／硬 IP 差分引脚对和配对规则：无答案，全册未出现 SerDes 等相关内容；不能由未提及推断本器件没有 SerDes 或硬 IP。
+
+
+    6. PT20D/PB25A/PT24C/PT24D/PT20C 与 B10/R12/A13/C13/C10，以及 PROGRAMN/INITN/DONE/JTAGENB 的映射：无答案，全册未出现这 5 个引脚名与这 5 个球号的任何对应（唯一球号形式字符串为 237-Ball 图纸的去球注释 "DEPOPULATED 13G TO 13R, 10G TO 10K, AND 9F TO 9L."，与题设球号无关）；且题设 5 个引脚名对 4 个功能，未明确一一对应关系。
+
+
+    256-Ball 相关章节（第 74–80 页：caBGA/csfBGA/ftBGA×3/fpBGA/SBGA）均为机械尺寸图，含行列坐标标尺（A–T 行、1–16 列）但不含球号-信号映射。差异项：两型号共用同一文档，无从比较，信息同为缺失不代表引脚一致。'
+  status: completed
+  issues:
+  - 【已裁决】SRM 两条有效记录附件按内容哈希去重后为同一份封装机械图纸集：经 MD 全册扫描、batch_b 全册网页核验、2026-11-18 盲检索（前 43 页）三源验证，全册无引脚功能定义与 BG256 球号映射，六项无答案成立；完整 pinout 需 Lattice 官方 datasheet 补充，按规则以现有附件作答、不外部补写。
+  - 【已裁决】第 6 项 5 个物理引脚名对 4 个配置功能、题设对应关系不明确：全册无 PT20D/PB25A/PT24C/PT24D/PT20C 与 B10/R12/A13/C13/C10 的任何出现及映射（唯一球号形式字符串为 237-Ball 图纸去球注释 DEPOPULATED 13G TO 13R, 10G TO 10K, AND 9F TO 9L.，第73页，与题设无关），映射无答案维持。
+  - 【已裁决·留痕】2026-11-18 盲检索网页上传截断：回答声称全文 43 页、无 256-Ball 章节，与 MD 结构（256-Ball caBGA 第74页起、全册约100页止于 672-Ball fpBGA）及 batch_b 全册核验（256-Ball 第74–80页）冲突，判定为仅读入前 43 页；其前 43 页检索阴性结论仍有效。后续长文档网页核验应先确认总页数或分段上传。
+  - 【留痕】该文档为 Lattice 家族通用封装图纸集（覆盖 iCE40/MachXO2/MachXO3/LatticeECP3/LatticeXP2/ispMACH 4000 等全族），内部不声明 LCMXO3LF-1300C 具体型号，附件与题设器件关联仅依赖 SRM 元数据；不改变无答案结论。
+  review_status: 已确认
+  document_answers:
+    - attachment_path: answer_artifacts/documents/fa825eb8dfdfab6efa94865442b994feed4ec627243dad641bbc840504394efb/SPEC2022060900080.pdf
+      sources:
+        - item_no: 007010100129
+          item_uuid: "3322945"
+          item_name: 65nm MachXO3 CPLD
+          brand_no: "20261"
+          brand_name: LATTICE
+          brand_enname: LATTICE
+          brand_style: LCMXO3LF-1300C-5BG256I
+          srm_mpn: M16062300029
+          supplier_no: "12107500"
+          supplier_name: WEIKENG INTERNATIONAL COMPANY LIMITED
+          supplier_record_id: "109025333"
+          material_status: PL
+          material_status_name: 批量
+          attachment_field: specwordFile
+          original_file_name: PackageDiagrams.pdf
+          file_url: http://srm-file-server.internal/STEP_FILE/Tech/Research/SpecFile/SPEC2022060900080.pdf
+          spec_updated_at: "2022-06-09 14:13:04"
+          param_raw:
+            Vccint:3.3V ;UserIOs:206; LUTs:1300; Distributed RAM:10kb ;EBR SRAM :64kb ;Junction Temperature:-40~100
+            °C硫化风险等级:低;
+          fetched_at: "2026-11-01T11:38:28.583430Z"
+        - item_no: 007010100129
+          item_uuid: "4360764"
+          item_name: 65nm MachXO3 CPLD
+          brand_no: "20261"
+          brand_name: LATTICE
+          brand_enname: LATTICE
+          brand_style: LCMXO3LF-1300C-5BG256I3K
+          srm_mpn: M22040200145
+          supplier_no: "12107500"
+          supplier_name: WEIKENG INTERNATIONAL COMPANY LIMITED
+          supplier_record_id: "109025334"
+          material_status: PL
+          material_status_name: 批量
+          attachment_field: specwordFile
+          original_file_name: PackageDiagrams.pdf
+          file_url: http://srm-file-server.internal/STEP_FILE/Tech/Research/SpecFile/SPEC2022060900081.pdf
+          spec_updated_at: "2022-06-09 14:13:13"
+          param_raw:
+            Vccint:3.3V ;UserIOs:206; LUTs:1300; Distributed RAM:10kb ;EBR SRAM :64kb ;Junction Temperature:-40~100
+            °C硫化风险等级:低;
+          fetched_at: "2026-11-01T11:38:28.583430Z"
+      answer: 本附件为 Lattice 家族通用封装图纸集（原名 PackageDiagrams.pdf，约 100 页），全部为封装机械尺寸图（图纸+NOTES+尺寸表三段式）。256-Ball 系列章节在第 74–80 页（caBGA 第74、csfBGA 第75、ftBGA Option 1/2/3 第76–78、fpBGA 第79、SBGA 第80页），图内有行列坐标标尺但无球号-信号映射。三源验证（MD 全册扫描、batch_b q012_doc0 全册网页核验、2026-11-18 盲检索）确认：PCLKT/PCLKC/CCLK/PROGRAMN/INITN/JTAGENB/DONE/M[2:0]/VS[2:0]/IP_/Pinout/Pin Assignment/SerDes/PT20D/PB25A/PT24C/PT24D/PT20C/B10/R12/A13/C13/C10/LCMXO3LF 等字符串全册未出现；无任何引脚功能表。六项均无答案。注：文档内部不声明 LCMXO3LF-1300C 型号（MachXO3™ 仅作为 36-Ball WLCS Option 2 图纸标题系列名出现，第22页），型号关联依赖 SRM 元数据；完整 pinout 需官方 datasheet，按规则不外部补充。
+      原文引用:
+        - "## 256-Ball caBGA Package
+
+
+          Dimensions in Millimeters"
+        - "## 36-Ball WLCS Package Option 2: MachXO3<sup>TM</sup>
+
+
+          Dimensions in Millimeters"

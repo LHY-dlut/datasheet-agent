@@ -1,0 +1,1370 @@
+{
+  "started_at": "2026-12-03T07:08:28.399298+00:00",
+  "split": "test",
+  "model": "glm-5.3",
+  "judge_model": "glm-5",
+  "golden": "/home/10362846/Desktop/datasheet-agent/dataset/eval_20/multi_manual_17.eval_golden.yaml",
+  "base_url": "http://127.0.0.1:8001",
+  "concurrency": 1,
+  "selected_ids": [
+    10,
+    11,
+    12,
+    16
+  ],
+  "skipped_ids": [],
+  "cases": [
+    {
+      "id": 10,
+      "question_id": "q013",
+      "document_id": "legacy:SPEC2010071900040",
+      "document_ids": [
+        "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+        "doc-372ce91351dde9a059815e4c5588a6f8"
+      ],
+      "question": "器件代码为005010100038，请判断当前器件是否具有总线保持（Bus Hold）功能，需要确认若具备，按管脚级/器件级描述判定其所有数据输入管脚是否各自具有 Bus Hold，其他管脚如电源管脚、控制管脚、纯输出管脚都不具有。若器件手册中存在 DIR 类管脚对 I/O 双向管脚的方向控制描述，请明确指出：1) DIR 接上拉电阻时哪些 I/O 双向管脚作为输入管脚；2) DIR 接下拉电阻时哪些 I/O 双向管脚作为输入管脚。注意：若 DIR 为高电平，数据从A管脚传输到B管脚，则意味着 DIR 接上拉电阻时，A为输入管脚，B为输出管脚。判断流程：1) 若器件手册中未明确提及 'Bus Hold'、'BUS HOLD'、'Bus-Hold' 等关键词，得出结论该器件不具有总线保持功能，并立即结束本次查询。2) 若器件手册中明确提及了上述关键词，进一步按器件级/管脚级判定：2.1) 管脚级描述按实际描述判定；2.2) 器件级描述则认为所有数据输入管脚（I/O 双向管脚是否作为输入管脚需要结合DIR管脚判定）均具有总线保持功能，其他管脚如电源管脚、控制管脚、纯输出管脚都不具有总线保持功能。\n",
+      "category": "pinout",
+      "answer": "74LVT2245PW、SN74LVTH2245PWR：74LVT2245PW 与 SN74LVTH2245PWR 均具备总线保持（Bus Hold）功能，两份手册均为器件级描述（74LVT2245PW：'Bus hold data inputs eliminate need for external pull-up resistors to hold unused inputs'；SN74LVTH2245PWR：'Bus Hold on Data Inputs Eliminates the Need for External Pullup/Pulldown Resistors'），未按管脚单独标注。按器件级判定：所有数据输入管脚各自具有 Bus Hold，电源、控制、纯输出管脚不具有。条件：SN74LVTH2245PWR 手册不推荐将上拉/下拉电阻与总线保持电路配合使用。（来源：SPEC2010071900040.pdf，第 1 页；SPEC2010071900040.pdf，第 6 页；SPEC2010071900040.pdf，第 7 页；SPEC2020051800091.pdf，第 1 页；SPEC2020051800091.pdf，第 2 页）\n74LVT2245PW：74LVT2245PW：A0–A7（引脚 2–9，双向 data input/output）在作为数据输入管脚工作时各自具有 Bus Hold。条件：DIR=H 时 A 口作输入，且 OEn=L 方向成立（OEn=H 时为高阻 Z）。（来源：SPEC2010071900040.pdf，第 1 页；SPEC2010071900040.pdf，第 4 页）\n74LVT2245PW：74LVT2245PW：B0–B7（引脚 18、17、16、15、14、13、12、11，双向 data input/output）在作为数据输入管脚工作时各自具有 Bus Hold。条件：DIR=L 时 B 口作输入，且 OEn=L 方向成立（OEn=H 时为高阻 Z）。（来源：SPEC2010071900040.pdf，第 1 页；SPEC2010071900040.pdf，第 4 页）\n74LVT2245PW：74LVT2245PW：电源管脚 VCC（20 脚）、GND（10 脚）与控制管脚 DIR（1 脚）、OE（19 脚）均不具有 Bus Hold；该器件无纯输出管脚（A、B 全为双向 I/O）。条件：手册 Bus Hold 描述仅针对 data inputs，按器件级判定口径非数据输入管脚不具有 Bus Hold。（来源：SPEC2010071900040.pdf，第 1 页；SPEC2010071900040.pdf，第 4 页）\nSN74LVTH2245PWR：SN74LVTH2245PWR：A1–A8（2–9 脚）与 B1–B8（18、17、16、15、14、13、12、11 脚）共 16 个 I/O 双向数据管脚均具有 Bus Hold（作输入时的方向由 DIR 决定，I_I(hold) 标注为 'A or B ports'）；电源管脚 VCC(20)、GND(10)、控制管脚 DIR(1)、OE(19) 均不具有。（来源：SPEC2020051800091.pdf，第 2 页；SPEC2020051800091.pdf，第 1 页；SPEC2020051800091.pdf，第 4 页）\n74LVT2245PW：74LVT2245PW：DIR 接上拉电阻（DIR=H）时，A0–A7（2–9 脚）为输入管脚，B0–B7（11–18 脚）为输出管脚（Bn=An）。条件：OEn=L 时方向成立；OEn=H 时 An、Bn 均为高阻 Z。（来源：SPEC2010071900040.pdf，第 5 页；SPEC2010071900040.pdf，第 4 页）\n74LVT2245PW：74LVT2245PW：DIR 接下拉电阻（DIR=L）时，B0–B7（11–18 脚）为输入管脚，A0–A7（2–9 脚）为输出管脚（An=Bn）。条件：OEn=L 时方向成立；OEn=H 时 An、Bn 均为高阻 Z。（来源：SPEC2010071900040.pdf，第 5 页；SPEC2010071900040.pdf，第 4 页）\nSN74LVTH2245PWR：SN74LVTH2245PWR：DIR 接上拉电阻（DIR=H）时，A1–A8（2–9 脚）为输入管脚，B1–B8（18、17、16、15、14、13、12、11 脚）为输出管脚（A data to B bus）。条件：OE=L；OE=H 时两总线隔离，与 DIR 无关。（来源：SPEC2020051800091.pdf，第 2 页；SPEC2020051800091.pdf，第 1 页）\nSN74LVTH2245PWR：SN74LVTH2245PWR：DIR 接下拉电阻（DIR=L）时，B1–B8（18、17、16、15、14、13、12、11 脚）为输入管脚，A1–A8（2–9 脚）为输出管脚（B data to A bus）。条件：OE=L；OE=H 时两总线隔离，与 DIR 无关。（来源：SPEC2020051800091.pdf，第 2 页；SPEC2020051800091.pdf，第 1 页）",
+      "review_status": "answered",
+      "review_items": [
+        {
+          "id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e:item-1",
+          "target": "74LVT2245PW",
+          "document_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e"
+          ],
+          "question": "Bus Hold 功能（器件级）",
+          "status": "supported",
+          "fact": "具备总线保持（Bus Hold）功能：特性栏明确写有“Bus hold data inputs eliminate need for external pull-up resistors to hold unused inputs”，静态特性表给出 I_HOLD“bus hold current data input”（V_I=0.8 V 时 Min 75 μA/Typ 150 μA；V_I=2.0 V 时 Min −75 μA/Typ −150 μA；V_I=3.6 V 时 Min ±500 μA）。该描述为器件级，未按管脚单独标注。",
+          "conclusion": "按器件级描述判定：所有数据输入管脚（含作输入用的 I/O 双向管脚）均各自具有总线保持功能，其他管脚（电源、控制、纯输出）不具有。",
+          "conditions": [
+            "手册为器件级描述，未给出管脚级 Bus Hold 标注",
+            "I_HOLD 为使输入强制到相反逻辑状态所需的过驱电流（注[3]）"
+          ],
+          "evidence_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-0126f5ec14ec62bbbf70b95a",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-5970b32b9c0224d83052d0cf",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-de239c3f7cba98e278f326c8",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-94536ada95284d08ab141721",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-a1266ec0f6772490d1d382fd",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-fd97bd4950f74d1b7347252c",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-6318bede8b1d8b09c29db240"
+          ]
+        },
+        {
+          "id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e:item-2",
+          "target": "74LVT2245PW",
+          "document_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e"
+          ],
+          "question": "A 口数据输入管脚 A0–A7 的 Bus Hold",
+          "status": "supported",
+          "fact": "A0–A7（pin 2–9，data input/output）在作为数据输入管脚使用时，各自均具有总线保持功能。",
+          "conclusion": "",
+          "conditions": [
+            "仅在 An 作为输入管脚工作时适用（DIR=H，见 DIR 分支）"
+          ],
+          "evidence_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-0126f5ec14ec62bbbf70b95a",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-34135e4108bff43d0628354b",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-312b08ef53b10d0c9525ccc1",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-edbe3b66c29b1eb3177f3951",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-1903a967afaf3575671a4b51",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-ba32233b65722a109f527226",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-f38ca4f20394ba0f4b915ba6",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-5c7afb6d67788c33012f202e",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-f9078e8c206bcf68f30dc65f"
+          ]
+        },
+        {
+          "id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e:item-3",
+          "target": "74LVT2245PW",
+          "document_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e"
+          ],
+          "question": "B 口数据输入管脚 B0–B7 的 Bus Hold",
+          "status": "supported",
+          "fact": "B0–B7（pin 18、17、16、15、14、13、12、11，data input/output）在作为数据输入管脚使用时，各自均具有总线保持功能。",
+          "conclusion": "",
+          "conditions": [
+            "仅在 Bn 作为输入管脚工作时适用（DIR=L，见 DIR 分支）"
+          ],
+          "evidence_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-0126f5ec14ec62bbbf70b95a",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-48ff2b3c43f941f1e41f2662",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-4634849ff66e1b3d161fd4ea",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-7ef9da21cfcbf7a352dfd585",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-b744e193a1147fee642f974f",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-2def5af4f81c10a1b956130a",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-d6195e4aa51c6630d37fd2e1",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-4ef707cc43b33a52a4902114",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-e3547c1c11e990714a61f6ed"
+          ]
+        },
+        {
+          "id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e:item-4",
+          "target": "74LVT2245PW",
+          "document_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e"
+          ],
+          "question": "电源管脚、控制管脚、纯输出管脚的 Bus Hold",
+          "status": "supported",
+          "fact": "电源管脚 VCC（pin 20）、GND（pin 10）与控制管脚 DIR（pin 1，direction control input）、OE（pin 19，output enable input）均不具有总线保持功能；本器件无纯输出管脚（A/B 全部为双向 data input/output）。",
+          "conclusion": "手册的 Bus Hold 描述仅针对 data inputs，未覆盖电源与控制管脚。",
+          "conditions": [
+            "器件级描述，按题目判定口径：非数据输入管脚不具有 Bus Hold"
+          ],
+          "evidence_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-0126f5ec14ec62bbbf70b95a",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-e4d0b446b9df620ff9034b42",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-3b53df413c2e028dd58b254a",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-00b377422ff536f0e08cbcdf",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-c327180998b7967151e07d14"
+          ]
+        },
+        {
+          "id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e:item-5",
+          "target": "74LVT2245PW",
+          "document_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e"
+          ],
+          "question": "DIR 接上拉电阻（DIR=H）时作为输入的 I/O 管脚",
+          "status": "supported",
+          "fact": "DIR 为高电平（接上拉电阻）时，A0–A7（pin 2–9）作为输入管脚，B0–B7（pin 11–18）作为输出管脚（Bn = An）。",
+          "conclusion": "",
+          "conditions": [
+            "OEn = L（输出使能有效）时上述方向成立；OEn = H 时 An、Bn 均为高阻 Z"
+          ],
+          "evidence_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-86f374b35f66f965849d76b3",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-0588ce325d14773988f73c5c",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-757478c443a0971c17f7192d",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-c327180998b7967151e07d14"
+          ]
+        },
+        {
+          "id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e:item-6",
+          "target": "74LVT2245PW",
+          "document_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e"
+          ],
+          "question": "DIR 接下拉电阻（DIR=L）时作为输入的 I/O 管脚",
+          "status": "supported",
+          "fact": "DIR 为低电平（接下拉电阻）时，B0–B7（pin 11–18）作为输入管脚，A0–A7（pin 2–9）作为输出管脚（An = Bn）。",
+          "conclusion": "",
+          "conditions": [
+            "OEn = L（输出使能有效）时上述方向成立；OEn = H 时 An、Bn 均为高阻 Z"
+          ],
+          "evidence_ids": [
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-b550aaaaf9ab12c038410f24",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-0588ce325d14773988f73c5c",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-757478c443a0971c17f7192d",
+            "doc-9d3e7c77b6c55cccfab4a57742d3e17e:chunk-c327180998b7967151e07d14"
+          ]
+        },
+        {
+          "id": "doc-372ce91351dde9a059815e4c5588a6f8:item-1",
+          "target": "SN74LVTH2245PWR",
+          "document_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8"
+          ],
+          "question": "是否具有总线保持（Bus Hold）功能",
+          "status": "supported",
+          "fact": "具有总线保持功能；手册为器件级描述：“Bus Hold on Data Inputs Eliminates the Need for External Pullup/Pulldown Resistors”，并说明“Active bus-hold circuitry is provided to hold unused or floating data inputs at a valid logic level”，即数据输入端设有有源总线保持电路，用于保持未用或悬空数据输入为有效逻辑电平。",
+          "conclusion": "该描述为器件级（data inputs 整体描述），未按管脚逐一列举；目标型号 SN74LVTH2245PWR（TSSOP-PW 封装）在订购信息中列出，适用于本手册。",
+          "conditions": [
+            "手册不推荐将上拉/下拉电阻与总线保持电路配合使用（Use of pullup or pulldown resistors with the bus-hold circuitry is not recommended）"
+          ],
+          "evidence_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-f19deb481ccffcf7a68bdb3d",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-f424dc675db9f9768bd067c4",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-075237924fcc406b925f01b7"
+          ]
+        },
+        {
+          "id": "doc-372ce91351dde9a059815e4c5588a6f8:item-2",
+          "target": "SN74LVTH2245PWR",
+          "document_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8"
+          ],
+          "question": "各数据输入管脚是否均具有 Bus Hold（按器件级描述判定）",
+          "status": "supported",
+          "fact": "所有数据输入管脚均各自具有总线保持：A1–A8（2–9 脚）与 B1–B8（18、17、16、15、14、13、12、11 脚）共 16 个 I/O 双向数据管脚均具有 Bus Hold（I/O 双向管脚作输入时由 DIR 决定方向）；电源管脚 VCC(20)、GND(10)、控制管脚 DIR(1)、OE(19) 均不具有总线保持。",
+          "conclusion": "依据器件级描述按流程 2.2 判定；电气特性中 I_I(hold) 参数标注为“A or B ports”，未按方向区分，佐证 A、B 两组数据端口均具备保持电流。",
+          "conditions": [
+            "I_I(hold) 测试条件：VCC=3 V，VI=0.8 V 时 75 µA；VI=2 V 时 −75 µA（SN74LVTH2245 列）"
+          ],
+          "evidence_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-f424dc675db9f9768bd067c4",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-f19deb481ccffcf7a68bdb3d",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-8b829d5cb0aa044dea5e6545",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-e4a836715157780df1cc9d2a",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-ace8a481ab5e6a9504614866"
+          ]
+        },
+        {
+          "id": "doc-372ce91351dde9a059815e4c5588a6f8:item-3",
+          "target": "SN74LVTH2245PWR",
+          "document_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8"
+          ],
+          "question": "DIR 接上拉电阻（DIR=H）时作为输入的 I/O 双向管脚",
+          "status": "supported",
+          "fact": "DIR 为高电平时数据由 A 总线传输至 B 总线（A data to B bus），故 A1–A8（2–9 脚）作为输入管脚，B1–B8（18、17、16、15、14、13、12、11 脚）作为输出管脚。",
+          "conclusion": "",
+          "conditions": [
+            "功能表条件：OE 必须为低电平（OE=L、DIR=H → A data to B bus）；OE=H 时两总线隔离（Isolation），与 DIR 无关"
+          ],
+          "evidence_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-84931c068ae1889b23825503",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-50b0facecd7866efd0a4c728",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-ace8a481ab5e6a9504614866"
+          ]
+        },
+        {
+          "id": "doc-372ce91351dde9a059815e4c5588a6f8:item-4",
+          "target": "SN74LVTH2245PWR",
+          "document_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8"
+          ],
+          "question": "DIR 接下拉电阻（DIR=L）时作为输入的 I/O 双向管脚",
+          "status": "supported",
+          "fact": "DIR 为低电平时数据由 B 总线传输至 A 总线（B data to A bus），故 B1–B8（18、17、16、15、14、13、12、11 脚）作为输入管脚，A1–A8（2–9 脚）作为输出管脚。",
+          "conclusion": "",
+          "conditions": [
+            "功能表条件：OE 必须为低电平（OE=L、DIR=L → B data to A bus）；OE=H 时两总线隔离（Isolation），与 DIR 无关"
+          ],
+          "evidence_ids": [
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-7085494cec7b4c5bb5266789",
+            "doc-372ce91351dde9a059815e4c5588a6f8:chunk-ace8a481ab5e6a9504614866"
+          ]
+        }
+      ],
+      "warnings": [],
+      "judge": {
+        "case_id": 10,
+        "verdict": "pass",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 4,
+          "reason": "Covers every requested part: Bus Hold present (device-level), all data input/I-O pins have Bus Hold, power/control/pure-output pins excluded, and DIR pull-up vs pull-down input-side identification for both variants with correct pin naming (A0–A7/B0–B7 vs A1–A8/B1–B8)."
+        },
+        "numeric_correctness": {
+          "score": 4,
+          "reason": "All stated pin numbers are correct: Nexperia A0–A7=2–9, B0–B7=18–11; TI A1–A8=2–9, B1–B8=18–11; DIR=1, OE=19, GND=10, VCC=20 consistent with reference evidence."
+        },
+        "unit_correctness": null,
+        "qualifier_correctness": null,
+        "condition_completeness": {
+          "score": 4,
+          "reason": "Direction claims are properly conditioned on OEn/OE=L, high-Z/isolation when OE=H is noted, and the TI caveat that bus-hold circuitry should not be combined with pull-up/pull-down resistors is included."
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "Cited chunks (features bullets with Bus Hold text, pin descriptions, function table header, I_HOLD bus hold current data input entries, I_I(hold) 'A or B ports') directly support the Bus Hold, pin-level, and direction claims made."
+        },
+        "errors": [],
+        "rationale": "The candidate correctly identifies both datasheets' device-level Bus Hold descriptions, applies the required rule (all data-input pins have Bus Hold; power/control/non-input pins do not), and correctly derives DIR pull-up → A-side inputs / B-side outputs and DIR pull-down → B-side inputs / A-side outputs for both variants, using each variant's correct pin names and numbers with proper OEn/OE conditions. No contradictions or unsupported claims found.",
+        "confidence": 0.95,
+        "judge_model": "glm-5",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-0588ce325d14773988f73c5c",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 5,
+          "bbox": null,
+          "section_title": "7.1 Function table",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Control: \\overline{OEn} | Control: DIR | Input/output: An | Input/output: Bn"
+        },
+        {
+          "chunk_id": "chunk-0126f5ec14ec62bbbf70b95a",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 1,
+          "bbox": null,
+          "section_title": "2. Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "■ 30 Ω output termination resistors ■ Octal bidirectional bus interface ■ 3-state buffers ■ Output capability: +12 mA and −12 mA ■ TTL input and output switching levels ■ Input and output interface capability to systems at 5 V supply ■ Bus hold data inputs eliminate need for external pull-up resistors to hold unused inputs ■ Live insertion and extraction permitted ■ Power-up 3-state ■ No bus current loading when output is tied to 5 V bus ■ Latch-up protection: ◆ JESD78: exceeds 500 mA ■ ESD protection: ◆ MIL STD 883 method 3015: exceeds 2000 V ◆ Machine model: exceeds 200 V"
+        },
+        {
+          "chunk_id": "chunk-5970b32b9c0224d83052d0cf",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 6,
+          "bbox": null,
+          "section_title": "10. Static characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: I_{HOLD} | Parameter: bus hold current data input | Conditions: V_{CC} = 3 V | Min: [3]"
+        },
+        {
+          "chunk_id": "chunk-de239c3f7cba98e278f326c8",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 6,
+          "bbox": null,
+          "section_title": "10. Static characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: I_{HOLD} | Parameter: bus hold current data input | Conditions: V_{CC} = 0 V to 3.6 V"
+        },
+        {
+          "chunk_id": "chunk-94536ada95284d08ab141721",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 6,
+          "bbox": null,
+          "section_title": "10. Static characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: I_{HOLD} | Parameter: bus hold current data input | Conditions: V_I = 2.0 V | Min: -75 | Typ: -150 | Max: - | Unit: μA"
+        },
+        {
+          "chunk_id": "chunk-a1266ec0f6772490d1d382fd",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 6,
+          "bbox": null,
+          "section_title": "10. Static characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: I_{HOLD} | Parameter: bus hold current data input | Conditions: V_I = 3.6 V | Min: ±500 | Typ: - | Max: - | Unit: μA"
+        },
+        {
+          "chunk_id": "chunk-fd97bd4950f74d1b7347252c",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 6,
+          "bbox": null,
+          "section_title": "10. Static characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: I_{HOLD} | Parameter: bus hold current data input | Conditions: V_I = 0.8 V | Min: 75 | Typ: 150 | Max: - | Unit: μA"
+        },
+        {
+          "chunk_id": "chunk-6318bede8b1d8b09c29db240",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 7,
+          "bbox": null,
+          "section_title": "10. Static characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: C_i | Parameter: input capacitance pins DIR and \\overline{OE} | Conditions: V_I = 0 \\text{ V or } 3.0 \\text{ V} | Min: - | Typ: 4 | Max: - | Unit: pF"
+        },
+        {
+          "chunk_id": "chunk-34135e4108bff43d0628354b",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A0 | Pin: 2 | Description: data input/output A0"
+        },
+        {
+          "chunk_id": "chunk-312b08ef53b10d0c9525ccc1",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A1 | Pin: 3 | Description: data input/output A1"
+        },
+        {
+          "chunk_id": "chunk-edbe3b66c29b1eb3177f3951",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A2 | Pin: 4 | Description: data input/output A2"
+        },
+        {
+          "chunk_id": "chunk-1903a967afaf3575671a4b51",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A3 | Pin: 5 | Description: data input/output A3"
+        },
+        {
+          "chunk_id": "chunk-ba32233b65722a109f527226",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A4 | Pin: 6 | Description: data input/output A4"
+        },
+        {
+          "chunk_id": "chunk-f38ca4f20394ba0f4b915ba6",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A5 | Pin: 7 | Description: data input/output A5"
+        },
+        {
+          "chunk_id": "chunk-5c7afb6d67788c33012f202e",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A6 | Pin: 8 | Description: data input/output A6"
+        },
+        {
+          "chunk_id": "chunk-f9078e8c206bcf68f30dc65f",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: A7 | Pin: 9 | Description: data input/output A7"
+        },
+        {
+          "chunk_id": "chunk-48ff2b3c43f941f1e41f2662",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B0 | Pin: 18 | Description: data input/output B0"
+        },
+        {
+          "chunk_id": "chunk-4634849ff66e1b3d161fd4ea",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B1 | Pin: 17 | Description: data input/output B1"
+        },
+        {
+          "chunk_id": "chunk-7ef9da21cfcbf7a352dfd585",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B2 | Pin: 16 | Description: data input/output B2"
+        },
+        {
+          "chunk_id": "chunk-b744e193a1147fee642f974f",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B3 | Pin: 15 | Description: data input/output B3"
+        },
+        {
+          "chunk_id": "chunk-2def5af4f81c10a1b956130a",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B4 | Pin: 14 | Description: data input/output B4"
+        },
+        {
+          "chunk_id": "chunk-d6195e4aa51c6630d37fd2e1",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B5 | Pin: 13 | Description: data input/output B5"
+        },
+        {
+          "chunk_id": "chunk-4ef707cc43b33a52a4902114",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B6 | Pin: 12 | Description: data input/output B6"
+        },
+        {
+          "chunk_id": "chunk-e3547c1c11e990714a61f6ed",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: B7 | Pin: 11 | Description: data input/output B7"
+        },
+        {
+          "chunk_id": "chunk-e4d0b446b9df620ff9034b42",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: GND | Pin: 10 | Description: ground (0 V)"
+        },
+        {
+          "chunk_id": "chunk-3b53df413c2e028dd58b254a",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{CC} | Pin: 20 | Description: supply voltage"
+        },
+        {
+          "chunk_id": "chunk-00b377422ff536f0e08cbcdf",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: \\overline{OE} | Pin: 19 | Description: output enable input"
+        },
+        {
+          "chunk_id": "chunk-c327180998b7967151e07d14",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 4,
+          "bbox": null,
+          "section_title": "6.2 Pin description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: DIR | Pin: 1 | Description: direction control input"
+        },
+        {
+          "chunk_id": "chunk-86f374b35f66f965849d76b3",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 5,
+          "bbox": null,
+          "section_title": "7.1 Function table",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Control: L | Control: H | Input/output: input | Input/output: output Bn = An"
+        },
+        {
+          "chunk_id": "chunk-757478c443a0971c17f7192d",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 5,
+          "bbox": null,
+          "section_title": "7.1 Function table",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Control: H | Control: X | Input/output: Z | Input/output: Z"
+        },
+        {
+          "chunk_id": "chunk-b550aaaaf9ab12c038410f24",
+          "document_id": "doc-9d3e7c77b6c55cccfab4a57742d3e17e",
+          "page": 5,
+          "bbox": null,
+          "section_title": "7.1 Function table",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Control: L | Control: L | Input/output: output An = Bn | Input/output: input"
+        },
+        {
+          "chunk_id": "chunk-f19deb481ccffcf7a68bdb3d",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "● Support Mixed-Mode Signal Operation (5-V Input and Output Voltages With 3.3-V V $_{CC}$ ) ● Support Unregulated Battery Operation Down to 2.7 V - Typical $V_{OLP}$ (Output Ground Bounce) <0.8 V at $V_{CC} = 3.3$ V, $T_A = 25^\\circ C$ - B-Port Outputs Have Equivalent 22-Ω Series Resistors, So No External Resistors Are Required - $I_{off}$ and Power-Up 3-State Support Hot Insertion - Bus Hold on Data Inputs Eliminates the Need for External Pullup/Pulldown Resistors - Latch-Up Performance Exceeds 500 mA Per JESD 17 - ESD Protection Exceeds JESD 22 - 2000-V Human-Body Model (A114-A) - 200-V Machine Model (A115-A)"
+        },
+        {
+          "chunk_id": "chunk-f424dc675db9f9768bd067c4",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 2,
+          "bbox": null,
+          "section_title": "description/ordering information (continued)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Active bus-hold circuitry is provided to hold unused or floating data inputs at a valid logic level. Use of pullup or pulldown resistors with the bus-hold circuitry is not recommended."
+        },
+        {
+          "chunk_id": "chunk-075237924fcc406b925f01b7",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 1,
+          "bbox": null,
+          "section_title": "description/ordering information",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "T_A: -40°C to 85°C | PACKAGE^†: TSSOP - PW | PACKAGE^†: Tape and reel | ORDERABLEPART NUMBER: SN74LVTH2245PWR | TOP-SIDE MARKING: LK245"
+        },
+        {
+          "chunk_id": "chunk-8b829d5cb0aa044dea5e6545",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 4,
+          "bbox": null,
+          "section_title": "recommended operating conditions (see Note 4)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "PARAMETER: I_{I(hold)} | PARAMETER: A or B ports | TEST CONDITIONS: V_{CC}=3 V | TEST CONDITIONS: V_I=0.8 V | SN54LVTH2245: 75 | SN54LVTH2245: 75 | SN74LVTH2245: 75 | SN74LVTH2245: 75 | UNIT: μA"
+        },
+        {
+          "chunk_id": "chunk-e4a836715157780df1cc9d2a",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 4,
+          "bbox": null,
+          "section_title": "recommended operating conditions (see Note 4)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "PARAMETER: I_{I(hold)} | PARAMETER: A or B ports | TEST CONDITIONS: V_{CC}=3 V | TEST CONDITIONS: V_I=2 V | SN54LVTH2245: -75 | SN54LVTH2245: -75 | SN74LVTH2245: -75 | SN74LVTH2245: -75 | UNIT: μA"
+        },
+        {
+          "chunk_id": "chunk-ace8a481ab5e6a9504614866",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 1,
+          "bbox": null,
+          "section_title": "description/ordering information",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "SN54LVTH2245 . . . J OR W PACKAGE SN74LVTH2245 . . . DB, DGV, DW, NS, OR PW PACKAGE (TOP VIEW) DIR 1 20 VCC A1 2 19 OE A2 3 18 B1 A3 4 17 B2 A4 5 16 B3 A5 6 15 B4 A6 7 14 B5 A7 8 13 B6 A8 9 12 B7 GND 10 11 B8 ![image](images/page_0_image_body_17.jpg)"
+        },
+        {
+          "chunk_id": "chunk-84931c068ae1889b23825503",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 2,
+          "bbox": null,
+          "section_title": "description/ordering information (continued)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "INPUTS: L | INPUTS: H | OPERATION: A data to B bus"
+        },
+        {
+          "chunk_id": "chunk-50b0facecd7866efd0a4c728",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 1,
+          "bbox": null,
+          "section_title": "description/ordering information",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "the B bus to the A bus, depending on the logic level at the direction-control (DIR) input. The output-enable ( $\\overline{OE}$ ) input can be used to disable the devices so the buses are effectively isolated."
+        },
+        {
+          "chunk_id": "chunk-7085494cec7b4c5bb5266789",
+          "document_id": "doc-372ce91351dde9a059815e4c5588a6f8",
+          "page": 2,
+          "bbox": null,
+          "section_title": "description/ordering information (continued)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "INPUTS: L | INPUTS: L | OPERATION: B data to A bus"
+        }
+      ],
+      "missing_documents": [],
+      "agent_seconds": 190.062,
+      "judge_seconds": 25.409
+    },
+    {
+      "id": 11,
+      "question_id": "q014",
+      "document_id": "legacy:SPEC2022120500258",
+      "document_ids": [
+        "doc-3097ae9f737883e2cafe8fb2138696ef",
+        "doc-815804611fc17bccca5f99eaac083d3e",
+        "doc-a8db19f95ef620e81622712f49817c08",
+        "doc-d02d0fd80f9a2d199eab01ab1c0eedab",
+        "doc-ea64f3bf9a6f47539084c3de17647e82"
+      ],
+      "question": "器件代码为002060100055，请列出该器件规格书中所有具备三态输出能力（tri-state / 3-state / high-impedance / Hi-Z 输出）的管脚（pin name）。判断要点：1) 规格书中是否明确提到 tri-state、3-state、high-impedance、Hi-Z 等关键词，或有足够事实依据可判定引脚可进入高阻态；2) 若规格书未给出关于三态或高阻态的明确描述或无法基于真实硬件行为判定，则视为不具备三态能力；3) 请按 pin name 列出所有具备三态输出能力的管脚清单。\n",
+      "category": "pinout",
+      "answer": "SPEC2022120500258.pdf：查证失败；SPEC2022021000042.pdf：查证失败；Spec2020071100007.pdf：查证失败；Spec2020071100003.pdf：查证失败；Spec2020071300025.pdf：查证失败",
+      "review_status": "failed",
+      "review_items": [
+        {
+          "id": "doc-3097ae9f737883e2cafe8fb2138696ef:answer",
+          "target": "SGM452TMS8G/TR",
+          "document_ids": [
+            "doc-3097ae9f737883e2cafe8fb2138696ef"
+          ],
+          "question": "器件代码为002060100055，请列出该器件规格书中所有具备三态输出能力（tri-state / 3-state / high-impedance / Hi-Z 输出）的管脚（pin name）。判断要点：1) 规格书中是否明确提到 tri-state、3-state、high-impedance、Hi-Z 等关键词，或有足够事实依据可判定引脚可进入高阻态；2) 若规格书未给出关于三态或高阻态的明确描述或无法基于真实硬件行为判定，则视为不具备三态能力；3) 请按 pin name 列出所有具备三态输出能力的管脚清单。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-815804611fc17bccca5f99eaac083d3e:answer",
+          "target": "CT75MMR",
+          "document_ids": [
+            "doc-815804611fc17bccca5f99eaac083d3e"
+          ],
+          "question": "器件代码为002060100055，请列出该器件规格书中所有具备三态输出能力（tri-state / 3-state / high-impedance / Hi-Z 输出）的管脚（pin name）。判断要点：1) 规格书中是否明确提到 tri-state、3-state、high-impedance、Hi-Z 等关键词，或有足够事实依据可判定引脚可进入高阻态；2) 若规格书未给出关于三态或高阻态的明确描述或无法基于真实硬件行为判定，则视为不具备三态能力；3) 请按 pin name 列出所有具备三态输出能力的管脚清单。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-a8db19f95ef620e81622712f49817c08:answer",
+          "target": "ADT75BRMZ-REEL7、ADT75BRMZ-R7KLZ1",
+          "document_ids": [
+            "doc-a8db19f95ef620e81622712f49817c08"
+          ],
+          "question": "器件代码为002060100055，请列出该器件规格书中所有具备三态输出能力（tri-state / 3-state / high-impedance / Hi-Z 输出）的管脚（pin name）。判断要点：1) 规格书中是否明确提到 tri-state、3-state、high-impedance、Hi-Z 等关键词，或有足够事实依据可判定引脚可进入高阻态；2) 若规格书未给出关于三态或高阻态的明确描述或无法基于真实硬件行为判定，则视为不具备三态能力；3) 请按 pin name 列出所有具备三态输出能力的管脚清单。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-d02d0fd80f9a2d199eab01ab1c0eedab:answer",
+          "target": "LM75AIMMX/NOPB",
+          "document_ids": [
+            "doc-d02d0fd80f9a2d199eab01ab1c0eedab"
+          ],
+          "question": "器件代码为002060100055，请列出该器件规格书中所有具备三态输出能力（tri-state / 3-state / high-impedance / Hi-Z 输出）的管脚（pin name）。判断要点：1) 规格书中是否明确提到 tri-state、3-state、high-impedance、Hi-Z 等关键词，或有足够事实依据可判定引脚可进入高阻态；2) 若规格书未给出关于三态或高阻态的明确描述或无法基于真实硬件行为判定，则视为不具备三态能力；3) 请按 pin name 列出所有具备三态输出能力的管脚清单。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-ea64f3bf9a6f47539084c3de17647e82:answer",
+          "target": "PCT2075DP",
+          "document_ids": [
+            "doc-ea64f3bf9a6f47539084c3de17647e82"
+          ],
+          "question": "器件代码为002060100055，请列出该器件规格书中所有具备三态输出能力（tri-state / 3-state / high-impedance / Hi-Z 输出）的管脚（pin name）。判断要点：1) 规格书中是否明确提到 tri-state、3-state、high-impedance、Hi-Z 等关键词，或有足够事实依据可判定引脚可进入高阻态；2) 若规格书未给出关于三态或高阻态的明确描述或无法基于真实硬件行为判定，则视为不具备三态能力；3) 请按 pin name 列出所有具备三态输出能力的管脚清单。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        }
+      ],
+      "warnings": [
+        "SPEC2022120500258.pdf：查证失败",
+        "SPEC2022021000042.pdf：查证失败",
+        "Spec2020071100007.pdf：查证失败",
+        "Spec2020071100003.pdf：查证失败",
+        "Spec2020071300025.pdf：查证失败"
+      ],
+      "judge": {
+        "case_id": 11,
+        "verdict": "fail",
+        "response_correct": false,
+        "semantic_correctness": {
+          "score": 0,
+          "reason": "No conclusion addresses which pins have tri-state/open-drain high-impedance release behavior; all parts of the question unanswered."
+        },
+        "numeric_correctness": null,
+        "unit_correctness": null,
+        "qualifier_correctness": null,
+        "condition_completeness": {
+          "score": 0,
+          "reason": "No per-device or per-mode conditions (comparator/interrupt, shutdown, timeout) are addressed at all."
+        },
+        "citation_groundedness": {
+          "score": 0,
+          "reason": "Candidate cites no evidence; the failure claims are unsupported by any supplied or referenced document."
+        },
+        "errors": [
+          "Refuses/abstains on all documents instead of producing the required pin-name lists",
+          "No mention of SDA timeout high-impedance release or open-drain OS/ALERT release behavior",
+          "No per-manufacturer breakdown (SGM452, CT75, ADT75, LM75A, PCT2075)"
+        ],
+        "rationale": "The reference answer expects a detailed, source-grounded enumeration of pins with tri-state/high-impedance capability for each device variant. The candidate provides only '查证失败' strings with no facts, no pin names, and no evidence, so every applicable dimension fails.",
+        "confidence": 0.97,
+        "judge_model": "glm-5",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": [],
+      "missing_documents": [],
+      "agent_seconds": 13.91,
+      "judge_seconds": 4.635
+    },
+    {
+      "id": 12,
+      "question_id": "q015",
+      "document_id": "legacy:SPEC2019101600137",
+      "document_ids": [
+        "doc-a3d1a37f19fed53db76f60a2dae7baff",
+        "doc-4ffd1beeeb28e33b1cd739abce78c6f9"
+      ],
+      "question": "器件代码为002030200003，请判断当前器件的管脚类型，分类及判断标准：\na.OC（Open-Collector）/OD（Open-Drain）类型的输出管脚；\nb.会拉低信号的输入管脚：NPN BJT输入（基极接信号）、PMOS输入且栅极无上拉、Input结构为OD/OC的器件、有内部下拉电阻的输入；\nc.不会拉低的输入管脚：CMOS/TTL标准输入、有内部上拉电阻的输入、仅高阻输入；\nd.三极管的输入管脚；\ne.其他输入管脚；\nf.其他输出管脚。\n\n请判断该器件的引脚1类型属于哪一类？\n",
+      "category": "pinout",
+      "answer": "SPEC2019101600137.pdf：查证失败；Spec2025051600093.pdf：查证失败",
+      "review_status": "failed",
+      "review_items": [
+        {
+          "id": "doc-a3d1a37f19fed53db76f60a2dae7baff:answer",
+          "target": "SN74CB3Q3257DBQR",
+          "document_ids": [
+            "doc-a3d1a37f19fed53db76f60a2dae7baff"
+          ],
+          "question": "器件代码为002030200003，请判断当前器件的管脚类型，分类及判断标准：\na.OC（Open-Collector）/OD（Open-Drain）类型的输出管脚；\nb.会拉低信号的输入管脚：NPN BJT输入（基极接信号）、PMOS输入且栅极无上拉、Input结构为OD/OC的器件、有内部下拉电阻的输入；\nc.不会拉低的输入管脚：CMOS/TTL标准输入、有内部上拉电阻的输入、仅高阻输入；\nd.三极管的输入管脚；\ne.其他输入管脚；\nf.其他输出管脚。\n\n请判断该器件的引脚1类型属于哪一类？\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-4ffd1beeeb28e33b1cd739abce78c6f9:answer",
+          "target": "TPW3257-SS3R-S",
+          "document_ids": [
+            "doc-4ffd1beeeb28e33b1cd739abce78c6f9"
+          ],
+          "question": "器件代码为002030200003，请判断当前器件的管脚类型，分类及判断标准：\na.OC（Open-Collector）/OD（Open-Drain）类型的输出管脚；\nb.会拉低信号的输入管脚：NPN BJT输入（基极接信号）、PMOS输入且栅极无上拉、Input结构为OD/OC的器件、有内部下拉电阻的输入；\nc.不会拉低的输入管脚：CMOS/TTL标准输入、有内部上拉电阻的输入、仅高阻输入；\nd.三极管的输入管脚；\ne.其他输入管脚；\nf.其他输出管脚。\n\n请判断该器件的引脚1类型属于哪一类？\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        }
+      ],
+      "warnings": [
+        "SPEC2019101600137.pdf：查证失败",
+        "Spec2025051600093.pdf：查证失败"
+      ],
+      "judge": {
+        "case_id": 12,
+        "verdict": "fail",
+        "response_correct": false,
+        "semantic_correctness": {
+          "score": 0,
+          "reason": "未判断 pin 1 为 S 数字选择输入并归为 e 类。"
+        },
+        "numeric_correctness": null,
+        "unit_correctness": null,
+        "qualifier_correctness": null,
+        "condition_completeness": null,
+        "citation_groundedness": {
+          "score": 0,
+          "reason": "未引用任何证据支持查证失败结论。"
+        },
+        "errors": [
+          "未给出 pin 1 管脚类型",
+          "未归类为 e（其他输入管脚）",
+          "无依据声称查证失败",
+          "未引用任何手册证据"
+        ],
+        "rationale": "候选答复没有回答所问分类，且与参考结论不符；缺少必要的管脚身份与类别判断。",
+        "confidence": 0.98,
+        "judge_model": "glm-5",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": [],
+      "missing_documents": [],
+      "agent_seconds": 1.517,
+      "judge_seconds": 6.044
+    },
+    {
+      "id": 16,
+      "question_id": "q019",
+      "document_id": "legacy:SPEC2009042400022",
+      "document_ids": [
+        "doc-52babf45993315939c83be9b6eee72de",
+        "doc-f391eea4f0ea21cb1c2970fc544a1a5f",
+        "doc-505fda07eb47e4b122d321d06a24a952"
+      ],
+      "question": "器件代码为014030200032，请确认该 MOSFET 器件的具体引脚定义和栅源阈值电压 Vgs(th) 值。这是一个什么类型的MOSFET器件？请确认它到底是不是P沟道器件，Vgs(th)max的具体数值是多少？\n",
+      "category": "pinout",
+      "answer": "BSO301SP H：BSO301SP H 是 P 沟道增强型逻辑电平功率 MOSFET（OptiMOS®-P，PG-DSO-8 封装，标记 301SP）；VGS(th) 的 min 为 -1 V，typ 为 -1.5 V，max 为 -2 V（即幅值 2 V）；测试条件为 VDS=VGS、ID=-250 µA、Tj=25°C。（来源：Infineon-BSO301SP-DS-v01_32-en.pdf，第 2 页；Infineon-BSO301SP-DS-v01_32-en.pdf，第 6 页；Infineon-BSO301SP-DS-v01_32-en.pdf，第 1 页）\nNCE30P25S：NCE30P25S 是 P 沟道增强型沟槽功率 MOSFET（VDS=-30 V、ID=-25 A 等额定均为负值，与 P 沟道特征一致）。（来源：Spec2022093000027.pdf，第 1 页；Spec2022093000027.pdf，第 2 页）\nNCE30P25S：NCE30P25S 的 SOP-8（顶视图）引脚定义：Pin 1、2、3 = S（源极）；Pin 4 = G（栅极）；Pin 5、6、7、8 = D（漏极）。（来源：Spec2022093000027.pdf，第 1 页）\nNCE30P25S：NCE30P25S 的 VGS(th)：min 为 -1.0 V，typ 为 -1.5 V，max 为 -2.5 V（即幅值 2.5 V）；测试条件为 VDS=VGS、ID=-250 µA、TA=25°C。（来源：Spec2022093000027.pdf，第 2 页；Spec2022093000027.pdf，第 1 页）\nSI4413ADY-T1-E3：器件代码为014030200032，请确认该 MOSFET 器件的具体引脚定义和栅源阈值电压 Vgs(th) 值。这是一个什么类型的MOSFET器件？请确认它到底是不是P沟道器件，Vgs(th)max的具体数值是多少？\n：查证失败\nBSO301SP H：引脚定义：未找到相关信息：手册首页仅有 PG-DSO-8 封装外形图（标注引脚号 1–8）及电路符号图片，未以文字给出各引脚对应的 G/D/S 功能定义，无法确认具体引脚分配。",
+      "review_status": "partial",
+      "review_items": [
+        {
+          "id": "doc-52babf45993315939c83be9b6eee72de:answer",
+          "target": "SI4413ADY-T1-E3",
+          "document_ids": [
+            "doc-52babf45993315939c83be9b6eee72de"
+          ],
+          "question": "器件代码为014030200032，请确认该 MOSFET 器件的具体引脚定义和栅源阈值电压 Vgs(th) 值。这是一个什么类型的MOSFET器件？请确认它到底是不是P沟道器件，Vgs(th)max的具体数值是多少？\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f:item-1",
+          "target": "BSO301SP H",
+          "document_ids": [
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f"
+          ],
+          "question": "引脚定义",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册首页仅有 PG-DSO-8 封装外形图（标注引脚号 1–8）及电路符号图片，未以文字给出各引脚对应的 G/D/S 功能定义，无法确认具体引脚分配。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f:item-2",
+          "target": "BSO301SP H",
+          "document_ids": [
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f"
+          ],
+          "question": "栅源阈值电压 VGS(th)",
+          "status": "supported",
+          "fact": "min -1 V；typ -1.5 V；max -2 V",
+          "conclusion": "负值对应 P 沟道器件；典型曲线在 Tj=20°C 时 -VGS(th) max ≈2.00 V、typ ≈1.50 V、min ≈1.00 V，与表格一致。",
+          "conditions": [
+            "VDS = VGS",
+            "ID = -250 µA",
+            "Tj = 25°C（除非另有规定）"
+          ],
+          "evidence_ids": [
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f:chunk-31440def8bf225a77b8d11a2",
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f:chunk-c740f4541181aec0f0659a10"
+          ]
+        },
+        {
+          "id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f:item-3",
+          "target": "BSO301SP H",
+          "document_ids": [
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f"
+          ],
+          "question": "MOSFET 类型（是否 P 沟道）",
+          "status": "supported",
+          "fact": "P 沟道、增强型、逻辑电平功率 MOSFET（OptiMOS®-P Power-Transistor）",
+          "conclusion": "确认是 P 沟道器件；封装 PG-DSO-8、标记 301SP，额定 VDS、ID 等均为负值，与 P 沟道特征一致。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f:chunk-cabddab8db88de671b935f92",
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f:chunk-f443930f53bacfcd71a30d86",
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f:chunk-f22fb264b02e40788b0e3372"
+          ]
+        },
+        {
+          "id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f:item-4",
+          "target": "BSO301SP H",
+          "document_ids": [
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f"
+          ],
+          "question": "VGS(th) max",
+          "status": "supported",
+          "fact": "-2 V（幅值 2 V）",
+          "conclusion": "",
+          "conditions": [
+            "VDS = VGS",
+            "ID = -250 µA",
+            "Tj = 25°C（除非另有规定）"
+          ],
+          "evidence_ids": [
+            "doc-f391eea4f0ea21cb1c2970fc544a1a5f:chunk-31440def8bf225a77b8d11a2"
+          ]
+        },
+        {
+          "id": "doc-505fda07eb47e4b122d321d06a24a952:item-1",
+          "target": "NCE30P25S",
+          "document_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952"
+          ],
+          "question": "SOP-8 引脚定义",
+          "status": "supported",
+          "fact": "Pin 1、Pin 2、Pin 3 = S（Source，源极）；Pin 4 = G（Gate，栅极）；Pin 5、Pin 6、Pin 7、Pin 8 = D（Drain，漏极）；封装为 SOP-8（顶视图）。",
+          "conclusion": "手册正文以引脚示意图给出，未另附逐脚文字表格。",
+          "conditions": [
+            "SOP-8 封装顶视图"
+          ],
+          "evidence_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-046f867156d049fed4a63582",
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-d3b91d922b651e4487eacb05"
+          ]
+        },
+        {
+          "id": "doc-505fda07eb47e4b122d321d06a24a952:item-2",
+          "target": "NCE30P25S",
+          "document_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952"
+          ],
+          "question": "栅源阈值电压 VGS(th)",
+          "status": "supported",
+          "fact": "VGS(th)：Min = -1.0 V，Typ = -1.5 V，Max = -2.5 V，单位 V。",
+          "conclusion": "",
+          "conditions": [
+            "VDS = VGS，ID = -250 μA",
+            "TA = 25 °C（除非另有说明）"
+          ],
+          "evidence_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-83918706840131ff146713c7",
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-326c04e206d57ca5a5fddfda"
+          ]
+        },
+        {
+          "id": "doc-505fda07eb47e4b122d321d06a24a952:item-3",
+          "target": "NCE30P25S",
+          "document_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952"
+          ],
+          "question": "器件类型",
+          "status": "supported",
+          "fact": "NCE P-Channel Enhancement Mode Power MOSFET（P 沟道增强型功率 MOSFET），采用先进沟槽（trench）技术，适用于负载开关与电源管理。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-2b09d0df9e4c191a810a1be7",
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-2c4b6273cfce293e03494b42"
+          ]
+        },
+        {
+          "id": "doc-505fda07eb47e4b122d321d06a24a952:item-4",
+          "target": "NCE30P25S",
+          "document_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952"
+          ],
+          "question": "是否为 P 沟道器件",
+          "status": "supported",
+          "fact": "是，NCE30P25S 为 P 沟道增强型功率 MOSFET；手册标题即为 NCE P-Channel Enhancement Mode Power MOSFET。",
+          "conclusion": "P 沟道属性与手册中负值额定一致：VDS = -30 V、ID = -25 A，VGS(th) 及 BV(DSS)、VSD 均以负值给出。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-2b09d0df9e4c191a810a1be7",
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-495959b9b412bc7abd0bb0d7",
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-83918706840131ff146713c7"
+          ]
+        },
+        {
+          "id": "doc-505fda07eb47e4b122d321d06a24a952:item-5",
+          "target": "NCE30P25S",
+          "document_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952"
+          ],
+          "question": "VGS(th) 最大值",
+          "status": "supported",
+          "fact": "VGS(th) Max = -2.5 V（绝对值 2.5 V）。",
+          "conclusion": "",
+          "conditions": [
+            "VDS = VGS，ID = -250 μA",
+            "TA = 25 °C（除非另有说明）"
+          ],
+          "evidence_ids": [
+            "doc-505fda07eb47e4b122d321d06a24a952:chunk-83918706840131ff146713c7"
+          ]
+        }
+      ],
+      "warnings": [
+        "SPEC2009042400022.pdf：查证失败",
+        "Infineon-BSO301SP-DS-v01_32-en.pdf：工具调用预算耗尽，已保留完成项"
+      ],
+      "judge": {
+        "case_id": 16,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly covers BSO301SP H and NCE30P25S (type, P-channel confirmation, Vgs(th)), but omits VISHAY SI4413ADY-T1-E3 entirely ('查证失败') and reports the BSO301SP H pinout as unfound, so the requested pin definitions and Vgs(th)max answer are materially incomplete."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "All provided values are correct (BSO301SP: -1/-1.5/-2 V; NCE30P25S: -1.0/-1.5/-2.5 V), but VISHAY's Vgs(th) min=-1.0 V / max=-3.0 V — the value matching SRM param_raw Max=-3 V and explicitly asked for — is missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Voltages in V and threshold test current in µA all correct; magnitudes with negative signs are consistent with P-channel convention."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Min/typ/max assignments are correct with signs preserved for both covered devices; max values correctly given as -2 V and -2.5 V respectively."
+        },
+        "condition_completeness": {
+          "score": 3,
+          "reason": "Correctly gives VDS=VGS, ID=-250 µA with Tj=25°C for Infineon and TA=25°C for NCE, preserving the datasheet distinction; VISHAY's TJ=25°C conditions are absent because that device was omitted."
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "Every positive claim (P-Channel/Enhancement/Logic level features, Vgs(th) table rows, NCE pin-assignment figure, ratings) is backed by a cited chunk; negative findings are transparently explained as extraction limitations rather than fabricated."
+        },
+        "errors": [
+          "SI4413ADY-T1-E3 reported as 'verification failed', but reference evidence shows it is a P-Channel 30-V MOSFET with SO-8 top-view pinout 1/2/3=S, 4=G, 5-8=D and Vgs(th) -1.0 V (min) / -3.0 V (max) at TJ=25°C.",
+          "BSO301SP H pinout reported as 'not found'; the reference (re-verified) confirms the same structure 1/2/3=S, 4=G, 5/6/7/8=D, so this pin definition is missing.",
+          "Vgs(th) max=-3.0 V (VISHAY) missing from the answer; per the reference the three devices have different max values (-3.0/-2/-2.5 V) and cannot be unified, so the question's Vgs(th)max part is only two-thirds answered."
+        ],
+        "rationale": "The candidate gives accurate, well-cited answers for two of the three devices mapped to code 014030200032 (correct P-channel identification, correct min/typ/max Vgs(th) with proper signs and test conditions), but fails to resolve the VISHAY SI4413ADY-T1-E3 and the BSO301SP H pinout, so the pin definitions and the Vgs(th)max answer are materially incomplete — useful and partly correct, hence partial rather than pass or fail.",
+        "confidence": 0.86,
+        "judge_model": "glm-5",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-31440def8bf225a77b8d11a2",
+          "document_id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f",
+          "page": 2,
+          "bbox": null,
+          "section_title": "Halogen-Free",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "column_1: Gate threshold voltage | column_2: V_{GS(th)} | column_3: V_{DS}=V_{GS}, I_D=-250\\ \\mu A | column_4: -1 | column_5: -1.5 | column_6: -2 | column_7: V"
+        },
+        {
+          "chunk_id": "chunk-c740f4541181aec0f0659a10",
+          "document_id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f",
+          "page": 6,
+          "bbox": null,
+          "section_title": "10 Typ. gate threshold voltage",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "12 Forward characteristics of reverse diode | Tj \\(({}^{\\circ}C)\\) | -VGS(th) (max.) [V] | -VGS(th) (typ.) [V] | -VGS(th) (min.) [V] | | --- | --- | --- | --- | | -60 | ~2.25 | ~1.75 | ~1.25 | | 20 | ~2.00 | ~1.50 | ~1.00 | | 60 | ~1.80 | ~1.35 | ~0.85 | | 100 | ~1.60 | ~1.15 | ~0.65 | | 140 | ~1.35 | ~0.85 | ~0.35 | ![image](images/page_5_chart_body_9.jpg)"
+        },
+        {
+          "chunk_id": "chunk-cabddab8db88de671b935f92",
+          "document_id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "• P-Channel • Enhancement mode • Logic level • 150°C operating temperature • Avalanche rated • Qualified according JEDEC for target applications • Pb-free lead plating; RoHS compliant • Halogen-free according to IEC61249-2-21"
+        },
+        {
+          "chunk_id": "chunk-f443930f53bacfcd71a30d86",
+          "document_id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f",
+          "page": 1,
+          "bbox": null,
+          "section_title": "OptiMOS®-P Power-Transistor",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OptiMOS®-P Power-Transistor"
+        },
+        {
+          "chunk_id": "chunk-f22fb264b02e40788b0e3372",
+          "document_id": "doc-f391eea4f0ea21cb1c2970fc544a1a5f",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Halogen-Free",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Type: BSO301SP H | Package: PG-DSO-8 | Marking: 301SP | Leadfree: Yes | Halogen free: Yes | packing: dry"
+        },
+        {
+          "chunk_id": "chunk-83918706840131ff146713c7",
+          "document_id": "doc-505fda07eb47e4b122d321d06a24a952",
+          "page": 2,
+          "bbox": null,
+          "section_title": "Application",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "column_1: Gate Threshold Voltage | column_2: V_{GS(th)} | column_3: V_{DS}=V_{GS},I_{D}=-250μA | column_4: -1.0 | column_5: -1.5 | column_6: -2.5 | column_7: V"
+        },
+        {
+          "chunk_id": "chunk-046f867156d049fed4a63582",
+          "document_id": "doc-505fda07eb47e4b122d321d06a24a952",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Application",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Schematic diagram D D D D 8 7 6 5 NCE30P25S XXXXX 1 2 3 4 S S S G ![image](images/page_0_image_body_20.jpg)"
+        },
+        {
+          "chunk_id": "chunk-d3b91d922b651e4487eacb05",
+          "document_id": "doc-505fda07eb47e4b122d321d06a24a952",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Application",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Marking and pin assignment SOP-8 top view ![image](images/page_0_image_body_22.jpg)"
+        },
+        {
+          "chunk_id": "chunk-326c04e206d57ca5a5fddfda",
+          "document_id": "doc-505fda07eb47e4b122d321d06a24a952",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Application",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: Drain-Source Breakdown Voltage | Symbol: BV_{DSS} | Condition: V_{GS}=0V I_D=-250μA | Min: -30 | Max: - | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-2b09d0df9e4c191a810a1be7",
+          "document_id": "doc-505fda07eb47e4b122d321d06a24a952",
+          "page": 1,
+          "bbox": null,
+          "section_title": "NCE P-Channel Enhancement Mode Power MOSFET",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "NCE P-Channel Enhancement Mode Power MOSFET"
+        },
+        {
+          "chunk_id": "chunk-2c4b6273cfce293e03494b42",
+          "document_id": "doc-505fda07eb47e4b122d321d06a24a952",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The NCE30P25S uses advanced trench technology to provide excellent RDS(ON), This device is suitable for use as a load switch or power management."
+        },
+        {
+          "chunk_id": "chunk-495959b9b412bc7abd0bb0d7",
+          "document_id": "doc-505fda07eb47e4b122d321d06a24a952",
+          "page": 1,
+          "bbox": null,
+          "section_title": "General Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "$V_{DS}=-30V,I_{D}=-25A$"
+        }
+      ],
+      "missing_documents": [],
+      "agent_seconds": 196.702,
+      "judge_seconds": 62.823
+    }
+  ],
+  "metrics": {
+    "judge_attempted_cases": 4,
+    "evaluated_cases": 4,
+    "judge_failed_cases": 0,
+    "passed_cases": 1,
+    "partial_cases": 1,
+    "failed_cases": 2,
+    "completion_rate": 1.0,
+    "pass_rate": 0.25,
+    "response_accuracy": 0.5,
+    "semantic_correctness": 0.375,
+    "numeric_correctness": 0.75,
+    "unit_correctness": 1.0,
+    "qualifier_correctness": 1.0,
+    "condition_completeness": 0.5833333333333334,
+    "citation_groundedness": 0.5
+  },
+  "agent_completed": 4,
+  "pass_rate_all_attempted": 0.25
+}

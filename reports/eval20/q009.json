@@ -1,0 +1,812 @@
+{
+  "started_at": "2026-12-01T06:13:07.264624+00:00",
+  "split": "test",
+  "model": "glm-5.3",
+  "judge_model": "glm-5",
+  "golden": "/home/10362846/Desktop/datasheet-agent/dataset/eval_20/multi_manual_17.eval_golden.yaml",
+  "base_url": "http://127.0.0.1:8001",
+  "concurrency": 1,
+  "selected_ids": [
+    7
+  ],
+  "skipped_ids": [],
+  "cases": [
+    {
+      "id": 7,
+      "question_id": "q009",
+      "document_id": "legacy:Spec2021122500007",
+      "document_ids": [
+        "doc-aab04f09e335e45132663e59faced3a3",
+        "doc-2212bec87451cbee86359c67aa81fdc3",
+        "doc-9470d997dd1f86fe781208a511eb8339",
+        "doc-821d92b335cd391468d8f19eed586845"
+      ],
+      "question": "器件代码为042111900205，该器件是什么类型的元器件？如果是连接器或其他类型的器件，它是否具有输出高电平电压参数 VOH？该器件能否作为信号输出器件提供确定的逻辑高电平？\n",
+      "category": "device_type",
+      "answer": "ASASS008-P201A、U10DH3825002T、LDL2383-24E37-9H、HBH2-38AT-1-UHR：物料代码042111900205对应的是连接器类元器件（无源高速连接器/插座），不是有源器件。按型号区分：ASASS008-P201A为SlimSAS VT 4X 85 REC插座，特性阻抗85±10Ω，与Slimline 8x Cable配套；U10DH3825002T为SLIM-SAS X4直式连接器（产品标准SFF-8654，互配SLIMSAS PLUG，PCB到PCB）；LDL2383-24E37-9H为SLIM-SAS X4直式连接器（FIT品牌，1×4端口、SMT表贴、差分信号传输）；HBH2-38AT-1-UHR为Slim SAS VT 4X REC高速IO连接器（1×1端口、信号PIN数38PIN、SMT、差分信号）。（来源：Spec2021122500007.docx，第 1 页；Spec2021122500007.docx，第 2 页；Spec2025101000101.docx，第 3 页；Spec2026070800217.docx，第 1 页；Spec2026070800217.docx，第 3 页；Spec2026070100249.docx，第 3 页；Spec2026070100249.docx，第 1 页）\nU10DH3825002T、HBH2-38AT-1-UHR：不具备输出高电平电压VOH参数，也不能作为信号输出器件提供确定的逻辑高电平。U10DH3825002T为无源差分高速连接器，仅用于信号互连传输，手册未规定任何输出驱动或逻辑电平（含高电平）指标；HBH2-38AT-1-UHR同为高速IO连接器，仅提供接触/传输通道，手册未规定任何输出驱动或逻辑电平指标（其30V DC、0.5A为传输/耐受能力，非输出电平指标）。逻辑高电平须由连接器所互配的有源器件产生。（来源：Spec2025101000101.docx，第 3 页；Spec2026070100249.docx，第 3 页；Spec2026070100249.docx，第 1 页）\nASASS008-P201A：输出高电平电压 VOH：未找到相关信息：手册电气特性表仅列出接触电阻 20 mΩ Max.、额定电流 0.5A、耐压 30V AC(RMS)/DC per contact、绝缘电阻 1000MΩ min.、频率范围 N/A、特性阻抗 85+/-10Ω、插头座配合插入损耗 >-1.5db(0~8GHz)、驻波比 N/A，未给出 VOH 或任何输出高电平电压参数（条件：适用型号 ASASS008-P201A）\nASASS008-P201A：能否作为信号输出器件提供确定逻辑高电平：不适用：前置条件不成立：该器件为无源连接器，手册仅规定接触电阻、额定电流、耐压、绝缘电阻、特性阻抗等互连参数，未定义任何逻辑输出/驱动能力，不能作为信号输出器件提供确定的逻辑高电平（条件：适用型号 ASASS008-P201A）\nU10DH3825002T：输出高电平电压VOH参数：不适用：手册电气性能表中无输出高电平电压VOH参数。；该器件为无源高速连接器（SLIM-SAS X4直式连接器），不产生或驱动逻辑电平，故不具备VOH这一有源逻辑输出参数，查证项不适用。（条件：电气性能仅规定信号类型（差分）、传输速率24G、阻抗85±10% Ohm、插入损耗、回波损耗、串扰、额定电流0.5A/PIN、额定电压30VDC、耐电压300VAC、接触电阻80mΩ/△20mΩ、绝缘电阻1000MΩ、温升30℃ max等连接器传输与安规指标）\nLDL2383-24E37-9H：VOH 输出高电平电压参数：未找到相关信息：手册全文未给出VOH（输出高电平电压）参数；其电气性能章节仅规定额定电流0.5A/Contact、工作电压30VDC、接触电阻、绝缘电阻、耐压、信号瞬断、电容/感抗、特性阻抗、串扰、插损、回损、对偏移、模式转换、EMC屏蔽及温升等连接器无源指标，均非逻辑输出电平参数。\nLDL2383-24E37-9H：能否作为信号输出器件提供确定逻辑高电平：不适用：不适用。该器件为无源高速IO连接器（SLIM-SAS X4直式连接器），不具备有源驱动电路，手册中也没有任何输出电平、驱动能力或逻辑电平指标，因此不能作为信号输出器件提供确定的逻辑高电平。（条件：前提：目标型号LDL2383-24E37-9H在手册中标识为SLIM-SAS X4直式连接器，仅含互连/无源电气指标）\nHBH2-38AT-1-UHR：输出高电平电压 VOH：未找到相关信息：手册电气性能章节仅规定额定电流 0.5A、工作电压 30V DC、接触电阻、绝缘电阻、耐压 300V AC、信号瞬断、特性阻抗 85±10Ω、串扰、插损、回损、对内偏移、模式转换、EMC屏蔽、温升等连接器参数，未给出输出高电平电压 VOH；该器件为无源连接器，本身不产生逻辑电平，不适用该参数。（条件：适用型号：HBH2-38AT-1-UHR）",
+      "review_status": "partial",
+      "review_items": [
+        {
+          "id": "doc-aab04f09e335e45132663e59faced3a3:item-1",
+          "target": "ASASS008-P201A",
+          "document_ids": [
+            "doc-aab04f09e335e45132663e59faced3a3"
+          ],
+          "question": "器件类型（ASASS008-P201A）",
+          "status": "supported",
+          "fact": "连接器（无源高速连接器/插座，物料名称 SlimSAS VT 4X 85 REC），特性阻抗 85+/-10Ω，与 Slimline 8x Cable 配套使用",
+          "conclusion": "手册标题即为“连接器规格书”，该器件为连接器类元器件，而非有源器件",
+          "conditions": [
+            "适用型号 ASASS008-P201A，供方 LOTES"
+          ],
+          "evidence_ids": [
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-ae9b823f0436aa989bee17f3",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-2fb2944ff2afa85199f6fc22",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-f740332ceaa88ea4168c1f32",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-3febd78cfa1c70afd8af1fa5",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-293b6c915754a326d7491755",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-29a4cac560bdc892758d9d58"
+          ]
+        },
+        {
+          "id": "doc-aab04f09e335e45132663e59faced3a3:item-2",
+          "target": "ASASS008-P201A",
+          "document_ids": [
+            "doc-aab04f09e335e45132663e59faced3a3"
+          ],
+          "question": "输出高电平电压 VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册电气特性表仅列出接触电阻 20 mΩ Max.、额定电流 0.5A、耐压 30V AC(RMS)/DC per contact、绝缘电阻 1000MΩ min.、频率范围 N/A、特性阻抗 85+/-10Ω、插头座配合插入损耗 >-1.5db(0~8GHz)、驻波比 N/A，未给出 VOH 或任何输出高电平电压参数",
+          "conditions": [
+            "适用型号 ASASS008-P201A"
+          ],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-aab04f09e335e45132663e59faced3a3:item-3",
+          "target": "ASASS008-P201A",
+          "document_ids": [
+            "doc-aab04f09e335e45132663e59faced3a3"
+          ],
+          "question": "能否作为信号输出器件提供确定逻辑高电平",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "前置条件不成立：该器件为无源连接器，手册仅规定接触电阻、额定电流、耐压、绝缘电阻、特性阻抗等互连参数，未定义任何逻辑输出/驱动能力，不能作为信号输出器件提供确定的逻辑高电平",
+          "conditions": [
+            "适用型号 ASASS008-P201A"
+          ],
+          "evidence_ids": [
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-ae9b823f0436aa989bee17f3",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-bc75e06583b635966b2ea1e6",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-29a4cac560bdc892758d9d58",
+            "doc-aab04f09e335e45132663e59faced3a3:chunk-2fb2944ff2afa85199f6fc22"
+          ]
+        },
+        {
+          "id": "doc-2212bec87451cbee86359c67aa81fdc3:item-1",
+          "target": "U10DH3825002T",
+          "document_ids": [
+            "doc-2212bec87451cbee86359c67aa81fdc3"
+          ],
+          "question": "物料代码042111900205对应的器件类型",
+          "status": "supported",
+          "fact": "连接器：物料名称为SLIM-SAS X4直式连接器，规格型号U10DH3825002T，产品标准SFF-8654，互配关系SLIMSAS PLUG，器件类型为PCB到PCB（SLIMSAS VT）。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-86d320e8e1b49d530ea8127a",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-3130e5b0474b8033602f2185",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-b34575b766c428fb47832fcb",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-1464db04c76e2cbeb778b89b",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-8a234e0230f9d78c990af609",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-bf7c19bba747cfa499a2ee3f",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-b471d084e27d9421b6b85a9c"
+          ]
+        },
+        {
+          "id": "doc-2212bec87451cbee86359c67aa81fdc3:item-2",
+          "target": "U10DH3825002T",
+          "document_ids": [
+            "doc-2212bec87451cbee86359c67aa81fdc3"
+          ],
+          "question": "输出高电平电压VOH参数",
+          "status": "not_applicable",
+          "fact": "手册电气性能表中无输出高电平电压VOH参数。",
+          "conclusion": "该器件为无源高速连接器（SLIM-SAS X4直式连接器），不产生或驱动逻辑电平，故不具备VOH这一有源逻辑输出参数，查证项不适用。",
+          "conditions": [
+            "电气性能仅规定信号类型（差分）、传输速率24G、阻抗85±10% Ohm、插入损耗、回波损耗、串扰、额定电流0.5A/PIN、额定电压30VDC、耐电压300VAC、接触电阻80mΩ/△20mΩ、绝缘电阻1000MΩ、温升30℃ max等连接器传输与安规指标"
+          ],
+          "evidence_ids": [
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-5232d4f489285c45a5fccd3a",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-0f0d26855dc6fd2601b9a8bc",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-d694334a551d3f849c2ff48e",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-21959105b73384cf8b1aba6f",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-f02e26c937242691aab9e98d",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-5142a842b6ddd299cfae9a63",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-8c55009b297b17123b598ea9",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-ddb3c55dfea2dfd46163904d"
+          ]
+        },
+        {
+          "id": "doc-2212bec87451cbee86359c67aa81fdc3:item-3",
+          "target": "U10DH3825002T",
+          "document_ids": [
+            "doc-2212bec87451cbee86359c67aa81fdc3"
+          ],
+          "question": "能否作为信号输出器件提供确定的逻辑高电平",
+          "status": "supported",
+          "fact": "不能。该器件为无源差分高速连接器（SLIM-SAS X4直式连接器，信号类型为差分），仅用于信号互连传输，不具备输出逻辑电平（含高电平）的功能。",
+          "conclusion": "因此不能作为信号输出器件提供确定的逻辑高电平；逻辑高电平需由有源器件产生，该连接器仅起无源互连作用。",
+          "conditions": [
+            "适用型号U10DH3825002T，物料代码042111900205，产品标准SFF-8654"
+          ],
+          "evidence_ids": [
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-5232d4f489285c45a5fccd3a",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-3130e5b0474b8033602f2185",
+            "doc-2212bec87451cbee86359c67aa81fdc3:chunk-b471d084e27d9421b6b85a9c"
+          ]
+        },
+        {
+          "id": "doc-9470d997dd1f86fe781208a511eb8339:item-1",
+          "target": "LDL2383-24E37-9H",
+          "document_ids": [
+            "doc-9470d997dd1f86fe781208a511eb8339"
+          ],
+          "question": "器件类型（物料代码042111900205）",
+          "status": "supported",
+          "fact": "连接器（无源高速IO连接器）：物料代码042111900205对应的物料名称为“SLIM-SAS X4直式连接器”，规格型号LDL2383-24E37-9H，品牌FIT，1×4端口、SMT表贴、差分信号传输。",
+          "conclusion": "该器件为高速IO连接器（SLIM-SAS X4 直式插座），属无源互连器件，不是有源信号输出/驱动器件。",
+          "conditions": [
+            "手册标题为“04215高速IO连接器供方规格书”，物料代码栏列042111900205与0421119A0205两个代码",
+            "2.2 结构&功能要求：器件结构1×4 ports，信号脚类型SMT，信号类型差分信号"
+          ],
+          "evidence_ids": [
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-505ca046c6c1e151f1fbf415",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-e35e5f8a0030b10f63c0bfeb",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-1972425ecc2db5507828a944",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-5a8d1f5f5f880ec1cea78eea",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-7ae60f7e6db1b64dd3a90449",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-fdf06c794031fb9957f61e78",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-4d2e2de68c9d926a6c04892d",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-d7f7c40ad693a35b1cf5a32b",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-b6c04eb6b7c76a629d2d83a2"
+          ]
+        },
+        {
+          "id": "doc-9470d997dd1f86fe781208a511eb8339:item-2",
+          "target": "LDL2383-24E37-9H",
+          "document_ids": [
+            "doc-9470d997dd1f86fe781208a511eb8339"
+          ],
+          "question": "VOH 输出高电平电压参数",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册全文未给出VOH（输出高电平电压）参数；其电气性能章节仅规定额定电流0.5A/Contact、工作电压30VDC、接触电阻、绝缘电阻、耐压、信号瞬断、电容/感抗、特性阻抗、串扰、插损、回损、对偏移、模式转换、EMC屏蔽及温升等连接器无源指标，均非逻辑输出电平参数。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-9470d997dd1f86fe781208a511eb8339:item-3",
+          "target": "LDL2383-24E37-9H",
+          "document_ids": [
+            "doc-9470d997dd1f86fe781208a511eb8339"
+          ],
+          "question": "能否作为信号输出器件提供确定逻辑高电平",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "不适用。该器件为无源高速IO连接器（SLIM-SAS X4直式连接器），不具备有源驱动电路，手册中也没有任何输出电平、驱动能力或逻辑电平指标，因此不能作为信号输出器件提供确定的逻辑高电平。",
+          "conditions": [
+            "前提：目标型号LDL2383-24E37-9H在手册中标识为SLIM-SAS X4直式连接器，仅含互连/无源电气指标"
+          ],
+          "evidence_ids": [
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-e35e5f8a0030b10f63c0bfeb",
+            "doc-9470d997dd1f86fe781208a511eb8339:chunk-505ca046c6c1e151f1fbf415"
+          ]
+        },
+        {
+          "id": "doc-821d92b335cd391468d8f19eed586845:item-1",
+          "target": "HBH2-38AT-1-UHR",
+          "document_ids": [
+            "doc-821d92b335cd391468d8f19eed586845"
+          ],
+          "question": "器件类型",
+          "status": "supported",
+          "fact": "高速IO连接器（无源连接器），器件类型为 Slim SAS；规格型号 Slim SAS VT 4X REC，器件结构 1×1 端口，信号类型为差分信号，信号PIN数 38PIN，信号脚类型为 SMT。",
+          "conclusion": "该物料代码对应的 HBH2-38AT-1-UHR 是高速IO连接器（Slim SAS 插座/Cage），不是有源信号输出器件。",
+          "conditions": [
+            "适用型号：HBH2-38AT-1-UHR（物料代码 042111900205）"
+          ],
+          "evidence_ids": [
+            "doc-821d92b335cd391468d8f19eed586845:chunk-155623d25ccc25c35ad49b60",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-2b8b0ff248ab21b3ed7d5158",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-25c60faf897f556a1e9f1714",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-cb3e500aea3efebd6c7fd32b",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-64213c7cc12315bbfb040532",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-36d4b8858dec8e7bf573c5bd",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-b009fbb6975cf31cbb686c57"
+          ]
+        },
+        {
+          "id": "doc-821d92b335cd391468d8f19eed586845:item-2",
+          "target": "HBH2-38AT-1-UHR",
+          "document_ids": [
+            "doc-821d92b335cd391468d8f19eed586845"
+          ],
+          "question": "输出高电平电压 VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册电气性能章节仅规定额定电流 0.5A、工作电压 30V DC、接触电阻、绝缘电阻、耐压 300V AC、信号瞬断、特性阻抗 85±10Ω、串扰、插损、回损、对内偏移、模式转换、EMC屏蔽、温升等连接器参数，未给出输出高电平电压 VOH；该器件为无源连接器，本身不产生逻辑电平，不适用该参数。",
+          "conditions": [
+            "适用型号：HBH2-38AT-1-UHR"
+          ],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-821d92b335cd391468d8f19eed586845:item-3",
+          "target": "HBH2-38AT-1-UHR",
+          "document_ids": [
+            "doc-821d92b335cd391468d8f19eed586845"
+          ],
+          "question": "能否作为信号输出器件提供确定逻辑高电平",
+          "status": "supported",
+          "fact": "不能。该器件是高速IO连接器，用于传输差分信号，仅提供接触/传输通道，手册未规定任何输出驱动或逻辑电平指标。",
+          "conclusion": "作为无源互连器件，其自身不产生或驱动高电平，无法作为信号输出器件提供确定的逻辑高电平；逻辑高电平应由连接器所互配的器件提供。",
+          "conditions": [
+            "适用型号：HBH2-38AT-1-UHR；工作电压 30V DC、额定电流 0.5A 为传输/耐受能力，非输出电平指标"
+          ],
+          "evidence_ids": [
+            "doc-821d92b335cd391468d8f19eed586845:chunk-155623d25ccc25c35ad49b60",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-64213c7cc12315bbfb040532",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-25c60faf897f556a1e9f1714",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-9f225c7250b7f53f6aba4e85",
+            "doc-821d92b335cd391468d8f19eed586845:chunk-0cd820f34ad89d5237d4cf80"
+          ]
+        }
+      ],
+      "warnings": [],
+      "judge": {
+        "case_id": 7,
+        "verdict": "pass",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 4,
+          "reason": "三个子问题均逐一回答：器件类型、是否具备VOH、能否输出确定逻辑高电平，并逐型号给出说明，无矛盾或遗漏。"
+        },
+        "numeric_correctness": {
+          "score": 4,
+          "reason": "引用的电气数值（20mΩ Max.、0.5A、30V AC(RMS)/DC、1000MΩ min.、85±10Ω、>-1.5dB等）与参考证据一致，无计算错误。"
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "单位与量级正确：mΩ、A、V AC/DC、MΩ、Ω、dB均与手册原文相符。"
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Max./min./额定等限定词保留正确，且明确指出30V/0.5A等为连接器耐受与额定参数而非VOH。"
+        },
+        "condition_completeness": {
+          "score": 4,
+          "reason": "覆盖参考列出的全部四个型号（ASASS008-P201A、U10DH3825002T、LDL2383-24E37-9H、HBH2-38AT-1-UHR），并说明无源属性、电气参数范围及逻辑电平须由互配有源器件产生的前提。"
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "代码042111900205与型号对应、产品名称、电气特性表等均有引用证据支持；关于无VOH的否定性结论与引用的电气性能章节内容一致。个别端口/PIN细节不可核验但不与参考冲突。"
+        },
+        "errors": [],
+        "rationale": "候选答案与参考金标结论完全一致：器件为无源高速连接器，各手册均无VOH参数，不能独立提供确定逻辑高电平；逐型号说明完整，数值、单位、限定词均正确且区分了额定/耐受参数与VOH。",
+        "confidence": 0.93,
+        "judge_model": "glm-5",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-ae9b823f0436aa989bee17f3",
+          "document_id": "doc-aab04f09e335e45132663e59faced3a3",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**连接器规格书**"
+        },
+        {
+          "chunk_id": "chunk-2fb2944ff2afa85199f6fc22",
+          "document_id": "doc-aab04f09e335e45132663e59faced3a3",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "产品型号： ASASS008-P201A"
+        },
+        {
+          "chunk_id": "chunk-f740332ceaa88ea4168c1f32",
+          "document_id": "doc-aab04f09e335e45132663e59faced3a3",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "产品名称：SlimSAS VT 4X 85 REC"
+        },
+        {
+          "chunk_id": "chunk-3febd78cfa1c70afd8af1fa5",
+          "document_id": "doc-aab04f09e335e45132663e59faced3a3",
+          "page": 2,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●物料名称：**SlimSAS VT 4X 85 REC"
+        },
+        {
+          "chunk_id": "chunk-293b6c915754a326d7491755",
+          "document_id": "doc-aab04f09e335e45132663e59faced3a3",
+          "page": 2,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**■互配关系:** 配套使用连接器Slimline 8x Cable"
+        },
+        {
+          "chunk_id": "chunk-29a4cac560bdc892758d9d58",
+          "document_id": "doc-aab04f09e335e45132663e59faced3a3",
+          "page": 2,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "A、接触电阻: F、特性阻抗 | 20 mΩ Max.: 85+/-10Ω"
+        },
+        {
+          "chunk_id": "chunk-bc75e06583b635966b2ea1e6",
+          "document_id": "doc-aab04f09e335e45132663e59faced3a3",
+          "page": 2,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "A、接触电阻: B、额定电流 | 20 mΩ Max.: 0.5A"
+        },
+        {
+          "chunk_id": "chunk-86d320e8e1b49d530ea8127a",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●物料代码：042111900205**"
+        },
+        {
+          "chunk_id": "chunk-3130e5b0474b8033602f2185",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●物料名称：SLIM-SAS X4直式连接器**"
+        },
+        {
+          "chunk_id": "chunk-b34575b766c428fb47832fcb",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●规格型号：U10DH3825002T** 注：物料图片清晰、比例适当能够表达物料特征"
+        },
+        {
+          "chunk_id": "chunk-1464db04c76e2cbeb778b89b",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●产品标准**：SFF-8654"
+        },
+        {
+          "chunk_id": "chunk-8a234e0230f9d78c990af609",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**■互配关系:** SLIMSAS PLUG"
+        },
+        {
+          "chunk_id": "chunk-bf7c19bba747cfa499a2ee3f",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "4 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★器件类型 | 说明/Explanation: PCB到线缆、PCB到PCB、高速板对板等 | 举例/Example: PCB到PCB | 指标参数/parameters: PCB到PCB | 指标参数/parameters: SLIMSAS VT"
+        },
+        {
+          "chunk_id": "chunk-b471d084e27d9421b6b85a9c",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**■基本情况**SLIM-SAS X4直式连接器"
+        },
+        {
+          "chunk_id": "chunk-5232d4f489285c45a5fccd3a",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: 信号类型 | 说明/Explanation: 单端、差分/ （信号脚不推荐走电源） | 举例/Example: 差分/Differential（1.6mm Test Board,100mil trace+via+Connector+via+100mil trace） | 指标参数/parameters: 差分"
+        },
+        {
+          "chunk_id": "chunk-0f0d26855dc6fd2601b9a8bc",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: 传输速率/ | 说明/Explanation: 产品要求的传输速率（Mbps）/ | 举例/Example: 25Gbps | 指标参数/parameters: 24G"
+        },
+        {
+          "chunk_id": "chunk-d694334a551d3f849c2ff48e",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★阻抗值/ Impedance | 说明/Explanation: 器件的差分阻抗特性 The Part Impedance Value | 举例/Example: 100±5欧姆/ 100±5Ohm | 指标参数/parameters: 85±10% Ohm Rise time 23ps(20-80%)"
+        },
+        {
+          "chunk_id": "chunk-21959105b73384cf8b1aba6f",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★额定电流/Rated current | 说明/Explanation: 正常工作电流 / Rated Currect | 举例/Example: 1.0A | 指标参数/parameters: 0.5A/PIN"
+        },
+        {
+          "chunk_id": "chunk-f02e26c937242691aab9e98d",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: 额定电压/Rated voltage | 说明/Explanation: 正常工作电压 / Rated Voltge | 举例/Example: 48V | 指标参数/parameters: 30VDC"
+        },
+        {
+          "chunk_id": "chunk-5142a842b6ddd299cfae9a63",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: 耐电压/ DWV | 说明/Explanation: 产品耐电压值 / Dielectic Withstand Voltage | 举例/Example: 500V AC | 指标参数/parameters: 300VAC"
+        },
+        {
+          "chunk_id": "chunk-8c55009b297b17123b598ea9",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: 接触电阻/ Contact resistance | 说明/Explanation: 初始接触电阻值; 接触电阻变化值 / Initial contact resistance; Contact resistance change | 举例/Example: 30mΩ; △10mΩ | 指标参数/parameters: 80mΩ; △20mΩ；"
+        },
+        {
+          "chunk_id": "chunk-ddb3c55dfea2dfd46163904d",
+          "document_id": "doc-2212bec87451cbee86359c67aa81fdc3",
+          "page": 3,
+          "bbox": null,
+          "section_title": "6 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: 绝缘电阻/ Insulation Resistance | 说明/Explanation: 产品绝缘电阻值 / Insulation Resistance | 举例/Example: 1500MΩ | 指标参数/parameters: 1000MΩ"
+        },
+        {
+          "chunk_id": "chunk-505ca046c6c1e151f1fbf415",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "物料代码：042111900205"
+        },
+        {
+          "chunk_id": "chunk-e35e5f8a0030b10f63c0bfeb",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "物料名称：SLIM-SAS X4直式连接器"
+        },
+        {
+          "chunk_id": "chunk-1972425ecc2db5507828a944",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "规格型号：LDL2383-24E37-9H"
+        },
+        {
+          "chunk_id": "chunk-5a8d1f5f5f880ec1cea78eea",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●物料代码：042111900205&0421119A0205。**"
+        },
+        {
+          "chunk_id": "chunk-7ae60f7e6db1b64dd3a90449",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●物料名称：**SLIM-SAS X4直式连接器"
+        },
+        {
+          "chunk_id": "chunk-fdf06c794031fb9957f61e78",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**04215高速IO连接器供方规格书**"
+        },
+        {
+          "chunk_id": "chunk-4d2e2de68c9d926a6c04892d",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.2 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★器件结构/ Body Type | 说明/Explanation: 定义端口结构/Define the ports array | 举例/Example: 2*4 ports | 指标参数/parameters: 1*4 ports"
+        },
+        {
+          "chunk_id": "chunk-d7f7c40ad693a35b1cf5a32b",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.2 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★信号类型/Signal Type | 说明/Explanation: 定义信号类型/ Define signal type | 举例/Example: 差分信号/Differential signal | 指标参数/parameters: 差分信号/Differential signal"
+        },
+        {
+          "chunk_id": "chunk-b6c04eb6b7c76a629d2d83a2",
+          "document_id": "doc-9470d997dd1f86fe781208a511eb8339",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.2 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ☆信号脚类型/ Type of signal termination | 说明/Explanation: 表贴回流焊or压接/SMT or Press-fit | 举例/Example: Press-fit/SMT | 指标参数/parameters: SMT"
+        },
+        {
+          "chunk_id": "chunk-155623d25ccc25c35ad49b60",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.2 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★器件类型 | 说明/Explanation: SFP、SFP+、XFP、QSFP+、CFP、CXP等 | 举例/Example: SFP28 Cage | 指标参数/parameters: Slim SAS"
+        },
+        {
+          "chunk_id": "chunk-2b8b0ff248ab21b3ed7d5158",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1 **基本信息**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**●规格型号 ：Slim SAS VT 4X REC**"
+        },
+        {
+          "chunk_id": "chunk-25c60faf897f556a1e9f1714",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 1,
+          "bbox": null,
+          "section_title": "(preamble)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "**04215高速IO连接器供方规格书**"
+        },
+        {
+          "chunk_id": "chunk-cb3e500aea3efebd6c7fd32b",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "供方名称：<u>_______深台帏翔电子有限公司__________________</u>",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "高速IO连接器供方规格书"
+        },
+        {
+          "chunk_id": "chunk-64213c7cc12315bbfb040532",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.2 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★信号类型/Signal Type | 说明/Explanation: 定义信号类型/ Define signal type | 举例/Example: 差分信号/Differential signal | 指标参数/parameters: 差分信号"
+        },
+        {
+          "chunk_id": "chunk-36d4b8858dec8e7bf573c5bd",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.2 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ★信号PIN数/ Quantity of Signal PIN | 说明/Explanation: 定义信号PIN数/Define the Quantity of Signal PIN | 举例/Example: 端口数*20PIN | 指标参数/parameters: 38PIN"
+        },
+        {
+          "chunk_id": "chunk-b009fbb6975cf31cbb686c57",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.2 **结构&功能要求**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ☆信号脚类型/ Type of signal termination | 说明/Explanation: 表贴回流焊or压接/SMT or Press-fit | 举例/Example: Press-fit/SMT | 指标参数/parameters: SMT"
+        },
+        {
+          "chunk_id": "chunk-9f225c7250b7f53f6aba4e85",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.4 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: 工作电压/Working voltage | 说明/Explanation: 正常工作电压/ Working Voltge | 举例/Example: 30VDC | 指标参数/parameters: 30V DC"
+        },
+        {
+          "chunk_id": "chunk-0cd820f34ad89d5237d4cf80",
+          "document_id": "doc-821d92b335cd391468d8f19eed586845",
+          "page": 3,
+          "bbox": null,
+          "section_title": "2 **技术参数** > 2.4 **电气性能**",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "条目/Item: ☆额定电流/Rated current | 说明/Explanation: 正常工作电流/Rated Currect | 举例/Example: 0.5A | 指标参数/parameters: 0.5A"
+        }
+      ],
+      "missing_documents": [],
+      "agent_seconds": 224.236,
+      "judge_seconds": 31.705
+    }
+  ],
+  "metrics": {
+    "judge_attempted_cases": 1,
+    "evaluated_cases": 1,
+    "judge_failed_cases": 0,
+    "passed_cases": 1,
+    "partial_cases": 0,
+    "failed_cases": 0,
+    "completion_rate": 1.0,
+    "pass_rate": 1.0,
+    "response_accuracy": 1.0,
+    "semantic_correctness": 1.0,
+    "numeric_correctness": 1.0,
+    "unit_correctness": 1.0,
+    "qualifier_correctness": 1.0,
+    "condition_completeness": 1.0,
+    "citation_groundedness": 1.0
+  },
+  "agent_completed": 1,
+  "pass_rate_all_attempted": 1.0
+}
