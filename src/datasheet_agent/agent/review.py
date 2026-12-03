@@ -194,8 +194,29 @@ class ReviewRuntime:
                 ToolInputRecoveryMiddleware(
                     tools, max_corrections=self.settings.tool_input_max_corrections
                 ),
-                ReviewBudgetMiddleware(),
+                ReviewBudgetMiddleware(self.contains_evidence),
             ],
+        )
+
+    @staticmethod
+    def contains_evidence(message: ToolMessage, document_id: str) -> bool:
+        # 只有目标文档返回了带 ID 的原文或检索摘录才允许提前收尾。
+        # 空命中、目录、工具错误都不能算作已获取查证材料。
+        try:
+            payload = decode_tool_result(message)
+        except (ValueError, TypeError):
+            return False
+        if payload.get("document_id") != document_id:
+            return False
+        rows = [payload.get("evidence"), *(payload.get("blocks") or [])]
+        for group in payload.get("results") or []:
+            if isinstance(group, dict):
+                rows.extend(group.get("evidence") or [])
+        return any(
+            isinstance(row, dict)
+            and row.get("chunk_id")
+            and (row.get("content") or row.get("excerpt"))
+            for row in rows
         )
 
     async def tool(self, name: str, arguments: dict[str, Any], deadline: float) -> dict[str, Any]:
@@ -523,6 +544,7 @@ class ReviewRuntime:
         budget = ReviewBudget(
             max_tool_calls=self.settings.review_max_tool_calls,
             max_model_calls=self.settings.review_max_model_calls,
+            document_id=document["document_id"],
             # 为已找到的证据留时间提交结构化结果并回填引文。
             investigation_deadline=state["deadline"] - min(
                 remaining / 4, self.settings.llm_request_timeout_seconds
@@ -538,18 +560,28 @@ class ReviewRuntime:
                 ),
                 timeout=remaining,
             )
+        except asyncio.TimeoutError as exc:
+            if budget.final_calls:
+                raise ReviewFinalizationError("本册结果提交超时，未收到可校验的查证结果") from exc
+            raise
         finally:
             logger.info(
-                "Review calls document=%s tools=%d models=%d final=%d stop=%s",
+                "Review calls document=%s tools=%d models=%d final=%d evidence_reads=%d stop=%s",
                 document["document_id"],
                 budget.tool_calls,
                 budget.model_calls,
                 budget.final_calls,
+                budget.evidence_reads,
                 budget.stop_reason,
                 extra={
                     "stage": "agent",
                     "document_id": document["document_id"],
                     "duration_ms": round((monotonic() - started) * 1000, 2),
+                    "stop_reason": budget.stop_reason,
+                    "tool_calls": budget.tool_calls,
+                    "model_calls": budget.model_calls,
+                    "final_calls": budget.final_calls,
+                    "evidence_reads": budget.evidence_reads,
                 },
             )
         seen: set[str] = set()

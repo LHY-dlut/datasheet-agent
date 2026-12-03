@@ -46,6 +46,11 @@ class JsonFormatter(logging.Formatter):
             "tier",
             "remote_status",
             "mcp_trace_id",
+            "stop_reason",
+            "tool_calls",
+            "model_calls",
+            "final_calls",
+            "evidence_reads",
         ):
             if hasattr(record, field):
                 payload[field] = getattr(record, field)

@@ -2,7 +2,8 @@
 
 import asyncio
 from time import monotonic
-from unittest.mock import AsyncMock
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastmcp import FastMCP
@@ -12,6 +13,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 from pydantic import Field
 
 from datasheet_agent.agent.review import ReviewRuntime
+from datasheet_agent.agent.review_budget import ReviewBudget, ReviewBudgetMiddleware
 from datasheet_agent.config import Settings
 
 
@@ -244,6 +246,108 @@ async def test_soft_time_limit_preserves_supported_items_for_final_submission(
     assert response.evidence[0].chunk_id == "c1" and len(calls) == 1
     assert model.bindings[-1]["names"] == ["DocumentAssessment"]
     assert "本册查证时间预算耗尽" in response.warnings[0]
+
+
+async def test_real_tool_result_triggers_early_submission_with_remaining_soft_time(
+    build_runtime, monkeypatch
+):
+    from datasheet_agent.agent import review_budget
+
+    runtime, calls, model = await build_runtime(
+        [AIMessage(content="", tool_calls=[read_call()]), assessment(missing=True)]
+    )
+    started = monotonic()
+    # 模拟首轮模型和取证各用 8 秒，软时限约 19 秒。此时仍有查证时间，
+    # 但不足再执行同样长的一轮，下一轮应带着真实来源直接提交。
+    monkeypatch.setattr(
+        review_budget, "monotonic", lambda: started + 8 * len(model.bindings) + 8 * bool(calls)
+    )
+    response = await run_document(runtime)
+    assert model.bindings[-1]["names"] == ["DocumentAssessment"]
+    assert [item.status for item in response.items] == ["supported", "failed"]
+    assert response.evidence[0].id == "d1:c1"
+    assert any("提前提交" in warning for warning in response.warnings)
+
+
+async def test_admitted_model_can_finish_its_assessment_after_soft_deadline():
+    budget = ReviewBudget(12, 16, investigation_deadline=monotonic() + 0.03)
+    request = Mock(runtime=SimpleNamespace(context=budget))
+    middleware = ReviewBudgetMiddleware(ReviewRuntime.contains_evidence)
+    completed = object()
+
+    async def model(_request):
+        # 本轮正在写结果，跨过软截止但在硬截止前完成。
+        await asyncio.sleep(0.07)
+        return completed
+
+    outcome = await asyncio.wait_for(middleware.awrap_model_call(request, model), 3)
+    assert outcome is completed
+    request.override.assert_not_called()
+    assert budget.model_calls == 1 and budget.final_calls == 0
+
+
+@pytest.mark.parametrize("evidence_reads,expected_final", [(0, 0), (1, 1)])
+async def test_short_window_skips_extra_model_round_only_with_evidence(
+    monkeypatch, evidence_reads, expected_final
+):
+    from datasheet_agent.agent import review_budget
+
+    monkeypatch.setattr(review_budget, "monotonic", lambda: 100)
+    budget = ReviewBudget(
+        12, 16, investigation_deadline=105, last_model_seconds=8, evidence_reads=evidence_reads
+    )
+    request = Mock(runtime=SimpleNamespace(context=budget), messages=[])
+    middleware = ReviewBudgetMiddleware(ReviewRuntime.contains_evidence)
+    handler = AsyncMock()
+    await middleware.awrap_model_call(request, handler)
+    assert budget.final_calls == expected_final
+    if expected_final:
+        assert request.override.call_args.kwargs["tools"] == []
+        handler.assert_awaited_once_with(request.override.return_value)
+    else:
+        request.override.assert_not_called()
+        handler.assert_awaited_once_with(request)
+
+
+@pytest.mark.parametrize(
+    "doc_id,payload,has_evidence",
+    [
+        ("d1", {"evidence": {"chunk_id": "c1", "content": "原文"}}, True),
+        ("d1", {"blocks": [{"chunk_id": "c1", "content": "正文"}]}, True),
+        ("d1", {"results": [{"evidence": [{"chunk_id": "c1", "excerpt": "摘录"}]}]}, True),
+        ("d1", {"results": [{"evidence": []}]}, False),
+        ("d1", {"sections": [{"section_id": "s1"}]}, False),
+        ("d2", {"evidence": {"chunk_id": "c1", "content": "其他手册"}}, False),
+    ],
+)
+def test_early_submission_requires_actual_document_scoped_tool_content(
+    doc_id, payload, has_evidence
+):
+    message = ToolMessage(
+        content="ok",
+        tool_call_id="tool",
+        artifact={"structured_content": {"document_id": doc_id, **payload}},
+    )
+    assert ReviewRuntime.contains_evidence(message, "d1") == has_evidence
+
+
+async def test_hard_deadline_during_submission_discloses_failure_without_claims():
+    runtime = ReviewRuntime(Settings(_env_file=None), None, {})
+
+    async def stalled_submission(*args, context, **kwargs):
+        context.final_calls = 1
+        context.evidence_reads = 2
+        await asyncio.Event().wait()
+
+    runtime.agent = SimpleNamespace(ainvoke=stalled_submission)
+    document = {"document_id": "d1", "file_name": "test.pdf"}
+    deadline = monotonic() + 0.05
+    items, evidence, warnings = await asyncio.wait_for(
+        runtime._investigate_before(document, {"question": "输入类型？"}, deadline), 3
+    )
+    assert len(items) == 1 and items[0].status == "failed"
+    assert items[0].evidence_ids == [] and not evidence
+    assert "结果提交超时" in warnings[0]
 
 
 async def test_slow_first_document_leaves_time_for_later_documents_and_synthesis(monkeypatch):

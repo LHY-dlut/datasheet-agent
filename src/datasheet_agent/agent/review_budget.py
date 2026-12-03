@@ -35,6 +35,9 @@ class ReviewBudget:
     final_calls: int = 0
     stop_reason: str | None = None
     investigation_deadline: float | None = None
+    document_id: str = ""
+    last_model_seconds: float = 0.0
+    evidence_reads: int = 0
 
     def remaining_investigation(self) -> float | None:
         if self.investigation_deadline is None:
@@ -48,6 +51,9 @@ class ReviewBudget:
 class ReviewBudgetMiddleware(AgentMiddleware[AgentState[Any], ReviewBudget, Any]):
     """Use invocation context so concurrent requests never share mutable counters."""
 
+    def __init__(self, contains_evidence: Callable[[ToolMessage, str], bool]) -> None:
+        self.contains_evidence = contains_evidence
+
     async def awrap_model_call(
         self,
         request: ModelRequest[ReviewBudget],
@@ -59,14 +65,21 @@ class ReviewBudgetMiddleware(AgentMiddleware[AgentState[Any], ReviewBudget, Any]
         if budget.model_calls >= budget.max_model_calls:
             budget.stop_reason = budget.stop_reason or "模型调用预算耗尽"
         remaining = budget.remaining_investigation()
+        if (
+            not budget.stop_reason
+            and budget.evidence_reads
+            and remaining is not None
+            and remaining <= budget.last_model_seconds
+        ):
+            budget.stop_reason = "本册剩余查证时间不足一轮，提前提交结果"
         if not budget.stop_reason:
             budget.model_calls += 1
-            try:
-                return await asyncio.wait_for(handler(request), timeout=remaining)
-            except asyncio.TimeoutError:
-                # 区分本册主动截停和模型服务提前报错；后者仍交给调用方处理。
-                if budget.remaining_investigation() != 0:
-                    raise
+            started = monotonic()
+            # 本轮可能已经在生成最终答案。软截止只控制新一轮准入；
+            # 已发出的请求由外层单册硬截止约束，避免取消后再生成同一份结果。
+            result = await handler(request)
+            budget.last_model_seconds = monotonic() - started
+            return result
         if budget.final_calls >= FINAL_ASSESSMENT_ATTEMPTS:
             raise ReviewFinalizationError(f"{budget.stop_reason}，两次结果提交仍未完成")
         budget.final_calls += 1
@@ -100,7 +113,12 @@ class ReviewBudgetMiddleware(AgentMiddleware[AgentState[Any], ReviewBudget, Any]
             # 并行调用先占次数，再等待工具，达到软截止后停止读取并转入结果提交。
             budget.tool_calls += 1
             try:
-                return await asyncio.wait_for(handler(request), timeout=remaining)
+                result = await asyncio.wait_for(handler(request), timeout=remaining)
+                if isinstance(result, ToolMessage) and self.contains_evidence(
+                    result, budget.document_id
+                ):
+                    budget.evidence_reads += 1
+                return result
             except asyncio.TimeoutError:
                 if budget.remaining_investigation() != 0:
                     raise

@@ -12,6 +12,8 @@ def test_trace_follows_mcp_links_and_escapes_html(tmp_path):
             "stage": "mcp.read",
             "event": "failed",
             "error_type": "<script>alert(1)</script>",
+            "stop_reason": "本册结果提交超时",
+            "evidence_reads": 2,
         },
         {"request_id": "other", "document_id": "d2"},
     ]
@@ -22,6 +24,7 @@ def test_trace_follows_mcp_links_and_escapes_html(tmp_path):
     page = render_html(selected)
     assert '<tr class="failed">' in page
     assert "<script>" not in page and "&lt;script&gt;" in page
+    assert "本册结果提交超时" in page and "evidence_reads" in page
 
 
 def test_trace_from_child_id_or_child_document_finds_parent_and_siblings(tmp_path):

@@ -62,6 +62,11 @@ def render_html(events: list[dict[str, Any]]) -> str:
         "tier",
         "remote_status",
         "error_type",
+        "stop_reason",
+        "tool_calls",
+        "model_calls",
+        "final_calls",
+        "evidence_reads",
     )
     rows = []
     for event in events:
