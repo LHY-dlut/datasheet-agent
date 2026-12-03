@@ -176,7 +176,65 @@ async def test_investigate_failure_reports_failed_item(settings):
     result = await runtime.investigate(investigation_documents())
     assert result["items"][0].status == "failed"
     assert result["warnings"]
-    assert result["answer"] == ""
+    assert "查证失败" in result["answer"]
+    assert result["items"][0].conclusion == "查证失败"
+    assert "model unavailable" not in result["answer"]
+
+
+@pytest.mark.parametrize("failure", [RuntimeError("upstream private detail"), TimeoutError()])
+@pytest.mark.parametrize("synthesis_fails", [True, False])
+async def test_full_graph_renders_every_document_when_investigation_fails(
+    settings, monkeypatch, failure, synthesis_fails
+):
+    from datasheet_agent.agent import review
+
+    runtime = runtime_with_evidence(settings)
+    documents = [
+        {
+            "document_id": f"d{i}",
+            "file_name": f"{i}.pdf",
+            "sources": [{"brand_style": f"MODEL-{i}"}],
+        }
+        for i in range(1, 4)
+    ]
+    runtime.prepare = AsyncMock(
+        return_value={"documents": documents, "warnings": [], "preparation_failed": False}
+    )
+    if synthesis_fails:
+        runtime.agent = StubAgent(
+            side_effect=[
+                agent_result(search_message("c1"), answer="第一册已证实"),
+                failure,
+                agent_result(search_message("c1", document_id="d3"), answer="第三册已证实"),
+            ]
+        )
+        monkeypatch.setattr(
+            review,
+            "create_agent",
+            lambda **kwargs: StubAgent(side_effect=RuntimeError("synthesis")),
+        )
+    else:
+        # 全部查证失败时主图直接使用程序生成的答案，不再调用合成模型。
+        runtime.agent = StubAgent(side_effect=failure)
+        monkeypatch.setattr(
+            review, "create_agent", lambda **kwargs: pytest.fail("unexpected model")
+        )
+    response = (await runtime.graph().ainvoke(initial()))["response"]
+    assert [item.document_ids for item in response.items] == [["d1"], ["d2"], ["d3"]]
+    positions = [response.answer.index(f"MODEL-{i}") for i in range(1, 4)]
+    assert positions == sorted(positions)
+    reason = "查证超时" if isinstance(failure, TimeoutError) else "查证失败"
+    assert reason in response.answer
+    assert response.items[1].status == "failed"
+    assert response.items[1].conclusion == reason
+    assert "upstream private detail" not in response.answer
+    if synthesis_fails:
+        assert response.status == "partial"
+        assert "第一册已证实" in response.answer and "第三册已证实" in response.answer
+        assert {entry.id for entry in response.evidence} == {"d1:c1", "d3:c1"}
+    else:
+        assert response.status == "failed"
+        assert response.evidence == []
 
 
 async def test_investigate_merges_multiple_documents(settings):

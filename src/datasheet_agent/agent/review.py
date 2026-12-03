@@ -292,8 +292,10 @@ class ReviewRuntime:
                 elif isinstance(exc, (ReviewFinalizationError, ToolInputRecoveryExhaustedError)):
                     reason = str(exc)
                 warnings.append(f"{document['file_name']}：{reason}")
-                items.append(self.item(document, state["question"], status="failed"))
-                continue
+                failed_item = self.item(document, state["question"], status="failed")
+                failed_item.conclusion = reason
+                # 失败手册也进入统一渲染，避免合成失败时只返回成功型号。
+                document_items, registry, item_warnings = [failed_item], {}, []
             label = document_target(document)
             if label != document["file_name"]:
                 label += f"（{document['file_name']}）"

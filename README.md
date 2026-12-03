@@ -514,6 +514,8 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 `supported` 必须包含有效证据引用；引用不存在或缺少引用的项标记为 `failed`，
 其他有效项继续保留。`evidence` 仅收录各项实际引用、且由工具返回的原文或检索摘要，
 按文档和 chunk 去重，不包含全部检索命中。`answer` 由逐项结果生成。
+单册失败时，正文保留对应型号、文件名及失败原因；跨册合成失败时返回完整逐册结果，
+其中成功项的事实、条件及结构化证据继续保留。
 所有项均已证实或不适用、且没有覆盖遗漏时为 `answered`；部分完成为 `partial`；
 没有明确结果但存在查证失败时为 `failed`，否则为 `unresolved`。
 设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
@@ -529,7 +531,7 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 首版框架的无外部服务测试：
 
 ```bash
-uv run pytest tests/integration/test_review_agent.py
+uv run pytest tests/integration/test_review_agent.py tests/integration/test_review_synthesis.py
 ```
 
 完整设计见 [首版实现方案](doc/原理图评审器件手册Agent首版实现方案.md)。
