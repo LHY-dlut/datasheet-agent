@@ -100,6 +100,8 @@ class Settings(BaseSettings):
     judge_llm_request_timeout_seconds: float = Field(default=120.0, gt=0, le=1800)
     judge_llm_max_retries: int = Field(default=2, ge=0, le=5)
     judge_llm_extra_body: dict[str, Any] = Field(default_factory=dict)
+    judge_llm_max_tokens_parameter: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
+    judge_llm_send_temperature: bool = True
     retrieval_bm25_top_k: int = Field(default=50, ge=1, le=200)
     retrieval_vector_top_k: int = Field(default=50, ge=1, le=200)
     retrieval_num_candidates: int = Field(default=300, ge=1, le=2000)

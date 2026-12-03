@@ -4,6 +4,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from datasheet_agent.config import Settings
 from datasheet_agent.evaluation.judge import (
     OpenAICompatibleJudge,
     _last_json_object,
@@ -80,7 +81,10 @@ def test_judge_result_accepts_scored_response_correctness() -> None:
 
 
 @pytest.mark.parametrize("extra_body", [{}, {"thinking": {"type": "disabled"}}])
-async def test_openai_judge_retries_rate_limit_and_validates_json(extra_body) -> None:
+@pytest.mark.parametrize("modern_parameters", [False, True])
+async def test_openai_judge_retries_rate_limit_and_validates_json(
+    extra_body, modern_parameters, monkeypatch
+) -> None:
     requests = 0
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -90,6 +94,12 @@ async def test_openai_judge_retries_rate_limit_and_validates_json(extra_body) ->
         body = json.loads(request.content)
         assert body["model"] == "judge-model"
         assert body["response_format"] == {"type": "json_object"}
+        if modern_parameters:
+            assert body["max_completion_tokens"] == 2048
+            assert "max_tokens" not in body and "temperature" not in body
+        else:
+            assert body["max_tokens"] == 2048 and body["temperature"] == 0
+            assert "max_completion_tokens" not in body
         for key, value in extra_body.items():
             assert body[key] == value
         if requests == 1:
@@ -138,15 +148,26 @@ async def test_openai_judge_retries_rate_limit_and_validates_json(extra_body) ->
         ],
         source_review=SourceReview(status=ReviewStatus.HUMAN_VERIFIED, notes="checked"),
     )
-    judge = OpenAICompatibleJudge(
-        base_url="https://judge.example/v1",
-        api_key="test",
-        model="judge-model",
-        max_retries=2,
-        retry_base_seconds=0,
-        transport=httpx.MockTransport(handler),
-        extra_body=extra_body,
+    client_type = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda **kwargs: client_type(**{**kwargs, "transport": httpx.MockTransport(handler)}),
     )
+    judge = OpenAICompatibleJudge.from_settings(
+        Settings(
+            _env_file=None,
+            llm_url="https://judge.example/v1",
+            llm_api_key="test",
+            judge_llm_model="judge-model",
+            judge_llm_extra_body=extra_body,
+            judge_llm_send_temperature=not modern_parameters,
+            judge_llm_max_tokens_parameter=(
+                "max_completion_tokens" if modern_parameters else "max_tokens"
+            ),
+        )
+    )
+    judge._retry_base_seconds = 0
     try:
         result = await judge.evaluate(
             case,

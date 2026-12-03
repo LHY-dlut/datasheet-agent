@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Sequence
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx
 
@@ -83,6 +83,8 @@ class OpenAICompatibleJudge:
         transport: httpx.AsyncBaseTransport | None = None,
         retry_base_seconds: float = 1.0,
         extra_body: dict[str, Any] | None = None,
+        max_tokens_parameter: Literal["max_tokens", "max_completion_tokens"] = "max_tokens",
+        send_temperature: bool = True,
     ) -> None:
         self.model = model
         self.rubric_version = JUDGE_RUBRIC_VERSION
@@ -90,6 +92,8 @@ class OpenAICompatibleJudge:
         self._max_retries = max_retries
         self._retry_base_seconds = retry_base_seconds
         self._extra_body = dict(extra_body or {})
+        self._max_tokens_parameter = max_tokens_parameter
+        self._send_temperature = send_temperature
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/") + "/",
             timeout=timeout_seconds,
@@ -111,6 +115,8 @@ class OpenAICompatibleJudge:
             max_tokens=settings.judge_llm_max_tokens,
             max_retries=settings.judge_llm_max_retries,
             extra_body=settings.judge_llm_extra_body,
+            max_tokens_parameter=settings.judge_llm_max_tokens_parameter,
+            send_temperature=settings.judge_llm_send_temperature,
         )
 
     async def aclose(self) -> None:
@@ -122,15 +128,22 @@ class OpenAICompatibleJudge:
             {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ]
-        request: dict[str, Any] = {
-            # 服务商扩展参数不能覆盖题目、裁判模型或必需的 JSON 输出约束。
-            **self._extra_body,
-            "model": self.model,
-            "temperature": 0,
-            "max_tokens": self._max_tokens,
-            "response_format": {"type": "json_object"},
-            "messages": messages,
-        }
+        # 长度字段只能保留一种，温度由显式配置控制，避免 GPT 推理模型拒绝请求。
+        request: dict[str, Any] = dict(self._extra_body)
+        request.pop("max_tokens", None)
+        request.pop("max_completion_tokens", None)
+        request.pop("temperature", None)
+        request.update(
+            {
+                # 服务商扩展参数不能覆盖题目、裁判模型或必需的 JSON 输出约束。
+                "model": self.model,
+                self._max_tokens_parameter: self._max_tokens,
+                "response_format": {"type": "json_object"},
+                "messages": messages,
+            }
+        )
+        if self._send_temperature:
+            request["temperature"] = 0
         last_error: Exception | None = None
         last_content: str | None = None
         for attempt in range(self._max_retries + 1):

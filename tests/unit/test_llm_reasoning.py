@@ -9,14 +9,14 @@ from langchain.chat_models import init_chat_model
 
 @pytest.mark.parametrize("stream", [False, True], ids=["nonstream", "stream"])
 @pytest.mark.parametrize(
-    "extra_body", [{"reasoning_split": True}, {"thinking": {"type": "disabled"}}]
+    "extra_body", [{}, {"reasoning_split": True}, {"thinking": {"type": "disabled"}}]
 )
 async def test_openai_client_forwards_options_and_keeps_answer_clean(stream, extra_body) -> None:
     def respond(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         for key, value in extra_body.items():
             assert body[key] == value
-        if "thinking" in extra_body:
+        if "reasoning_split" not in extra_body:
             assert "reasoning_split" not in body
         assert body.get("stream", False) is stream
         message = {"role": "assistant", "content": "391", "reasoning_content": "test-reasoning"}

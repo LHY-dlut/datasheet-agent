@@ -19,7 +19,7 @@ class ToolCallingModel(FakeMessagesListChatModel):
 
 
 @pytest.mark.parametrize(
-    "extra_body", [{"reasoning_split": True}, {"thinking": {"type": "disabled"}}]
+    "extra_body", [{}, {"reasoning_split": True}, {"thinking": {"type": "disabled"}}]
 )
 async def test_agent_calls_mcp_tool_and_preserves_conversation(
     monkeypatch: pytest.MonkeyPatch,

@@ -349,6 +349,30 @@ DeepSeek 先使用非思考模式，通用 ChatOpenAI 接入不会回传其思�
 运行 eval20 时显式指定 `--agent-model deepseek-flash --judge-model deepseek-flash`，
 避免 runner 默认选择 GLM。模型与裁判变更后另存新基线，并抽样人工复核裁判结果。
 
+OpenAI 官方 API 可在本地 `.env` 使用下列配置，并单独填写 `DATASHEET_LLM_API_KEY`：
+
+```dotenv
+DATASHEET_LLM_URL=https://api.openai.com/v1
+DATASHEET_LLM_HEALTH_PATH=/models
+DATASHEET_LLM_MODEL=gpt-6.2-sol
+DATASHEET_JUDGE_LLM_MODEL=gpt-6.2-sol
+DATASHEET_LLM_EXTRA_BODY='{}'
+DATASHEET_JUDGE_LLM_EXTRA_BODY='{"reasoning_effort":"medium"}'
+DATASHEET_JUDGE_LLM_MAX_TOKENS_PARAMETER=max_completion_tokens
+DATASHEET_JUDGE_LLM_SEND_TEMPERATURE=false
+DATASHEET_LLM_MAX_TOKENS=8192
+DATASHEET_JUDGE_LLM_MAX_TOKENS=8192
+```
+
+Agent 通过锁定版本的 LangChain 对 GPT-6 工具调用自动使用 Responses API，Judge 使用
+Chat Completions 的 JSON 输出。清空 Agent 的服务商扩展字段，Judge 省略温度并使用
+`max_completion_tokens`；原有服务默认仍使用 `max_tokens` 和温度 0。
+长度预算包含可见输出和推理 token。`/models` 探测只确认鉴权和连通性，目标模型访问权限、
+工具调用和真实质量还需小样本验收。eval20 显式传入
+`--agent-model gpt-6.2-sol --judge-model gpt-6.2-sol`，并另存报告。
+模型可用性和参数要求见 [官方模型指南](https://developers.openai.com/api/docs/guides/latest-model)
+及 [Chat Completions 参数](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)。
+
 Agent 按 MCP 实际工具 Schema 在调用前校验参数。参数错误以工具反馈交给模型纠正，
 每个用户问题最多两轮；同一批并行调用的错误算一轮。初次错误和两轮纠正均失败时终止，
 `/v1/ask` 沿用 502 失败响应。网络、鉴权和其他异常继续向上传递。
