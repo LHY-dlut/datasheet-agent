@@ -82,12 +82,14 @@ class OpenAICompatibleJudge:
         max_retries: int = 2,
         transport: httpx.AsyncBaseTransport | None = None,
         retry_base_seconds: float = 1.0,
+        extra_body: dict[str, Any] | None = None,
     ) -> None:
         self.model = model
         self.rubric_version = JUDGE_RUBRIC_VERSION
         self._max_tokens = max_tokens
         self._max_retries = max_retries
         self._retry_base_seconds = retry_base_seconds
+        self._extra_body = dict(extra_body or {})
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/") + "/",
             timeout=timeout_seconds,
@@ -108,6 +110,7 @@ class OpenAICompatibleJudge:
             timeout_seconds=settings.judge_llm_request_timeout_seconds,
             max_tokens=settings.judge_llm_max_tokens,
             max_retries=settings.judge_llm_max_retries,
+            extra_body=settings.judge_llm_extra_body,
         )
 
     async def aclose(self) -> None:
@@ -120,6 +123,8 @@ class OpenAICompatibleJudge:
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ]
         request: dict[str, Any] = {
+            # 服务商扩展参数不能覆盖题目、裁判模型或必需的 JSON 输出约束。
+            **self._extra_body,
             "model": self.model,
             "temperature": 0,
             "max_tokens": self._max_tokens,

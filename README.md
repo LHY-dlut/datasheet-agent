@@ -330,6 +330,25 @@ CI 检查 YAML 与 Python 接口一致性。按照现有契约约定，导出文
 
 ### LangGraph Agent 与官方 UI
 
+Agent 和 Judge 可使用 OpenAI-compatible 服务的独立模型名。使用 DeepSeek V4.1 Flash
+时，在本地 `.env` 设置以下配置，并单独填写 `DATASHEET_LLM_API_KEY`：
+
+```dotenv
+DATASHEET_LLM_URL=https://api.deepseek.com
+DATASHEET_LLM_MODEL=deepseek-flash
+DATASHEET_JUDGE_LLM_MODEL=deepseek-flash
+DATASHEET_LLM_EXTRA_BODY='{"thinking":{"type":"disabled"}}'
+DATASHEET_JUDGE_LLM_EXTRA_BODY='{"thinking":{"type":"disabled"}}'
+```
+
+两个 `EXTRA_BODY` 配置使用 JSON 对象，可分别控制 Agent 与 Judge 的服务商扩展参数。
+未配置时 Agent 沿用 `reasoning_split=true`，Judge 不添加扩展字段。
+DeepSeek 先使用非思考模式，通用 ChatOpenAI 接入不会回传其思考内容，开启思考的工具续轮
+需要额外适配。官方模型 ID、思考模式和工具调用约定见
+[DeepSeek 文档](https://api-docs.deepseek.com/guides/tool_calls/)。
+运行 eval20 时显式指定 `--agent-model deepseek-flash --judge-model deepseek-flash`，
+避免 runner 默认选择 GLM。模型与裁判变更后另存新基线，并抽样人工复核裁判结果。
+
 Agent 按 MCP 实际工具 Schema 在调用前校验参数。参数错误以工具反馈交给模型纠正，
 每个用户问题最多两轮；同一批并行调用的错误算一轮。初次错误和两轮纠正均失败时终止，
 `/v1/ask` 沿用 502 失败响应。网络、鉴权和其他异常继续向上传递。

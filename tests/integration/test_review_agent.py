@@ -371,6 +371,34 @@ async def test_api_missing_config(settings):
     assert result.status_code == 503
 
 
+async def test_review_builder_uses_configured_model_options(settings, monkeypatch):
+    from datasheet_agent.agent import review
+
+    class Adapter:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def list_tools(self):
+            return []
+
+    captured = {}
+
+    def init_model(**kwargs):
+        captured.update(kwargs)
+        return None
+
+    settings.llm_model = "deepseek-flash"
+    settings.llm_extra_body = {"thinking": {"type": "disabled"}}
+    monkeypatch.setattr(review, "MCPAdapter", lambda target: Adapter())
+    monkeypatch.setattr(review, "init_chat_model", init_model)
+    await review.build_graph(settings)
+    assert captured["model"] == "deepseek-flash"
+    assert captured["extra_body"] == {"thinking": {"type": "disabled"}}
+
+
 async def test_real_mcp_adapter_preserves_structured_result_and_validates_input(settings):
     from fastmcp import FastMCP
     from langchain.mcp import MCPAdapter

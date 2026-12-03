@@ -53,7 +53,7 @@ async def build_graph(settings: Settings) -> Any:
         else "not-configured",
         max_tokens=settings.llm_max_tokens,
         timeout=settings.llm_request_timeout_seconds,
-        extra_body={"reasoning_split": True},
+        extra_body=settings.llm_extra_body,
     )
     return create_agent(
         model=model,

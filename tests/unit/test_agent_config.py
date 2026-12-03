@@ -21,3 +21,20 @@ def test_reject_invalid_mcp_url(monkeypatch: pytest.MonkeyPatch, value: str) -> 
     monkeypatch.setenv("DATASHEET_AGENT_MCP_URL", value)
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_model_request_options_are_configurable_via_json_environment(monkeypatch):
+    body = '{"thinking":{"type":"disabled"}}'
+    monkeypatch.setenv("DATASHEET_LLM_EXTRA_BODY", body)
+    monkeypatch.setenv("DATASHEET_JUDGE_LLM_EXTRA_BODY", body)
+    settings = Settings(_env_file=None)
+    assert settings.llm_extra_body == {"thinking": {"type": "disabled"}}
+    assert settings.judge_llm_extra_body == {"thinking": {"type": "disabled"}}
+
+
+def test_model_request_options_preserve_existing_defaults(monkeypatch):
+    monkeypatch.delenv("DATASHEET_LLM_EXTRA_BODY", raising=False)
+    monkeypatch.delenv("DATASHEET_JUDGE_LLM_EXTRA_BODY", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.llm_extra_body == {"reasoning_split": True}
+    assert settings.judge_llm_extra_body == {}

@@ -18,8 +18,12 @@ class ToolCallingModel(FakeMessagesListChatModel):
         return self
 
 
+@pytest.mark.parametrize(
+    "extra_body", [{"reasoning_split": True}, {"thinking": {"type": "disabled"}}]
+)
 async def test_agent_calls_mcp_tool_and_preserves_conversation(
     monkeypatch: pytest.MonkeyPatch,
+    extra_body: dict[str, Any],
 ) -> None:
     server = FastMCP("test-knowledge-base")
     calls = []
@@ -55,7 +59,7 @@ async def test_agent_calls_mcp_tool_and_preserves_conversation(
     monkeypatch.setattr(chat, "MCPAdapter", adapter)
 
     def init_model(**kwargs: Any) -> ToolCallingModel:
-        assert kwargs["extra_body"] == {"reasoning_split": True}
+        assert kwargs["extra_body"] == extra_body
         return model
 
     monkeypatch.setattr(chat, "init_chat_model", init_model)
@@ -66,6 +70,7 @@ async def test_agent_calls_mcp_tool_and_preserves_conversation(
             _env_file=None,
             llm_url="http://model.test/v1",
             llm_model="test-model",
+            llm_extra_body=extra_body,
             agent_mcp_url=None,
         ),
     )

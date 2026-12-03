@@ -79,13 +79,19 @@ def test_judge_result_accepts_scored_response_correctness() -> None:
     assert JudgeResult.model_validate(raw).response_correct is False
 
 
-async def test_openai_judge_retries_rate_limit_and_validates_json() -> None:
+@pytest.mark.parametrize("extra_body", [{}, {"thinking": {"type": "disabled"}}])
+async def test_openai_judge_retries_rate_limit_and_validates_json(extra_body) -> None:
     requests = 0
 
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal requests
         requests += 1
         assert request.url.path == "/v1/chat/completions"
+        body = json.loads(request.content)
+        assert body["model"] == "judge-model"
+        assert body["response_format"] == {"type": "json_object"}
+        for key, value in extra_body.items():
+            assert body[key] == value
         if requests == 1:
             return httpx.Response(429, json={"error": {"code": 1310}})
         if requests == 2:
@@ -139,6 +145,7 @@ async def test_openai_judge_retries_rate_limit_and_validates_json() -> None:
         max_retries=2,
         retry_base_seconds=0,
         transport=httpx.MockTransport(handler),
+        extra_body=extra_body,
     )
     try:
         result = await judge.evaluate(
