@@ -1,0 +1,2117 @@
+{
+  "started_at": "2026-12-03T17:58:03.763917+00:00",
+  "split": "test",
+  "model": "gpt-6.2-sol",
+  "judge_model": "gpt-6.2-sol",
+  "golden": "/root/autodl-tmp/datasheet-stack/app/dataset/eval_20/multi_manual_17.eval_golden.yaml",
+  "base_url": "http://127.0.0.1:8002",
+  "concurrency": 1,
+  "trace_file": "/root/autodl-tmp/datasheet-stack/files-final/traces.jsonl",
+  "review_timeout_seconds": 300.0,
+  "selected_ids": [
+    14
+  ],
+  "skipped_ids": [],
+  "skip_reasons": {},
+  "cases": [
+    {
+      "id": 14,
+      "question_id": "q017",
+      "trace_id": "071e0006ee3f43219e76b8dc7fe60a41",
+      "document_id": "legacy:SPT202006139078876",
+      "document_ids": [
+        "doc-1f0289f623c0c36e847db63188de4bdb",
+        "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "doc-7c5708befef9d79bb72d1e2662892cba",
+        "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "doc-386d6cd014e7d3bea45de7752ab48ed6"
+      ],
+      "expected_document_ids": [
+        "doc-c5bdf4f96020a08b4e4ac45603572c95",
+        "doc-1f0289f623c0c36e847db63188de4bdb",
+        "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "doc-7c5708befef9d79bb72d1e2662892cba",
+        "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "doc-386d6cd014e7d3bea45de7752ab48ed6"
+      ],
+      "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+      "category": "pinout",
+      "answer": "NCA9617A-DMSR、TPT29617X-VS1R-S、TPT29617A-VS1R：是，均为兼容 SMBus 的双向 I²C 电平转换器件。（来源：NCA9617A.pdf，第 1 页；TPT29617X-S.pdf，第 20 页；TPT29617X-S.pdf，第 11 页；TPT29617A.pdf，第 19 页；TPT29617A.pdf，第 10 页）\nNCA9617A-DMSR、TPT29617X-VS1R-S、TPT29617A-VS1R：2 脚为双向时钟 I/O：NCA9617A-DMSR 为 SCLA，两款 TPT 型号为 SCL1。（来源：NCA9617A.pdf，第 3 页；NCA9617A.pdf，第 5 页；TPT29617X-S.pdf，第 4 页；TPT29617A.pdf，第 4 页）\nNCA9617A-DMSR、TPT29617X-VS1R-S、TPT29617A-VS1R：3 脚为双向数据 I/O：NCA9617A-DMSR 为 SDAA，两款 TPT 型号为 SDA1。（来源：NCA9617A.pdf，第 3 页；NCA9617A.pdf，第 5 页；TPT29617X-S.pdf，第 4 页；TPT29617A.pdf，第 4 页）\nNCA9617A-DMSR、TPT29617X-VS1R-S、TPT29617A-VS1R：6 脚为双向数据 I/O：NCA9617A-DMSR 为 SDAB，两款 TPT 型号为 SDA2。（来源：NCA9617A.pdf，第 3 页；NCA9617A.pdf，第 5 页；TPT29617X-S.pdf，第 4 页；TPT29617A.pdf，第 4 页）\nNCA9617A-DMSR、TPT29617X-VS1R-S、TPT29617A-VS1R：7 脚为双向时钟 I/O：NCA9617A-DMSR 为 SCLB，两款 TPT 型号为 SCL2。（来源：NCA9617A.pdf，第 3 页；NCA9617A.pdf，第 5 页；TPT29617X-S.pdf，第 4 页；TPT29617A.pdf，第 4 页）\nNCA9617A-DMSR：SCLA、SDAA 的 VIL 最小 −0.5 V、最大 0.3 × VCCA；含噪声的低电平须低于该上限，VCCA < 1 V 时须减小系统地偏移和噪声。（来源：NCA9617A.pdf，第 5 页；NCA9617A.pdf，第 6 页）\nNCA9617A-DMSR：SCLA、SDAA 的 VIH 最小 0.7 × VCCA、最大 5.5 V。（来源：NCA9617A.pdf，第 5 页）\nNCA9617A-DMSR：SDAB、SCLB 的 VIL 最小 −0.5 V、最大 0.4 V；上拉应使 IOL ≥ 150 µA。（来源：NCA9617A.pdf，第 5 页；NCA9617A.pdf，第 6 页）\nNCA9617A-DMSR：SDAB、SCLB 的 VIH 最小 0.7 × VCCB、最大 5.5 V。（来源：NCA9617A.pdf，第 5 页）\nTPT29617X-VS1R-S：SCL1、SDA1 的 VIL 最大 0.3 × VREF1；VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617X-S.pdf，第 6 页）\nTPT29617X-VS1R-S：SCL1、SDA1 的 VIH 最小 0.7 × VREF1、最大 5.5 V；VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617X-S.pdf，第 6 页）\nTPT29617X-VS1R-S：SDA2、SCL2 的 VIL 最大 0.4 V；VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617X-S.pdf，第 6 页）\nTPT29617X-VS1R-S：SDA2、SCL2 的 VIH 最小 0.7 × VREF2、最大 5.5 V；VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617X-S.pdf，第 6 页）\nTPT29617A-VS1R：SCL1、SDA1 的 VIL 最大 0.3 × VREF1，VIH 最小 0.7 × VREF1、最大 5.5 V；VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617A.pdf，第 6 页）\nTPT29617A-VS1R：SDA2、SCL2 的 VIL 最大 0.4 V，VIH 最小 0.7 × VREF2、最大 5.5 V；VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617A.pdf，第 6 页）\nNCA9617A-DMSR：SCLA、SDAA 的 VOL 典型 0.10 V、最大 0.20 V；IOL = 13 mA，VCCB = 2.2 V。（来源：NCA9617A.pdf，第 5 页）\nNCA9617A-DMSR：SDAB、SCLB 的 VOL 最小 0.45 V；IOL = 150 µA，VCCB = 2.2 V，上拉应使 IOL ≥ 150 µA。（来源：NCA9617A.pdf，第 5 页；NCA9617A.pdf，第 6 页）\nNCA9617A-DMSR：SDAB、SCLB 的 VOL 典型 0.56 V、最大 0.62 V；IOL = 13 mA，VCCB = 2.2 V，由设计和特性验证保证。（来源：NCA9617A.pdf，第 5 页；NCA9617A.pdf，第 6 页）\nTPT29617X-VS1R-S：SCL1、SDA1 的 VOL 典型 0.1 V、最大 0.2 V；IOL = 13 mA，VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617X-S.pdf，第 6 页）\nTPT29617X-VS1R-S：SDA2、SCL2 的 VOL 典型 0.5 V、最大 0.62 V；IOL = 150 µA 或 13 mA，VILA = 0 V，VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617X-S.pdf，第 6 页）\nTPT29617A-VS1R：SCL1、SDA1 的 VOL 典型 0.1 V、最大 0.2 V；IOL = 13 mA，VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617A.pdf，第 6 页）\nTPT29617A-VS1R：SDA2、SCL2 的 VOL 典型 0.5 V、最大 0.6 V；IOL = 150 µA，VILA = 0 V，VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617A.pdf，第 6 页）\nTPT29617A-VS1R：SDA2、SCL2 的 VOL 典型 0.5 V、最大 0.6 V；IOL = 13 mA，VILA = 0 V，VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。（来源：TPT29617A.pdf，第 6 页）\nNCA9617A-DMSR：是，SCLA（2 脚）、SDAA（3 脚）、SDAB（6 脚）、SCLB（7 脚）均为双向开漏 I/O；A、B 两侧总线均需外部上拉。（来源：NCA9617A.pdf，第 3 页；NCA9617A.pdf，第 1 页；NCA9617A.pdf，第 9 页）\nTPT29617X-VS1R-S、TPT29617A-VS1R：是，SCL1（2 脚）、SDA1（3 脚）、SDA2（6 脚）、SCL2（7 脚）均支持开漏输出；侧 1 外部上拉至 VREF1，侧 2 外部上拉至 VREF2。（来源：TPT29617X-S.pdf，第 1 页；TPT29617X-S.pdf，第 12 页；TPT29617X-S.pdf，第 4 页；TPT29617A.pdf，第 1 页；TPT29617A.pdf，第 10 页；TPT29617A.pdf，第 11 页；TPT29617A.pdf，第 4 页）\nNCA9617A-DMSR：否，不以外部驱动电流判向，无 DIR 引脚，EN（5 脚）仅用于使能。正常上电且 EN 为高时，SCLA（2 脚）↔ SCLB（7 脚）、SDAA（3 脚）↔ SDAB（6 脚）由内部检测低电平并下拉对侧：A 侧低于 0.3 × VCCA 触发 A→B，B 侧低于 0.4 V 触发 B→A。（来源：NCA9617A.pdf，第 3 页；NCA9617A.pdf，第 9 页；NCA9617A.pdf，第 10 页）\nTPT29617X-VS1R-S：否，不以外部驱动电流判向，无 DIR 引脚，EN（5 脚）仅用于使能。上电完成且 EN 为高时，SCL1（2 脚）或 SDA1（3 脚）低于 0.3 × VREF1 会下拉对应的 SCL2（7 脚）或 SDA2（6 脚）；侧 2 先降至低于 0.4 V 则下拉侧 1 对应引脚。（来源：TPT29617X-S.pdf，第 11 页；TPT29617X-S.pdf，第 4 页；TPT29617X-S.pdf，第 1 页）\nTPT29617A-VS1R：否，不以外部驱动电流判向，无 DIR 引脚，EN（5 脚）仅用于使能。使能后，SCL1（2 脚）↔ SCL2（7 脚）、SDA1（3 脚）↔ SDA2（6 脚）按输入低电平电压阈值自动传递；外部驱动器仍须把输入拉到有效低电平。（来源：TPT29617A.pdf，第 10 页；TPT29617A.pdf，第 4 页；TPT29617A.pdf，第 12 页；TPT29617A.pdf，第 13 页；TPT29617A.pdf，第 11 页）\nPCA9617ADP：器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\nTCA9617BDGKR：器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\nPI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX：器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\nNCA9617A-DMSR：SCLA VOH：不适用：开漏输出不主动驱动高电平；高电平由 A 侧外部上拉提供，无器件 VOH 规格值。\nNCA9617A-DMSR：SDAA VOH：不适用：开漏输出不主动驱动高电平；高电平由 A 侧外部上拉提供，无器件 VOH 规格值。\nNCA9617A-DMSR：SDAB VOH：不适用：开漏输出不主动驱动高电平；高电平由 B 侧外部上拉提供，无器件 VOH 规格值。\nNCA9617A-DMSR：SCLB VOH：不适用：开漏输出不主动驱动高电平；高电平由 B 侧外部上拉提供，无器件 VOH 规格值。\nTPT29617X-VS1R-S：SCL1 VOH：未找到相关信息：手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF1。\nTPT29617X-VS1R-S：SDA1 VOH：未找到相关信息：手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF1。\nTPT29617X-VS1R-S：SDA2 VOH：未找到相关信息：手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF2。\nTPT29617X-VS1R-S：SCL2 VOH：未找到相关信息：手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF2。\nTPT29617A-VS1R：SCL1（2脚）VOH：未找到相关信息：手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF1。\nTPT29617A-VS1R：SDA1（3脚）VOH：未找到相关信息：手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF1。\nTPT29617A-VS1R：SDA2（6脚）VOH：未找到相关信息：手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF2。\nTPT29617A-VS1R：SCL2（7脚）VOH：未找到相关信息：手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF2。",
+      "review_status": "partial",
+      "review_items": [
+        {
+          "id": "doc-1f0289f623c0c36e847db63188de4bdb:answer",
+          "target": "PCA9617ADP",
+          "document_ids": [
+            "doc-1f0289f623c0c36e847db63188de4bdb"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-bbabe99be31ce1c130574d8b62a6d343:answer",
+          "target": "TCA9617BDGKR",
+          "document_ids": [
+            "doc-bbabe99be31ce1c130574d8b62a6d343"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:answer",
+          "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+          "document_ids": [
+            "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-1",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "电平转换功能",
+          "status": "supported",
+          "fact": "是。NCA9617A-DMSR 是 I²C/SMBus 双向电平转换缓冲器，支持升压和降压电平转换。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-4d8a35c674a3866ba8c8d73d",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-581da3066b532258ebcc42d5"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-2",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLA 引脚",
+          "status": "supported",
+          "fact": "2 脚，A 侧双向串行时钟 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-be65e995cf3f6f7c3e45903a",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-3",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAA 引脚",
+          "status": "supported",
+          "fact": "3 脚，A 侧双向串行数据 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-369eedc7250a992a9044efd8",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-4",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAB 引脚",
+          "status": "supported",
+          "fact": "6 脚，B 侧双向串行数据 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-918c2a74cab401928bad18af",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-5",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLB 引脚",
+          "status": "supported",
+          "fact": "7 脚，B 侧双向串行时钟 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-4ad0a23fa166d04a26272015",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-6",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLA VIL",
+          "status": "supported",
+          "fact": "Min −0.5 V；Max 0.3 × VCCA。",
+          "conclusion": "",
+          "conditions": [
+            "含噪声的 A 侧低电平须低于 0.3 × VCCA；VCCA < 1 V 时须减小系统地偏移和噪声。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-30c3c78388ba9235780b73d0",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c13de022fa3e1dd47e2a22f5"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-7",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAA VIL",
+          "status": "supported",
+          "fact": "Min −0.5 V；Max 0.3 × VCCA。",
+          "conclusion": "",
+          "conditions": [
+            "含噪声的 A 侧低电平须低于 0.3 × VCCA；VCCA < 1 V 时须减小系统地偏移和噪声。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-30c3c78388ba9235780b73d0",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c13de022fa3e1dd47e2a22f5"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-8",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLA VIH",
+          "status": "supported",
+          "fact": "Min 0.7 × VCCA；Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-5240356b1ecb8eba27f9c72a"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-9",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAA VIH",
+          "status": "supported",
+          "fact": "Min 0.7 × VCCA；Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-5240356b1ecb8eba27f9c72a"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-10",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAB VIL",
+          "status": "supported",
+          "fact": "Min −0.5 V；Max 0.4 V。",
+          "conclusion": "",
+          "conditions": [
+            "上拉应使 IOL ≥ 150 µA（表注 5）。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-04cbc3a42a548e004c1fb47f",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c13de022fa3e1dd47e2a22f5"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-11",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLB VIL",
+          "status": "supported",
+          "fact": "Min −0.5 V；Max 0.4 V。",
+          "conclusion": "",
+          "conditions": [
+            "上拉应使 IOL ≥ 150 µA（表注 5）。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-04cbc3a42a548e004c1fb47f",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c13de022fa3e1dd47e2a22f5"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-12",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAB VIH",
+          "status": "supported",
+          "fact": "Min 0.7 × VCCB；Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-65445596fbf629857bf42fee"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-13",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLB VIH",
+          "status": "supported",
+          "fact": "Min 0.7 × VCCB；Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-65445596fbf629857bf42fee"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-14",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLA VOH",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "开漏输出不主动驱动高电平；高电平由 A 侧外部上拉提供，无器件 VOH 规格值。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd5c51cdd7b2afecc953d42",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-e656bd659c2d40e1c1bae38a"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-15",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAA VOH",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "开漏输出不主动驱动高电平；高电平由 A 侧外部上拉提供，无器件 VOH 规格值。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd5c51cdd7b2afecc953d42",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-e656bd659c2d40e1c1bae38a"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-16",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAB VOH",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "开漏输出不主动驱动高电平；高电平由 B 侧外部上拉提供，无器件 VOH 规格值。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd5c51cdd7b2afecc953d42",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-e656bd659c2d40e1c1bae38a"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-17",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLB VOH",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "开漏输出不主动驱动高电平；高电平由 B 侧外部上拉提供，无器件 VOH 规格值。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd5c51cdd7b2afecc953d42",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-e656bd659c2d40e1c1bae38a"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-18",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLA VOL",
+          "status": "supported",
+          "fact": "Typ 0.10 V；Max 0.20 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA，VCCB = 2.2 V。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-157a69115740b490e7534905"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-19",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAA VOL",
+          "status": "supported",
+          "fact": "Typ 0.10 V；Max 0.20 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA，VCCB = 2.2 V。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-236e79fc5e0947409890e105",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-157a69115740b490e7534905"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-20",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAB VOL（150 µA）",
+          "status": "supported",
+          "fact": "Min 0.45 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 150 µA，VCCB = 2.2 V；上拉应使 IOL ≥ 150 µA。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c13de022fa3e1dd47e2a22f5"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-21",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SDAB VOL（13 mA）",
+          "status": "supported",
+          "fact": "Typ 0.56 V；Max 0.62 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA，VCCB = 2.2 V；由设计和特性验证保证。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-5e04663f3dde09dd13ba2f36"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-22",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLB VOL（150 µA）",
+          "status": "supported",
+          "fact": "Min 0.45 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 150 µA，VCCB = 2.2 V；上拉应使 IOL ≥ 150 µA。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c13de022fa3e1dd47e2a22f5"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-23",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "SCLB VOL（13 mA）",
+          "status": "supported",
+          "fact": "Typ 0.56 V；Max 0.62 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA，VCCB = 2.2 V；由设计和特性验证保证。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-17ca7ba029830119aaf81216",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-5e04663f3dde09dd13ba2f36"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-24",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "OD 输出",
+          "status": "supported",
+          "fact": "是。SCLA（2）、SDAA（3）、SDAB（6）、SCLB（7）均为双向开漏 I/O。",
+          "conclusion": "",
+          "conditions": [
+            "A、B 两侧总线均需外部上拉。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d6a6cf69904014a8af7dc8a1",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-0978462dac94cbef220caf74",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd5c51cdd7b2afecc953d42",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-e656bd659c2d40e1c1bae38a"
+          ]
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:item-25",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "外部定向控制",
+          "status": "supported",
+          "fact": "否。不以外部输入驱动电流为方向判据，也无 DIR 引脚。SCLA（2）↔ SCLB（7）、SDAA（3）↔ SDAB（6）由内部电路检测哪侧先达到低电平阈值，再下拉对应的另一侧。EN（5）仅为使能输入。",
+          "conclusion": "",
+          "conditions": [
+            "正常上电且 EN 为高时，A→B 由 A 侧低于 0.3 × VCCA 触发；B→A 由 B 侧低于 0.4 V 触发。"
+          ],
+          "evidence_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d6a6cf69904014a8af7dc8a1",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-4921aaf056109e4f19cb90d9",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd5c51cdd7b2afecc953d42",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-afbc2f8daad45b20ad875e22",
+            "doc-7c5708befef9d79bb72d1e2662892cba:chunk-8eb618971134001a90cbcdb9"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-1",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "电平转换器件",
+          "status": "supported",
+          "fact": "是，TPT29617X-VS1R-S 是双通道双向 I²C 电平转换器／中继器，兼容 SMBus。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-e8d97403e66eb516e2712253",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-dee37bd51adc65ebc110ab1d"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-2",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL1 引脚",
+          "status": "supported",
+          "fact": "2 脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-4911f87b0314f966e6c16962"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-3",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL1 VIL",
+          "status": "supported",
+          "fact": "Max：0.3 × VREF1（V）。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-251fd33a3528bf258d7e24f0",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-4",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL1 VIH",
+          "status": "supported",
+          "fact": "Min：0.7 × VREF1（V）；Max：5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-5786cd70c35144dad9a90580",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-5",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL1 VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF1。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-6",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL1 VOL",
+          "status": "supported",
+          "fact": "Typ：0.1 V；Max：0.2 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA。",
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-6f0b40eb72df9b78b417384a",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-7",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA1 引脚",
+          "status": "supported",
+          "fact": "3 脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-d773d66f2f600c467249ed1c"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-8",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA1 VIL",
+          "status": "supported",
+          "fact": "Max：0.3 × VREF1（V）。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-251fd33a3528bf258d7e24f0",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-9",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA1 VIH",
+          "status": "supported",
+          "fact": "Min：0.7 × VREF1（V）；Max：5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-5786cd70c35144dad9a90580",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-10",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA1 VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF1。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-11",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA1 VOL",
+          "status": "supported",
+          "fact": "Typ：0.1 V；Max：0.2 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA。",
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-6f0b40eb72df9b78b417384a",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-12",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA2 引脚",
+          "status": "supported",
+          "fact": "6 脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-2d4fd956af46a5a19b74e464"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-13",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA2 VIL",
+          "status": "supported",
+          "fact": "Max：0.4 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-a1a6a9b4e4a74866c2b26091",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-14",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA2 VIH",
+          "status": "supported",
+          "fact": "Min：0.7 × VREF2（V）；Max：5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-7ab45e726a0c877d8f8fe97a",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-15",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA2 VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF2。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-16",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SDA2 VOL",
+          "status": "supported",
+          "fact": "Typ：0.5 V；Max：0.62 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 150 μA 或 13 mA，VILA = 0 V。",
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-65f161b2c0c423b3de459521",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-17",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL2 引脚",
+          "status": "supported",
+          "fact": "7 脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f3975c8921d8339b5e27ccf1"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-18",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL2 VIL",
+          "status": "supported",
+          "fact": "Max：0.4 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-a1a6a9b4e4a74866c2b26091",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-19",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL2 VIH",
+          "status": "supported",
+          "fact": "Min：0.7 × VREF2（V）；Max：5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-7ab45e726a0c877d8f8fe97a",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-20",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL2 VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未规定器件的 VOH 数值；高电平由外部电阻上拉至 VREF2。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-21",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "SCL2 VOL",
+          "status": "supported",
+          "fact": "Typ：0.5 V；Max：0.62 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 150 μA 或 13 mA，VILA = 0 V。",
+            "VREF1 = 0.85–5.5 V，VREF2 = 2.25–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-65f161b2c0c423b3de459521",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f335a90851d619f55ad2d688"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-22",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "OD 输出",
+          "status": "supported",
+          "fact": "是，SCL1（2 脚）、SDA1（3 脚）、SDA2（6 脚）、SCL2（7 脚）均为开漏 I/O。",
+          "conclusion": "",
+          "conditions": [
+            "SCL1、SDA1 经外部电阻上拉至 VREF1；SDA2、SCL2 经外部电阻上拉至 VREF2。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-c5743feb460c940a30803dc3",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-5d18f6ce5e08ef1f4eb8143d",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-4911f87b0314f966e6c16962",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-d773d66f2f600c467249ed1c",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-2d4fd956af46a5a19b74e464",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f3975c8921d8339b5e27ccf1"
+          ]
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:item-23",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "方向识别与 DIR",
+          "status": "supported",
+          "fact": "否。器件按总线低电平电压阈值自动双向传输，不以外部驱动电流作为方向判据，也无 DIR 引脚。EN（5 脚）仅用于使能。",
+          "conclusion": "",
+          "conditions": [
+            "上电完成且 EN 为高：SCL1/SDA1 被拉低至低于 0.3 × VREF1 时，驱动对应的 SCL2/SDA2 拉低；SCL2/SDA2 先降至低于 0.4 V 时，驱动对应的 SCL1/SDA1 拉低。"
+          ],
+          "evidence_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-84d076eef3520a1a3e98b132",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-f72aecd513ec31d2d5861983",
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-1f82a0ba4609e604fea4addc"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-1",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "电平转换器件",
+          "status": "supported",
+          "fact": "是。TPT29617A-VS1R 是双通道双向 I²C 电平转换器／中继器，兼容 SMBus；转换通道为 SCL1（2脚）↔ SCL2（7脚）、SDA1（3脚）↔ SDA2（6脚）。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-9f73f97b662bfb2dd1557f69",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-2b4287477efd489e93908a98",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-7d9c6ccae14fbc9617056b1b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-2",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL1 引脚",
+          "status": "supported",
+          "fact": "2脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ed6a61f5d9735ee31f038851"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-3",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA1 引脚",
+          "status": "supported",
+          "fact": "3脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-bb9960a9af9ba94a65d86a6d"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-4",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA2 引脚",
+          "status": "supported",
+          "fact": "6脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-92ac8faefc2c48258600ba73"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-5",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL2 引脚",
+          "status": "supported",
+          "fact": "7脚，双向信号 I/O。",
+          "conclusion": "",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-db7b2f57cdb85702b4d2a49d"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-6",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL1（2脚）VIL / VIH",
+          "status": "supported",
+          "fact": "VIL：Max 0.3 × VREF1；VIH：Min 0.7 × VREF1，Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-f59d4eded58ecdd28b800a4f",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-fe79e79ca81a3940c297c0ff",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-7",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA1（3脚）VIL / VIH",
+          "status": "supported",
+          "fact": "VIL：Max 0.3 × VREF1；VIH：Min 0.7 × VREF1，Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-f59d4eded58ecdd28b800a4f",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-fe79e79ca81a3940c297c0ff",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-8",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA2（6脚）VIL / VIH",
+          "status": "supported",
+          "fact": "VIL：Max 0.4 V；VIH：Min 0.7 × VREF2，Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-e57407baf6fa1247023532a2",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-98acd5ab68766889c8748024",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-9",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL2（7脚）VIL / VIH",
+          "status": "supported",
+          "fact": "VIL：Max 0.4 V；VIH：Min 0.7 × VREF2，Max 5.5 V。",
+          "conclusion": "",
+          "conditions": [
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-e57407baf6fa1247023532a2",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-98acd5ab68766889c8748024",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-10",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL1（2脚）VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF1。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ed6a61f5d9735ee31f038851",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ec6727216d02d26bdeb87ad7"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-11",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA1（3脚）VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF1。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-bb9960a9af9ba94a65d86a6d",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ec6727216d02d26bdeb87ad7"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-12",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA2（6脚）VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF2。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-92ac8faefc2c48258600ba73",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ec6727216d02d26bdeb87ad7"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-13",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL2（7脚）VOH",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "手册未给出 VOH 数值；总线高电平由外部电阻上拉至 VREF2。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-db7b2f57cdb85702b4d2a49d",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ec6727216d02d26bdeb87ad7"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-14",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL1（2脚）VOL",
+          "status": "supported",
+          "fact": "Typ 0.1 V，Max 0.2 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA。",
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-392fbfa98054f5b8bfdcc698",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-15",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA1（3脚）VOL",
+          "status": "supported",
+          "fact": "Typ 0.1 V，Max 0.2 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA。",
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-392fbfa98054f5b8bfdcc698",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-16",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA2（6脚）VOL，150 µA",
+          "status": "supported",
+          "fact": "Typ 0.5 V，Max 0.6 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 150 µA，VILA = 0 V。",
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-339b41da2ad88e12707ffc31",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-17",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SDA2（6脚）VOL，13 mA",
+          "status": "supported",
+          "fact": "Typ 0.5 V，Max 0.6 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA，VILA = 0 V。",
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-339b41da2ad88e12707ffc31",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-18",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL2（7脚）VOL，150 µA",
+          "status": "supported",
+          "fact": "Typ 0.5 V，Max 0.6 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 150 µA，VILA = 0 V。",
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-339b41da2ad88e12707ffc31",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-19",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "SCL2（7脚）VOL，13 mA",
+          "status": "supported",
+          "fact": "Typ 0.5 V，Max 0.6 V。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 13 mA，VILA = 0 V。",
+            "VREF1 = 0.8–5.5 V，VREF2 = 2.2–5.5 V，GND = 0 V，TA = −40 至 +125 °C。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-339b41da2ad88e12707ffc31",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6e379c5a819c1f9025e4598b"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-20",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "OD 输出",
+          "status": "supported",
+          "fact": "是。SCL1（2脚）、SDA1（3脚）、SDA2（6脚）、SCL2（7脚）均支持开漏输出。",
+          "conclusion": "",
+          "conditions": [
+            "两侧总线均需外部上拉：侧1 上拉至 VREF1，侧2 上拉至 VREF2。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-140bb485558af1511bf61bcc",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-7d9c6ccae14fbc9617056b1b",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ec6727216d02d26bdeb87ad7",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-ed6a61f5d9735ee31f038851",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-db7b2f57cdb85702b4d2a49d"
+          ]
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:item-21",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "外部电流判向／DIR 控制",
+          "status": "supported",
+          "fact": "否。没有 DIR 引脚；EN（5脚）仅用于使能。SCL1（2脚）↔ SCL2（7脚）和 SDA1（3脚）↔ SDA2（6脚）依据总线输入低电平的电压阈值自动双向传递，不以外部驱动电流作为判向量。",
+          "conclusion": "外部总线驱动器仍须把输入端拉到有效低电平。",
+          "conditions": [
+            "器件已使能。"
+          ],
+          "evidence_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-7d9c6ccae14fbc9617056b1b",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-920a1f7ab346f94a937f51b6",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-f186611d1cb6885de7bfef68",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-6ed65de5bca70e680157dad0",
+            "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-d4a8368653904fb32ea71688"
+          ]
+        }
+      ],
+      "warnings": [
+        "PCA9617A.pdf：查证超时",
+        "TCA9617B.pdf：查证超时",
+        "PI6ULS5V9617A.pdf：查证超时",
+        "评测准备未覆盖：doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested"
+      ],
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly answers all four questions for three variants but leaves four reference variants unanswered."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "Reported pin numbers and voltage values match the reference, but four variants' specifications are missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Reported voltage, current, and temperature units and scales are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Preserves minimum, typical, and maximum qualifiers and correctly states that no numerical VOH is specified for the covered variants."
+        },
+        "condition_completeness": {
+          "score": 2,
+          "reason": "Preserves the reported VOL load conditions but omits NCA9617A general and typical test conditions, applicable supply-enable constraints, and conditions for the unanswered variants."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "Supplied datasheet evidence corroborates the main reported claims, although the candidate's attached excerpts do not directly support every detail."
+        },
+        "errors": [
+          "No substantive results for PCA9617ADP, TCA9617BDGKR, or PI6ULS5V9617AUEX and its PCN record.",
+          "Omits TPT29617A-VS1R-S, which is distinct from the covered TPT29617A-VS1R.",
+          "Does not report the EN internal pull-up, the applicable supply-enable constraints, or the NCA9617A general and typical test conditions."
+        ],
+        "rationale": "The answer is accurate and useful for three variants, but missing results for four others make it materially incomplete.",
+        "confidence": 0.98,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": null,
+      "tool_calls": null,
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-4d8a35c674a3866ba8c8d73d",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Applications",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Part Number: NCA9617A-DMSR | Package: MSOP8 | Body Size: 3.00mm*3.00mm"
+        },
+        {
+          "chunk_id": "chunk-581da3066b532258ebcc42d5",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Product Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The NCA9617A is a BiCMOS dual bidirectional buffer intended for I2C-bus and SMBus systems. It can provide bidirectional voltage-level translation (up-translation and down-translation) between low voltages (down to 0.8 V) and higher voltages (2.2V-5.5V) in mixed-mode applications. This device enables I2C and similar bus systems to be extended, without degradation of performance even during level shifting."
+        },
+        {
+          "chunk_id": "chunk-be65e995cf3f6f7c3e45903a",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1. Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: SCLA | Pin: 2 | Description: Serial clock port A bus"
+        },
+        {
+          "chunk_id": "chunk-236e79fc5e0947409890e105",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: Input and Output SDAA and SCLA | Symbol: Input and Output SDAA and SCLA | Min: Input and Output SDAA and SCLA | Typ: Input and Output SDAA and SCLA | Max: Input and Output SDAA and SCLA | Unit: Input and Output SDAA and SCLA | Conditions: Input and Output SDAA and SCLA"
+        },
+        {
+          "chunk_id": "chunk-369eedc7250a992a9044efd8",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1. Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: SDAA | Pin: 3 | Description: Serial data port A bus"
+        },
+        {
+          "chunk_id": "chunk-918c2a74cab401928bad18af",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1. Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: SDAB | Pin: 6 | Description: Serial data port B bus"
+        },
+        {
+          "chunk_id": "chunk-17ca7ba029830119aaf81216",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: Input and Output SDAB and SCLB | Symbol: Input and Output SDAB and SCLB | Min: Input and Output SDAB and SCLB | Typ: Input and Output SDAB and SCLB | Max: Input and Output SDAB and SCLB | Unit: Input and Output SDAB and SCLB | Conditions: Input and Output SDAB and SCLB"
+        },
+        {
+          "chunk_id": "chunk-4ad0a23fa166d04a26272015",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1. Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: SCLB | Pin: 7 | Description: Serial clock port B bus"
+        },
+        {
+          "chunk_id": "chunk-30c3c78388ba9235780b73d0",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: LOW-level input voltage | Symbol: V_{IL}^3 | Min: -0.5 | Max: 0.3* V_{CCA}^4 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-c13de022fa3e1dd47e2a22f5",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: LOW-level output voltage | Symbol: V_{OL} | Min: 0.45 | Unit: V | Conditions: I_{OL}=150\\mu A; V_{CCB}=2.2V^5"
+        },
+        {
+          "chunk_id": "chunk-5240356b1ecb8eba27f9c72a",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: HIGH-level input voltage | Symbol: V_{IH} | Min: 0.7* V_{CCA} | Max: 5.5 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-04cbc3a42a548e004c1fb47f",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: LOW-level input voltage | Symbol: V_{IL}^5 | Min: -0.5 | Max: 0.4 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-65445596fbf629857bf42fee",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: HIGH-level input voltage | Symbol: V_{IH} | Min: 0.7* V_{CCB} | Max: 5.5 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-bdd5c51cdd7b2afecc953d42",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 9,
+          "bbox": null,
+          "section_title": "6.1. Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The NCA9617A enables I²C-bus or SMBus translation down to $\\mathsf { V } _ { \\mathsf { C C A } }$ as low as 0.8V without degradation of system performance. The NCA9617A contains two bidirectional open-drain buffers specifically designed to support up-translation/down-translation between the low voltage (as low as 0.8V) and a $2 . 5 \\mathsf { V } , 3 . 3 \\mathsf { V }$ or 5V I²C-bus or SMBus systems. All inputs and I/Os are overvoltage tolerant to 5.5V even when the device is unpowered $\\left( \\mathrm{Vcca} \\; \\mathrm{and} / \\mathrm{or} \\; \\mathrm{Vcca} = 0 \\right)$ The NCA9617A includes a power-up circuit that keeps the output drivers turned off until Vcc is above 2.2V and until after the internal reference circuits have settled \\~400 μs, and the $\\mathsf { V c c A }$ is above 0.8V. VccB and Vcca can be applied in any sequence at power-up. After power-up and with the enable (EN) HIGH, a LOW level on port A (below $0 . 3 \\mathsf { V } _ { \\mathsf { C C A } } )$ turns the corresponding port B driver (either SDA or SCL) on and drives port B down to about 0.55V. When port A rises above $0 ."
+        },
+        {
+          "chunk_id": "chunk-e656bd659c2d40e1c1bae38a",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 9,
+          "bbox": null,
+          "section_title": "6.4. I²C-Bus System",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "As with the standard I²C-bus system, pull-up resistors are required to provide the logic HIGH levels on the buffered bus (standard open-collector configuration of the I²C-bus). The size of these pull-up resistors depends on the system, but each side of the repeater must have a pull-up resistor. This part designed to work with Standard mode, Fast-mode and Fast-mode Plus I²C-bus devices in addition to SMBus devices. Standard mode and Fast-mode l²C-bus devices only specify 3mA output drive; this limits the termination current to 3mA in a generic I²C-bus system where Standard-mode devices, Fast-mode devices and multiple masters are possible. When only Fast-mode Plus devices are used with 30mA at 5V drive strength, then lower value pull-up resistors can be used. The Bside RC should not be less than 67.5ns because shorter RCs increase the turnaround bounce when the B-side transitions from being externally driven to pulled down by its offset buffer."
+        },
+        {
+          "chunk_id": "chunk-157a69115740b490e7534905",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: LOW-level output voltage | Symbol: V_{OL} | Typ: 0.1 | Max: 0.2 | Unit: V | Conditions: I_{OL}=13mA; V_{CCB}=2.2V"
+        },
+        {
+          "chunk_id": "chunk-5e04663f3dde09dd13ba2f36",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.1. Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameters: LOW-level output voltage | Symbol: V_{OL} | Typ: 0.56 | Max: 0.62 | Unit: V | Conditions: I_{OL}=13mA; V_{CCB}=2.2V^6"
+        },
+        {
+          "chunk_id": "chunk-d6a6cf69904014a8af7dc8a1",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1. Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Figure 1.1 NCA9617A Package VCCA 1 SCLA 2 SDAA 3 GND 4 NCA9617A 8 VCCB 7 SCLB 6 SDAB 5 EN ![image](images/page_2_image_3.jpg)"
+        },
+        {
+          "chunk_id": "chunk-0978462dac94cbef220caf74",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Key Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Open-Drain I2C I/O"
+        },
+        {
+          "chunk_id": "chunk-4921aaf056109e4f19cb90d9",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 3,
+          "bbox": null,
+          "section_title": "1. Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: EN | Pin: 5 | Description: Active HIGH repeater enable input"
+        },
+        {
+          "chunk_id": "chunk-afbc2f8daad45b20ad875e22",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 9,
+          "bbox": null,
+          "section_title": "6.1. Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "3 \\mathrm { V } _ { \\mathtt { C C A } _ { \\bullet } }$ the port B pull-down driver is turned off and the external pull-up resistor pulls the pin HIGH. When port B falls first and goes below 0.4V, the port A driver is turned on and port A pulls down to \\~0V. The port A pull-down is not enabled unless the port B voltage goes below 0.4 V. If the port B low voltage goes below $0 . 4 \\mathbb { V } ,$ the port B pull-down driver is enabled and port B will only be able to rise to 0.55V until port A rises above $0 . 3 \\mathsf { V } _ { \\mathsf { C C A } _ { \\bullet } }$ then port B will continue to rise being pulled up by the external pull-up resistor. The $\\mathsf { V } _ { \\mathsf { C C A } }$ is only used to provide the $0 . 3 5 \\mathsf { V } _ { \\mathsf { C C A } }$ reference to the port A input comparators and for the power good detect circuit. The NCA9617A includes a $\\mathsf { V _ { C C A } }$ overvoltage disable that turns the channel off i $\\mathrm{f}0.4\\mathrm{V}_{\\mathrm{ccA}}+0.8\\mathrm{V}>\\mathrm{V}_{\\mathrm{CCB}}$ The NCA9617A logic and all I/Os are powered by the Vcc pin."
+        },
+        {
+          "chunk_id": "chunk-8eb618971134001a90cbcdb9",
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "page": 10,
+          "bbox": null,
+          "section_title": "7. Application and Implementation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The NCA9617A is 5V tolerant, so it does not require any additional circuitry to translate between 0.8V to 5.5V bus voltages and 2.2V to 5.5V bus voltages. When port A of the NCA9617A is pulled LOW by a driver on the I²C-bus, a comparator detects the falling edge when it goes below 0.3Vcca and causes the internal driver on port B to turn on, causing port B to pull down to about 0.5V. When port B of the NCA9617A falls, first a CMOS hysteresis type input detects the falling edge and causes the internal driver on port A to turn on and pull the port A pin down to ground. In order to illustrate what would be seen in a typical application, refer to Figure 7. 5 and Figure 7. 6. If the bus master in Figure 7. 1 were to write to the slave through the NCA9617A, waveforms shown in Figure 7.5 would be observed on the A bus. This looks like a normal I²C-bus transmission except that the HIGH level may be as low as 0.8V, and the turn on and turn off of the acknowledge signals are slightly delayed."
+        },
+        {
+          "chunk_id": "chunk-f72aecd513ec31d2d5861983",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 5 | Pin: EN | I/O: I | Description: Active-high repeater enable input, internal pull high to VREF2"
+        },
+        {
+          "chunk_id": "chunk-e8d97403e66eb516e2712253",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 20,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional $1 2 c$ Bus Level Shift and Repeater > Dual Channel Bidirectional $1 2 c$ Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Order Number: TPT29617X-VS1R-S | Operating Temperature Range: -40 to 125°C | Package: MSOP8 | Marking Information: 9617X | MSL: MSL3 | Transport Media, Quantity: Tape and Reel, 3000 | Eco Plan: Green"
+        },
+        {
+          "chunk_id": "chunk-dee37bd51adc65ebc110ab1d",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 11,
+          "bbox": null,
+          "section_title": "Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The TPT29617X-S is a dual channel level shift and repeater for SDA/SCL Lines in $1 ^ { 2 } \\mathbb { C }$ Applications and is SMBus Compatible, which supports $1 ^ { 2 } \\mathbb { C }$ bus or SMBus translation down to VREF1 as 0.85 V with normal system performance. The TPT29617X-S builds in two bidirectional open-drain buffers specifically designed to support up/down-translation between the low voltage (down to 0.85 V) and a 2.5 V, 3.3 V or $5 \\mathsf { V } \\mathsf { I } ^ { 2 } \\mathsf { C }$ bus or SMBus. All inputs and I/Os are tolerant to 5.5 V level."
+        },
+        {
+          "chunk_id": "chunk-4911f87b0314f966e6c16962",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 2 | Pin: SCL1 | I/O: I/O | Description: I2C SCL line, side-1. Connect to VREF1 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-251fd33a3528bf258d7e24f0",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: V_{IL} | Parameter: Low-level Input Voltage | Parameter: SDA1, SCL1 | Conditions: V_{REF1} = 0.85 V to 5.5 V | Conditions: V_{REF1} = 0.85 V to 5.5 V | Max: 0.3 x V_{REF1} | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-f335a90851d619f55ad2d688",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "All test conditions: $V_{REF1} = 0.85$ V to 5.5 V, VREF2 = 2.25 V to 5.5 V, GND = 0 V, $\\mathsf{T}_{\\mathsf{A}} = - 40^{\\circ}\\mathsf{C}$ to $+ 1 2 5 ^ { \\circ } C$ , unless otherwise noted."
+        },
+        {
+          "chunk_id": "chunk-5786cd70c35144dad9a90580",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: V_{IH} | Parameter: High-level Input Voltage | Parameter: SDA1, SCL1 | Conditions: V_{REF1} = 0.85 V to 5.5 V | Conditions: V_{REF1} = 0.85 V to 5.5 V | Min: 0.7 x V_{REF1} | Max: 5.5 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-6f0b40eb72df9b78b417384a",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: V_{OL} | Parameter: Low-level Output Voltage | Parameter: SDA1, SCL1 | Conditions: I_{OL} = 13 mA, V_{REF1} = 0.85 V to 5.5 V | Conditions: I_{OL} = 13 mA, V_{REF1} = 0.85 V to 5.5 V | Typ: 0.1 | Max: 0.2 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-d773d66f2f600c467249ed1c",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 3 | Pin: SDA1 | I/O: I/O | Description: I2C SDA line, side-1. Connect to VREF1 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-2d4fd956af46a5a19b74e464",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 6 | Pin: SDA2 | I/O: I/O | Description: I2C SDA line, side-2. Connect to VREF2 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-a1a6a9b4e4a74866c2b26091",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: V_{IL} | Parameter: Low-level Input Voltage | Parameter: SDA2, SCL2 | Conditions: V_{REF2} = 2.25 V to 5.5 V | Conditions: V_{REF2} = 2.25 V to 5.5 V | Max: 0.4 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-7ab45e726a0c877d8f8fe97a",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: V_{IH} | Parameter: High-level Input Voltage | Parameter: SDA2, SCL2 | Conditions: V_{REF2} = 2.25 V to 5.5 V | Conditions: V_{REF2} = 2.25 V to 5.5 V | Min: 0.7 x V_{REF2} | Max: 5.5 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-65f161b2c0c423b3de459521",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: V_{OL} | Parameter: Low-level Output Voltage | Parameter: SDA2, SCL2 | Conditions: I_{OL} = 150 μA or 13 mA, V_{ILA} = 0 V, V_{REF2} = 2.25 V to 5.5 V | Conditions: I_{OL} = 150 μA or 13 mA, V_{ILA} = 0 V, V_{REF2} = 2.25 V to 5.5 V | Typ: 0.5 | Max: 0.62 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-f3975c8921d8339b5e27ccf1",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 7 | Pin: SCL2 | I/O: I/O | Description: I2C SCL line, side-2. Connect to VREF2 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-c5743feb460c940a30803dc3",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Dual Channel Level Shift and Repeater for SDA/SCL Lines in I2C Applications and SMBus Compatible • Support Multi-mode: Standard-mode (SM), Fast-mode (FM), and Fast-mode Plus (FM+) • Open-Drain I2C Input/Output • Latching Free Operation • Allows Voltage-Level Translation between"
+        },
+        {
+          "chunk_id": "chunk-5d18f6ce5e08ef1f4eb8143d",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 12,
+          "bbox": null,
+          "section_title": "I<sup>2</sup>C-bus Systems",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "As the standard I2C-bus system, pull-up resistors are required to provide the logic HIGH levels on the buffered bus (standard open-collector configuration of the I2C-bus). The size of these pull-up resistors depends on the system, but each side of the repeater must have a pull-up resistor. This part is designed to work with Standard mode, Fast-mode, and Fast-mode Plus I2C-bus devices in addition to SMBus devices. Standard mode and Fast-mode I2C-bus devices only specify a 3-mA output drive; this limits the termination current to 3 mA in a generic I2C-bus system where Standard-mode devices, Fast-mode devices, and multiple masters are possible. When only Fast-mode Plus devices are used with 20 mA at 5 V drive strength, then lower-value pull-up resistors can be used. The side-2 RC should not be less than 67.5 ns because shorter RCs increase the turnaround bounce when the side-2 transitions from being externally driven to pulled down by its offset buffer."
+        },
+        {
+          "chunk_id": "chunk-84d076eef3520a1a3e98b132",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 11,
+          "bbox": null,
+          "section_title": "Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The TPT29617X-S includes a power-up circuit that keeps the output drivers turned off until $\\mathsf { V } _ { \\mathsf { R E F 2 } }$ is above 2.25 V and after the internal reference circuits have settled \\~400 μs, and the VREF1 is above 0.85 V. VREF2 and VREF1 can be applied in any sequence at power-up. After power-up and with the enable (EN) HIGH, a LOW level on port-1 (< 0.3\\*VREF1) turns the corresponding port-2 driver (SDA or SCL) on and drives port-2 down to \\~0.55 V. When port-1 rises above 0.3\\*VREF1, the port-2 pull-down driver is turned off and the external pull-up resistor pulls the pin HIGH. When port-2 falls first and goes below 0.4 V, the port-1 driver is turned on and port-1 pulls down to \\~0 V. The port-1 pull-down is not enabled unless the port-2 voltage goes below 0.4 V. If the port-2 low voltage goes below 0.4 V, the port-2 pull-down driver is enabled and port-2 is only able to rise to 0.55 V until port-1 rises above $0 . 3 ^ { \\star } V _ { \\mathsf { R E F 1 } }$ , then port-2 continues to rise and is pulled up by the external pull-up resistor. The VREF1 is only used to provide the $0 ."
+        },
+        {
+          "chunk_id": "chunk-1f82a0ba4609e604fea4addc",
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The SCL1 and SDA1 I/O are connected to the SCL2 and SDA2 I/O, which allows bidirectional data flow between ports. If EN is low, the translator switch is off, and a highimpedance state exists between ports to isolate both sides."
+        },
+        {
+          "chunk_id": "chunk-9f73f97b662bfb2dd1557f69",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 19,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Dual Channel Bidirectional I<sup>2</sup>C Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Order Number: TPT29617A-VS1R | Operating Temperature Range: -40 to 125°C | Package: 8-Pin MSOP | Marking Information: 9617A | MSL: MSL3 | Transport Media, Quantity: Tape and Reel, 3000 | Eco Plan: Green"
+        },
+        {
+          "chunk_id": "chunk-2b4287477efd489e93908a98",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 10,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The TPT29617A is a dual channel level shift and repeater for SDA/SCL Lines in I2C Applications and SMBus Compatible, which supports I2C-bus or SMBus translation down to VREF1 as 0.8 V with normal system performance. The TPT29617A builds in two bidirectional open-drain buffers specifically designed to support uptranslation/down-translation between the low voltage (down to 0.8 V) and a 2.5 V, 3.3 V or 5 V I2C-bus or SMBus. All inputs and I/Os are tolerant to 5.5 V level."
+        },
+        {
+          "chunk_id": "chunk-7d9c6ccae14fbc9617056b1b",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 10,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Functional Block Diagram Figure 8. Functional Block Diagram VREF1 1 VREF2 8 TPT29617 SCL1 2 7 SCL2 SDA1 3 6 SDA2 VREF2 Pull-up Resistor 5 EN 4 GND ![image](images/page_9_image_8.jpg)"
+        },
+        {
+          "chunk_id": "chunk-ed6a61f5d9735ee31f038851",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 2 | Pin: SCL1 | I/O: I/O | Description: I2C SCL line, side-1. Connect to VREF1 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-bb9960a9af9ba94a65d86a6d",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 3 | Pin: SDA1 | I/O: I/O | Description: I2C SDA line, side-1. Connect to VREF1 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-92ac8faefc2c48258600ba73",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 6 | Pin: SDA2 | I/O: I/O | Description: I2C SDA line, side-2. Connect to VREF2 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-db7b2f57cdb85702b4d2a49d",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 7 | Pin: SCL2 | I/O: I/O | Description: I2C SCL line, side-2. Connect to VREF2 through a pull-up resistor."
+        },
+        {
+          "chunk_id": "chunk-f59d4eded58ecdd28b800a4f",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{IL} | Parameter: Low-level input voltage | Parameter: SDA1, SCL1 | Conditions: V_{CC} \\times 0.8 V to 5.5 V | Conditions: V_{CC} \\times 0.8 V to 5.5 V | Max: 0.3 \\times V_{REF1} | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-fe79e79ca81a3940c297c0ff",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{IH} | Parameter: High-level input voltage | Parameter: SDA1, SCL1 | Conditions: V_{CC} \\times 0.8 V to 5.5 V | Conditions: V_{CC} \\times 0.8 V to 5.5 V | Min: 0.7 \\times V_{REF1} | Max: 5.5 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-6e379c5a819c1f9025e4598b",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "All test conditions: VREF1 = 0.8 V to 5.5 V, VREF2 = 2.2 V to 5.5 V, GND = 0 V, $\\mathsf { T } _ { \\mathsf { A } } = - 4 0 ^ { \\circ } \\mathsf { C }$ to $+ 1 2 5 ^ { \\circ } C$ , unless otherwise noted."
+        },
+        {
+          "chunk_id": "chunk-e57407baf6fa1247023532a2",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{IL} | Parameter: Low-level input voltage | Parameter: SDA2, SCL2 | Conditions: V_{CC} \\times 2.2 V to 5.5 V | Conditions: V_{CC} \\times 2.2 V to 5.5 V | Max: 0.4 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-98acd5ab68766889c8748024",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{IH} | Parameter: High-level input voltage | Parameter: SDA2, SCL2 | Conditions: V_{CC} \\times 2.2 V to 5.5 V | Conditions: V_{CC} \\times 2.2 V to 5.5 V | Min: 0.7 \\times V_{REF2} | Max: 5.5 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-ec6727216d02d26bdeb87ad7",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 11,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > I<sup>2</sup>C-bus systems",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "As the standard I2C-bus system, pull-up resistors are required to provide the logic HIGH levels on the buffered bus (standard open-collector configuration of the I2C-bus). The size of these pull-up resistors depends on the system, but each side of the repeater must have a pull-up resistor. This part designed to work with Standard mode, Fast-mode and Fast-mode Plus I2C-bus devices in addition to SMBus devices. Standard mode and Fastmode I2C-bus devices only specify 3 mA output drive; this limits the termination current to 3 mA in a generic I2C-bus system where Standard-mode devices, Fast-mode devices and multiple masters are possible. When only Fast-mode Plus devices are used with 20 mA at 5 V drive strength, then lower value pull-up resistors can be used. The side-2 RC should not be less than 67.5 ns because shorter RCs increase the turnaround bounce when the side-2 transitions from being externally driven to pulled down by its offset buffer."
+        },
+        {
+          "chunk_id": "chunk-392fbfa98054f5b8bfdcc698",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{OL} | Parameter: Low-level output voltage | Parameter: SDA1, SCL1 | Conditions: I_{OL} = 13 mA, V_{CC} \\times 0.8 V to 5.5 V | Conditions: I_{OL} = 13 mA, V_{CC} \\times 0.8 V to 5.5 V | Typ: 0.1 | Max: 0.2 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-339b41da2ad88e12707ffc31",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 6,
+          "bbox": null,
+          "section_title": "Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{OL} | Parameter: Low-level output voltage | Parameter: SDA2, SCL2 | Conditions: I_{OL} = 150 \\mu A or 13 mA, V_{ILA} = 0 V, V_{CC} \\times 2.2 V to 5.5 V | Conditions: I_{OL} = 150 \\mu A or 13 mA, V_{ILA} = 0 V, V_{CC} \\times 2.2 V to 5.5 V | Typ: 0.5 | Max: 0.6 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-140bb485558af1511bf61bcc",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 1,
+          "bbox": null,
+          "section_title": "Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Dual channel level shift and repeater for SDA/SCL Lines in I2C Applications and SMBus Compatible  Support multi-mode: Standard-mode (SM), Fastmode (FM), and Fast-mode Plus (FM+) Open-Drain I2C Input/Output  Latching free operation  Allows Voltage-Level Translation Between − VREF1 range 0.8 V to 5.5 V − VREF2 range 2.2 V to 5.5 V  5 V tolerant I2C-bus and enable pins  High-impedance SCL1, SDA1, SCL2 and SDA2 pins for EN = LOW  Support Low level output current up to 30 mA  Latch-Up performance exceeds 600 mA  ESD Protection: − 7000-V Human-Body Model − 1500-V Charged-Device Model"
+        },
+        {
+          "chunk_id": "chunk-920a1f7ab346f94a937f51b6",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 4,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Pin: 5 | Pin: EN | I/O: I | Description: Active-high repeater enable input, internal pull high to VREF2"
+        },
+        {
+          "chunk_id": "chunk-f186611d1cb6885de7bfef68",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 12,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Typical Application",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "When port-1 of the TPT29617A is pulled LOW by a driver on the I2C-bus, a comparator detects the falling edge when it goes below 0.3\\*VREF1 and causes the internal driver on port-2 to turn on, causing port-2 to pull down to"
+        },
+        {
+          "chunk_id": "chunk-6ed65de5bca70e680157dad0",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 13,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TPT29617A for a short delay while the port-1 side rises above $0 . 3 ^ { \\star } \\mathsf { V } _ { \\mathsf { R E F 1 } }$ then it continues HIGH. It is important to note that any arbitration or clock stretching events require that the LOW level on the B bus side at the input of the TPT29617A (VIL) be at or below 0.4 V to be recognized by the TPT29617A and then transmitted to the port-1 side."
+        },
+        {
+          "chunk_id": "chunk-d4a8368653904fb32ea71688",
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "page": 11,
+          "bbox": null,
+          "section_title": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Latching free operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The output on the port 2 internal buffer is set the pull-down LOW as 0.55 V, while the input threshold of the internal buffer is set about 90 mV lower ( around 0.45 V). When the port 2 I/O is driven LOW internally, the LOW is not recognized as a LOW by the input. This prevents a latching condition from occurring. The output pulldown on port 1 drives a hard LOW and the input level is set at 0.35VCC(port 1) to accommodate the need for a lower LOW level in systems where the low voltage side supply voltage is as low as 0.8 V."
+        }
+      ],
+      "missing_documents": [
+        "doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested"
+      ],
+      "judge_evidence_window": {
+        "policy": "document_round_robin_v1",
+        "total": 60,
+        "included": 20,
+        "included_chunk_ids": [
+          "chunk-4d8a35c674a3866ba8c8d73d",
+          "chunk-f72aecd513ec31d2d5861983",
+          "chunk-9f73f97b662bfb2dd1557f69",
+          "chunk-581da3066b532258ebcc42d5",
+          "chunk-e8d97403e66eb516e2712253",
+          "chunk-2b4287477efd489e93908a98",
+          "chunk-be65e995cf3f6f7c3e45903a",
+          "chunk-dee37bd51adc65ebc110ab1d",
+          "chunk-7d9c6ccae14fbc9617056b1b",
+          "chunk-236e79fc5e0947409890e105",
+          "chunk-4911f87b0314f966e6c16962",
+          "chunk-ed6a61f5d9735ee31f038851",
+          "chunk-369eedc7250a992a9044efd8",
+          "chunk-251fd33a3528bf258d7e24f0",
+          "chunk-bb9960a9af9ba94a65d86a6d",
+          "chunk-918c2a74cab401928bad18af",
+          "chunk-f335a90851d619f55ad2d688",
+          "chunk-92ac8faefc2c48258600ba73",
+          "chunk-17ca7ba029830119aaf81216",
+          "chunk-5786cd70c35144dad9a90580"
+        ],
+        "text_truncated_chunk_ids": [],
+        "truncated": true
+      },
+      "agent_seconds": 287.348,
+      "judge_seconds": 26.962,
+      "original_document_ids": [
+        "doc-c5bdf4f96020a08b4e4ac45603572c95",
+        "doc-ec835b6fda36b3663aaea138a5261ea2",
+        "doc-ea69a7b981ea61cd37bf404c2164ca3a",
+        "doc-f7f75dc4cc309b950ab1a2f0213c0906",
+        "doc-b09e51ba94956dd84fb998463d71d248",
+        "doc-67dde2d9fb39f4d111aa27503d366713",
+        "doc-386d6cd014e7d3bea45de7752ab48ed6"
+      ]
+    }
+  ],
+  "metrics": {
+    "judge_attempted_cases": 1,
+    "evaluated_cases": 1,
+    "judge_failed_cases": 0,
+    "passed_cases": 0,
+    "partial_cases": 1,
+    "failed_cases": 0,
+    "completion_rate": 1.0,
+    "pass_rate": 0.0,
+    "response_accuracy": 1.0,
+    "semantic_correctness": 0.5,
+    "numeric_correctness": 0.5,
+    "unit_correctness": 1.0,
+    "qualifier_correctness": 1.0,
+    "condition_completeness": 0.5,
+    "citation_groundedness": 0.75
+  },
+  "agent_completed": 1,
+  "pass_rate_all_attempted": 0.0
+}

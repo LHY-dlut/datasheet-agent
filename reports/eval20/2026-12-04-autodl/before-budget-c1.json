@@ -1,0 +1,1418 @@
+{
+  "started_at": "2026-12-03T17:49:22.831444+00:00",
+  "split": "test",
+  "model": "gpt-6.2-sol",
+  "judge_model": "gpt-6.2-sol",
+  "golden": "/root/autodl-tmp/datasheet-stack/app/dataset/eval_20/multi_manual_17.eval_golden.yaml",
+  "base_url": "http://127.0.0.1:8002",
+  "concurrency": 1,
+  "trace_file": "/root/autodl-tmp/datasheet-stack/files-final/traces.jsonl",
+  "review_timeout_seconds": 300.0,
+  "selected_ids": [
+    8,
+    14
+  ],
+  "skipped_ids": [],
+  "skip_reasons": {},
+  "cases": [
+    {
+      "id": 8,
+      "question_id": "q010",
+      "trace_id": "bb8302700fd94997a4ae1dc3b86fe620",
+      "document_id": "legacy:FDS20171024082721152",
+      "document_ids": [
+        "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+        "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+      ],
+      "expected_document_ids": [
+        "doc-5af64bd54226cfe14fb7d9ac60465851",
+        "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+        "doc-30b321bd0d254673684e39822435aad6",
+        "doc-86163fc54a92db0fbc3150bc8e78e532",
+        "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+        "doc-db423e9011bc0270834e70dbde4cd67c"
+      ],
+      "question": "器件代码为006030100133，芯片型号是S25FL512S（NOR Flash存储器）。请判断pin_name为RESET_N|RFU的pin 3的管脚类型，即判断它是输入管脚还是输出管脚。然后根据管脚类型查询相关信息：如果它是输入管脚，请查询复位输入电平阈值（VIH/VIL）、复位输入最小脉冲宽度要求、复位输入上升/下降时间要求、上电复位电平要求（高电平有效还是低电平有效）。如果它是输出管脚，请查询复位输出高电平阈值(VOH)、复位输出低电平阈值(VOL)、复位输出脉冲宽度、复位输出上升/下降时间(tr/tf)、是否有内部上拉/下拉电阻。\n",
+      "category": "pinout",
+      "answer": "MX25L51245GMI-08G、MX25L51245GMI-10G：Pin 3 为 RESET# 硬件复位输入，不是输出或 RFU（16-SOP，300 mil）。（来源：MX25L51245G.pdf，第 129 页；MX25L51245G.pdf，第 7 页；MX25L51245G.pdf，第 117 页）\nMX25L51245GMI-08G、MX25L51245GMI-10G：VIH：0.7 × VCC 至 VCC + 0.4 V（通用输入直流规格，VCC = 2.7–3.6 V，−40 至 +85 °C）。（来源：MX25L51245G.pdf，第 121 页）\nMX25L51245GMI-08G、MX25L51245GMI-10G：VIL：−0.5 至 0.8 V（通用输入直流规格，VCC = 2.7–3.6 V，−40 至 +85 °C）。（来源：MX25L51245G.pdf，第 121 页）\nMX25L51245GMI-08G、MX25L51245GMI-10G：RESET# 最小低脉宽（tRLRH）：10 µs（上电时的硬件复位）。（来源：MX25L51245G.pdf，第 117 页）\nMX25L51245GMI-08G、MX25L51245GMI-10G：RESET# 最小低脉宽（tRLRH）：10 µs（其他操作时的硬件复位）。（来源：MX25L51245G.pdf，第 117 页）\nMX25L51245GMI-08G、MX25L51245GMI-10G：RESET# 低电平有效，拉高解除外部硬件复位。上电时若使用 RESET# 复位，须至少在 CS# 拉低前 10 µs 拉高 RESET#（tRHSL）；内部上电复位（POR）由 VCC 电压触发。（来源：MX25L51245G.pdf，第 7 页；MX25L51245G.pdf，第 117 页；MX25L51245G.pdf，第 118 页）\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输入上升时间 tr：未找到相关信息：未找到 RESET# 专用上升时间限值。\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输入下降时间 tf：未找到相关信息：未找到 RESET# 专用下降时间限值。\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输出 VOH：不适用：Pin 3 是输入，不适用输出规格。\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输出 VOL：不适用：Pin 3 是输入，不适用输出规格。\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输出脉冲宽度：不适用：Pin 3 是输入，不适用输出规格。\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输出上升时间 tr：不适用：Pin 3 是输入，不适用输出规格。\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输出下降时间 tf：不适用：Pin 3 是输入，不适用输出规格。\nMX25L51245GMI-08G、MX25L51245GMI-10G：复位输出内部上拉／下拉：不适用：Pin 3 是输入，不适用输出分支。\nS25FL512SAGMFIG10：Pin 3 管脚类型：信息存在歧义：Pin 3 标为 RESET#/RFU，不是输出。；若键合为 RESET#，则是硬件复位输入；若为 RFU，则该引脚在封装内未连接。现有手册证据无法确认 G1 选项采用哪一种。（条件：S25FL512SAGMFIG10（G1））\nS25FL512SAGMFIG10：复位输入 VIH：信息存在歧义：无法确认目标型号 Pin 3 为 RESET# 输入，不能将通用输入高电平阈值认定为该脚规格。（条件：S25FL512SAGMFIG10（G1））\nS25FL512SAGMFIG10：复位输入 VIL：信息存在歧义：无法确认目标型号 Pin 3 为 RESET# 输入，不能将通用输入低电平阈值认定为该脚规格。（条件：S25FL512SAGMFIG10（G1））\nS25FL512SAGMFIG10：复位输入最小脉冲宽度：信息存在歧义：手册规定了 RESET# 的最小低脉冲宽度，但无法确认该规格适用于目标型号 Pin 3。（条件：S25FL512SAGMFIG10（G1））\nS25FL512SAGMFIG10：复位输入上升时间：未找到相关信息：未找到 RESET# 输入上升时间限值；SCK 的上升时间规格不能用于 RESET#。\nS25FL512SAGMFIG10：复位输入下降时间：未找到相关信息：未找到 RESET# 输入下降时间限值；SCK 的下降时间规格不能用于 RESET#。\nS25FL512SAGMFIG10：上电复位电平：信息存在歧义：无法确认目标型号 Pin 3 的 RESET# 功能。对引出 RESET# 的选项，硬件复位低电平有效，但上电复位期间忽略 RESET#，不要求外部拉低。（条件：S25FL512SAGMFIG10（G1））\nS25FL512SAGMFIG10：复位输出 VOH：不适用：Pin 3 不具有复位输出功能。\nS25FL512SAGMFIG10：复位输出 VOL：不适用：Pin 3 不具有复位输出功能。\nS25FL512SAGMFIG10：复位输出脉冲宽度：不适用：Pin 3 不具有复位输出功能。\nS25FL512SAGMFIG10：复位输出上升时间 tr：不适用：Pin 3 不具有复位输出功能。\nS25FL512SAGMFIG10：复位输出下降时间 tf：不适用：Pin 3 不具有复位输出功能。\nS25FL512SAGMFIG10：复位输出内部上拉/下拉：不适用：Pin 3 不具有复位输出功能。",
+      "review_status": "partial",
+      "review_items": [
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-1",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "Pin 3 管脚类型",
+          "status": "supported",
+          "fact": "MX25L51245GMI-08G、MX25L51245GMI-10G 的 Pin 3 均为 RESET# 硬件复位输入，不是输出或 RFU。",
+          "conclusion": "此判定不适用于题中另提及的 S25FL512S。",
+          "conditions": [
+            "16-SOP（300 mil）封装"
+          ],
+          "evidence_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-a442a1f9d345dd3957b7209c",
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-1d96bb9311947c9949f2b53e",
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-3b68cf4a0e3af66e5ae50150",
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-21b3e74423570ab5416c9aad",
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-92909884396e6e9ccf5604de"
+          ]
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-2",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输入高电平阈值 VIH",
+          "status": "supported",
+          "fact": "VIH：Min = 0.7 × VCC，Max = VCC + 0.4 V。",
+          "conclusion": "",
+          "conditions": [
+            "通用输入直流规格；VCC = 2.7–3.6 V，温度 = −40 至 +85 °C"
+          ],
+          "evidence_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-6425c5f70fe30c1e3a770cfe"
+          ]
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-3",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输入低电平阈值 VIL",
+          "status": "supported",
+          "fact": "VIL：Min = −0.5 V，Max = 0.8 V。",
+          "conclusion": "",
+          "conditions": [
+            "通用输入直流规格；VCC = 2.7–3.6 V，温度 = −40 至 +85 °C"
+          ],
+          "evidence_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-e789cc1fcae4e5c331fe8cb8"
+          ]
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-4",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "上电复位输入最小脉宽",
+          "status": "supported",
+          "fact": "RESET# 低脉冲宽度 tRLRH：Min = 10 µs。",
+          "conclusion": "",
+          "conditions": [
+            "上电时的硬件复位"
+          ],
+          "evidence_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-adb7c328ee72855d0a8bd7f7"
+          ]
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-5",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "其他操作时复位输入最小脉宽",
+          "status": "supported",
+          "fact": "RESET# 低脉冲宽度 tRLRH：Min = 10 µs。",
+          "conclusion": "",
+          "conditions": [
+            "其他操作时的硬件复位"
+          ],
+          "evidence_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-c25e56eff256546bcb00305d"
+          ]
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-6",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输入上升时间 tr",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "未找到 RESET# 专用上升时间限值。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-7",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输入下降时间 tf",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "未找到 RESET# 专用下降时间限值。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-8",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "上电时 RESET# 有效电平",
+          "status": "supported",
+          "fact": "低电平有效；高电平解除外部硬件复位。",
+          "conclusion": "内部上电复位（POR）由 VCC 电压触发，与 RESET# 的有效电平是不同的规格。",
+          "conditions": [
+            "上电时若使用 RESET# 进行硬件复位，其拉高须比 CS# 拉低至少提前 10 µs（tRHSL，Min）。"
+          ],
+          "evidence_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-21b3e74423570ab5416c9aad",
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-92909884396e6e9ccf5604de",
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-1641a02e4e4ee9f12eba3999",
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab:chunk-f637b01b1933ba59344bd0d4"
+          ]
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-9",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输出 VOH",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 是输入，不适用输出规格。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-10",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输出 VOL",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 是输入，不适用输出规格。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-11",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输出脉冲宽度",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 是输入，不适用输出规格。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-12",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输出上升时间 tr",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 是输入，不适用输出规格。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-13",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输出下降时间 tf",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 是输入，不适用输出规格。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab:item-14",
+          "target": "MX25L51245GMI-08G、MX25L51245GMI-10G",
+          "document_ids": [
+            "doc-c3a834213efad0ddb8f1dd3baf90f2ab"
+          ],
+          "question": "复位输出内部上拉／下拉",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 是输入，不适用输出分支。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-1",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "Pin 3 管脚类型",
+          "status": "ambiguous",
+          "fact": "Pin 3 标为 RESET#/RFU，不是输出。",
+          "conclusion": "若键合为 RESET#，则是硬件复位输入；若为 RFU，则该引脚在封装内未连接。现有手册证据无法确认 G1 选项采用哪一种。",
+          "conditions": [
+            "S25FL512SAGMFIG10（G1）"
+          ],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-f2c36c172c9a3814481f4b1c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-73ea5c1687c45ac43c749384",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-2",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输入 VIH",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "无法确认目标型号 Pin 3 为 RESET# 输入，不能将通用输入高电平阈值认定为该脚规格。",
+          "conditions": [
+            "S25FL512SAGMFIG10（G1）"
+          ],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-cc273df1cd2d7a7c85a33b59"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-3",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输入 VIL",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "无法确认目标型号 Pin 3 为 RESET# 输入，不能将通用输入低电平阈值认定为该脚规格。",
+          "conditions": [
+            "S25FL512SAGMFIG10（G1）"
+          ],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-d4cedbd32b53811000fe4cab"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-4",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输入最小脉冲宽度",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "手册规定了 RESET# 的最小低脉冲宽度，但无法确认该规格适用于目标型号 Pin 3。",
+          "conditions": [
+            "S25FL512SAGMFIG10（G1）"
+          ],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-5ee3a9f90053e79cff36ea6b"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-5",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输入上升时间",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "未找到 RESET# 输入上升时间限值；SCK 的上升时间规格不能用于 RESET#。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-6",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输入下降时间",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "未找到 RESET# 输入下降时间限值；SCK 的下降时间规格不能用于 RESET#。",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-7",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "上电复位电平",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "无法确认目标型号 Pin 3 的 RESET# 功能。对引出 RESET# 的选项，硬件复位低电平有效，但上电复位期间忽略 RESET#，不要求外部拉低。",
+          "conditions": [
+            "S25FL512SAGMFIG10（G1）"
+          ],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-d6fd5d0162ac0ba643efc3dd"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-8",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输出 VOH",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 不具有复位输出功能。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-73ea5c1687c45ac43c749384",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-9",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输出 VOL",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 不具有复位输出功能。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-73ea5c1687c45ac43c749384",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-10",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输出脉冲宽度",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 不具有复位输出功能。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-73ea5c1687c45ac43c749384",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-11",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输出上升时间 tr",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 不具有复位输出功能。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-73ea5c1687c45ac43c749384",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-12",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输出下降时间 tf",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 不具有复位输出功能。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-73ea5c1687c45ac43c749384",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7"
+          ]
+        },
+        {
+          "id": "doc-1fd239baba2168c93d80ad2e4d22a1d8:item-13",
+          "target": "S25FL512SAGMFIG10",
+          "document_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8"
+          ],
+          "question": "复位输出内部上拉/下拉",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "Pin 3 不具有复位输出功能。",
+          "conditions": [],
+          "evidence_ids": [
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-73ea5c1687c45ac43c749384",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-55d3d2fd34328edb9304529c",
+            "doc-1fd239baba2168c93d80ad2e4d22a1d8:chunk-e1abfc0bda947c57d486ebb7"
+          ]
+        }
+      ],
+      "warnings": [
+        "评测准备未覆盖：doc-5af64bd54226cfe14fb7d9ac60465851: not ingested",
+        "评测准备未覆盖：doc-30b321bd0d254673684e39822435aad6: not ingested",
+        "评测准备未覆盖：doc-86163fc54a92db0fbc3150bc8e78e532: not ingested",
+        "评测准备未覆盖：doc-db423e9011bc0270834e70dbde4cd67c: not ingested"
+      ],
+      "judge": {
+        "case_id": 8,
+        "verdict": "fail",
+        "response_correct": false,
+        "semantic_correctness": {
+          "score": 1,
+          "reason": "正确排除了复位输出，但未确认目标 G 选项的 pin 3 是低有效硬件复位输入。"
+        },
+        "numeric_correctness": {
+          "score": 1,
+          "reason": "MXIC 的门限和 10 µs 脉宽正确，但未给出目标器件的 VIH、VIL 和 200 ns 最小低脉宽。"
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "已报告的电压和时间单位及量级正确。"
+        },
+        "qualifier_correctness": {
+          "score": 2,
+          "reason": "正确标明 MXIC 的通用直流门限和最小脉宽，但未给出目标器件的门限上下限及最小脉宽限定。"
+        },
+        "condition_completeness": {
+          "score": 2,
+          "reason": "正确指出 POR 期间忽略 RESET#，但未落实 G 封装选项，也未区分 2.4 ns 的 AC 测量条件与复位脚专用边沿要求。"
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "所引资料支持 MXIC 的主要规格和 S25FL512S 系列的通用描述，但通用封装图不足以判定具体 G 选项。"
+        },
+        "errors": [
+          "将系列级 RESET#/RFU 标注当成目标 G 选项仍有歧义；参考答案明确该选项引出 RESET#。",
+          "遗漏目标器件的通用输入门限：VIH 为 0.7×VIO 至 VIO+0.4 V，VIL 为 −0.5 V 至 0.2×VIO；也遗漏 200 ns 最小低脉宽。",
+          "未说明 2.4 ns 是 AC 测量条件，而不是 RESET# 专用上升或下降时间限值。"
+        ],
+        "rationale": "MXIC 部分大体正确，但不能替代题目指定的 S25FL512S。目标管脚类型及关键输入规格未得到回答，因此不通过。",
+        "confidence": 0.98,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": null,
+      "tool_calls": null,
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-a442a1f9d345dd3957b7209c",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 129,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 18. ORDERING INFORMATION",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "PART NO.: MX25L51245GMI-08G | TEMPERATURE: -40°C to 85°C | PACKAGE: 16-SOP (300mil) | Remark: Support Factory Mode"
+        },
+        {
+          "chunk_id": "chunk-1d96bb9311947c9949f2b53e",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 129,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 18. ORDERING INFORMATION",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "PART NO.: MX25L51245GMI-10G | TEMPERATURE: -40°C to 85°C | PACKAGE: 16-SOP (300mil)"
+        },
+        {
+          "chunk_id": "chunk-3b68cf4a0e3af66e5ae50150",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 7,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 3. PIN CONFIGURATIONS",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "16-PIN SOP (300mil) NC/SIO3 1 16 SCLK VCC 2 15 SI/SIO0 RESET# 3 14 NC NC 4 13 NC DNU 5 12 DNU DNU 6 11 DNU CS# 7 10 GND SO/SIO1 8 9 WP#/SIO2 ![image](images/page_6_image_6.jpg)"
+        },
+        {
+          "chunk_id": "chunk-21b3e74423570ab5416c9aad",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 7,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 3. PIN CONFIGURATIONS",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "SYMBOL: RESET# | DESCRIPTION: Hardware Reset Pin Active low"
+        },
+        {
+          "chunk_id": "chunk-92909884396e6e9ccf5604de",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 117,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 10. RESET",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Driving the RESET# pin low for a period of tRLRH or longer will reset the device. After the reset cycle, the device is in the following states:"
+        },
+        {
+          "chunk_id": "chunk-6425c5f70fe30c1e3a770cfe",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 121,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > NOTICE:",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: VIH | Parameter: Input High Voltage | Min.: 0.7VCC | Max.: VCC+0.4 | Units: V"
+        },
+        {
+          "chunk_id": "chunk-e789cc1fcae4e5c331fe8cb8",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 121,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > NOTICE:",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: VIL | Parameter: Input Low Voltage | Min.: -0.5 | Max.: 0.8 | Units: V"
+        },
+        {
+          "chunk_id": "chunk-adb7c328ee72855d0a8bd7f7",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 117,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 10. RESET",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: tRLRH | Parameter: Reset# low pulse width | Min.: 10 | Unit: us"
+        },
+        {
+          "chunk_id": "chunk-c25e56eff256546bcb00305d",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 117,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 10. RESET",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: tRLRH | Parameter: Reset# low pulse width | Min.: 10 | Unit: us"
+        },
+        {
+          "chunk_id": "chunk-1641a02e4e4ee9f12eba3999",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 117,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 10. RESET",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: tRHSL | Parameter: Reset# high before CS# low | Min.: 10 | Unit: us"
+        },
+        {
+          "chunk_id": "chunk-f637b01b1933ba59344bd0d4",
+          "document_id": "doc-c3a834213efad0ddb8f1dd3baf90f2ab",
+          "page": 118,
+          "bbox": null,
+          "section_title": "FLASH MEMORY > 11. POWER-ON STATE",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "An internal power-on reset (POR) circuit may protect the device from data corruption and inadvertent data change during power up state. When VCC is lower than VWI (POR threshold voltage value), the internal logic is reset and the flash device has no response to any command."
+        },
+        {
+          "chunk_id": "chunk-f2c36c172c9a3814481f4b1c",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 161,
+          "bbox": null,
+          "section_title": "12.1 Valid combinations — Standard",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Valid combinations — Standard: S25FL512S | Valid combinations — Standard: AG | Valid combinations — Standard: MFI, MFV | Valid combinations — Standard: 01, G1, R1 | Valid combinations — Standard: 0, 1, 3 | Valid combinations — Standard: FL512S + A + (Temp) + F + (Model Number)"
+        },
+        {
+          "chunk_id": "chunk-73ea5c1687c45ac43c749384",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 47,
+          "bbox": null,
+          "section_title": "6.1.1 SOIC 16 connection diagram",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Figure 39 16-lead SOIC package, top view HOLD#/IO3 1 16 SCK VCC 2 15 SI/IO0 RESET#/RFU 3 14 VIO/RFU DNU 4 13 NC DNU 5 12 DNU RFU 6 11 DNU CS# 7 10 VSS SO/IO1 8 9 WP#/IO2 ![image](images/page_46_image_9.jpg)"
+        },
+        {
+          "chunk_id": "chunk-55d3d2fd34328edb9304529c",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 47,
+          "bbox": null,
+          "section_title": "6 Physical interface",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "VIO / RFU: RESET# / RFU | Versatile I/O or RFU — Some device models bond this connector to the device I/O power supply, other models bond the device I/O supply to Vcc within the package leaving this package connector unconnected.: RESET# or RFU — Some device models bond this connector to the device RESET# signal, other models bond the RESET# signal to Vcc within the package leaving this package connector unconnected."
+        },
+        {
+          "chunk_id": "chunk-e1abfc0bda947c57d486ebb7",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 12,
+          "bbox": null,
+          "section_title": "2.1 Input/Output summary",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Signal name: RESET# | Type: Input | Description: Hardware reset: Low = device resets and returns to standby state, ready to receive a command. The signal has an internal pull-up resistor and may be left unconnected in the host system if not used."
+        },
+        {
+          "chunk_id": "chunk-cc273df1cd2d7a7c85a33b59",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 35,
+          "bbox": null,
+          "section_title": "4.5 DC characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{IH} | Parameter: Input High Voltage | Min: 0.7 \\times V_{IO} | Typ^{[11]}: - | Max: V_{IO}+0.4 | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-d4cedbd32b53811000fe4cab",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 35,
+          "bbox": null,
+          "section_title": "4.5 DC characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Symbol: V_{IL} | Parameter: Input Low Voltage | Min: -0.5 | Typ^{[11]}: - | Max: 0.2 \\times V_{IO} | Unit: V"
+        },
+        {
+          "chunk_id": "chunk-5ee3a9f90053e79cff36ea6b",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 40,
+          "bbox": null,
+          "section_title": "5.3.2 Hardware (warm) reset",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "Parameter: t_{RP} | Description: RESET# Pulse Width | Limit: Min | Time: 200 | Unit: ns"
+        },
+        {
+          "chunk_id": "chunk-d6fd5d0162ac0ba643efc3dd",
+          "document_id": "doc-1fd239baba2168c93d80ad2e4d22a1d8",
+          "page": 39,
+          "bbox": null,
+          "section_title": "5.3.1 Power-on (cold) reset",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The device executes a POR process until a time delay of $\\mathbf { t } _ { \\mathsf { P U } }$ has elapsed after the moment that $\\nabla _ { C C }$ rises above the minimum $\\nabla _ { C C }$ threshold. See **Figure 21**, **Table 8**, and **Table 12**. The device must not be selected (CS# to go HIGH with $\\mathsf { V } _ { 1 0 } )$ during power-up $( t _ { \\mathsf { P U } } ) ^ { - }$ , i.e. no commands may be sent to the device until the end of $\\mathbf { t } _ { \\mathsf { P U } } .$ RESET# is ignored during POR. If RESET# is LOW during POR and remains low through and beyond the end of $\\mathbf { t } _ { \\mathsf { P U } } ,$ CS# must remain HIGH until $\\mathbf { t } _ { \\mathsf { R H } }$ after RESET# returns HIGH. RESET# must return HIGH for greater than $\\mathbf { t } _ { \\mathsf { R S } }$ before returning low to initiate a hardware reset."
+        }
+      ],
+      "missing_documents": [
+        "doc-5af64bd54226cfe14fb7d9ac60465851: not ingested",
+        "doc-30b321bd0d254673684e39822435aad6: not ingested",
+        "doc-86163fc54a92db0fbc3150bc8e78e532: not ingested",
+        "doc-db423e9011bc0270834e70dbde4cd67c: not ingested"
+      ],
+      "judge_evidence_window": {
+        "policy": "document_round_robin_v1",
+        "total": 19,
+        "included": 19,
+        "included_chunk_ids": [
+          "chunk-a442a1f9d345dd3957b7209c",
+          "chunk-1d96bb9311947c9949f2b53e",
+          "chunk-3b68cf4a0e3af66e5ae50150",
+          "chunk-21b3e74423570ab5416c9aad",
+          "chunk-92909884396e6e9ccf5604de",
+          "chunk-6425c5f70fe30c1e3a770cfe",
+          "chunk-e789cc1fcae4e5c331fe8cb8",
+          "chunk-adb7c328ee72855d0a8bd7f7",
+          "chunk-c25e56eff256546bcb00305d",
+          "chunk-1641a02e4e4ee9f12eba3999",
+          "chunk-f637b01b1933ba59344bd0d4",
+          "chunk-f2c36c172c9a3814481f4b1c",
+          "chunk-73ea5c1687c45ac43c749384",
+          "chunk-55d3d2fd34328edb9304529c",
+          "chunk-e1abfc0bda947c57d486ebb7",
+          "chunk-cc273df1cd2d7a7c85a33b59",
+          "chunk-d4cedbd32b53811000fe4cab",
+          "chunk-5ee3a9f90053e79cff36ea6b",
+          "chunk-d6fd5d0162ac0ba643efc3dd"
+        ],
+        "text_truncated_chunk_ids": [],
+        "truncated": false
+      },
+      "agent_seconds": 135.306,
+      "judge_seconds": 11.109,
+      "original_document_ids": [
+        "doc-5af64bd54226cfe14fb7d9ac60465851",
+        "doc-5c98715f181e20a349ba7625e141645f",
+        "doc-30b321bd0d254673684e39822435aad6",
+        "doc-86163fc54a92db0fbc3150bc8e78e532",
+        "doc-682c51f784408d16e3ad4d999ebac640",
+        "doc-db423e9011bc0270834e70dbde4cd67c",
+        "doc-2925588884969b866b6cd337ce79251d"
+      ]
+    },
+    {
+      "id": 14,
+      "question_id": "q017",
+      "trace_id": "d1893f3ff93d4901a5282567584381ed",
+      "document_id": "legacy:SPT202006139078876",
+      "document_ids": [
+        "doc-1f0289f623c0c36e847db63188de4bdb",
+        "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "doc-7c5708befef9d79bb72d1e2662892cba",
+        "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "doc-386d6cd014e7d3bea45de7752ab48ed6"
+      ],
+      "expected_document_ids": [
+        "doc-c5bdf4f96020a08b4e4ac45603572c95",
+        "doc-1f0289f623c0c36e847db63188de4bdb",
+        "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "doc-7c5708befef9d79bb72d1e2662892cba",
+        "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "doc-386d6cd014e7d3bea45de7752ab48ed6"
+      ],
+      "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+      "category": "pinout",
+      "answer": "【手册 PCA9617ADP（PCA9617A.pdf）】\n器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\n\n【手册 TCA9617BDGKR（TCA9617B.pdf）】\n器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\n\n【手册 PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX（PI6ULS5V9617A.pdf）】\n器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\n\n【手册 NCA9617A-DMSR（NCA9617A.pdf）】\n器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\n\n【手册 TPT29617X-VS1R-S（TPT29617X-S.pdf）】\n器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时\n\n【手册 TPT29617A-VS1R（TPT29617A.pdf）】\n器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n：查证失败：查证超时",
+      "review_status": "failed",
+      "review_items": [
+        {
+          "id": "doc-1f0289f623c0c36e847db63188de4bdb:answer",
+          "target": "PCA9617ADP",
+          "document_ids": [
+            "doc-1f0289f623c0c36e847db63188de4bdb"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-bbabe99be31ce1c130574d8b62a6d343:answer",
+          "target": "TCA9617BDGKR",
+          "document_ids": [
+            "doc-bbabe99be31ce1c130574d8b62a6d343"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:answer",
+          "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+          "document_ids": [
+            "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-7c5708befef9d79bb72d1e2662892cba:answer",
+          "target": "NCA9617A-DMSR",
+          "document_ids": [
+            "doc-7c5708befef9d79bb72d1e2662892cba"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:answer",
+          "target": "TPT29617X-VS1R-S",
+          "document_ids": [
+            "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:answer",
+          "target": "TPT29617A-VS1R",
+          "document_ids": [
+            "doc-386d6cd014e7d3bea45de7752ab48ed6"
+          ],
+          "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "查证超时",
+          "conditions": [],
+          "evidence_ids": []
+        }
+      ],
+      "warnings": [
+        "PCA9617A.pdf：查证超时",
+        "TCA9617B.pdf：查证超时",
+        "PI6ULS5V9617A.pdf：查证超时",
+        "NCA9617A.pdf：查证超时",
+        "TPT29617X-S.pdf：查证超时",
+        "TPT29617A.pdf：查证超时",
+        "评测准备未覆盖：doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested"
+      ],
+      "judge": {
+        "case_id": 14,
+        "verdict": "fail",
+        "response_correct": false,
+        "semantic_correctness": {
+          "score": 0,
+          "reason": "未回答器件类型、双向信号引脚、开漏支持或方向控制方式，也未说明 VOH 无数值规格。"
+        },
+        "numeric_correctness": {
+          "score": 0,
+          "reason": "未提供任何信号引脚编号或 VIL、VIH、VOL 数值。"
+        },
+        "unit_correctness": {
+          "score": 0,
+          "reason": "缺少所请求的电压值及其单位。"
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "未提供规格的最小值、典型值或最大值，也未区分未规定的 VOH。"
+        },
+        "condition_completeness": {
+          "score": 0,
+          "reason": "未说明各型号的适用封装或电气测试条件。"
+        },
+        "citation_groundedness": {
+          "score": 0,
+          "reason": "仅列出文件名，未引用支持任何答案的手册证据。"
+        },
+        "errors": [
+          "所有问题均未作答。",
+          "遗漏各型号的引脚与电平规格，以及开漏输出和无外部 DIR 控制的结论。"
+        ],
+        "rationale": "所给手册证据足以确认该器件是支持开漏输出的双向电平转换器，无需外部 DIR 控制，并可按型号给出引脚及已规定的电平参数。超时报告不构成答案。",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "messages": null,
+      "tool_calls": null,
+      "retrieved_evidence": [],
+      "missing_documents": [
+        "doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested"
+      ],
+      "judge_evidence_window": {
+        "policy": "document_round_robin_v1",
+        "total": 0,
+        "included": 0,
+        "included_chunk_ids": [],
+        "text_truncated_chunk_ids": [],
+        "truncated": false
+      },
+      "agent_seconds": 265.069,
+      "judge_seconds": 9.304,
+      "original_document_ids": [
+        "doc-c5bdf4f96020a08b4e4ac45603572c95",
+        "doc-ec835b6fda36b3663aaea138a5261ea2",
+        "doc-ea69a7b981ea61cd37bf404c2164ca3a",
+        "doc-f7f75dc4cc309b950ab1a2f0213c0906",
+        "doc-b09e51ba94956dd84fb998463d71d248",
+        "doc-67dde2d9fb39f4d111aa27503d366713",
+        "doc-386d6cd014e7d3bea45de7752ab48ed6"
+      ]
+    }
+  ],
+  "metrics": {
+    "judge_attempted_cases": 2,
+    "evaluated_cases": 2,
+    "judge_failed_cases": 0,
+    "passed_cases": 0,
+    "partial_cases": 0,
+    "failed_cases": 2,
+    "completion_rate": 1.0,
+    "pass_rate": 0.0,
+    "response_accuracy": 0.0,
+    "semantic_correctness": 0.125,
+    "numeric_correctness": 0.125,
+    "unit_correctness": 0.5,
+    "qualifier_correctness": 0.25,
+    "condition_completeness": 0.25,
+    "citation_groundedness": 0.375
+  },
+  "agent_completed": 2,
+  "pass_rate_all_attempted": 0.0,
+  "corpus_note": "Manufacturer public PDFs; original hash matches and missing manuals are explicit. Not a reproduction of the full SRM benchmark.",
+  "source_manifest": [
+    {
+      "name": "sn74cb3q3257.pdf",
+      "source_url": "https://www.ti.com/lit/ds/symlink/sn74cb3q3257.pdf",
+      "cases": [
+        "q015"
+      ],
+      "original_srm_identity_verified": false,
+      "status": "downloaded",
+      "sha256": "4a19135207c42a03641f7124c9d1de77ea774a30cde0eec99956ad06b08bcae7",
+      "pages": 30,
+      "bytes": 1375201,
+      "first_page_preview": "SN74CB3Q3257 4-Bit 1-of-2 FET Multiplexer and Demultiplexer\n2.5V and 3.3V Low-Voltage High-Bandwidth Bus Switch\n1 Features\n• High-bandwidth data path (up to 500MHz)\n• 5V Tolerant I/Os with device powered up or \npowered down\n• Low and flat on-state resistance (ron) \ncharacteristics over operating range (ron= 4Ω \ntypical)\n• Rail-to-rail switching on data I/O ports\n– 0- to 5V Switching with 3.3V VCC\n– 0- to 3.3V Switching with 2.5V VCC\n• Bidirectional data flow with near-zero propagation \ndelay\n• Low input and output capacitance minimizes \nloading and signal distortion (Cio(OFF) = 3.5pF \ntypical)",
+      "original_file_name": "SPEC2019101600137.pdf",
+      "original_sha256": "a3d1a37f19fed53db76f60a2dae7baffdf960e6454e02fdf99890b4c6d52a3b4",
+      "target_models": [
+        "SN74CB3Q3257DBQR"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "TPW3257.pdf",
+      "source_url": "https://static.3peak.com/res/doc/ds/Datasheet_TPW3257.pdf",
+      "cases": [
+        "q015"
+      ],
+      "original_srm_identity_verified": false,
+      "status": "downloaded",
+      "sha256": "50b0b9eec0a4742f4958d9a91dc083ec689db7e278f9235657cdf5300e9579cb",
+      "pages": 20,
+      "bytes": 1684298,
+      "first_page_preview": "Features\n• Supply Voltage: 2.3 V to 3.6 V\n• 5-V Tolerant I/Os with Device Power-up or Power-down\n• Device Isolation during Power-off\n• Low On-State Resistance: Typical 4 Ω at VCC = 3 V\n• Bandwidth: 400 MHz\n• Break-Before-Make Switching\n• Operation Temperature Range: –40°C to 125°C\nApplications\n• SPI Routing\n• Server\n• Video Signal Routing\n• Computer\nDescription\nThe TPW3257 device is a high-bandwidth bus switch\nutilizing a charge pump to provide low and flat on-state\nresistance.\nThe TPW3257 can be used to multiplex and de-multiplex\nup to 4 channels simultaneously in a 2:1 configuration. The\nOE ",
+      "original_file_name": "Spec2025051600093.pdf",
+      "original_sha256": "4ffd1beeeb28e33b1cd739abce78c6f9ecedd6711f93eac9705439c492a4d910",
+      "target_models": [
+        "TPW3257-SS3R-S"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "sn74lvth2245.pdf",
+      "source_url": "https://www.ti.com/lit/ds/symlink/sn74lvth2245.pdf",
+      "cases": [
+        "q013"
+      ],
+      "original_srm_identity_verified": false,
+      "status": "downloaded",
+      "sha256": "bf9e6e31c8384577697d9f31b56127d7ffae3b66dc86447159c5428ae032832e",
+      "pages": 22,
+      "bytes": 925699,
+      "first_page_preview": "/C0083/C0078/C0053/C0052/C0076/C0086/C0084/C0072/C0050/C0050/C0052/C0053/C0044 /C0083/C0078/C0055/C0052/C0076/C0086/C0084/C0072/C0050/C0050/C0052/C0053\n/C0051/C0046/C0051/C0262/C0086 /C0065/C0066/C0084 /C0079/C0067/C0084/C0065/C0076 /C0066/C0085/C0083 /C0084/C0082/C0065/C0078/C0083/C0067/C0069/C0073/C0086/C0069/C0082/C0083\n/C0087/C0073/C0084/C0072 /C0051/C0262/C0083/C0084/C0065/C0084/C0069 /C0079/C0085/C0084/C0080/C0085/C0084/C0083\nSCBS707E − SEPTEMBER 1997 − REVISED OCTOBER 2003\n1POST OFFICE BOX 655303 • DALLAS, TEXAS 75265\n/C0068Support Mixed-Mode Signal Operation (5-V\nInput and Output Volta",
+      "original_file_name": "SPEC2020051800091.pdf",
+      "original_sha256": "372ce91351dde9a059815e4c5588a6f8a40ecde50d7da0fafe54bf530b7bb8fc",
+      "target_models": [
+        "SN74LVTH2245PWR"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "PCT2075.pdf",
+      "source_url": "https://www.nxp.com/docs/en/data-sheet/PCT2075.pdf",
+      "cases": [
+        "q014"
+      ],
+      "original_srm_identity_verified": false,
+      "status": "downloaded",
+      "sha256": "d4273d732ecb1240a35c7b548ecfdaaaffa9d9cf902ecf92185bcc11d30079b0",
+      "pages": 38,
+      "bytes": 511371,
+      "first_page_preview": "PCT2075\nI2C-bus Fm+, 1 °C accuracy, digital temperature sensor and\nthermal watchdog\nRev. 10.1 — 15 September 2021 Product data sheet\n \n \n1 General description\nThe PCT2075 is a temperature-to-digital converter featuring ±1 °C accuracy over -25 °C\nto +100 °C range. It uses an on-chip band gap temperature sensor and Sigma-Delta A-\nto-D conversion technique with an overtemperature detection output that is a drop-in\nreplacement for other LM75 series thermal sensors. The device contains a number of\ndata registers: Configuration register (Conf) to store the device settings such as device\noperation mo",
+      "original_file_name": "Spec2020071300025.pdf",
+      "original_sha256": "ea64f3bf9a6f47539084c3de17647e82f268c1cff286ca177cea745a6a5b4b5d",
+      "target_models": [
+        "PCT2075DP"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "lm75a.pdf",
+      "source_url": "https://www.ti.com/lit/ds/symlink/lm75a.pdf",
+      "cases": [
+        "q014"
+      ],
+      "original_srm_identity_verified": false,
+      "status": "downloaded",
+      "sha256": "f121fae6dc6336f022b814ad59f5b9832ff6ea5a1fa8a4c17ad34da90f047881",
+      "pages": 31,
+      "bytes": 954296,
+      "first_page_preview": "+VS\nA0\nA1\nA2\nSCL\nSDA\nO.S.\nGND\n8\n7\n6\n5 3\n1\n2\n4\nLM75\nAddress\n(Set as desired)\nTo Processor\nInterrupt Line\nInterface\n100 nF (typ) unless mounted \nclose to processor\nO.S. set to active low \n/c49/c52/c55/c03/c5a/c4c/c55/c48/c03/c32/c35/cb6/c47/c03/c50/c58/c4f/c57/c4c/c53/c4f/c48\ninterrupt line\nProduct\nFolder\nSample &\nBuy\nT echnical\nDocuments\nTools &\nSoftware\nSupport &\nCommunity\nLM75A\nSNOS808P – JANUARY 2000 – REVISED DECEMBER 2014\nLM75ADigitalTemperatureSensorandThermalWatchdogWithTwo-WireInterface\n1 Features 3 Description\nThe LM75A is an industry-standard digital\n1• No External Components Required",
+      "original_file_name": "Spec2020071100003.pdf",
+      "original_sha256": "d02d0fd80f9a2d199eab01ab1c0eedabb2d98db8d4ca2ec5c49af4109a64514b",
+      "target_models": [
+        "LM75AIMMX/NOPB"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "SGM452.pdf",
+      "source_url": "https://www.sg-micro.com/rect/assets/2a691535-eb0e-4cc7-8bfb-dce55231f5e2/SGM452.pdf",
+      "cases": [
+        "q014"
+      ],
+      "original_srm_identity_verified": false,
+      "status": "downloaded",
+      "sha256": "b70880606f2c937f34c84e82052b01848e7056ac92f84b1788432f26a0c02d4f",
+      "pages": 17,
+      "bytes": 823505,
+      "first_page_preview": " \nSGM452 \nLow Power Digital Temperature Sensor \nwith Thermal Watchdog \n \n \n \nSG Micro Corp \nwww.sg-micro.com \nDECEMBER 2022– REV.A.1 \n \nGENERAL DESCRIPTION \nThe SGM452 is an industry standard digital temperature \nsensor w hich integrates sigma-delta analog-to-digital \nconverter (ADC) and I 2C interface.  This device is \naccurate to ±1℃ in the range of -20℃ to +85℃ and \n±1.2℃ in the range of -55℃ to +125℃. The SGM452 \noffers 12-bit digital temperature readings. \nThe power supply voltage of the device is  from 2.7V to \n5.5V. I2C interface is used to c ommunicate with \nSGM452 devices and it opera",
+      "original_file_name": "SPEC2022120500258.pdf",
+      "original_sha256": "3097ae9f737883e2cafe8fb2138696efeb565d8af814174ac6ea2ace027da535",
+      "target_models": [
+        "SGM452TMS8G/TR"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "BSO301SP.pdf",
+      "source_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bso301sp-ds-en.pdf",
+      "cases": [
+        "q019"
+      ],
+      "original_srm_identity_verified": true,
+      "status": "downloaded",
+      "sha256": "f391eea4f0ea21cb1c2970fc544a1a5fdd7ea8b4fae35e3b2193c1a4f49044dc",
+      "pages": 9,
+      "bytes": 333571,
+      "first_page_preview": "BSO301SP H\nOptiMOS®-P Power-Transistor\nFeatures\n• P-Channel\n• Enhancement mode\n• Logic level\n• 150°C operating temperature\n• Avalanche rated\n• Qualified according JEDEC for target applications\n• Pb-free lead plating; RoHS compliant\n• Halogen-free according to IEC61249-2-21\nMaximum ratings, at T j=25 °C, unless otherwise specified\nParameter Symbol Conditions Unit\n≤10 secs steady state\nContinuous drain current I D T A=25 °C1) -14.9 -12.6 A\nT A=70 °C1) -11.9 -10\nPulsed drain current I D,pulse T A=25 °C2)\nAvalanche energy, single pulse E AS I D=-14.9 A, R GS=25 Ω mJ\nGate source voltage V GS V\nPowe",
+      "original_file_name": "Infineon-BSO301SP-DS-v01_32-en.pdf",
+      "original_sha256": "f391eea4f0ea21cb1c2970fc544a1a5fdd7ea8b4fae35e3b2193c1a4f49044dc",
+      "target_models": [
+        "BSO301SP H"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "si4413ad.pdf",
+      "source_url": "https://www.vishay.com/docs/73792/si4413ad.pdf",
+      "cases": [
+        "q019"
+      ],
+      "original_srm_identity_verified": false,
+      "status": "downloaded",
+      "sha256": "385d8f4862d61096a45c05a36e308fd28aa186eec41e72935430a4adf0744bdd",
+      "pages": 8,
+      "bytes": 184612,
+      "first_page_preview": "Vishay Siliconix\nSi4413ADY\nDocument Number: 73792\nS-83096-Rev. C, 29-Dec-08\nwww.vishay.com\n1\nP-Channel 30-V (D-S) MOSFET\nFEATURES\n • Halogen-free According to IEC 61249-2-21 \nAvailable\n  TrenchFET® Power MOSFET \nAPPLICATIONS\n  Notebook\n- Load Switch\n- Battery Switch\nPRODUCT SUMMARY  \nVDS (V) R DS(on) (Ω)I D (A)\n- 30\n0.0075 at VGS = - 10 V - 15\n0.011 at VGS = - 4.5 V - 12.3\nS\nS\nD\nD\nD\nS\nG\nD\nSO-8\n5\n6\n7\n8\nTop View\n2\n3\n4\n1\nOrdering Information: Si4413ADY -T1-E3 (Lead (Pb)-free)\nSi4413ADY -T1-GE3 (Lead (Pb)-free and Halogen-free)\nS\nG\nD\nP-Channel MOSFET\nNotes: \na. Surface Mounted on 1\" x 1\" FR4 boa",
+      "original_file_name": "SPEC2009042400022.pdf",
+      "original_sha256": "52babf45993315939c83be9b6eee72de5072bfde6183d4bea1d6c8b7e8181023",
+      "target_models": [
+        "SI4413ADY-T1-E3"
+      ],
+      "folder": "public-corpus"
+    },
+    {
+      "name": "MX25L51245G.pdf",
+      "source_url": "https://www.macronix.com/Lists/Datasheet/Attachments/9100/MX25L51245G%2C%203V%2C%20512Mb%2C%20v1.8.pdf",
+      "sha256": "2925588884969b866b6cd337ce79251d58a3d730c0d5e66d2572f41c4634bb30",
+      "pages": 136,
+      "bytes": 1769082,
+      "status": "downloaded",
+      "cases": [
+        "q010"
+      ],
+      "target_models": [
+        "MX25L51245GMI-08G"
+      ],
+      "original_srm_filename": "FDS2019031310253287.pdf",
+      "manufacturer": "MXIC",
+      "original_sha256": "5c98715f181e20a349ba7625e141645f66cdde0499a66ec9a3daf39940534742",
+      "original_srm_identity_verified": false,
+      "exact_model_pages": {
+        "MX25L51245GMI-08G": [
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          129,
+          134
+        ]
+      },
+      "folder": "public-extra",
+      "original_file_name": "FDS2019031310253287.pdf"
+    },
+    {
+      "name": "S25FL512S.pdf",
+      "source_url": "https://www.infineon.com/assets/row/public/documents/10/49/infineon-s25fl512s-512-mb-64-mb-fl-s-flash-spi-multi-i-o-3-datasheet-en.pdf",
+      "sha256": "1fd239baba2168c93d80ad2e4d22a1d8888df48a8d13b9ae26df8d09f17c331b",
+      "pages": 167,
+      "bytes": 3834447,
+      "status": "downloaded",
+      "cases": [
+        "q010"
+      ],
+      "target_models": [
+        "S25FL512SAGMFIG10"
+      ],
+      "original_srm_filename": "NewItemSSCM20120502813119.pdf",
+      "manufacturer": "INFINEON",
+      "original_sha256": "682c51f784408d16e3ad4d999ebac6409239e5ca41e3ae6cd36fd25c58e50ff0",
+      "original_srm_identity_verified": false,
+      "exact_model_pages": {
+        "S25FL512SAGMFIG10": []
+      },
+      "matching_note": "Exact official part listing: https://www.infineon.com/part/S25FL512SAGMFIG10 . Source family S25FL512S; published revision differs by hash.",
+      "folder": "public-extra",
+      "original_file_name": "NewItemSSCM20120502813119.pdf"
+    },
+    {
+      "name": "MX25L51245G.pdf",
+      "source_url": "https://www.macronix.com/Lists/Datasheet/Attachments/9100/MX25L51245G%2C%203V%2C%20512Mb%2C%20v1.8.pdf",
+      "sha256": "2925588884969b866b6cd337ce79251d58a3d730c0d5e66d2572f41c4634bb30",
+      "pages": 136,
+      "bytes": 1769082,
+      "status": "downloaded",
+      "cases": [
+        "q010"
+      ],
+      "target_models": [
+        "MX25L51245GMI-10G"
+      ],
+      "original_srm_filename": "Spec2026020200201.pdf",
+      "manufacturer": "MXIC",
+      "original_sha256": "2925588884969b866b6cd337ce79251d58a3d730c0d5e66d2572f41c4634bb30",
+      "original_srm_identity_verified": true,
+      "exact_model_pages": {
+        "MX25L51245GMI-10G": [
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          129
+        ]
+      },
+      "folder": "public-extra",
+      "original_file_name": "Spec2026020200201.pdf"
+    },
+    {
+      "name": "PCA9617A.pdf",
+      "source_url": "https://www.nxp.com/docs/en/data-sheet/PCA9617A.pdf",
+      "sha256": "1f0289f623c0c36e847db63188de4bdb89fb3cb4c44113ade972b9ee686155b7",
+      "pages": 27,
+      "bytes": 344222,
+      "status": "downloaded",
+      "cases": [
+        "q017"
+      ],
+      "target_models": [
+        "PCA9617ADP"
+      ],
+      "original_srm_filename": "SPT2020061315946.pdf",
+      "manufacturer": "NXP",
+      "original_sha256": "ec835b6fda36b3663aaea138a5261ea2f5d72110ef898c1583a90deb0e77be55",
+      "original_srm_identity_verified": false,
+      "exact_model_pages": {
+        "PCA9617ADP": [
+          3,
+          5
+        ]
+      },
+      "folder": "public-extra",
+      "original_file_name": "SPT2020061315946.pdf"
+    },
+    {
+      "name": "TCA9617B.pdf",
+      "source_url": "https://www.ti.com/lit/ds/symlink/tca9617b.pdf",
+      "sha256": "bbabe99be31ce1c130574d8b62a6d343e7eb72fe7f25cd133f3f87fa79b7f115",
+      "pages": 26,
+      "bytes": 944109,
+      "status": "downloaded",
+      "cases": [
+        "q017"
+      ],
+      "target_models": [
+        "TCA9617BDGKR"
+      ],
+      "original_srm_filename": "SPEC2026040200126.pdf",
+      "manufacturer": "TEXAS INSTRUMENTS",
+      "original_sha256": "ea69a7b981ea61cd37bf404c2164ca3af5a432cf435b453090bf313e4ee16f3d",
+      "original_srm_identity_verified": false,
+      "exact_model_pages": {
+        "TCA9617BDGKR": [
+          20,
+          21,
+          22
+        ]
+      },
+      "folder": "public-extra",
+      "original_file_name": "SPEC2026040200126.pdf"
+    },
+    {
+      "name": "PI6ULS5V9617A.pdf",
+      "source_url": "https://www.diodes.com/datasheet/download/PI6ULS5V9617A.pdf",
+      "sha256": "d52c828950b2f9fb4d0fb8552dede7ab8790ce4053728635e393c57de3ff7ffe",
+      "pages": 14,
+      "bytes": 2152730,
+      "status": "downloaded",
+      "cases": [
+        "q017"
+      ],
+      "target_models": [
+        "PI6ULS5V9617AUEX",
+        "PCN-PI6ULS5V9617AUEX"
+      ],
+      "original_srm_filename": "SPT20200613738405.pdf",
+      "manufacturer": "DIODES",
+      "original_sha256": "f7f75dc4cc309b950ab1a2f0213c090665653c69fc8a66f8d5414866f9b22b8b",
+      "original_srm_identity_verified": false,
+      "exact_model_pages": {
+        "PI6ULS5V9617AUEX": [
+          13
+        ],
+        "PCN-PI6ULS5V9617AUEX": []
+      },
+      "matching_note": "PDF explicitly names PI6ULS5V9617AUEX; the SRM PCN-prefixed alias has not been independently verified as an orderable part.",
+      "folder": "public-extra",
+      "original_file_name": "SPT20200613738405.pdf"
+    },
+    {
+      "name": "NCA9617A.pdf",
+      "source_url": "https://www.novosns.com/datasheet/NCA9617A-DMSR/NCA9617A.pdf",
+      "sha256": "7c5708befef9d79bb72d1e2662892cba6b0c3a961a5bbe134b19b4e8f2e7678f",
+      "pages": 16,
+      "bytes": 2130902,
+      "status": "downloaded",
+      "cases": [
+        "q017"
+      ],
+      "target_models": [
+        "NCA9617A-DMSR"
+      ],
+      "original_srm_filename": "Spec2025060400103.pdf",
+      "manufacturer": "纳芯微",
+      "original_sha256": "b09e51ba94956dd84fb998463d71d24836735d51fb8525f96ed6a3caedc76957",
+      "original_srm_identity_verified": false,
+      "exact_model_pages": {
+        "NCA9617A-DMSR": []
+      },
+      "matching_note": "NOVOSENSE hosts this family datasheet under the exact NCA9617A-DMSR order-code path. Some pages have little machine-readable text; inspect rendered tables.",
+      "folder": "public-extra",
+      "original_file_name": "Spec2025060400103.pdf"
+    },
+    {
+      "name": "TPT29617X-S.pdf",
+      "source_url": "https://static.3peak.com/res/doc/ds/Datasheet_TPT29617X-S.pdf",
+      "sha256": "4ce0877e9e6e63dcfe1762d50d55bad4bdfee5cc8d4cb354c692f4c66dc2ff5c",
+      "pages": 22,
+      "bytes": 1166762,
+      "status": "downloaded",
+      "cases": [
+        "q017"
+      ],
+      "target_models": [
+        "TPT29617X-VS1R-S"
+      ],
+      "original_srm_filename": "Spec2025092900237.pdf",
+      "manufacturer": "思瑞浦",
+      "original_sha256": "67dde2d9fb39f4d111aa27503d366713545ad1022f6a9e661e4fc6d0d51625fa",
+      "original_srm_identity_verified": false,
+      "exact_model_pages": {
+        "TPT29617X-VS1R-S": [
+          4,
+          20
+        ]
+      },
+      "folder": "public-extra",
+      "original_file_name": "Spec2025092900237.pdf"
+    },
+    {
+      "name": "TPT29617A.pdf",
+      "source_url": "https://static.3peak.com/res/doc/ds/Datasheet_TPT29617A.pdf",
+      "sha256": "386d6cd014e7d3bea45de7752ab48ed616388f1d27425fc013ea06658c1ddd67",
+      "pages": 20,
+      "bytes": 1145948,
+      "status": "downloaded",
+      "cases": [
+        "q017"
+      ],
+      "target_models": [
+        "TPT29617A-VS1R"
+      ],
+      "original_srm_filename": "Spec2026041700167.pdf",
+      "manufacturer": "思瑞浦",
+      "original_sha256": "386d6cd014e7d3bea45de7752ab48ed616388f1d27425fc013ea06658c1ddd67",
+      "original_srm_identity_verified": true,
+      "exact_model_pages": {
+        "TPT29617A-VS1R": [
+          4,
+          16,
+          19
+        ]
+      },
+      "folder": "public-extra",
+      "original_file_name": "Spec2026041700167.pdf"
+    }
+  ],
+  "environment": {
+    "mineru": "4.0.12",
+    "tier": "advanced",
+    "engine": "lmdeploy-turbomind",
+    "embedding": "bge-m3",
+    "rerank": "bge-reranker-v2-m3"
+  }
+}
