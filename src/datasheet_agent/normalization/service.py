@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import re
+from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,7 @@ from llama_index.core.schema import TextNode
 
 from datasheet_agent.domain import BoundingBox, Chunk, Document, DocumentStatus, ElementType
 from datasheet_agent.normalization.artifacts import validate_artifacts
+from datasheet_agent.normalization.pdf_figure_text import PdfFigureText, figure_text_parts
 from datasheet_agent.normalization.retrieval_text import enrich_retrieval_text
 from datasheet_agent.normalization.tables import (
     clip_head_tail,
@@ -69,7 +71,15 @@ class DatasheetNormalizer:
             ]
             page_sizes = self._page_sizes(content)
             table_html = self._table_html(middle)
-            chunks = self._normalize_structured_content(document, records, page_sizes, table_html)
+            with ExitStack() as stack:
+                figure_text = (
+                    PdfFigureText(document.source_path, stack)
+                    if document.source_type == "application/pdf"
+                    else None
+                )
+                chunks = self._normalize_structured_content(
+                    document, records, page_sizes, table_html, figure_text
+                )
         elif document.is_legacy and document.markdown_path:
             chunks = self._normalize_markdown(document, document.markdown_path)
         else:
@@ -130,6 +140,7 @@ class DatasheetNormalizer:
         records: list[dict[str, Any]],
         page_sizes: dict[int, tuple[float, float]],
         table_html: dict[tuple[int, tuple[float, ...]], str],
+        figure_text: PdfFigureText | None = None,
     ) -> list[Chunk]:
         headings: list[tuple[int, str]] = []
         chunks: list[Chunk] = []
@@ -201,6 +212,22 @@ class DatasheetNormalizer:
                             ordinal,
                         )
                     )
+                if figure_text is not None and bbox is not None:
+                    native_text = figure_text.text(page_index, bbox)
+                    if native_text and native_text not in text:
+                        # 单独保留原图 Chunk，文字补证共用同一图框，禁止凭字串推断连线关系。
+                        chunks.extend(
+                            self._text_chunks(
+                                document,
+                                native_text,
+                                ElementType.FIGURE,
+                                headings,
+                                page,
+                                bbox,
+                                ordinal,
+                                source_prefix="PDF 图内文字层：",
+                            )
+                        )
                 continue
 
             if raw_type == "equation" and record.get("image_source"):
@@ -369,10 +396,18 @@ class DatasheetNormalizer:
         page: int | None,
         bbox: BoundingBox | None,
         ordinal: int,
+        *,
+        source_prefix: str = "",
     ) -> list[Chunk]:
         parent_id = self._section_id(document.document_id, headings, page)
         result: list[Chunk] = []
-        for part_index, part in enumerate(self._split_text(text)):
+        parts = (
+            figure_text_parts(text, max(1, self.max_text_length - len(source_prefix)))
+            if source_prefix
+            else self._split_text(text)
+        )
+        for part_index, part in enumerate(parts):
+            part = source_prefix + part
             path = self._heading_path(headings)
             retrieval_text = enrich_retrieval_text("\n".join([*path, part]) if path else part)
             result.append(
