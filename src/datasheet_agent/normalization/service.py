@@ -57,7 +57,14 @@ class DatasheetNormalizer:
         if document.structured_content_path and document.middle_json_path:
             content = json.loads(document.structured_content_path.read_text(encoding="utf-8"))
             middle = json.loads(document.middle_json_path.read_text(encoding="utf-8"))
-            validate_artifacts(middle, content)
+            validate_artifacts(
+                middle,
+                content,
+                source_pdf=document.source_path
+                if document.source_type == "application/pdf"
+                else None,
+                expected_sha256=document.sha256,
+            )
             if (
                 document.source_type == "application/pdf"
                 and document.page_count

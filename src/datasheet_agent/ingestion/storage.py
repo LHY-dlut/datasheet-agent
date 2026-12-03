@@ -225,7 +225,13 @@ class DocumentStorage:
                     continue
                 self._copy_member(archive, info, images_path / relative_name)
 
-        self._validate_materialized(markdown_path, middle_path, structured_content_path)
+        self._validate_materialized(
+            markdown_path,
+            middle_path,
+            structured_content_path,
+            source_pdf=document_dir / "source.pdf",
+            source_sha256=sha256,
+        )
         return ArtifactPaths(
             markdown_path, artifact_path, middle_path, structured_content_path, images_path
         )
@@ -254,7 +260,10 @@ class DocumentStorage:
             shutil.copyfileobj(source, destination)
 
     @staticmethod
-    def _validate_materialized(markdown: Path, middle: Path, structured_content: Path) -> None:
+    def _validate_materialized(
+        markdown: Path, middle: Path, structured_content: Path, *, source_pdf: Path,
+        source_sha256: str,
+    ) -> None:
         if not markdown.exists() or not markdown.read_text(encoding="utf-8").strip():
             raise ArtifactValidationError("materialized Markdown is empty")
         payloads = []
@@ -265,7 +274,7 @@ class DocumentStorage:
                 raise ArtifactValidationError(f"invalid structured artifact: {path.name}") from exc
 
         try:
-            validate_artifacts(*payloads)
+            validate_artifacts(*payloads, source_pdf=source_pdf, expected_sha256=source_sha256)
         except ValueError as exc:
             raise ArtifactValidationError(str(exc)) from exc
 

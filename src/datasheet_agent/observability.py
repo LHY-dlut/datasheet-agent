@@ -39,6 +39,7 @@ class JsonFormatter(logging.Formatter):
             "duration_ms",
             "service",
             "document_id",
+            "page",
             "stage",
             "error_type",
             "error_kind",

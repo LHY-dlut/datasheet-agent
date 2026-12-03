@@ -56,6 +56,7 @@ def render_html(events: list[dict[str, Any]]) -> str:
         "event",
         "duration_ms",
         "document_id",
+        "page",
         "task_id",
         "request_id",
         "mcp_trace_id",
