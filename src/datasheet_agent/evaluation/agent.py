@@ -21,6 +21,28 @@ from datasheet_agent.evaluation.judge import OpenAICompatibleJudge, aggregate_ju
 from datasheet_agent.evaluation.loader import load_golden_dataset
 from datasheet_agent.evaluation.models import GoldenCase, JudgeResult
 
+_PAGE_REFERENCE = re.compile(
+    r"第\s*([0-9]+)\s*页|(?<![a-z0-9_])(?:page\s+|p\.\s*)([0-9]+)(?![a-z0-9_]|\.[0-9])",
+    re.IGNORECASE | re.ASCII,
+)
+
+
+def cited_evidence(answer: str, available: list[Evidence], document_id: str) -> list[Evidence]:
+    """只从本题实际取得的工具证据中选取答案明确标注的块、完整章节或页码。"""
+    pages = {
+        (chinese or english).lstrip("0") for chinese, english in _PAGE_REFERENCE.findall(answer)
+    }
+    return [
+        e
+        for e in available
+        if e.document_id == document_id
+        and (
+            e.chunk_id in answer
+            or (e.section_title and e.section_title in answer)
+            or (e.page is not None and str(e.page) in pages)
+        )
+    ]
+
 
 def tool_payloads(content: Any) -> list[dict[str, Any]]:
     """Decode MCP text blocks; retain only actual tool output, never gold evidence."""
@@ -117,12 +139,7 @@ async def evaluate_case(
     available = collected_evidence(messages, case.document_id)
     row["retrieved_evidence"] = [e.model_dump(mode="json") for e in available]
     if row["answer"]:
-        # Cite only source IDs or chapter names explicitly present in the final answer.
-        cited = [
-            e
-            for e in available
-            if e.chunk_id in row["answer"] or (e.section_title and e.section_title in row["answer"])
-        ]
+        cited = cited_evidence(row["answer"], available, case.document_id)
         started = time.monotonic()
         try:
             result = await judge.evaluate(
@@ -165,7 +182,7 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
         "",
         f"跳过的题目：{report['skipped_ids']}",
         "",
-        "裁判仅使用答案明确引用的 chunk_id/章节对应工具证据；"
+        "裁判使用本轮答案关联的真实工具证据；"
         "同模型裁判和未经人工终审的黄金集限制了结论可信度。",
         "",
         "| ID | 类型 | 结果 | 工具次数 | Agent 秒 | 错误/裁判说明 |",

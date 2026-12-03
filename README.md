@@ -725,7 +725,9 @@ uv run datasheet-agent-evaluate-chat --split test --report reports/agent/test.js
 
 每题使用独立消息上下文，仅提供原始问题和已入库的 `document_id`，不向 Agent 提供标准答案
 或黄金证据。JSON/Markdown 报告逐题保存最终答案、工具轨迹、实际取回的证据、耗时、错误和
-现有 LLM Judge 的判定。裁判仅使用答案明确引用的 chunk_id 或章节对应的工具证据。
+现有 LLM Judge 的判定。单册评测按答案中明确的 chunk_id、完整章节名或页码
+（如“第 99 页”、`page 99`、`p. 99`）选取本次工具实际返回的同文档证据交给 Judge。
+此规则只用于关联裁判证据，不修改原回答。
 默认并发 2、单题 Agent 超时 600 秒，支持 `--case-ids` 小范围检查。
 `runnable=false` 明确列为跳过，Agent/裁判失败计入全量通过率分母。
 

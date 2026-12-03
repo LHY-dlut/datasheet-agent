@@ -1,9 +1,10 @@
 from pathlib import Path
 from typing import Any
 
+import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 
-from datasheet_agent.domain import Answer
+from datasheet_agent.domain import Answer, Evidence
 from datasheet_agent.evaluation import agent
 from datasheet_agent.evaluation.loader import load_golden_dataset
 
@@ -42,6 +43,37 @@ def test_evidence_comes_only_from_tools_for_the_selected_document() -> None:
     assert len(evidence) == 1
     assert evidence[0].text == "typ 2.2 uA"
     assert evidence[0].document_id == "doc"
+
+
+@pytest.mark.parametrize(
+    "page_reference", ["第99页第94节", "第 99 页", "page 99", "Page 99.", "p. 99"]
+)
+def test_explicit_page_citations_select_only_retrieved_evidence_from_same_document(page_reference):
+    def ref(chunk_id, page, section, doc="doc"):
+        return Evidence(
+            chunk_id=chunk_id, document_id=doc, text="tool result", page=page, section_title=section
+        )
+
+    available = [
+        ref("pkg", 99, "94. 256-Ball Package™"),
+        ref("drawing", 99, None),
+        ref("other", 99, None, "another-doc"),
+        ref("cover", 1, "Cover"),
+        ref("appendix", None, "Test Conditions"),
+        ref("not-cited", 94, "94. Mounting"),
+    ]
+    answer = f"依据 {page_reference} 256-Ball Package，另见 [cover] 与 Test Conditions。"
+    cited = agent.cited_evidence(answer, available, "doc")
+    assert [r.chunk_id for r in cited] == ["pkg", "drawing", "cover", "appendix"]
+
+
+def test_pin_section_and_numeric_parameter_are_not_page_references():
+    pages = [
+        Evidence(document_id="doc", chunk_id=f"id-{p}", page=p, text="observed")
+        for p in [9, 94, 99]
+    ]
+    answer = "VIL=0.99 V；Pin 99、章节94、第99节、stage99、homepage 99、page 99.5。"
+    assert agent.cited_evidence(answer, pages, "doc") == []
 
 
 class Graph:
