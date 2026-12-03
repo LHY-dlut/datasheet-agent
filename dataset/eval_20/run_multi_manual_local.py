@@ -20,12 +20,14 @@ import asyncio
 import json
 import os
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import httpx
 import yaml
+from fastmcp.client.transports import StreamableHttpTransport
 from langchain.chat_models import init_chat_model
 from langchain.mcp import MCPAdapter
 
@@ -35,6 +37,7 @@ from datasheet_agent.domain import Answer, AnswerConfidence, Evidence
 from datasheet_agent.evaluation.agent import write_report
 from datasheet_agent.evaluation.judge import OpenAICompatibleJudge, judge_evidence_window
 from datasheet_agent.evaluation.loader import load_golden_dataset
+from datasheet_agent.observability import configure_logging, request_id_context, trace_stage
 
 SOURCE = Path(__file__).with_name("multi_manual_17.yaml")
 DEFAULT_GOLDEN = Path(__file__).with_name("multi_manual_17.eval_golden.yaml")
@@ -132,8 +135,11 @@ def answer_from_response(response: Any) -> Answer:
 async def build_runtime(
     settings: Any, documents: list[dict[str, Any]]
 ) -> review.ReviewRuntime:
+    trace_id = request_id_context.get()
     target: Any = (
-        str(settings.agent_mcp_url)
+        StreamableHttpTransport(
+            str(settings.agent_mcp_url), headers={"X-Request-ID": trace_id} if trace_id else None
+        )
         if settings.agent_mcp_url
         else {
             "mcpServers": {
@@ -178,6 +184,7 @@ async def run_case(
     row: dict[str, Any] = {
         "id": case.id,
         "question_id": record["question_id"],
+        "trace_id": request_id_context.get(),
         "document_id": case.document_id,
         "document_ids": [item["document_id"] for item in documents],
         "expected_document_ids": expected_ids,
@@ -201,7 +208,8 @@ async def run_case(
     assert judge is not None
     answer: Answer | None = None
     try:
-        runtime = await build_runtime(settings, documents)
+        with trace_stage("eval.review.build"):
+            runtime = await build_runtime(settings, documents)
         graph = runtime.graph()
         result = await asyncio.wait_for(
             graph.ainvoke(
@@ -237,7 +245,8 @@ async def run_case(
     if answer is not None:
         started = time.monotonic()
         try:
-            result = await judge.evaluate(case, answer)
+            with trace_stage("eval.judge"):
+                result = await judge.evaluate(case, answer)
             row["judge"] = result.model_dump(mode="json")
         except Exception as exc:
             row["judge_error"] = f"{type(exc).__name__}: {exc}"
@@ -318,6 +327,8 @@ async def run(args: argparse.Namespace) -> None:
         return
 
     settings = get_settings()
+    trace_file = settings.storage_root / "traces.jsonl" if settings.trace_enabled else None
+    configure_logging(settings.log_level, trace_file)
     judge = (
         OpenAICompatibleJudge.from_settings(settings)
         if any(ready for _, _, ready, _, _ in prepared) else None
@@ -330,6 +341,8 @@ async def run(args: argparse.Namespace) -> None:
         "golden": str(args.golden),
         "base_url": args.base_url,
         "concurrency": args.concurrency,
+        "trace_file": str(trace_file.resolve()) if trace_file else None,
+        "review_timeout_seconds": args.review_timeout,
         "selected_ids": [case.id for case in dataset.cases],
         "skipped_ids": [case.id for case, _, ready, _, _ in prepared if not ready],
         "skip_reasons": {case.id: missing for case, _, ready, missing, _ in prepared if not ready},
@@ -345,16 +358,21 @@ async def run(args: argparse.Namespace) -> None:
         expected_ids: list[str],
     ) -> None:
         async with semaphore:
-            row = await run_case(
-                settings,
-                judge,
-                case,
-                record,
-                documents,
-                missing,
-                expected_ids=expected_ids,
-                timeout=args.review_timeout,
-            )
+            # 同一题的 Agent、MCP 和裁判共用请求 ID。异常或取消后恢复调用方上下文。
+            token = request_id_context.set(uuid.uuid4().hex)
+            try:
+                row = await run_case(
+                    settings,
+                    judge,
+                    case,
+                    record,
+                    documents,
+                    missing,
+                    expected_ids=expected_ids,
+                    timeout=args.review_timeout,
+                )
+            finally:
+                request_id_context.reset(token)
             row["original_document_ids"] = raw["metadata"]["document_ids"][str(case.id)]
             report["cases"].append(row)
             report["cases"].sort(key=lambda item: item["id"])

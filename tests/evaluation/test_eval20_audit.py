@@ -1,13 +1,17 @@
 import argparse
+import asyncio
 import importlib
 import json
+import logging
 import os
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+from uuid import UUID
 
 from datasheet_agent.domain import Evidence
 from datasheet_agent.evaluation.judge import judge_evidence_window
+from datasheet_agent.observability import JsonFormatter, request_id_context
 
 EVAL20 = Path(__file__).resolve().parents[2] / "dataset" / "eval_20"
 
@@ -54,8 +58,11 @@ async def test_unready_case_stays_in_report_without_model_call(monkeypatch, tmp_
         lambda: SimpleNamespace(
             llm_model="test",
             judge_llm_model="test",
+            trace_enabled=False,
+            log_level="INFO",
         ),
     )
+    monkeypatch.setattr(runner, "configure_logging", lambda *_: None)
     path = tmp_path / "result.json"
     args = argparse.Namespace(
         golden=runner.DEFAULT_GOLDEN,
@@ -80,6 +87,92 @@ async def test_unready_case_stays_in_report_without_model_call(monkeypatch, tmp_
     assert row["document_ids"] == [] and row["tool_calls"] is None
     assert "未采集" in path.with_suffix(".md").read_text(encoding="utf-8")
     assert metrics.summarize(metrics.selected_rows(report))["error"] == 1
+
+
+async def test_concurrent_reviews_and_failed_judges_keep_case_trace(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(EVAL20))
+    runner = importlib.import_module("run_multi_manual_local")
+    settings = SimpleNamespace(
+        llm_model="agent",
+        judge_llm_model="judge",
+        trace_enabled=True,
+        log_level="INFO",
+        storage_root=tmp_path,
+        review_max_tool_calls=4,
+    )
+    reviews, judgments = {}, {}
+
+    async def build(_settings, docs):
+        case_trace = request_id_context.get()
+
+        async def invoke(state, **kwargs):
+            await asyncio.sleep(0)
+            assert request_id_context.get() == case_trace
+            reviews[state["question"]] = case_trace
+            return {
+                "response": SimpleNamespace(
+                    answer="done", warnings=[], items=[], evidence=[], status="answered"
+                )
+            }
+
+        return SimpleNamespace(graph=lambda: SimpleNamespace(ainvoke=invoke))
+
+    class Judge:
+        model = "judge"
+
+        async def evaluate(self, case, _answer):
+            judgments[case.question] = request_id_context.get()
+            raise RuntimeError("controlled judge error")
+
+        async def aclose(self):
+            pass
+
+    async def ready(*args):
+        return "ready", None
+
+    monkeypatch.setattr(runner, "document_status", ready)
+    monkeypatch.setattr(runner, "get_settings", lambda: settings)
+    monkeypatch.setattr(runner.OpenAICompatibleJudge, "from_settings", lambda _: Judge())
+    monkeypatch.setattr(runner, "build_runtime", build)
+    monkeypatch.setattr(runner, "configure_logging", lambda *_: None)
+    path = tmp_path / "result.json"
+    args = argparse.Namespace(
+        golden=runner.DEFAULT_GOLDEN,
+        source=runner.SOURCE,
+        document_map=EVAL20 / "local_document_map.json",
+        base_url="http://example.test",
+        agent_model="agent",
+        judge_model="judge",
+        review_timeout=10,
+        concurrency=2,
+        case_ids=[1, 2],
+        report=path,
+        dry_run=False,
+    )
+    stage_logger = logging.getLogger("datasheet_agent.trace")
+    handler = logging.FileHandler(tmp_path / "traces.jsonl", encoding="utf-8")
+    handler.setFormatter(JsonFormatter())
+    monkeypatch.setattr(stage_logger, "handlers", [handler])
+    monkeypatch.setattr(stage_logger, "level", logging.INFO)
+    token = request_id_context.set("parent")
+    try:
+        with patch.dict(os.environ):
+            await runner.run(args)
+        assert request_id_context.get() == "parent"
+    finally:
+        request_id_context.reset(token)
+        handler.close()
+
+    report = json.loads(path.read_text(encoding="utf-8"))
+    traces = {row["question"]: row["trace_id"] for row in report["cases"]}
+    assert reviews == judgments == traces
+    assert len({UUID(value) for value in traces.values()}) == 2
+    events = [
+        json.loads(line) for line in Path(report["trace_file"]).read_text("utf-8").splitlines()
+    ]
+    failed = [e for e in events if e["stage"] == "eval.judge" and e["event"] == "failed"]
+    assert {e["request_id"] for e in failed} == set(traces.values())
+    assert all(e["error_type"] == "RuntimeError" and "duration_ms" in e for e in failed)
 
 
 def test_legacy_skips_and_missing_manuals_count_in_quality_metrics(monkeypatch):
