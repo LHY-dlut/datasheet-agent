@@ -212,7 +212,12 @@ class ReviewRuntime:
                 ),
                 timeout=min(remaining, self.settings.llm_request_timeout_seconds),
             )
-            return decode_tool_result(result)
+            payload = decode_tool_result(result)
+            logger.info("Review MCP trace linked", extra={
+                "stage": "tool.result", "mcp_trace_id": payload.get("trace_id"),
+                "document_id": payload.get("document_id"),
+            })
+            return payload
         except Exception as exc:
             error_type = type(exc).__name__
             raise
@@ -296,35 +301,30 @@ class ReviewRuntime:
         evidence: list[Evidence] = []
         warnings = list(state.get("warnings", []))
         answers: list[tuple[str, str]] = []
-        for document in state["documents"]:
-            started = monotonic()
-            try:
-                document_items, registry, item_warnings = await self.investigate_document(
-                    document, state
-                )
-            except Exception as exc:
-                logger.warning(
-                    "Review investigation failed",
-                    exc_info=True,
-                    extra={
-                        "stage": "investigate",
-                        "document_id": document["document_id"],
-                        "duration_ms": round((monotonic() - started) * 1000, 2),
-                        "error_type": type(exc).__name__,
-                    },
-                )
-                reason = "查证失败"
-                if isinstance(exc, TimeoutError):
-                    reason = "查证超时"
-                elif isinstance(exc, GraphRecursionError):
-                    reason = "查证循环达到图安全上限"
-                elif isinstance(exc, (ReviewFinalizationError, ToolInputRecoveryExhaustedError)):
-                    reason = str(exc)
-                warnings.append(f"{document['file_name']}：{reason}")
-                failed_item = self.item(document, state["question"], status="failed")
-                failed_item.conclusion = reason
-                # 失败手册也进入统一渲染，避免合成失败时只返回成功型号。
-                document_items, registry, item_warnings = [failed_item], {}, []
+        documents = state["documents"]
+        concurrency = self.settings.review_document_concurrency
+        slots = asyncio.Semaphore(concurrency)
+        investigation_end = state["deadline"] - 5
+        if len(documents) > 1:
+            # 短请求最多留出剩余时间的四分之一；单手册无需合成。
+            available = max(0.0, investigation_end - monotonic())
+            investigation_end -= min(self.settings.review_synthesis_reserve_seconds, available / 4)
+
+        async def run_document(
+            index: int, document: ReviewDocument
+        ) -> tuple[list[Item], dict[str, Evidence], list[str]]:
+            async with slots:
+                started = monotonic()
+                # 按剩余并发批次均分，前册提前交卷即可将余量交给后册。
+                waves = (len(documents) - 1) // concurrency - index // concurrency + 1
+                deadline = started + (investigation_end - started) / waves
+                return await self._investigate_before(document, state, deadline)
+
+        results = await asyncio.gather(*(run_document(i, doc) for i, doc in enumerate(documents)))
+        # 按输入顺序合并，输出及引用顺序不受单册完成时间影响。
+        for document, (document_items, registry, item_warnings) in zip(
+            documents, results, strict=True
+        ):
             label = document_target(document)
             if label != document["file_name"]:
                 label += f"（{document['file_name']}）"
@@ -334,7 +334,7 @@ class ReviewRuntime:
             warnings.extend(item_warnings)
         if len(answers) == 1:
             answer = answers[0][1]
-            if any(document_target(d) != d["file_name"] for d in state["documents"]):
+            if any(document_target(d) != d["file_name"] for d in documents):
                 answer = f"{answers[0][0]}：\n{answer}"
         elif answers:
             answer = "\n\n".join(f"【手册 {name}】\n{text}" for name, text in answers)
@@ -346,6 +346,35 @@ class ReviewRuntime:
             "warnings": warnings,
             "answer": answer,
         }
+
+    async def _investigate_before(
+        self, document: ReviewDocument, state: State, deadline: float
+    ) -> tuple[list[Item], dict[str, Evidence], list[str]]:
+        started = monotonic()
+        try:
+            return await self.investigate_document(document, {**state, "deadline": deadline})
+        except Exception as exc:
+            logger.warning(
+                "Review investigation failed",
+                exc_info=True,
+                extra={
+                    "stage": "investigate",
+                    "document_id": document["document_id"],
+                    "duration_ms": round((monotonic() - started) * 1000, 2),
+                    "error_type": type(exc).__name__,
+                },
+            )
+            reason = "查证失败"
+            if isinstance(exc, TimeoutError):
+                reason = "查证超时"
+            elif isinstance(exc, GraphRecursionError):
+                reason = "查证循环达到图安全上限"
+            elif isinstance(exc, (ReviewFinalizationError, ToolInputRecoveryExhaustedError)):
+                reason = str(exc)
+            failed_item = self.item(document, state["question"], status="failed")
+            failed_item.conclusion = reason
+            # 失败手册也进入统一渲染，避免合成失败时只返回成功型号。
+            return [failed_item], {}, [f"{document['file_name']}：{reason}"]
 
     async def aggregate(self, state: State) -> dict[str, Any]:
         items = state.get("items", [])
@@ -477,7 +506,7 @@ class ReviewRuntime:
     async def investigate_document(
         self, document: ReviewDocument, state: State
     ) -> tuple[list[Item], dict[str, Evidence], list[str]]:
-        remaining = state["deadline"] - 5 - monotonic()
+        remaining = state["deadline"] - monotonic()
         if remaining <= 0:
             raise TimeoutError("查证预算耗尽")
         if self.agent is None:
@@ -494,6 +523,10 @@ class ReviewRuntime:
         budget = ReviewBudget(
             max_tool_calls=self.settings.review_max_tool_calls,
             max_model_calls=self.settings.review_max_model_calls,
+            # 为已找到的证据留时间提交结构化结果并回填引文。
+            investigation_deadline=state["deadline"] - min(
+                remaining / 4, self.settings.llm_request_timeout_seconds
+            ),
         )
         started = monotonic()
         try:
@@ -532,7 +565,11 @@ class ReviewRuntime:
                 continue
             rows = list(payload.get("blocks", []))
             if isinstance(payload.get("evidence"), dict):
-                rows.append(payload["evidence"])
+                detail = payload["evidence"]
+                rows.append(detail)
+                # 同表邻行可作为候选引用，返回答案前仍须按文档和 chunk_id 回填原文。
+                if entry.name == "get_evidence" and isinstance(detail.get("table"), dict):
+                    rows.extend(detail["table"].get("rows") or [])
             for group in payload.get("results", []):
                 rows.extend(group.get("evidence", []))
             seen.update(row["chunk_id"] for row in rows if row.get("chunk_id"))
@@ -552,7 +589,7 @@ class ReviewRuntime:
                 payload = await self.tool(
                     "get_evidence",
                     {"chunk_id": chunk_id, "expected_document_id": document["document_id"]},
-                    state["deadline"] - 5,
+                    state["deadline"],
                 )
                 row = payload.get("evidence", {})
                 if (
