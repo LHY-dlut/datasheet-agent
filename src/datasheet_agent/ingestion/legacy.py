@@ -69,7 +69,9 @@ def _structured_artifacts(parse_dir: Path) -> tuple[Path | None, Path | None]:
     return middle.resolve(), structured.resolve()
 
 
-def import_legacy(dataset_root: Path, repository: DocumentRepository) -> tuple[int, int]:
+def import_legacy(
+    dataset_root: Path, repository: DocumentRepository, *, ignore_structured: bool = False
+) -> tuple[int, int]:
     repository.initialize()
     imported = 0
     reused = 0
@@ -86,8 +88,10 @@ def import_legacy(dataset_root: Path, repository: DocumentRepository) -> tuple[i
         source_type = mimetypes.guess_type(source_path.name)[0] or "application/octet-stream"
         if source_path.suffix.lower() == ".docx":
             source_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        middle_json_path, structured_content_path = _structured_artifacts(
-            markdown_files[0].parent
+        middle_json_path, structured_content_path = (
+            (None, None)
+            if ignore_structured
+            else _structured_artifacts(markdown_files[0].parent)
         )
         page_count = None
         if source_path.suffix.lower() == ".pdf":
@@ -147,12 +151,21 @@ def run() -> None:
     parser.add_argument(
         "--dataset-root", type=Path, default=Path("dataset/datasheets"), help="Datasheet root"
     )
+    parser.add_argument(
+        "--ignore-structured",
+        action="store_true",
+        help="忽略 middle_json/structured_content，强制走 legacy markdown 分支",
+    )
     args = parser.parse_args()
     settings = get_settings()
     database = Database.from_settings(settings)
     try:
         database.open()
-        imported, reused = import_legacy(args.dataset_root, DocumentRepository(database))
+        imported, reused = import_legacy(
+            args.dataset_root,
+            DocumentRepository(database),
+            ignore_structured=args.ignore_structured,
+        )
     finally:
         database.close()
     print(f"legacy import complete: imported={imported}, reused={reused}")
