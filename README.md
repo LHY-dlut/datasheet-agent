@@ -5,6 +5,9 @@
 章节分页读取接口。阶段 3～5 统一使用 LlamaIndex
 的 `TextNode`、`BaseRetriever` 和 Node Postprocessor；答案由 `agent/chat.py` 的 Agent 生成。
 
+2026-12-04 评测优化交付：[问题、修改策略、实测效果与升级步骤](doc/变更说明/2026-12-04-评测优化说明.md) ·
+[逐题结果与追踪归档](reports/eval20/2026-12-04-autodl/README.md)。说明中区分已修复问题、配置实验和待验收事项。
+
 ## 代码架构
 
 项目采用“HTTP 接口层 → 应用服务层 → 领域模型与基础设施适配层”的组织方式。
