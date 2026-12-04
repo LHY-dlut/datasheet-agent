@@ -418,7 +418,7 @@ cases:
   category: parameter_lookup
   runnable: true
   question: How much flash memory does the STM32C031C4 have?
-  gold_answer: 32 KB.
+  gold_answer: 16 KB (ordering code '4'; 32 KB is the family maximum, ordering code '6').
   expected_response: answer
   answer_values: []
   evidence:
@@ -430,7 +430,8 @@ cases:
   source_review:
     status: ai_verified
     notes: imported from datasheet-rag golden.jsonl g013; upstream category mcu; 1 upstream gold chunks;
-      upstream author-verified; not human-reviewed in this project
+      upstream author-verified; not human-reviewed in this project; GOLD CORRECTED on 2026-12-04 —
+      upstream 32 KB is the family maximum, STM32C031C4 (code 4) has 16 KB flash
 - id: 14
   difficulty: medium
   data_source: Generated
@@ -535,7 +536,7 @@ cases:
   category: parameter_lookup
   runnable: true
   question: What is the maximum output current of the LD1117?
-  gold_answer: 800 mA.
+  gold_answer: 800 mA (guaranteed); the electrical table's 1300 mA is a 25 °C maximum, not the rated output.
   expected_response: answer
   answer_values: []
   evidence:
@@ -547,7 +548,9 @@ cases:
   source_review:
     status: ai_verified
     notes: imported from datasheet-rag golden.jsonl g018; upstream category spec-lookup; 1 upstream gold
-      chunks; upstream author-verified; not human-reviewed in this project
+      chunks; upstream author-verified; not human-reviewed in this project; GOLD ANNOTATED on 2026-12-04 —
+      manual states both 'up to 800 mA' (guaranteed) and a 1300 mA 25 °C table maximum; both framings
+      are correct, 800 mA kept as the primary value
 - id: 19
   difficulty: medium
   data_source: Generated
@@ -924,7 +927,7 @@ cases:
   category: parameter_lookup
   runnable: true
   question: What is the supply current of the OPA2591?
-  gold_answer: 420 µA (low power).
+  gold_answer: 450 µA typical quiescent current (550 µA maximum).
   expected_response: answer
   answer_values: []
   evidence:
@@ -937,7 +940,8 @@ cases:
     status: ai_verified
     notes: 'imported from datasheet-rag golden.jsonl g038; upstream category spec-lookup; 1 upstream gold
       chunks; PDF revision drift: sha256 differs from upstream pin; upstream author-verified; not human-reviewed
-      in this project'
+      in this project; GOLD CORRECTED on 2026-12-04 — current 39-page revision specifies IQ = 450 µA typ
+      (550 µA max); upstream 420 µA came from the older 28-page revision'
 - id: 35
   difficulty: medium
   data_source: Generated
@@ -1465,7 +1469,7 @@ cases:
   category: condition_lookup
   runnable: true
   question: What is the operating supply voltage range of the OPA620?
-  gold_answer: 2.7 V to 5.5 V (±1.35 V to ±2.75 V).
+  gold_answer: 2.5 V to 5.5 V operating (Table 6.3 Recommended Operating Conditions); 2.7 V to 5.5 V is the specified range (±1.35 V to ±2.75 V).
   expected_response: answer
   answer_values: []
   evidence:
@@ -1478,7 +1482,8 @@ cases:
     status: ai_verified
     notes: 'imported from datasheet-rag golden.jsonl g061; upstream category conditions; 1 upstream gold
       chunks; PDF revision drift: sha256 differs from upstream pin; upstream author-verified; not human-reviewed
-      in this project'
+      in this project; GOLD ANNOTATED on 2026-12-04 — manual distinguishes 2.5-5.5 V operating (Table 6.3)
+      from 2.7-5.5 V specified; both accepted, operating range kept as primary'
 - id: 58
   difficulty: medium
   data_source: Generated
@@ -1513,7 +1518,7 @@ cases:
   category: condition_lookup
   runnable: true
   question: What supply voltage range does the 24LC256 operate over?
-  gold_answer: 1.7 V to 5.5 V.
+  gold_answer: 2.5 V to 5.5 V.
   expected_response: answer
   answer_values: []
   evidence:
@@ -1524,7 +1529,8 @@ cases:
     quote: p.1 Description.
   source_review:
     status: ai_verified
-    notes: imported from datasheet-rag golden.jsonl g063; upstream category conditions; 1 upstream gold
+    notes: imported from datasheet-rag golden.jsonl g063; GOLD CORRECTED on 2026-12-04 — 1.7 V applies
+      to 24AA256/24FC256, the 24LC256 operates 2.5-5.5 V; upstream category conditions; 1 upstream gold
       chunks; upstream author-verified; not human-reviewed in this project
 - id: 60
   difficulty: medium
