@@ -238,6 +238,26 @@ def _git_commit() -> str | None:
         return None
 
 
+def _append_run_index(path: Path, report: dict[str, Any]) -> None:
+    """把每次运行追加到 runs.jsonl，按 run_type 归档，便于禁止跨类型比分数。"""
+    index = path.parent / "runs.jsonl"
+    entry = {
+        "report": str(path),
+        "started_at": report.get("started_at"),
+        "run_type": report.get("run_type"),
+        "gold_version": report.get("gold_version"),
+        "git_commit": report.get("git_commit"),
+        "model": report.get("model"),
+        "judge_model": report.get("judge_model"),
+        "cases": len(report.get("cases") or []),
+    }
+    try:
+        with index.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
 def _sha256_file(path: Path) -> str | None:
     try:
         return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
@@ -247,6 +267,7 @@ def _sha256_file(path: Path) -> str | None:
 
 def write_report(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    _append_run_index(path, report)
     rows = report["cases"]
     judgments = [JudgeResult.model_validate(r["judge"]) for r in rows if r["judge"]]
     metrics = aggregate_judgments(judgments, attempted_cases=len(rows)) if judgments else None
