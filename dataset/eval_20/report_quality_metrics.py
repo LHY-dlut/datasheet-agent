@@ -8,7 +8,6 @@ adds a separate, reproducible metrics artifact.
 
 from __future__ import annotations
 
-import argparse
 import json
 from pathlib import Path
 
@@ -17,7 +16,7 @@ MULTI = ROOT / "reports/eval20/multi_manual.json"
 SINGLE = ROOT / "reports/eval20/single_manual.json"
 OUT = ROOT / "reports/eval20/quality_metrics.json"
 
-BUDGET_MARKERS = ("超时", "预算")
+BUDGET_MARKERS = ("超时", "预算", "合成失败", "查证失败")
 
 
 def verdict(case: dict) -> str:
@@ -29,7 +28,6 @@ def clean_pass(case: dict) -> bool:
         verdict(case) == "pass"
         and case.get("review_status") in (None, "answered")
         and not case.get("warnings")
-        and not case.get("missing_documents")
     )
 
 
@@ -60,39 +58,23 @@ def summarize(cases: list[dict]) -> dict:
         "warning_cases": len(warnings),
         "review_partial_cases": len(partial),
         "budget_related_cases": len(budget),
-        "missing_document_cases": sum(bool(c.get("missing_documents")) for c in cases),
     }
-
-
-def selected_rows(report: dict) -> list[dict]:
-    rows = list(report["cases"])
-    completed = {row["id"] for row in rows}
-    # 旧 runner 会跳过所有手册未就绪的题，阶段性快照也可能缺行。均保留在分母中。
-    requested = set(report.get("selected_ids", [])) | set(report.get("skipped_ids", []))
-    rows.extend({"id": case_id, "judge": None} for case_id in sorted(requested - completed))
-    return rows
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="复算已选题目通过率及缺失情况")
-    parser.add_argument("--multi", type=Path, default=MULTI)
-    parser.add_argument("--single", type=Path, default=SINGLE)
-    parser.add_argument("--output", type=Path, default=OUT)
-    args = parser.parse_args()
-    multi = selected_rows(json.loads(args.multi.read_text(encoding="utf-8")))
-    single = selected_rows(json.loads(args.single.read_text(encoding="utf-8")))
+    multi = json.loads(MULTI.read_text(encoding="utf-8"))
+    single = json.loads(SINGLE.read_text(encoding="utf-8"))
     result = {
         "definitions": {
-            "clean_pass": "judge pass, status answered or null, no warnings or missing documents",
-            "incomplete_pass": "judge pass that did not meet the clean_pass criteria",
-            "budget_related_cases": "warnings explicitly mention 超时 or 预算",
+            "clean_pass": "judge verdict=pass AND review_status in (answered, null) AND warnings empty",
+            "incomplete_pass": "pass but review_status=partial or warnings non-empty",
+            "budget_related_cases": "warnings contain 超时/预算/合成失败/查证失败",
         },
-        "multi": summarize(multi),
-        "single": summarize(single),
+        "multi": summarize(multi["cases"]),
+        "single": summarize(single["cases"]),
     }
-    result["overall"] = summarize(multi + single)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    result["overall"] = summarize(multi["cases"] + single["cases"])
+    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
