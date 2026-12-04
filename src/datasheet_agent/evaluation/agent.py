@@ -145,6 +145,20 @@ def section_title_variants(title: str | None) -> list[str]:
     return variants
 
 
+def evidence_relevance(answer: str, evidence: Evidence) -> float:
+    """答案与证据的粗相关度：共享数字权重最高，其次共享词。
+
+    法官窗口只有 20 条，先按相关度排序，避免真正支撑结论的块被挤掉。
+    """
+    answer_numbers = set(re.findall(r"\d+(?:\.\d+)?", answer or ""))
+    text_numbers = set(re.findall(r"\d+(?:\.\d+)?", evidence.text or ""))
+    shared_numbers = len(answer_numbers & text_numbers)
+    answer_tokens = set(re.findall(r"[A-Za-z_]{3,}", (answer or "").lower()))
+    text_tokens = set(re.findall(r"[A-Za-z_]{3,}", (evidence.text or "").lower()))
+    shared_tokens = len(answer_tokens & text_tokens)
+    return shared_numbers * 10 + shared_tokens
+
+
 def cites_evidence(answer: str, evidence: Evidence) -> bool:
     """答案是否明确引用了这条证据：chunk_id、完整章节路径或任一短章节名。"""
     if not answer:
@@ -275,6 +289,9 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
     metrics = aggregate_judgments(judgments, attempted_cases=len(rows)) if judgments else None
     report["metrics"] = metrics.model_dump(mode="json") if metrics else None
     report["agent_completed"] = sum(r["answer"] is not None for r in rows)
+    total = len(rows)
+    failed = sum(1 for row in rows if row.get("judge_status") == "failed")
+    report["judge_failure_rate"] = (failed / total) if total else 0.0
     report["pass_rate_all_attempted"] = (
         sum(r["judge"] is not None and r["judge"]["verdict"] == "pass" for r in rows) / len(rows)
         if rows
