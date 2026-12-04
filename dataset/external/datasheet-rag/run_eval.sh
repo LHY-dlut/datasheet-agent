@@ -8,7 +8,7 @@
 # （uv run datasheet-agent）、embedding/rerank/LLM 依赖 .env 配置可达。
 # 手册 PDF 与解析产物不入库；首次运行由 prepare_corpus.py 自动下载。
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$ROOT"
 
 REPORT="${REPORT:-reports/agent/external-datasheet-rag-golden-test.json}"
@@ -19,7 +19,7 @@ AGENT_MODEL="${AGENT_MODEL:-glm-5.3}"
 JUDGE_MODEL="${JUDGE_MODEL:-glm-5}"
 
 echo "== 1/3 语料预检 =="
-uv run python dataset/external/datasheet-rag/prepare_corpus.py
+uv run python dataset/external/datasheet-rag/prepare_corpus.py --require-mineru
 
 echo "== 2/3 导入与索引 =="
 uv run python dataset/external/datasheet-rag/import_and_index.py

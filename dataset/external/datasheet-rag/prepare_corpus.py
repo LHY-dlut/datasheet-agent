@@ -197,7 +197,7 @@ async def parse_with_mineru(pdf: Path, out_parse: Path) -> bool:
         await client.close()
 
 
-def parse_missing(pdf: Path, out_parse: Path) -> str:
+def parse_missing(pdf: Path, out_parse: Path, *, require_mineru: bool = False) -> str:
     from datasheet_agent.config import get_settings
 
     settings = get_settings()
@@ -211,17 +211,23 @@ def parse_missing(pdf: Path, out_parse: Path) -> str:
     if healthy:
         try:
             if asyncio.run(parse_with_mineru(pdf, out_parse)):
+                print(f"PARSE_RESULT part={pdf.parent.name} parser=mineru", flush=True)
                 return "mineru"
         except Exception as exc:  # noqa: BLE001
             print(
                 f"    MinerU error for {pdf.parent.name}: {type(exc).__name__}: {exc}", flush=True
             )
+    if require_mineru:
+        raise RuntimeError(
+            f"MinerU unhealthy/failed for {pdf.parent.name}; strict mode refuses pymupdf fallback"
+        )
     parse_with_pymupdf(pdf, out_parse)
     print(
         f"  parsed {pdf.parent.name} via pymupdf4llm "
         f"seconds={round(time.monotonic() - started, 1)}",
         flush=True,
     )
+    print(f"PARSE_RESULT part={pdf.parent.name} parser=pymupdf", flush=True)
     return "local"
 
 
@@ -229,6 +235,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", nargs="*", help="只处理这些 PART")
     parser.add_argument("--skip-parse", action="store_true", help="只下载，不解析")
+    parser.add_argument(
+        "--require-mineru",
+        action="store_true",
+        help="MinerU 不可用或失败时直接报错，禁止静默降级到 pymupdf4llm",
+    )
     args = parser.parse_args()
 
     expected = load_expected()
@@ -257,7 +268,12 @@ def main() -> int:
             if sha256_of(pdf) != entry["sha256"]:
                 drift.append(part)
         if not args.skip_parse and not (out_parse / f"{part}.md").exists():
-            parse_missing(pdf, out_parse)
+            try:
+                parse_missing(pdf, out_parse, require_mineru=args.require_mineru)
+            except RuntimeError as exc:
+                print(f"  FAIL {part}: {exc}", flush=True)
+                missing_parse.append(part)
+                continue
             if not (out_parse / f"{part}.md").exists():
                 missing_parse.append(part)
 

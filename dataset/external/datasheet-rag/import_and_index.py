@@ -20,8 +20,15 @@ BASE = "http://127.0.0.1:8001"
 
 
 def import_legacy() -> None:
+    # 优先用当前解释器同目录的 console script：无 uv 或 uv 缓存不可写时也能跑
+    script = Path(sys.executable).with_name("datasheet-agent-import-legacy")
+    command = (
+        [str(script), "--dataset-root", "dataset/datasheets"]
+        if script.exists()
+        else ["uv", "run", "datasheet-agent-import-legacy", "--dataset-root", "dataset/datasheets"]
+    )
     result = subprocess.run(
-        ["uv", "run", "datasheet-agent-import-legacy", "--dataset-root", "dataset/datasheets"],
+        command,
         capture_output=True,
         text=True,
         cwd=ROOT.parent.parent.parent,
