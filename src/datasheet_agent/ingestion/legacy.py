@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+import json
 import mimetypes
 import re
 import subprocess
@@ -53,6 +54,21 @@ def pdf_page_count(path: Path) -> int | None:
         return int(match.group(1)) if match else None
 
 
+def _structured_artifacts(parse_dir: Path) -> tuple[Path | None, Path | None]:
+    """返回 (middle_json, structured_content) 路径；缺失或格式不对则返回 (None, None)。"""
+    middle = parse_dir / "middle_json.json"
+    structured = parse_dir / "structured_content.json"
+    if not (middle.is_file() and structured.is_file()):
+        return None, None
+    try:
+        payload = json.loads(structured.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or not isinstance(payload.get("pages"), list):
+            return None, None
+    except (OSError, json.JSONDecodeError):
+        return None, None
+    return middle.resolve(), structured.resolve()
+
+
 def import_legacy(dataset_root: Path, repository: DocumentRepository) -> tuple[int, int]:
     repository.initialize()
     imported = 0
@@ -70,6 +86,9 @@ def import_legacy(dataset_root: Path, repository: DocumentRepository) -> tuple[i
         source_type = mimetypes.guess_type(source_path.name)[0] or "application/octet-stream"
         if source_path.suffix.lower() == ".docx":
             source_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        middle_json_path, structured_content_path = _structured_artifacts(
+            markdown_files[0].parent
+        )
         page_count = None
         if source_path.suffix.lower() == ".pdf":
             page_count = pdf_page_count(source_path)
@@ -85,6 +104,8 @@ def import_legacy(dataset_root: Path, repository: DocumentRepository) -> tuple[i
             page_count=page_count,
             status=DocumentStatus.LEGACY,
             markdown_path=markdown_files[0].resolve(),
+            middle_json_path=middle_json_path,
+            structured_content_path=structured_content_path,
             is_legacy=True,
             created_at=now,
             updated_at=now,
@@ -102,6 +123,8 @@ def import_legacy(dataset_root: Path, repository: DocumentRepository) -> tuple[i
                     page_count=document.page_count,
                     status=DocumentStatus.LEGACY,
                     markdown_path=document.markdown_path,
+                    middle_json_path=document.middle_json_path,
+                    structured_content_path=document.structured_content_path,
                     is_legacy=True,
                 )
             reused += 1

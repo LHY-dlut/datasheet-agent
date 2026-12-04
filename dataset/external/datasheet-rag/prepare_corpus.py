@@ -133,6 +133,14 @@ def extract_mineru_zip(body: bytes, part: str, out_parse: Path) -> int:
                     target.write_bytes(archive.read(info))
                     images += 1
         (out_parse / f"{part}.md").write_bytes(archive.read(markdown))
+        # 保留 MinerU 结构化产物：有了它们，入库可走 structured_content 分支（带页码/bbox），
+        # 而不是 legacy markdown 分支（page=null）。
+        for name in ("middle_json.json", "structured_content.json"):
+            member = next(
+                (item for item in files if PurePosixPath(item.filename).name == name), None
+            )
+            if member is not None:
+                (out_parse / name).write_bytes(archive.read(member))
     return images
 
 
