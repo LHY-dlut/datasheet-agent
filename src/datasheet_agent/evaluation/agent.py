@@ -7,6 +7,7 @@ import asyncio
 import hashlib
 import json
 import re
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -228,6 +229,22 @@ async def evaluate_case(
     return row
 
 
+def _git_commit() -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def _sha256_file(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    except OSError:
+        return None
+
+
 def write_report(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     rows = report["cases"]
@@ -288,6 +305,11 @@ async def run_evaluation(args: argparse.Namespace) -> None:
     judge = OpenAICompatibleJudge.from_settings(settings)
     report: dict[str, Any] = {
         "started_at": datetime.now(timezone.utc).isoformat(),
+        "run_type": args.run_type,
+        "gold_version": dataset.metadata.get("gold_version"),
+        "git_commit": _git_commit(),
+        "normalizer_sha": _sha256_file(Path("src/datasheet_agent/normalization/tables.py")),
+        "judge_code_sha": _sha256_file(Path("src/datasheet_agent/evaluation/judge.py")),
         "split": args.split,
         "model": settings.llm_model,
         "judge_model": judge.model,
@@ -354,6 +376,12 @@ def run() -> None:
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--case-ids", type=int, nargs="+")
     parser.add_argument("--concurrency", type=int, default=2)
+    parser.add_argument(
+        "--run-type",
+        default="rerun_agent",
+        choices=["original_eval", "rerun_agent", "rejudge_only", "gold_modified"],
+        help="标明本轮实验类型，报告按类型归档，禁止跨类型直接比分数",
+    )
     parser.add_argument("--timeout", type=float, default=600)
     parser.add_argument("--recursion-limit", type=int, default=40)
     args = parser.parse_args()

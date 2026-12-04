@@ -194,8 +194,14 @@ class OpenAICompatibleJudge:
                     request["messages"] = messages
                 await asyncio.sleep(min(self._retry_base_seconds * 2**attempt, 8))
         assert last_error is not None
+        # 保留裁判原始输出与失败类型，供复判/排障；不再只留一个异常类名。
+        from pydantic import ValidationError
+
+        kind = "schema_violation" if isinstance(last_error, ValidationError) else "json_error"
+        raw = (last_content or "")[-2000:]
         raise RuntimeError(
-            f"judge failed after {self._max_retries + 1} attempt(s): {type(last_error).__name__}"
+            f"judge failed after {self._max_retries + 1} attempt(s): "
+            f"{type(last_error).__name__} ({kind}); raw={raw!r}"
         ) from last_error
 
 
