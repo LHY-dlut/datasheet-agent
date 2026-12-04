@@ -1,0 +1,1283 @@
+{
+  "started_at": "2026-12-04T08:17:25.182240+00:00",
+  "split": "test",
+  "model": "RCH_SYS_YJQ_GLM_5_3",
+  "judge_model": "RCH_SYS_YJQ_GLM_5",
+  "runtime_config": {
+    "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+    "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+    "embedding_url": "http://your-mineru-host:9997/",
+    "embedding_health_path": "/status",
+    "embedding_model": "bge-m3",
+    "embedding_dimension": 1024,
+    "embedding_max_batch_size": null,
+    "embedding_max_input_tokens": 8192,
+    "embedding_batch_size": 32,
+    "rerank_url": "http://your-mineru-host:9997/",
+    "rerank_health_path": "/status",
+    "rerank_model": "bge-reranker-v2-m3",
+    "rerank_max_candidates": null,
+    "rerank_max_input_tokens": null,
+    "rerank_top_n": 50,
+    "rerank_raw_rank_weight": 0.4,
+    "llm_max_tokens": 8192,
+    "llm_request_timeout_seconds": 120.0,
+    "judge_llm_model": "RCH_SYS_YJQ_GLM_5",
+    "judge_llm_max_tokens": 16384,
+    "judge_llm_request_timeout_seconds": 300.0,
+    "judge_llm_max_retries": 5,
+    "retrieval_bm25_top_k": 50,
+    "retrieval_vector_top_k": 50,
+    "retrieval_num_candidates": 300,
+    "retrieval_rrf_window": 60,
+    "retrieval_rrf_rank_constant": 60,
+    "retrieval_bm25_rrf_weight": 1.0,
+    "retrieval_vector_rrf_weight": 1.0
+  },
+  "system_prompt": "你是一个器件手册问答 Agent，负责根据用户提供的器件代码下载手册，或使用用户指定的已入库手册回答问题。使用工具完成手册定位、下载、入库和检索；入库后确认状态为 ready 再检索。有多个候选手册时先询问用户选择，不擅自选择。严格忠实于工具查询到的手册内容，禁止自行发挥或胡编乱造；没有查到相关信息时直接回复未找到相关信息。回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的页码或章节。工具参数错误不代表手册没有相关内容，应根据错误提示修正调用参数。无法完成工具查询时如实说明失败，不得编造查询结果。",
+  "prompt_sha256": "0eb3686e8f677323438e77fd3760f2504ac2a648ddbd6270a3174caac253c90e",
+  "golden_sha256": "bc7b2d1264835f3d28160dab40a14ef2b21f4d6a9baf918fe950428c32353737",
+  "mcp_url": "http://127.0.0.1:8001/mcp",
+  "timeout": 600,
+  "recursion_limit": 40,
+  "concurrency": 1,
+  "selected_ids": [
+    34,
+    46,
+    48,
+    51,
+    57,
+    62,
+    84
+  ],
+  "skipped_ids": [],
+  "cases": [
+    {
+      "id": 34,
+      "document_id": "legacy:OPA2591",
+      "question": "What is the supply current of the OPA2591?",
+      "category": "parameter_lookup",
+      "answer": null,
+      "judge": null,
+      "agent_error": "OpenAIRateLimitError: Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', 'code': '1302', 'message': '[1302][您的账户已达到速率限制，请您控制请求频率][202612041617298015337d06014139]'}, 'request_id': '202612041617298015337d06014139'}",
+      "judge_error": null,
+      "agent_seconds": 4.304,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": []
+    },
+    {
+      "id": 46,
+      "document_id": "legacy:TPS63020",
+      "question": "What is the maximum output current of the TPS63020 in boost mode?",
+      "category": "parameter_lookup",
+      "answer": null,
+      "judge": null,
+      "agent_error": "OpenAIRateLimitError: Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', 'code': '1302', 'message': '[1302][您的账户已达到速率限制，请您控制请求频率][2026120416173207ede35c1b8e477e]'}, 'request_id': '2026120416173207ede35c1b8e477e'}",
+      "judge_error": null,
+      "agent_seconds": 3.692,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": []
+    },
+    {
+      "id": 48,
+      "document_id": "legacy:OPA188",
+      "question": "What is the gain bandwidth of the OPA188?",
+      "category": "parameter_lookup",
+      "answer": "**Gain bandwidth (GBW) of the OPA188: 2 MHz (Typ).**\n\n依据已入库手册 `legacy:OPA188` 中的以下位置：\n\n| 位置 | 参数 | 值 | 说明 |\n|---|---|---|---|\n| 第 1 节 Features（chunk-8c5d9c4405f9ed4e7dc8c5be） | Gain bandwidth | **2 MHz** | 特性列表直接给出 |\n| 7.5 Electrical Characteristics: High-Voltage Operation（chunk-f0b34076d21d80783216c91f，section `sec-35553455a24508508805`） | GBW / Gain-bandwidth product | **Typ = 2 MHz** | 表中仅有 TYP 列，无 Min/Max 值；CONDITIONS 列为空 |\n| 7.6 Electrical Characteristics: Low-Voltage Operation（chunk-34eea62c24b6071bea066db6） | GBW / Gain-bandwidth product | **Typ = 2 MHz** | 同样只有 TYP 值，CONDITIONS 列为空 |\n| 5.1 Portfolio Comparison（chunk-acc93b200c07d0ab6a525f2b，section `sec-1fdddfa67e433e14eccd`） | BANDWIDTH | **2 MHz** | 表中 Single 通道 OPA188 (4 V–36 V) 对应值 |\n\n补充：8.1 Overview（chunk-bf967d8778972c1294d9dac0）说明该器件为 unity-gain stable（单位增益稳定），因此 2 MHz 即为其单位增益带宽。\n\n说明：本次工具返回的 evidence 中 `page` 字段为 null（未提供页码），故以上以章节 ID 与 chunk ID 作为定位依据；手册未给出 GBW 的 Min/Max 限值或具体测试条件。",
+      "judge": {
+        "case_id": 48,
+        "verdict": "pass",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 4,
+          "reason": "Gain bandwidth of 2 MHz is stated and corroborated across features, electrical characteristics, and portfolio tables; all requested parts answered."
+        },
+        "numeric_correctness": {
+          "score": 4,
+          "reason": "2 MHz matches the gold answer and all cited evidence values."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "MHz is the correct unit as given in both the evidence tables and the reference."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Candidate correctly reports the value as Typ only, noting no Min/Max limits exist in the tables."
+        },
+        "condition_completeness": {
+          "score": 4,
+          "reason": "Correctly notes the CONDITIONS column is empty and no test conditions or limits are specified; unity-gain-stable context is consistent with the Overview section."
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "Each cited chunk (Features, 7.5 GBW Typ 2 MHz, 7.6 GBW Typ 2 MHz, 5.1 Bandwidth 2 MHz, 8.1 Overview) supports the specific claim it is used for."
+        },
+        "errors": [],
+        "rationale": "The answer 2 MHz is fully correct, properly qualified as typical, and every citation in the candidate directly supports the stated value; no omissions or factual errors.",
+        "confidence": 0.98,
+        "judge_model": "RCH_SYS_YJQ_GLM_5",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "agent_seconds": 26.002,
+      "messages": [
+        {
+          "content": "",
+          "additional_kwargs": {
+            "refusal": null
+          },
+          "response_metadata": {
+            "token_usage": {
+              "completion_tokens": 88,
+              "prompt_tokens": 1665,
+              "total_tokens": 1753,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 0
+              }
+            },
+            "model_provider": "openai",
+            "model_name": "glm-5.4",
+            "system_fingerprint": null,
+            "id": "msg_202612041617341604d278e4004a3f",
+            "finish_reason": "tool_calls",
+            "logprobs": null
+          },
+          "type": "ai",
+          "name": null,
+          "id": "lc_run--01a24021-4a00-7703-82fc-cccc02aa5821-0",
+          "tool_calls": [
+            {
+              "name": "search_evidence",
+              "args": {
+                "document_id": "legacy:OPA188",
+                "queries": [
+                  {
+                    "query": "gain bandwidth product OPA188",
+                    "query_id": "gbw"
+                  }
+                ]
+              },
+              "id": "call_0b5e1777352e43a2a4cb854c",
+              "type": "tool_call"
+            }
+          ],
+          "invalid_tool_calls": [],
+          "usage_metadata": {
+            "input_tokens": 1665,
+            "output_tokens": 88,
+            "total_tokens": 1753,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          }
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"trace_id\":\"713c7a67ad84452ba90bb50dfbde7f60\",\"document_id\":\"legacy:OPA188\",\"revision\":null,\"artifact_version\":\"79375a592508a78e\",\"results\":[{\"query_id\":\"gbw\",\"evidence\":[{\"chunk_id\":\"chunk-8c5d9c4405f9ed4e7dc8c5be\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n1 Features\\nGain bandwidth: 2 MHz Quiescent current: 510 μA (Maximum) • Wide supply range: ±2 V to ±18 V • Rail-to-rail output Input includes negative rail • RFI filtered inputs MicroSIZE packages\\nSearch aliases: uA | microampere | 微安\",\"page\":null,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":44.31316,\"vector_score\":0.8246727,\"fusion_score\":0.02976190476190476,\"rerank_score\":0.9881020784378052,\"truncated\":false},{\"chunk_id\":\"chunk-f0b34076d21d80783216c91f\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.5 Electrical Characteristics: High-Voltage Operation\\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz\",\"page\":null,\"section_id\":null,\"section_title\":\"7.5 Electrical Characteristics: High-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":73.610855,\"vector_score\":0.82593536,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.933565616607666,\"truncated\":false},{\"chunk_id\":\"chunk-bf967d8778972c1294d9dac0\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n8.1 Overview\\nThe OPA188 device is part of a family of zero-drift, low-power, rail-to-rail output operational amplifiers. These devices operate from 4 V to 36 V, are unity-gain stable, and are designed for a wide range of general-purpose applications. The zero-drift architecture provides ultra-low input offset voltage and near-zero input offset voltage drift over temperature and time. This choice of architecture also offers outstanding ac performance, such as ultralow broadband noise and zero flicker noise.\",\"page\":null,\"section_id\":null,\"section_title\":\"8.1 Overview\",\"element_type\":\"text\",\"bm25_score\":26.945446,\"vector_score\":0.8230915,\"fusion_score\":0.0264957264957265,\"rerank_score\":0.9593670964241028,\"truncated\":false},{\"chunk_id\":\"chunk-acc93b200c07d0ab6a525f2b\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Single | PRODUCT: OPA188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":50.66066,\"vector_score\":0.81907797,\"fusion_score\":0.03036576949620428,\"rerank_score\":0.9033689498901367,\"truncated\":false},{\"chunk_id\":\"chunk-34eea62c24b6071bea066db6\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.6 Electrical Characteristics: Low-Voltage Operation\\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz\",\"page\":null,\"section_id\":null,\"section_title\":\"7.6 Electrical Characteristics: Low-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":60.853073,\"vector_score\":0.81729364,\"fusion_score\":0.03021353930031804,\"rerank_score\":0.9122010469436646,\"truncated\":false},{\"chunk_id\":\"chunk-1dc576b3bb748c3d4116e71c\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n8.3 Feature Description\\nThe OPA188 is unity-gain stable and free from unexpected output phase reversal. This device uses a proprietary, periodic zero-drift technique to provide low input offset voltage and very low input offset voltage drift over temperature. For lowest offset voltage and precision performance, optimize circuit layout and mechanical conditions. Avoid temperature gradients that create thermoelectric (Seebeck) effects in the thermocouple junctions formed from connecting dissimilar conductors. Cancel these thermally-generated potentials by ensuring the potentials are equal on both input pins. Other layout and design considerations include:\",\"page\":null,\"section_id\":null,\"section_title\":\"8.3 Feature Description\",\"element_type\":\"text\",\"bm25_score\":25.927595,\"vector_score\":0.8129835,\"fusion_score\":0.021390986044383435,\"rerank_score\":0.9575394988059998,\"truncated\":false},{\"chunk_id\":\"chunk-ff4ff96331eb20307a8f032d\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Dual | PRODUCT: OPA2188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":45.072742,\"vector_score\":0.82024956,\"fusion_score\":0.029857397504456328,\"rerank_score\":0.8991109728813171,\"truncated\":false},{\"chunk_id\":\"chunk-5e602c72fe92661ea7731f58\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Dual | PRODUCT: OPA2378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":45.072742,\"vector_score\":0.81561804,\"fusion_score\":0.027364110201042444,\"rerank_score\":0.819206178188324,\"truncated\":false},{\"chunk_id\":\"chunk-3426c57d0f3d434b09d6dcdd\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Dual | PRODUCT: OPA2333 (5 V) | OFFSET VOLTAGE (μV, maximum): ±10 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 0.35 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 1.1\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":45.072742,\"vector_score\":0.8143115,\"fusion_score\":0.026553280111072546,\"rerank_score\":0.785342812538147,\"truncated\":false},{\"chunk_id\":\"chunk-d44aef25ccfb4b87fb0c5767\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n9.2.5 Programmable Power Supply\\nFigure 49 shows the OPA188 configured as a precision programmable power supply using the 16-bit, voltage output [DAC8581](http://www.ti.com/product/dac8581) and the [OPA548](http://www.ti.com/product/opa548) high-current amplifier. This application amplifies the digital-to-analog converter (DAC) voltage by a value of five, and handles a large variety of capacitive and current loads. The OPA188 in the front-end provides precision and low drift across a wide range of inputs and conditions. Click the following link to download the TINA-TI file: [Programmable Power-Supply Circuit](http://www.ti.com/en/download/aap/ReferenceDesigns/OPA188/OPA188_Precision_Power_SupplyFig46.TSC).\",\"page\":null,\"section_id\":null,\"section_title\":\"9.2.5 Programmable Power Supply\",\"element_type\":\"text\",\"bm25_score\":34.374184,\"vector_score\":0.8180814,\"fusion_score\":0.026631393298059962,\"rerank_score\":0.6119840741157532,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+              "id": "lc_05de9ab9-e9d0-4546-b9c6-28e4fbcd27b1"
+            }
+          ],
+          "additional_kwargs": {},
+          "response_metadata": {},
+          "type": "tool",
+          "name": "search_evidence",
+          "id": "b50cf6b3-9510-4a93-80c2-899831afbfe3",
+          "tool_call_id": "call_0b5e1777352e43a2a4cb854c",
+          "artifact": {
+            "structured_content": {
+              "trace_id": "713c7a67ad84452ba90bb50dfbde7f60",
+              "document_id": "legacy:OPA188",
+              "revision": null,
+              "artifact_version": "79375a592508a78e",
+              "results": [
+                {
+                  "query_id": "gbw",
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-8c5d9c4405f9ed4e7dc8c5be",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n1 Features\nGain bandwidth: 2 MHz Quiescent current: 510 μA (Maximum) • Wide supply range: ±2 V to ±18 V • Rail-to-rail output Input includes negative rail • RFI filtered inputs MicroSIZE packages\nSearch aliases: uA | microampere | 微安",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "1 Features",
+                      "element_type": "text",
+                      "bm25_score": 44.31316,
+                      "vector_score": 0.8246727,
+                      "fusion_score": 0.02976190476190476,
+                      "rerank_score": 0.9881020784378052,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-f0b34076d21d80783216c91f",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 73.610855,
+                      "vector_score": 0.82593536,
+                      "fusion_score": 0.03278688524590164,
+                      "rerank_score": 0.933565616607666,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-bf967d8778972c1294d9dac0",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n8.1 Overview\nThe OPA188 device is part of a family of zero-drift, low-power, rail-to-rail output operational amplifiers. These devices operate from 4 V to 36 V, are unity-gain stable, and are designed for a wide range of general-purpose applications. The zero-drift architecture provides ultra-low input offset voltage and near-zero input offset voltage drift over temperature and time. This choice of architecture also offers outstanding ac performance, such as ultralow broadband noise and zero flicker noise.",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.1 Overview",
+                      "element_type": "text",
+                      "bm25_score": 26.945446,
+                      "vector_score": 0.8230915,
+                      "fusion_score": 0.0264957264957265,
+                      "rerank_score": 0.9593670964241028,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-acc93b200c07d0ab6a525f2b",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Single | PRODUCT: OPA188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 50.66066,
+                      "vector_score": 0.81907797,
+                      "fusion_score": 0.03036576949620428,
+                      "rerank_score": 0.9033689498901367,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-34eea62c24b6071bea066db6",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 60.853073,
+                      "vector_score": 0.81729364,
+                      "fusion_score": 0.03021353930031804,
+                      "rerank_score": 0.9122010469436646,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-1dc576b3bb748c3d4116e71c",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n8.3 Feature Description\nThe OPA188 is unity-gain stable and free from unexpected output phase reversal. This device uses a proprietary, periodic zero-drift technique to provide low input offset voltage and very low input offset voltage drift over temperature. For lowest offset voltage and precision performance, optimize circuit layout and mechanical conditions. Avoid temperature gradients that create thermoelectric (Seebeck) effects in the thermocouple junctions formed from connecting dissimilar conductors. Cancel these thermally-generated potentials by ensuring the potentials are equal on both input pins. Other layout and design considerations include:",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.3 Feature Description",
+                      "element_type": "text",
+                      "bm25_score": 25.927595,
+                      "vector_score": 0.8129835,
+                      "fusion_score": 0.021390986044383435,
+                      "rerank_score": 0.9575394988059998,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-ff4ff96331eb20307a8f032d",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 45.072742,
+                      "vector_score": 0.82024956,
+                      "fusion_score": 0.029857397504456328,
+                      "rerank_score": 0.8991109728813171,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-5e602c72fe92661ea7731f58",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 45.072742,
+                      "vector_score": 0.81561804,
+                      "fusion_score": 0.027364110201042444,
+                      "rerank_score": 0.819206178188324,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-3426c57d0f3d434b09d6dcdd",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2333 (5 V) | OFFSET VOLTAGE (μV, maximum): ±10 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 0.35 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 1.1\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 45.072742,
+                      "vector_score": 0.8143115,
+                      "fusion_score": 0.026553280111072546,
+                      "rerank_score": 0.785342812538147,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-d44aef25ccfb4b87fb0c5767",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n9.2.5 Programmable Power Supply\nFigure 49 shows the OPA188 configured as a precision programmable power supply using the 16-bit, voltage output [DAC8581](http://www.ti.com/product/dac8581) and the [OPA548](http://www.ti.com/product/opa548) high-current amplifier. This application amplifies the digital-to-analog converter (DAC) voltage by a value of five, and handles a large variety of capacitive and current loads. The OPA188 in the front-end provides precision and low drift across a wide range of inputs and conditions. Click the following link to download the TINA-TI file: [Programmable Power-Supply Circuit](http://www.ti.com/en/download/aap/ReferenceDesigns/OPA188/OPA188_Precision_Power_SupplyFig46.TSC).",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "9.2.5 Programmable Power Supply",
+                      "element_type": "text",
+                      "bm25_score": 34.374184,
+                      "vector_score": 0.8180814,
+                      "fusion_score": 0.026631393298059962,
+                      "rerank_score": 0.6119840741157532,
+                      "truncated": false
+                    }
+                  ],
+                  "truncated": false,
+                  "next_cursor": null
+                }
+              ]
+            }
+          },
+          "status": "success"
+        },
+        {
+          "content": "",
+          "additional_kwargs": {
+            "refusal": null
+          },
+          "response_metadata": {
+            "token_usage": {
+              "completion_tokens": 149,
+              "prompt_tokens": 4486,
+              "total_tokens": 4635,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 0
+              }
+            },
+            "model_provider": "openai",
+            "model_name": "glm-5.4",
+            "system_fingerprint": null,
+            "id": "msg_202612041617432fb59ad22fc14687",
+            "finish_reason": "tool_calls",
+            "logprobs": null
+          },
+          "type": "ai",
+          "name": null,
+          "id": "lc_run--01a24021-6dab-73b3-8f16-6d4f9e09d6d0-0",
+          "tool_calls": [
+            {
+              "name": "get_evidence",
+              "args": {
+                "chunk_id": "chunk-acc93b200c07d0ab6a525f2b",
+                "expected_document_id": "legacy:OPA188"
+              },
+              "id": "call_78cae1417bb84ba59fc4376a",
+              "type": "tool_call"
+            },
+            {
+              "name": "get_evidence",
+              "args": {
+                "chunk_id": "chunk-f0b34076d21d80783216c91f",
+                "expected_document_id": "legacy:OPA188"
+              },
+              "id": "call_1644c5a6fd734c2189c4efd2",
+              "type": "tool_call"
+            }
+          ],
+          "invalid_tool_calls": [],
+          "usage_metadata": {
+            "input_tokens": 4486,
+            "output_tokens": 149,
+            "total_tokens": 4635,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          }
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"trace_id\":\"3e36459be11241a99e7a5c698757e77e\",\"document_id\":\"legacy:OPA188\",\"revision\":null,\"artifact_version\":\"79375a592508a78e\",\"evidence\":{\"chunk_id\":\"chunk-acc93b200c07d0ab6a525f2b\",\"content\":\"VERSION: Single | PRODUCT: OPA188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25\",\"conditions\":{},\"page\":null,\"bbox\":null,\"section_id\":\"sec-1fdddfa67e433e14eccd\",\"section_title\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 5.1 Portfolio Comparison\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+              "id": "lc_63a6dbb2-f73a-465d-ac1e-555398bac4aa"
+            }
+          ],
+          "additional_kwargs": {},
+          "response_metadata": {},
+          "type": "tool",
+          "name": "get_evidence",
+          "id": "6697f7bf-2c76-42a6-b0da-3e5862c14a58",
+          "tool_call_id": "call_78cae1417bb84ba59fc4376a",
+          "artifact": {
+            "structured_content": {
+              "trace_id": "3e36459be11241a99e7a5c698757e77e",
+              "document_id": "legacy:OPA188",
+              "revision": null,
+              "artifact_version": "79375a592508a78e",
+              "evidence": {
+                "chunk_id": "chunk-acc93b200c07d0ab6a525f2b",
+                "content": "VERSION: Single | PRODUCT: OPA188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25",
+                "conditions": {},
+                "page": null,
+                "bbox": null,
+                "section_id": "sec-1fdddfa67e433e14eccd",
+                "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 5.1 Portfolio Comparison",
+                "element_type": "table",
+                "applicable_mpn": [],
+                "source_uri": null
+              }
+            }
+          },
+          "status": "success"
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"trace_id\":\"cf4fe7eb95024a5aa8c05bb961d8fc14\",\"document_id\":\"legacy:OPA188\",\"revision\":null,\"artifact_version\":\"79375a592508a78e\",\"evidence\":{\"chunk_id\":\"chunk-f0b34076d21d80783216c91f\",\"content\":\"PARAMETER: GBW | PARAMETER: Gain-bandwidth product | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz\",\"conditions\":{},\"page\":null,\"bbox\":null,\"section_id\":\"sec-35553455a24508508805\",\"section_title\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.5 Electrical Characteristics: High-Voltage Operation\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+              "id": "lc_528bcd7c-0fc0-490d-aa18-8c352df6d781"
+            }
+          ],
+          "additional_kwargs": {},
+          "response_metadata": {},
+          "type": "tool",
+          "name": "get_evidence",
+          "id": "71c7acf7-740a-44eb-9d73-7f2b99183333",
+          "tool_call_id": "call_1644c5a6fd734c2189c4efd2",
+          "artifact": {
+            "structured_content": {
+              "trace_id": "cf4fe7eb95024a5aa8c05bb961d8fc14",
+              "document_id": "legacy:OPA188",
+              "revision": null,
+              "artifact_version": "79375a592508a78e",
+              "evidence": {
+                "chunk_id": "chunk-f0b34076d21d80783216c91f",
+                "content": "PARAMETER: GBW | PARAMETER: Gain-bandwidth product | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz",
+                "conditions": {},
+                "page": null,
+                "bbox": null,
+                "section_id": "sec-35553455a24508508805",
+                "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.5 Electrical Characteristics: High-Voltage Operation",
+                "element_type": "table",
+                "applicable_mpn": [],
+                "source_uri": null
+              }
+            }
+          },
+          "status": "success"
+        },
+        {
+          "content": "**Gain bandwidth (GBW) of the OPA188: 2 MHz (Typ).**\n\n依据已入库手册 `legacy:OPA188` 中的以下位置：\n\n| 位置 | 参数 | 值 | 说明 |\n|---|---|---|---|\n| 第 1 节 Features（chunk-8c5d9c4405f9ed4e7dc8c5be） | Gain bandwidth | **2 MHz** | 特性列表直接给出 |\n| 7.5 Electrical Characteristics: High-Voltage Operation（chunk-f0b34076d21d80783216c91f，section `sec-35553455a24508508805`） | GBW / Gain-bandwidth product | **Typ = 2 MHz** | 表中仅有 TYP 列，无 Min/Max 值；CONDITIONS 列为空 |\n| 7.6 Electrical Characteristics: Low-Voltage Operation（chunk-34eea62c24b6071bea066db6） | GBW / Gain-bandwidth product | **Typ = 2 MHz** | 同样只有 TYP 值，CONDITIONS 列为空 |\n| 5.1 Portfolio Comparison（chunk-acc93b200c07d0ab6a525f2b，section `sec-1fdddfa67e433e14eccd`） | BANDWIDTH | **2 MHz** | 表中 Single 通道 OPA188 (4 V–36 V) 对应值 |\n\n补充：8.1 Overview（chunk-bf967d8778972c1294d9dac0）说明该器件为 unity-gain stable（单位增益稳定），因此 2 MHz 即为其单位增益带宽。\n\n说明：本次工具返回的 evidence 中 `page` 字段为 null（未提供页码），故以上以章节 ID 与 chunk ID 作为定位依据；手册未给出 GBW 的 Min/Max 限值或具体测试条件。",
+          "additional_kwargs": {
+            "refusal": null
+          },
+          "response_metadata": {
+            "token_usage": {
+              "completion_tokens": 612,
+              "prompt_tokens": 5029,
+              "total_tokens": 5641,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 0
+              }
+            },
+            "model_provider": "openai",
+            "model_name": "glm-5.4",
+            "system_fingerprint": null,
+            "id": "msg_20261204161747d6ebbeb0ee8745a5",
+            "finish_reason": "stop",
+            "logprobs": null
+          },
+          "type": "ai",
+          "name": null,
+          "id": "lc_run--01a24021-7f9a-7eb3-a72d-6685e929cf6d-0",
+          "tool_calls": [],
+          "invalid_tool_calls": [],
+          "usage_metadata": {
+            "input_tokens": 5029,
+            "output_tokens": 612,
+            "total_tokens": 5641,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          }
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "legacy:OPA188",
+            "queries": [
+              {
+                "query": "gain bandwidth product OPA188",
+                "query_id": "gbw"
+              }
+            ]
+          },
+          "id": "call_0b5e1777352e43a2a4cb854c",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-acc93b200c07d0ab6a525f2b",
+            "expected_document_id": "legacy:OPA188"
+          },
+          "id": "call_78cae1417bb84ba59fc4376a",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f0b34076d21d80783216c91f",
+            "expected_document_id": "legacy:OPA188"
+          },
+          "id": "call_1644c5a6fd734c2189c4efd2",
+          "type": "tool_call"
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-8c5d9c4405f9ed4e7dc8c5be",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "1 Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n1 Features\nGain bandwidth: 2 MHz Quiescent current: 510 μA (Maximum) • Wide supply range: ±2 V to ±18 V • Rail-to-rail output Input includes negative rail • RFI filtered inputs MicroSIZE packages\nSearch aliases: uA | microampere | 微安"
+        },
+        {
+          "chunk_id": "chunk-f0b34076d21d80783216c91f",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz"
+        },
+        {
+          "chunk_id": "chunk-bf967d8778972c1294d9dac0",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "8.1 Overview",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n8.1 Overview\nThe OPA188 device is part of a family of zero-drift, low-power, rail-to-rail output operational amplifiers. These devices operate from 4 V to 36 V, are unity-gain stable, and are designed for a wide range of general-purpose applications. The zero-drift architecture provides ultra-low input offset voltage and near-zero input offset voltage drift over temperature and time. This choice of architecture also offers outstanding ac performance, such as ultralow broadband noise and zero flicker noise."
+        },
+        {
+          "chunk_id": "chunk-acc93b200c07d0ab6a525f2b",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Single | PRODUCT: OPA188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-34eea62c24b6071bea066db6",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TYP: 2 | UNIT: MHz"
+        },
+        {
+          "chunk_id": "chunk-1dc576b3bb748c3d4116e71c",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "8.3 Feature Description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n8.3 Feature Description\nThe OPA188 is unity-gain stable and free from unexpected output phase reversal. This device uses a proprietary, periodic zero-drift technique to provide low input offset voltage and very low input offset voltage drift over temperature. For lowest offset voltage and precision performance, optimize circuit layout and mechanical conditions. Avoid temperature gradients that create thermoelectric (Seebeck) effects in the thermocouple junctions formed from connecting dissimilar conductors. Cancel these thermally-generated potentials by ensuring the potentials are equal on both input pins. Other layout and design considerations include:"
+        },
+        {
+          "chunk_id": "chunk-ff4ff96331eb20307a8f032d",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2188 (4 V to 36 V) | OFFSET VOLTAGE (μV, maximum): ±25 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.085 | BANDWIDTH (MHz): 2 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.25\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-5e602c72fe92661ea7731f58",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-3426c57d0f3d434b09d6dcdd",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2333 (5 V) | OFFSET VOLTAGE (μV, maximum): ±10 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 0.35 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 1.1\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-d44aef25ccfb4b87fb0c5767",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "9.2.5 Programmable Power Supply",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n9.2.5 Programmable Power Supply\nFigure 49 shows the OPA188 configured as a precision programmable power supply using the 16-bit, voltage output [DAC8581](http://www.ti.com/product/dac8581) and the [OPA548](http://www.ti.com/product/opa548) high-current amplifier. This application amplifies the digital-to-analog converter (DAC) voltage by a value of five, and handles a large variety of capacitive and current loads. The OPA188 in the front-end provides precision and low drift across a wide range of inputs and conditions. Click the following link to download the TINA-TI file: [Programmable Power-Supply Circuit](http://www.ti.com/en/download/aap/ReferenceDesigns/OPA188/OPA188_Precision_Power_SupplyFig46.TSC)."
+        }
+      ],
+      "judge_seconds": 12.343
+    },
+    {
+      "id": 51,
+      "document_id": "legacy:OPA188",
+      "question": "What is the input voltage noise density of the OPA188?",
+      "category": "parameter_lookup",
+      "answer": null,
+      "judge": null,
+      "agent_error": "OpenAIRateLimitError: Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', 'code': '1302', 'message': '[1302][您的账户已达到速率限制，请您控制请求频率][20261204161826887544d0bb4d47cd]'}, 'request_id': '20261204161826887544d0bb4d47cd'}",
+      "judge_error": null,
+      "agent_seconds": 14.681,
+      "messages": [
+        {
+          "content": "",
+          "additional_kwargs": {
+            "refusal": null
+          },
+          "response_metadata": {
+            "token_usage": {
+              "completion_tokens": 118,
+              "prompt_tokens": 1667,
+              "total_tokens": 1785,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 0
+              }
+            },
+            "model_provider": "openai",
+            "model_name": "glm-5.4",
+            "system_fingerprint": null,
+            "id": "msg_202612041618119c9e935c0bb14196",
+            "finish_reason": "tool_calls",
+            "logprobs": null
+          },
+          "type": "ai",
+          "name": null,
+          "id": "lc_run--01a24021-dfcf-7a02-8933-22883362c1b8-0",
+          "tool_calls": [
+            {
+              "name": "search_evidence",
+              "args": {
+                "document_id": "legacy:OPA188",
+                "queries": [
+                  {
+                    "query": "input voltage noise density",
+                    "query_id": "q1"
+                  },
+                  {
+                    "query": "voltage noise spectral density nV/√Hz",
+                    "query_id": "q2"
+                  }
+                ]
+              },
+              "id": "call_9a87d98d77174d2e97902de7",
+              "type": "tool_call"
+            }
+          ],
+          "invalid_tool_calls": [],
+          "usage_metadata": {
+            "input_tokens": 1667,
+            "output_tokens": 118,
+            "total_tokens": 1785,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          }
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"trace_id\":\"b4a1f0dc2fbf4faf82b65757c47d1c17\",\"document_id\":\"legacy:OPA188\",\"revision\":null,\"artifact_version\":\"79375a592508a78e\",\"results\":[{\"query_id\":\"q1\",\"evidence\":[{\"chunk_id\":\"chunk-8e882185b24f45ecc982f953\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.5 Electrical Characteristics: High-Voltage Operation\\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Input voltage noise density | PARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.5 Electrical Characteristics: High-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":58.811478,\"vector_score\":0.80815506,\"fusion_score\":0.032266458495966696,\"rerank_score\":0.9914613962173462,\"truncated\":false},{\"chunk_id\":\"chunk-8beb573fbe82c0343ee7a1f5\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.6 Electrical Characteristics: Low-Voltage Operation\\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.6 Electrical Characteristics: Low-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":48.67986,\"vector_score\":0.80156326,\"fusion_score\":0.031009615384615385,\"rerank_score\":0.9869440793991089,\"truncated\":false},{\"chunk_id\":\"chunk-b653a7d17911ba3a10fef2d2\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\nTypical Characteristics (continued)\\nFigure 17. Input Voltage Noise Spectral Density vs Frequency\",\"page\":null,\"section_id\":null,\"section_title\":\"Typical Characteristics (continued)\",\"element_type\":\"text\",\"bm25_score\":54.570206,\"vector_score\":0.8151622,\"fusion_score\":0.03200204813108039,\"rerank_score\":0.9372126460075378,\"truncated\":false},{\"chunk_id\":\"chunk-204d898d9bc72cb36e08de12\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.5 Electrical Characteristics: High-Voltage Operation\\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.5 Electrical Characteristics: High-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":56.78073,\"vector_score\":0.8014293,\"fusion_score\":0.03128054740957967,\"rerank_score\":0.9553030729293823,\"truncated\":false},{\"chunk_id\":\"chunk-53fbccb78d9be9db8364e8fa\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\nTypical Characteristics (continued)\\n| Frequency (Hz) | Voltage Noise Density \\\\((nV/\\\\sqrt{Hz})\\\\) | | --- | --- | | 0.1 | ~12 | | 1 | ~11 | | 10 | ~10 | | 100 | ~9.5 | | 1k | ~9 | | 10k | ~9 | | 100k | ~9.5 |\",\"page\":null,\"section_id\":null,\"section_title\":\"Typical Characteristics (continued)\",\"element_type\":\"text\",\"bm25_score\":40.947815,\"vector_score\":0.8228321,\"fusion_score\":0.031544957774465976,\"rerank_score\":0.701892077922821,\"truncated\":false},{\"chunk_id\":\"chunk-42f05a6f76046fb0f8f4e024\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.6 Electrical Characteristics: Low-Voltage Operation\\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.6 Electrical Characteristics: Low-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":46.82915,\"vector_score\":0.7950053,\"fusion_score\":0.029877369007803793,\"rerank_score\":0.936553955078125,\"truncated\":false},{\"chunk_id\":\"chunk-8990005defd76ddff5e6862b\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.7.1 Table of Graphs\\n| DESCRIPTION | FIGURE | | --- | --- | | Offset Voltage Production Distribution | Figure 1 | | Offset Voltage Drift Distribution | Figure 2 | | Offset Voltage vs Temperature | Figure 3 | | Offset Voltage vs Common-Mode Voltage | Figure 4, Figure 5 | | Offset Voltage vs Power Supply | Figure 6 | | Open-Loop Gain and Phase vs Frequency | Figure 7 | | Closed-Loop Gain vs Frequency | Figure 8 | | $I_B$ and $I_{OS}$ vs Common-Mode Voltage | Figure 9 | | Input Bias Current vs Temperature | Figure 10 | | Output Voltage Swing vs Output Current (Maximum Supply) | Figure 11 | | CMRR and PSRR vs Frequency (Referred-to-Input) | Figure 12 | | CMRR vs Temperature | Figure 13, Figure 14 | | PSRR vs Temperature | Figure 15 | | 0.1-Hz to 10-Hz Noise | Figure 16 | | Input Voltage Noise Spectral Density vs Frequency | Figure 17 | | THD+N Ratio vs Frequency | Figure 18 | | THD+N vs Output Amplitude | Figure 19 | | Quiescent Current vs Supply Voltage | Figure 20 | | Quiescent Current vs Temperature | Figure 21 | | Open-Loop Gain vs Temperature | Figure 22 | | Open-Loop Output Impedance vs Freq\",\"page\":null,\"section_id\":null,\"section_title\":\"7.7.1 Table of Graphs\",\"element_type\":\"text\",\"bm25_score\":30.526684,\"vector_score\":0.77909803,\"fusion_score\":0.021764705882352943,\"rerank_score\":0.9067845940589905,\"truncated\":true},{\"chunk_id\":\"chunk-1afbe05fa09693b4d7ef0470\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Single | PRODUCT: OPA735 (12 V) | OFFSET VOLTAGE (μV, maximum): ±5 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 1.6 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 2.5\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":33.00725,\"vector_score\":0.7898035,\"fusion_score\":0.026547116736990152,\"rerank_score\":0.7195497751235962,\"truncated\":false},{\"chunk_id\":\"chunk-35dd952349f01148695456d4\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Dual | PRODUCT: OPA2735 (12 V) | OFFSET VOLTAGE (μV, maximum): ±5 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 1.6 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 2.5\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":33.00725,\"vector_score\":0.7929454,\"fusion_score\":0.026709401709401708,\"rerank_score\":0.7190133333206177,\"truncated\":false},{\"chunk_id\":\"chunk-7f7230b714423c4ab9fb697c\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Single | PRODUCT: OPA378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":33.00725,\"vector_score\":0.7902651,\"fusion_score\":0.02690501986276634,\"rerank_score\":0.6703529357910156,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"q2\",\"evidence\":[{\"chunk_id\":\"chunk-53fbccb78d9be9db8364e8fa\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\nTypical Characteristics (continued)\\n| Frequency (Hz) | Voltage Noise Density \\\\((nV/\\\\sqrt{Hz})\\\\) | | --- | --- | | 0.1 | ~12 | | 1 | ~11 | | 10 | ~10 | | 100 | ~9.5 | | 1k | ~9 | | 10k | ~9 | | 100k | ~9.5 |\",\"page\":null,\"section_id\":null,\"section_title\":\"Typical Characteristics (continued)\",\"element_type\":\"text\",\"bm25_score\":87.98408,\"vector_score\":0.8497319,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.8844524025917053,\"truncated\":false},{\"chunk_id\":\"chunk-8e882185b24f45ecc982f953\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.5 Electrical Characteristics: High-Voltage Operation\\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Input voltage noise density | PARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.5 Electrical Characteristics: High-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":84.99243,\"vector_score\":0.80935335,\"fusion_score\":0.031754032258064516,\"rerank_score\":0.7273417115211487,\"truncated\":false},{\"chunk_id\":\"chunk-8beb573fbe82c0343ee7a1f5\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.6 Electrical Characteristics: Low-Voltage Operation\\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.6 Electrical Characteristics: Low-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":78.95014,\"vector_score\":0.8030124,\"fusion_score\":0.03125763125763126,\"rerank_score\":0.7177640795707703,\"truncated\":false},{\"chunk_id\":\"chunk-b653a7d17911ba3a10fef2d2\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\nTypical Characteristics (continued)\\nFigure 17. Input Voltage Noise Spectral Density vs Frequency\",\"page\":null,\"section_id\":null,\"section_title\":\"Typical Characteristics (continued)\",\"element_type\":\"text\",\"bm25_score\":76.72572,\"vector_score\":0.82187366,\"fusion_score\":0.03149801587301587,\"rerank_score\":0.34010377526283264,\"truncated\":false},{\"chunk_id\":\"chunk-65a958412b2fc9b8d83f28ba\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n1 Features\\n• Low offset voltage: 25 μV (maximum) • Zero drift: 0.03 $\\\\mu \\\\mathsf { V } / \\\\mathsf { ^ { \\\\circ } C }$ Low noise: 8.8 nV/√Hz – 0.1-Hz to 10-Hz Noise: 0.25 µVPP\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":68.845634,\"vector_score\":0.7883916,\"fusion_score\":0.02625418060200669,\"rerank_score\":0.49231138825416565,\"truncated\":false},{\"chunk_id\":\"chunk-204d898d9bc72cb36e08de12\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.5 Electrical Characteristics: High-Voltage Operation\\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.5 Electrical Characteristics: High-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":62.580032,\"vector_score\":0.7982092,\"fusion_score\":0.03007688828584351,\"rerank_score\":0.02583545818924904,\"truncated\":false},{\"chunk_id\":\"chunk-8990005defd76ddff5e6862b\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.7.1 Table of Graphs\\n| DESCRIPTION | FIGURE | | --- | --- | | Offset Voltage Production Distribution | Figure 1 | | Offset Voltage Drift Distribution | Figure 2 | | Offset Voltage vs Temperature | Figure 3 | | Offset Voltage vs Common-Mode Voltage | Figure 4, Figure 5 | | Offset Voltage vs Power Supply | Figure 6 | | Open-Loop Gain and Phase vs Frequency | Figure 7 | | Closed-Loop Gain vs Frequency | Figure 8 | | $I_B$ and $I_{OS}$ vs Common-Mode Voltage | Figure 9 | | Input Bias Current vs Temperature | Figure 10 | | Output Voltage Swing vs Output Current (Maximum Supply) | Figure 11 | | CMRR and PSRR vs Frequency (Referred-to-Input) | Figure 12 | | CMRR vs Temperature | Figure 13, Figure 14 | | PSRR vs Temperature | Figure 15 | | 0.1-Hz to 10-Hz Noise | Figure 16 | | Input Voltage Noise Spectral Density vs Frequency | Figure 17 | | THD+N Ratio vs Frequency | Figure 18 | | THD+N vs Output Amplitude | Figure 19 | | Quiescent Current vs Supply Voltage | Figure 20 | | Quiescent Current vs Temperature | Figure 21 | | Open-Loop Gain vs Temperature | Figure 22 | | Open-Loop Output Impedance vs Freq\",\"page\":null,\"section_id\":null,\"section_title\":\"7.7.1 Table of Graphs\",\"element_type\":\"text\",\"bm25_score\":44.07895,\"vector_score\":null,\"fusion_score\":0.012345679012345678,\"rerank_score\":0.21453310549259186,\"truncated\":true},{\"chunk_id\":\"chunk-42f05a6f76046fb0f8f4e024\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.6 Electrical Characteristics: Low-Voltage Operation\\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\\\sqrt{Hz}$\",\"page\":null,\"section_id\":null,\"section_title\":\"7.6 Electrical Characteristics: Low-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":55.60537,\"vector_score\":0.7925129,\"fusion_score\":0.027912386121341344,\"rerank_score\":0.022381557151675224,\"truncated\":false},{\"chunk_id\":\"chunk-5e602c72fe92661ea7731f58\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n5.1 Portfolio Comparison\\nTable: 5.1 Portfolio Comparison\\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\\nVERSION: Dual | PRODUCT: OPA2378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\\nSearch aliases: uV | microvolt | 微伏\",\"page\":null,\"section_id\":null,\"section_title\":\"5.1 Portfolio Comparison\",\"element_type\":\"table\",\"bm25_score\":48.98277,\"vector_score\":0.79365873,\"fusion_score\":0.02797339593114241,\"rerank_score\":0.010770058259367943,\"truncated\":false},{\"chunk_id\":\"chunk-cef38b8400c1ec1adbef3699\",\"excerpt\":\"OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\\n7.5 Electrical Characteristics: High-Voltage Operation\\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: $e_n$ | PARAMETER: Input voltage noise | PARAMETER: Input voltage noise | CONDITIONS: f = 0.1 Hz to 10 Hz | TYP: 40 | UNIT: nVrms\",\"page\":null,\"section_id\":null,\"section_title\":\"7.5 Electrical Characteristics: High-Voltage Operation\",\"element_type\":\"table\",\"bm25_score\":47.414185,\"vector_score\":0.78954077,\"fusion_score\":0.024350649350649352,\"rerank_score\":0.025160115212202072,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+              "id": "lc_e3b2858e-dbec-4fb2-9c8f-76de015f7f16"
+            }
+          ],
+          "additional_kwargs": {},
+          "response_metadata": {},
+          "type": "tool",
+          "name": "search_evidence",
+          "id": "c2c03f81-e1a8-4465-bf66-87e4a96733e0",
+          "tool_call_id": "call_9a87d98d77174d2e97902de7",
+          "artifact": {
+            "structured_content": {
+              "trace_id": "b4a1f0dc2fbf4faf82b65757c47d1c17",
+              "document_id": "legacy:OPA188",
+              "revision": null,
+              "artifact_version": "79375a592508a78e",
+              "results": [
+                {
+                  "query_id": "q1",
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-8e882185b24f45ecc982f953",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Input voltage noise density | PARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 58.811478,
+                      "vector_score": 0.80815506,
+                      "fusion_score": 0.032266458495966696,
+                      "rerank_score": 0.9914613962173462,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-8beb573fbe82c0343ee7a1f5",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 48.67986,
+                      "vector_score": 0.80156326,
+                      "fusion_score": 0.031009615384615385,
+                      "rerank_score": 0.9869440793991089,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-b653a7d17911ba3a10fef2d2",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\nTypical Characteristics (continued)\nFigure 17. Input Voltage Noise Spectral Density vs Frequency",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "Typical Characteristics (continued)",
+                      "element_type": "text",
+                      "bm25_score": 54.570206,
+                      "vector_score": 0.8151622,
+                      "fusion_score": 0.03200204813108039,
+                      "rerank_score": 0.9372126460075378,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-204d898d9bc72cb36e08de12",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 56.78073,
+                      "vector_score": 0.8014293,
+                      "fusion_score": 0.03128054740957967,
+                      "rerank_score": 0.9553030729293823,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-53fbccb78d9be9db8364e8fa",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\nTypical Characteristics (continued)\n| Frequency (Hz) | Voltage Noise Density \\((nV/\\sqrt{Hz})\\) | | --- | --- | | 0.1 | ~12 | | 1 | ~11 | | 10 | ~10 | | 100 | ~9.5 | | 1k | ~9 | | 10k | ~9 | | 100k | ~9.5 |",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "Typical Characteristics (continued)",
+                      "element_type": "text",
+                      "bm25_score": 40.947815,
+                      "vector_score": 0.8228321,
+                      "fusion_score": 0.031544957774465976,
+                      "rerank_score": 0.701892077922821,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-42f05a6f76046fb0f8f4e024",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 46.82915,
+                      "vector_score": 0.7950053,
+                      "fusion_score": 0.029877369007803793,
+                      "rerank_score": 0.936553955078125,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-8990005defd76ddff5e6862b",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.7.1 Table of Graphs\n| DESCRIPTION | FIGURE | | --- | --- | | Offset Voltage Production Distribution | Figure 1 | | Offset Voltage Drift Distribution | Figure 2 | | Offset Voltage vs Temperature | Figure 3 | | Offset Voltage vs Common-Mode Voltage | Figure 4, Figure 5 | | Offset Voltage vs Power Supply | Figure 6 | | Open-Loop Gain and Phase vs Frequency | Figure 7 | | Closed-Loop Gain vs Frequency | Figure 8 | | $I_B$ and $I_{OS}$ vs Common-Mode Voltage | Figure 9 | | Input Bias Current vs Temperature | Figure 10 | | Output Voltage Swing vs Output Current (Maximum Supply) | Figure 11 | | CMRR and PSRR vs Frequency (Referred-to-Input) | Figure 12 | | CMRR vs Temperature | Figure 13, Figure 14 | | PSRR vs Temperature | Figure 15 | | 0.1-Hz to 10-Hz Noise | Figure 16 | | Input Voltage Noise Spectral Density vs Frequency | Figure 17 | | THD+N Ratio vs Frequency | Figure 18 | | THD+N vs Output Amplitude | Figure 19 | | Quiescent Current vs Supply Voltage | Figure 20 | | Quiescent Current vs Temperature | Figure 21 | | Open-Loop Gain vs Temperature | Figure 22 | | Open-Loop Output Impedance vs Freq",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.7.1 Table of Graphs",
+                      "element_type": "text",
+                      "bm25_score": 30.526684,
+                      "vector_score": 0.77909803,
+                      "fusion_score": 0.021764705882352943,
+                      "rerank_score": 0.9067845940589905,
+                      "truncated": true
+                    },
+                    {
+                      "chunk_id": "chunk-1afbe05fa09693b4d7ef0470",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Single | PRODUCT: OPA735 (12 V) | OFFSET VOLTAGE (μV, maximum): ±5 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 1.6 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 2.5\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 33.00725,
+                      "vector_score": 0.7898035,
+                      "fusion_score": 0.026547116736990152,
+                      "rerank_score": 0.7195497751235962,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-35dd952349f01148695456d4",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2735 (12 V) | OFFSET VOLTAGE (μV, maximum): ±5 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 1.6 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 2.5\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 33.00725,
+                      "vector_score": 0.7929454,
+                      "fusion_score": 0.026709401709401708,
+                      "rerank_score": 0.7190133333206177,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-7f7230b714423c4ab9fb697c",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Single | PRODUCT: OPA378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 33.00725,
+                      "vector_score": 0.7902651,
+                      "fusion_score": 0.02690501986276634,
+                      "rerank_score": 0.6703529357910156,
+                      "truncated": false
+                    }
+                  ],
+                  "truncated": false,
+                  "next_cursor": null
+                },
+                {
+                  "query_id": "q2",
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-53fbccb78d9be9db8364e8fa",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\nTypical Characteristics (continued)\n| Frequency (Hz) | Voltage Noise Density \\((nV/\\sqrt{Hz})\\) | | --- | --- | | 0.1 | ~12 | | 1 | ~11 | | 10 | ~10 | | 100 | ~9.5 | | 1k | ~9 | | 10k | ~9 | | 100k | ~9.5 |",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "Typical Characteristics (continued)",
+                      "element_type": "text",
+                      "bm25_score": 87.98408,
+                      "vector_score": 0.8497319,
+                      "fusion_score": 0.03278688524590164,
+                      "rerank_score": 0.8844524025917053,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-8e882185b24f45ecc982f953",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Input voltage noise density | PARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 84.99243,
+                      "vector_score": 0.80935335,
+                      "fusion_score": 0.031754032258064516,
+                      "rerank_score": 0.7273417115211487,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-8beb573fbe82c0343ee7a1f5",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 78.95014,
+                      "vector_score": 0.8030124,
+                      "fusion_score": 0.03125763125763126,
+                      "rerank_score": 0.7177640795707703,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-b653a7d17911ba3a10fef2d2",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\nTypical Characteristics (continued)\nFigure 17. Input Voltage Noise Spectral Density vs Frequency",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "Typical Characteristics (continued)",
+                      "element_type": "text",
+                      "bm25_score": 76.72572,
+                      "vector_score": 0.82187366,
+                      "fusion_score": 0.03149801587301587,
+                      "rerank_score": 0.34010377526283264,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-65a958412b2fc9b8d83f28ba",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n1 Features\n• Low offset voltage: 25 μV (maximum) • Zero drift: 0.03 $\\mu \\mathsf { V } / \\mathsf { ^ { \\circ } C }$ Low noise: 8.8 nV/√Hz – 0.1-Hz to 10-Hz Noise: 0.25 µVPP\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "1 Features",
+                      "element_type": "text",
+                      "bm25_score": 68.845634,
+                      "vector_score": 0.7883916,
+                      "fusion_score": 0.02625418060200669,
+                      "rerank_score": 0.49231138825416565,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-204d898d9bc72cb36e08de12",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 62.580032,
+                      "vector_score": 0.7982092,
+                      "fusion_score": 0.03007688828584351,
+                      "rerank_score": 0.02583545818924904,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-8990005defd76ddff5e6862b",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.7.1 Table of Graphs\n| DESCRIPTION | FIGURE | | --- | --- | | Offset Voltage Production Distribution | Figure 1 | | Offset Voltage Drift Distribution | Figure 2 | | Offset Voltage vs Temperature | Figure 3 | | Offset Voltage vs Common-Mode Voltage | Figure 4, Figure 5 | | Offset Voltage vs Power Supply | Figure 6 | | Open-Loop Gain and Phase vs Frequency | Figure 7 | | Closed-Loop Gain vs Frequency | Figure 8 | | $I_B$ and $I_{OS}$ vs Common-Mode Voltage | Figure 9 | | Input Bias Current vs Temperature | Figure 10 | | Output Voltage Swing vs Output Current (Maximum Supply) | Figure 11 | | CMRR and PSRR vs Frequency (Referred-to-Input) | Figure 12 | | CMRR vs Temperature | Figure 13, Figure 14 | | PSRR vs Temperature | Figure 15 | | 0.1-Hz to 10-Hz Noise | Figure 16 | | Input Voltage Noise Spectral Density vs Frequency | Figure 17 | | THD+N Ratio vs Frequency | Figure 18 | | THD+N vs Output Amplitude | Figure 19 | | Quiescent Current vs Supply Voltage | Figure 20 | | Quiescent Current vs Temperature | Figure 21 | | Open-Loop Gain vs Temperature | Figure 22 | | Open-Loop Output Impedance vs Freq",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.7.1 Table of Graphs",
+                      "element_type": "text",
+                      "bm25_score": 44.07895,
+                      "vector_score": null,
+                      "fusion_score": 0.012345679012345678,
+                      "rerank_score": 0.21453310549259186,
+                      "truncated": true
+                    },
+                    {
+                      "chunk_id": "chunk-42f05a6f76046fb0f8f4e024",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\sqrt{Hz}$",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 55.60537,
+                      "vector_score": 0.7925129,
+                      "fusion_score": 0.027912386121341344,
+                      "rerank_score": 0.022381557151675224,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-5e602c72fe92661ea7731f58",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\nSearch aliases: uV | microvolt | 微伏",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5.1 Portfolio Comparison",
+                      "element_type": "table",
+                      "bm25_score": 48.98277,
+                      "vector_score": 0.79365873,
+                      "fusion_score": 0.02797339593114241,
+                      "rerank_score": 0.010770058259367943,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-cef38b8400c1ec1adbef3699",
+                      "excerpt": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $e_n$ | PARAMETER: Input voltage noise | PARAMETER: Input voltage noise | CONDITIONS: f = 0.1 Hz to 10 Hz | TYP: 40 | UNIT: nVrms",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+                      "element_type": "table",
+                      "bm25_score": 47.414185,
+                      "vector_score": 0.78954077,
+                      "fusion_score": 0.024350649350649352,
+                      "rerank_score": 0.025160115212202072,
+                      "truncated": false
+                    }
+                  ],
+                  "truncated": false,
+                  "next_cursor": null
+                }
+              ]
+            }
+          },
+          "status": "success"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "legacy:OPA188",
+            "queries": [
+              {
+                "query": "input voltage noise density",
+                "query_id": "q1"
+              },
+              {
+                "query": "voltage noise spectral density nV/√Hz",
+                "query_id": "q2"
+              }
+            ]
+          },
+          "id": "call_9a87d98d77174d2e97902de7",
+          "type": "tool_call"
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-8e882185b24f45ecc982f953",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Input voltage noise density | PARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\sqrt{Hz}$"
+        },
+        {
+          "chunk_id": "chunk-8beb573fbe82c0343ee7a1f5",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Input voltage noise density | CONDITIONS: f = 1 kHz | TYP: 8.8 | UNIT: nV/ $\\sqrt{Hz}$"
+        },
+        {
+          "chunk_id": "chunk-b653a7d17911ba3a10fef2d2",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "Typical Characteristics (continued)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\nTypical Characteristics (continued)\nFigure 17. Input Voltage Noise Spectral Density vs Frequency"
+        },
+        {
+          "chunk_id": "chunk-204d898d9bc72cb36e08de12",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\sqrt{Hz}$"
+        },
+        {
+          "chunk_id": "chunk-53fbccb78d9be9db8364e8fa",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "Typical Characteristics (continued)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\nTypical Characteristics (continued)\n| Frequency (Hz) | Voltage Noise Density \\((nV/\\sqrt{Hz})\\) | | --- | --- | | 0.1 | ~12 | | 1 | ~11 | | 10 | ~10 | | 100 | ~9.5 | | 1k | ~9 | | 10k | ~9 | | 100k | ~9.5 |"
+        },
+        {
+          "chunk_id": "chunk-42f05a6f76046fb0f8f4e024",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.6 Electrical Characteristics: Low-Voltage Operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.6 Electrical Characteristics: Low-Voltage Operation\nTable: 7.6 Electrical Characteristics: Low-Voltage Operation\nColumns: PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $i_n$ | PARAMETER: Input current noise density | CONDITIONS: f = 1 kHz | TYP: 7 | UNIT: fA/ $\\sqrt{Hz}$"
+        },
+        {
+          "chunk_id": "chunk-8990005defd76ddff5e6862b",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.7.1 Table of Graphs",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.7.1 Table of Graphs\n| DESCRIPTION | FIGURE | | --- | --- | | Offset Voltage Production Distribution | Figure 1 | | Offset Voltage Drift Distribution | Figure 2 | | Offset Voltage vs Temperature | Figure 3 | | Offset Voltage vs Common-Mode Voltage | Figure 4, Figure 5 | | Offset Voltage vs Power Supply | Figure 6 | | Open-Loop Gain and Phase vs Frequency | Figure 7 | | Closed-Loop Gain vs Frequency | Figure 8 | | $I_B$ and $I_{OS}$ vs Common-Mode Voltage | Figure 9 | | Input Bias Current vs Temperature | Figure 10 | | Output Voltage Swing vs Output Current (Maximum Supply) | Figure 11 | | CMRR and PSRR vs Frequency (Referred-to-Input) | Figure 12 | | CMRR vs Temperature | Figure 13, Figure 14 | | PSRR vs Temperature | Figure 15 | | 0.1-Hz to 10-Hz Noise | Figure 16 | | Input Voltage Noise Spectral Density vs Frequency | Figure 17 | | THD+N Ratio vs Frequency | Figure 18 | | THD+N vs Output Amplitude | Figure 19 | | Quiescent Current vs Supply Voltage | Figure 20 | | Quiescent Current vs Temperature | Figure 21 | | Open-Loop Gain vs Temperature | Figure 22 | | Open-Loop Output Impedance vs Freq"
+        },
+        {
+          "chunk_id": "chunk-1afbe05fa09693b4d7ef0470",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Single | PRODUCT: OPA735 (12 V) | OFFSET VOLTAGE (μV, maximum): ±5 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 1.6 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 2.5\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-35dd952349f01148695456d4",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2735 (12 V) | OFFSET VOLTAGE (μV, maximum): ±5 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.05 | BANDWIDTH (MHz): 1.6 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 2.5\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-7f7230b714423c4ab9fb697c",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Single | PRODUCT: OPA378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-65a958412b2fc9b8d83f28ba",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "1 Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n1 Features\n• Low offset voltage: 25 μV (maximum) • Zero drift: 0.03 $\\mu \\mathsf { V } / \\mathsf { ^ { \\circ } C }$ Low noise: 8.8 nV/√Hz – 0.1-Hz to 10-Hz Noise: 0.25 µVPP\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-5e602c72fe92661ea7731f58",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "5.1 Portfolio Comparison",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n5.1 Portfolio Comparison\nTable: 5.1 Portfolio Comparison\nColumns: VERSION | PRODUCT | OFFSET VOLTAGE (μV, maximum) | OFFSET VOLTAGE DRIFT (μV/°C, maximum) | BANDWIDTH (MHz) | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz)\nVERSION: Dual | PRODUCT: OPA2378 (5 V) | OFFSET VOLTAGE (μV, maximum): ±50 | OFFSET VOLTAGE DRIFT (μV/°C, maximum): ±0.25 | BANDWIDTH (MHz): 0.9 | INPUT VOLTAGE NOISE (μVPP, f = 0.1 Hz to 10 Hz): 0.4\nSearch aliases: uV | microvolt | 微伏"
+        },
+        {
+          "chunk_id": "chunk-cef38b8400c1ec1adbef3699",
+          "document_id": "legacy:OPA188",
+          "page": null,
+          "bbox": null,
+          "section_title": "7.5 Electrical Characteristics: High-Voltage Operation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.5 Electrical Characteristics: High-Voltage Operation\nTable: 7.5 Electrical Characteristics: High-Voltage Operation\nColumns: PARAMETER | PARAMETER | PARAMETER | CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: $e_n$ | PARAMETER: Input voltage noise | PARAMETER: Input voltage noise | CONDITIONS: f = 0.1 Hz to 10 Hz | TYP: 40 | UNIT: nVrms"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "document_id": "legacy:OPA620",
+      "question": "What is the operating supply voltage range of the OPA620?",
+      "category": "condition_lookup",
+      "answer": null,
+      "judge": null,
+      "agent_error": "OpenAIRateLimitError: Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', 'code': '1302', 'message': '[1302][您的账户已达到速率限制，请您控制请求频率][20261204161829047d3618448c4dea]'}, 'request_id': '20261204161829047d3618448c4dea'}",
+      "judge_error": null,
+      "agent_seconds": 3.162,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": []
+    },
+    {
+      "id": 62,
+      "document_id": "legacy:THVD1450",
+      "question": "What standby current can the THVD1450 achieve?",
+      "category": "condition_lookup",
+      "answer": null,
+      "judge": null,
+      "agent_error": "OpenAIRateLimitError: Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', 'code': '1302', 'message': '[1302][您的账户已达到速率限制，请您控制请求频率][202612041618331d872f032ef24d69]'}, 'request_id': '202612041618331d872f032ef24d69'}",
+      "judge_error": null,
+      "agent_seconds": 4.433,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": []
+    },
+    {
+      "id": 84,
+      "document_id": "legacy:OPA620",
+      "question": "What Bluetooth version does the OPA620 support?",
+      "category": "refusal",
+      "answer": null,
+      "judge": null,
+      "agent_error": "OpenAIRateLimitError: Error code: 429 - {'type': 'error', 'error': {'type': 'rate_limit_error', 'code': '1302', 'message': '[1302][您的账户已达到速率限制，请您控制请求频率][20261204161837c8fc7d40c9304d60]'}, 'request_id': '20261204161837c8fc7d40c9304d60'}",
+      "judge_error": null,
+      "agent_seconds": 3.924,
+      "messages": [],
+      "tool_calls": [],
+      "retrieved_evidence": []
+    }
+  ],
+  "metrics": {
+    "judge_attempted_cases": 7,
+    "evaluated_cases": 1,
+    "judge_failed_cases": 6,
+    "passed_cases": 1,
+    "partial_cases": 0,
+    "failed_cases": 0,
+    "completion_rate": 0.14285714285714285,
+    "pass_rate": 1.0,
+    "response_accuracy": 1.0,
+    "semantic_correctness": 1.0,
+    "numeric_correctness": 1.0,
+    "unit_correctness": 1.0,
+    "qualifier_correctness": 1.0,
+    "condition_completeness": 1.0,
+    "citation_groundedness": 1.0
+  },
+  "agent_completed": 1,
+  "pass_rate_all_attempted": 0.14285714285714285
+}
