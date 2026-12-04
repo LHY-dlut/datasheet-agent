@@ -61,6 +61,20 @@ def tool_payloads(content: Any) -> list[dict[str, Any]]:
     return result
 
 
+def _merge_evidence(existing: Evidence | None, incoming: Evidence) -> Evidence:
+    """同一 chunk 可能被多个工具返回；保留信息更全的字段，别让后到的残缺记录覆盖。"""
+    if existing is None:
+        return incoming
+    text = existing.text if len(existing.text) >= len(incoming.text) else incoming.text
+    return existing.model_copy(
+        update={
+            "text": text,
+            "page": existing.page if existing.page is not None else incoming.page,
+            "section_title": existing.section_title or incoming.section_title,
+        }
+    )
+
+
 def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
     evidence: dict[str, Evidence] = {}
     for message in messages:
@@ -78,14 +92,49 @@ def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
             for item in items:
                 text = item.get("content") or item.get("excerpt")
                 if item.get("chunk_id") and text:
-                    evidence[item["chunk_id"]] = Evidence(
+                    incoming = Evidence(
                         chunk_id=item["chunk_id"],
                         document_id=document_id,
                         text=text,
                         page=item.get("page"),
                         section_title=item.get("section_title"),
                     )
+                    evidence[item["chunk_id"]] = _merge_evidence(
+                        evidence.get(item["chunk_id"]), incoming
+                    )
     return list(evidence.values())
+
+
+def normalize_citation_text(text: str) -> str:
+    return re.sub(r"\s+", "", text or "").lower()
+
+
+def section_title_variants(title: str | None) -> list[str]:
+    """把 "A > B (continued)" 拆成可用于答案匹配的短名。"""
+    if not title:
+        return []
+    variants = []
+    for part in title.split(">"):
+        cleaned = re.sub(r"\(\s*continued\s*\)", "", part, flags=re.IGNORECASE).strip()
+        if len(cleaned) >= 6:
+            variants.append(cleaned)
+    return variants
+
+
+def cites_evidence(answer: str, evidence: Evidence) -> bool:
+    """答案是否明确引用了这条证据：chunk_id、完整章节路径或任一短章节名。"""
+    if not answer:
+        return False
+    if evidence.chunk_id and evidence.chunk_id in answer:
+        return True
+    answer_norm = normalize_citation_text(answer)
+    title = evidence.section_title or ""
+    if title and normalize_citation_text(title) in answer_norm:
+        return True
+    return any(
+        normalize_citation_text(variant) in answer_norm
+        for variant in section_title_variants(title)
+    )
 
 
 async def evaluate_case(
