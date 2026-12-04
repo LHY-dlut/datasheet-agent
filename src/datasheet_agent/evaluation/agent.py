@@ -228,6 +228,19 @@ async def evaluate_case(
     row["retrieved_evidence"] = [e.model_dump(mode="json") for e in available]
     if row["answer"]:
         cited = cited_evidence(row["answer"], available, case.document_id)
+        cited.sort(key=lambda e: evidence_relevance(row["answer"], e), reverse=True)
+        # 报告里分开记录"取到的证据"和"真正送进裁判的证据"，便于审计漏送。
+        row["cited_evidence_ids"] = [e.chunk_id for e in cited]
+        row["retrieved_evidence_count"] = len(available)
+        row["cited_evidence_count"] = len(cited)
+        # 裁判实际只收到前 20 条、每条正文最多 3000 字符；把截断情况一并记录。
+        row["judge_evidence_ids"] = [e.chunk_id for e in cited[:20]]
+        row["judge_evidence_dropped"] = max(0, len(cited) - 20)
+        row["judge_evidence_text_truncated"] = sum(1 for e in cited[:20] if len(e.text) > 3000)
+        cited_ids = {e.chunk_id for e in cited}
+        row["unmatched_evidence_ids"] = [
+            e.chunk_id for e in available if e.chunk_id not in cited_ids
+        ][:50]
         started = time.monotonic()
         try:
             result = await judge.evaluate(
