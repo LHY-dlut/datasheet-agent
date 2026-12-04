@@ -8,6 +8,7 @@ from typing import Any
 from bs4 import BeautifulSoup
 
 _SPACE = re.compile(r"\s+")
+_TYP_HEADER = re.compile(r"^(typ|typ\.|typical|典型|典型值)$", re.IGNORECASE)
 # Bounded with surrounding spaces so a clipped string never exceeds max_chars.
 _TRUNCATION_MARKER = " [...truncated...] "
 
@@ -23,12 +24,26 @@ def compact_text(value: str) -> str:
     return _SPACE.sub(" ", value).strip()
 
 
+def _typ_columns(table: Any) -> set[int]:
+    """列号 -> 是否是 TYP 列；只看表头前几行，够用且不改动其它表。"""
+    columns: set[int] = set()
+    for tr in table.find_all("tr")[:3]:
+        column = 0
+        for cell in tr.find_all(["th", "td"], recursive=False):
+            text = compact_text(cell.get_text(" ", strip=True))
+            if _TYP_HEADER.match(text):
+                columns.add(column)
+            column += _span(cell.get("colspan"))
+    return columns
+
+
 def expand_html_table(html: str) -> list[list[str]]:
     """Return a rectangular cell matrix with ``rowspan`` and ``colspan`` expanded."""
     soup = BeautifulSoup(html, "html.parser")
     table = soup.find("table")
     if table is None:
         return []
+    typ_columns = _typ_columns(table)
 
     rows: list[list[str]] = []
     active: dict[int, tuple[int, str]] = {}
@@ -53,10 +68,20 @@ def expand_html_table(html: str) -> list[list[str]]:
             value = compact_text(cell.get_text(" ", strip=True))
             colspan = _span(cell.get("colspan"))
             rowspan = _span(cell.get("rowspan"))
+            span = range(column, column + colspan)
+            # 跨列的数值单元格只落一列（TYP 优先，否则落末列）。MinerU 常把
+            # "空 MIN + TYP 值" 合并成 colspan=2，逐列复制会凭空造出一个 Min；
+            # 纯文本单元格（表头、条件）保持原样，避免影响表头识别。
+            numeric = bool(re.search(r"\d", value))
+            typ_target = next((pos for pos in span if pos in typ_columns), None)
+            target = typ_target if typ_target is not None else column + colspan - 1
+            single = colspan > 1 and numeric
             for offset in range(colspan):
-                output.append(value)
+                position = column + offset
+                keep = not single or position == target
+                output.append(value if keep else "")
                 if rowspan > 1:
-                    active[column + offset] = (rowspan - 1, value)
+                    active[position] = (rowspan - 1, value if keep else "")
             column += colspan
         fill_active(output)
         if output:

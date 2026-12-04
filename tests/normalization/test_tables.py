@@ -165,3 +165,33 @@ def test_clip_head_tail_budget_reaches_both_ends_for_cjk_rows() -> None:
     assert len(clipped) <= 120
     assert clipped.startswith("条件甲")
     assert clipped.endswith("条件乙")
+
+
+def test_colspan_value_lands_in_typ_column_only() -> None:
+    """MinerU 会把空的 MIN 与 TYP 合并成 colspan=2；不能把数值复制进 MIN。"""
+    from datasheet_agent.normalization.tables import expand_html_table
+
+    html = (
+        "<table>"
+        "<tr><td>PARAMETER</td><td>CONDITIONS</td><td>MIN</td><td>TYP</td><td>MAX</td><td>UNIT</td></tr>"
+        "<tr><td>GBW</td><td>Gain-bandwidth product</td><td></td>"
+        '<td colspan="2">2</td><td></td><td>MHz</td></tr>'
+        "</table>"
+    )
+    rows = expand_html_table(html)
+    assert rows[1][2] == ""  # MIN 仍为空
+    assert rows[1][3] == "2"  # 数值落在 TYP
+
+
+def test_colspan_without_typ_column_keeps_value_once() -> None:
+    from datasheet_agent.normalization.tables import expand_html_table
+
+    html = (
+        "<table>"
+        "<tr><td>ITEM</td><td>MIN</td><td>MAX</td><td>UNIT</td></tr>"
+        '<tr><td>range</td><td colspan="2">5</td><td>V</td></tr>'
+        "</table>"
+    )
+    rows = expand_html_table(html)
+    # 没有 TYP 列时落在跨度末列，仍然只出现一次
+    assert rows[1] == ["range", "", "5", "V"]
