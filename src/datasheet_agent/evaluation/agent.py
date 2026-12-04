@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 import re
 import subprocess
 import time
@@ -81,7 +82,8 @@ def _merge_evidence(existing: Evidence | None, incoming: Evidence) -> Evidence:
     text = existing.text if len(existing.text) >= len(incoming.text) else incoming.text
     titles = [existing.section_title, incoming.section_title]
     full = max((title for title in titles if title), key=len, default=None)
-    leaf = existing.section_leaf or incoming.section_leaf or _leaf(full)
+    # 叶子名跟随最终采用的完整路径，避免搜索阶段的旧短名覆盖升级后的定位。
+    leaf = _leaf(full) or existing.section_leaf or incoming.section_leaf
     return existing.model_copy(
         update={
             "text": text,
@@ -281,6 +283,34 @@ def _sha256_file(path: Path) -> str | None:
         return None
 
 
+def _sha256_files(paths: list[Path]) -> str | None:
+    digest = hashlib.sha256()
+    for path in paths:
+        try:
+            digest.update(path.read_bytes())
+        except OSError:
+            return None
+    return digest.hexdigest()[:12]
+
+
+def _code_fingerprint() -> dict[str, Any]:
+    """代码版本 = git commit + 未提交改动指纹（单文件哈希覆盖不了整条链路）。"""
+    diff = ""
+    try:
+        diff = subprocess.check_output(
+            ["git", "diff", "HEAD", "--", "src", "dataset/external/datasheet-rag"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        diff = ""
+    return {
+        "commit": _git_commit(),
+        "dirty_sha": hashlib.sha256(diff.encode("utf-8")).hexdigest()[:12] if diff else None,
+        "dirty_lines": diff.count("\n"),
+    }
+
+
 def write_report(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     _append_run_index(path, report)
@@ -348,7 +378,14 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         "run_type": args.run_type,
         "gold_version": dataset.metadata.get("gold_version"),
         "git_commit": _git_commit(),
-        "normalizer_sha": _sha256_file(Path("src/datasheet_agent/normalization/tables.py")),
+        "normalizer_sha": _sha256_files(
+            [
+                Path("src/datasheet_agent/normalization/tables.py"),
+                Path("src/datasheet_agent/normalization/service.py"),
+            ]
+        ),
+        "code_fingerprint": _code_fingerprint(),
+        "strict_answer": os.getenv("DATASHEET_STRICT_ANSWER") == "1",
         "judge_code_sha": _sha256_file(Path("src/datasheet_agent/evaluation/judge.py")),
         "split": args.split,
         "model": settings.llm_model,

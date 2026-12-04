@@ -215,3 +215,43 @@ def test_opa188_fixture_no_fake_min() -> None:
     assert "MIN: 8.8" not in noise
     assert "TYP: 2" in gbw
     assert "MIN: 2" not in gbw
+
+
+def test_genuine_equal_min_and_typ_are_preserved() -> None:
+    """原表分别写了 Min 与 Typ 相同数值时，不能被合并成一个。"""
+    from datasheet_agent.normalization.tables import expand_html_table
+
+    html = (
+        "<table>"
+        "<tr><td>PARAMETER</td><td>MIN</td><td>TYP</td><td>MAX</td><td>UNIT</td></tr>"
+        "<tr><td>GBW</td><td>2</td><td>2</td><td></td><td>MHz</td></tr>"
+        "</table>"
+    )
+    rows = expand_html_table(html)
+    assert rows[1] == ["GBW", "2", "2", "", "MHz"]
+
+
+def test_header_colspan_keeps_labels() -> None:
+    from datasheet_agent.normalization.tables import expand_html_table
+
+    html = (
+        "<table>"
+        '<tr><td colspan="2">PARAMETER</td><td>MIN</td><td>TYP</td><td>MAX</td></tr>'
+        "<tr><td>GBW</td><td>bandwidth</td><td></td><td>2</td><td></td></tr>"
+        "</table>"
+    )
+    rows = expand_html_table(html)
+    assert rows[0][0] == "PARAMETER" and rows[0][1] == "PARAMETER"
+
+
+def test_span_covering_typ_and_max_lands_in_typ() -> None:
+    from datasheet_agent.normalization.tables import expand_html_table
+
+    html = (
+        "<table>"
+        "<tr><td>PARAMETER</td><td>MIN</td><td>TYP</td><td>MAX</td><td>UNIT</td></tr>"
+        '<tr><td>IQ</td><td></td><td colspan="2">450</td><td>uA</td></tr>'
+        "</table>"
+    )
+    rows = expand_html_table(html)
+    assert rows[1] == ["IQ", "", "450", "", "uA"]
