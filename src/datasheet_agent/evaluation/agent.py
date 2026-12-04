@@ -223,7 +223,9 @@ async def evaluate_case(
                 ),
             )
             row["judge"] = result.model_dump(mode="json")
+            row["judge_status"] = "ok"
         except Exception as exc:
+            row["judge_status"] = "failed"
             row["judge_error"] = f"{type(exc).__name__}: {exc}"
         row["judge_seconds"] = round(time.monotonic() - started, 3)
     return row

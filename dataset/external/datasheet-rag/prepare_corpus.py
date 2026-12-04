@@ -273,6 +273,37 @@ async def parse_with_mineru(pdf: Path, out_parse: Path, chunk_pages: int = 100) 
         await client.close()
 
 
+def _write_meta(out_parse: Path, part: str, parser: str, chunk_pages: int) -> None:
+    """记录解析来源与产物指纹，供缓存校验和子集统计使用。"""
+    markdown = out_parse / f"{part}.md"
+    if not markdown.is_file():
+        return
+    meta = {
+        "parser": parser,
+        "tier": "advanced" if parser == "mineru" else None,
+        "chunk_pages": chunk_pages,
+        "markdown_sha256": sha256_of(markdown)[:16],
+        "parsed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    (out_parse / f"{part}.meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+def _meta(out_parse: Path, part: str) -> dict | None:
+    path = out_parse / f"{part}.meta.json"
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+
+
+def _meta_matches(meta: dict | None, chunk_pages: int) -> bool:
+    return bool(meta and meta.get("parser") and meta.get("chunk_pages") == chunk_pages)
+
+
 def parse_missing(
     pdf: Path, out_parse: Path, *, require_mineru: bool = False, chunk_pages: int = 100
 ) -> str:
@@ -289,6 +320,7 @@ def parse_missing(
     if healthy:
         try:
             if asyncio.run(parse_with_mineru(pdf, out_parse, chunk_pages)):
+                _write_meta(out_parse, pdf.parent.name, "mineru", chunk_pages)
                 print(f"PARSE_RESULT part={pdf.parent.name} parser=mineru", flush=True)
                 return "mineru"
         except Exception as exc:  # noqa: BLE001
@@ -305,6 +337,7 @@ def parse_missing(
         f"seconds={round(time.monotonic() - started, 1)}",
         flush=True,
     )
+    _write_meta(out_parse, pdf.parent.name, "pymupdf", chunk_pages)
     print(f"PARSE_RESULT part={pdf.parent.name} parser=pymupdf", flush=True)
     return "local"
 
@@ -323,6 +356,11 @@ def main() -> int:
         type=int,
         default=100,
         help="超过该页数按页段分段解析；0 表示整篇提交",
+    )
+    parser.add_argument(
+        "--force-reparse",
+        action="store_true",
+        help="即使已有 markdown 也重新解析（用于解析器/参数变更后）",
     )
     args = parser.parse_args()
 
@@ -351,7 +389,21 @@ def main() -> int:
         else:
             if sha256_of(pdf) != entry["sha256"]:
                 drift.append(part)
-        if not args.skip_parse and not (out_parse / f"{part}.md").exists():
+        has_markdown = (out_parse / f"{part}.md").exists()
+        meta = _meta(out_parse, part)
+        if has_markdown and not args.force_reparse and not _meta_matches(
+            meta, args.chunk_pages
+        ):
+            print(
+                f"  WARN {part}: 解析元数据缺失或参数不一致 "
+                f"(parser={meta.get('parser') if meta else None}, "
+                f"chunk_pages={meta.get('chunk_pages') if meta else None} -> {args.chunk_pages})",
+                flush=True,
+            )
+        if (
+            not args.skip_parse
+            and (args.force_reparse or not has_markdown)
+        ):
             try:
                 parse_missing(
                     pdf,
