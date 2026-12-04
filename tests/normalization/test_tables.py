@@ -195,3 +195,23 @@ def test_colspan_without_typ_column_keeps_value_once() -> None:
     rows = expand_html_table(html)
     # 没有 TYP 列时落在跨度末列，仍然只出现一次
     assert rows[1] == ["range", "", "5", "V"]
+
+
+def test_opa188_fixture_no_fake_min() -> None:
+    """真实手册片段：TYP 值不得同时写进 MIN。"""
+    from pathlib import Path
+
+    from datasheet_agent.normalization.tables import expand_html_table, table_row_text
+
+    html = (
+        Path(__file__).parent / "fixtures" / "opa188_noise_table.html"
+    ).read_text(encoding="utf-8")
+    rows = expand_html_table(html)
+    header = rows[0]
+    rendered = [table_row_text(header, row) for row in rows[1:]]
+    noise = next(text for text in rendered if "noise density" in text)
+    gbw = next(text for text in rendered if "GBW" in text)
+    assert "TYP: 8.8" in noise
+    assert "MIN: 8.8" not in noise
+    assert "TYP: 2" in gbw
+    assert "MIN: 2" not in gbw
