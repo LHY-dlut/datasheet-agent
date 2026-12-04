@@ -159,6 +159,10 @@ class Evidence(StrictModel):
     page: int | None = Field(default=None, ge=1)
     bbox: BoundingBox | None = None
     section_title: str | None = None
+    # 叶子章节名：完整路径（section_title）之外的短定位，引用匹配时两者都要能用。
+    section_leaf: str | None = None
+    # 这条证据由哪个工具返回（search_evidence/get_evidence/read_document_sections）。
+    source: str | None = None
     bm25_rank: int | None = Field(default=None, ge=1)
     vector_rank: int | None = Field(default=None, ge=1)
     rrf_score: float | None = Field(default=None, ge=0)

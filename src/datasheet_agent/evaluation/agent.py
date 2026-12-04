@@ -61,16 +61,33 @@ def tool_payloads(content: Any) -> list[dict[str, Any]]:
     return result
 
 
+def _leaf(title: str | None) -> str | None:
+    if not title:
+        return None
+    parts = [item.strip() for item in title.split(">") if item.strip()]
+    return parts[-1] if parts else None
+
+
 def _merge_evidence(existing: Evidence | None, incoming: Evidence) -> Evidence:
-    """同一 chunk 可能被多个工具返回；保留信息更全的字段，别让后到的残缺记录覆盖。"""
+    """同一 chunk 可能被多个工具返回：取更长的正文，但完整路径与叶子章节名都要留下。
+
+    典型场景：搜索先给短标题 "8.3.1 Operating Voltage"，get_evidence 补读正文后把标题
+    升级成完整路径；如果只保留其中一个，答案里的 "§8.3.1" 就匹配不上，读到的原文会被漏送。
+    """
     if existing is None:
+        incoming.section_leaf = incoming.section_leaf or _leaf(incoming.section_title)
         return incoming
     text = existing.text if len(existing.text) >= len(incoming.text) else incoming.text
+    titles = [existing.section_title, incoming.section_title]
+    full = max((title for title in titles if title), key=len, default=None)
+    leaf = existing.section_leaf or incoming.section_leaf or _leaf(full)
     return existing.model_copy(
         update={
             "text": text,
             "page": existing.page if existing.page is not None else incoming.page,
-            "section_title": existing.section_title or incoming.section_title,
+            "section_title": full,
+            "section_leaf": leaf,
+            "source": existing.source or incoming.source,
         }
     )
 
@@ -98,6 +115,7 @@ def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
                         text=text,
                         page=item.get("page"),
                         section_title=item.get("section_title"),
+                        source=getattr(message, "name", None),
                     )
                     evidence[item["chunk_id"]] = _merge_evidence(
                         evidence.get(item["chunk_id"]), incoming
@@ -105,8 +123,13 @@ def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
     return list(evidence.values())
 
 
+_MARKDOWN_NOISE = re.compile(r"[*_`~\u00a7]")
+
+
 def normalize_citation_text(text: str) -> str:
-    return re.sub(r"\s+", "", text or "").lower()
+    """去空白、Markdown 强调符与 § 后再比较，避免 "§8.3.1 *Operating Voltage*" 匹配不上。"""
+    cleaned = _MARKDOWN_NOISE.sub("", text or "")
+    return re.sub(r"\s+", "", cleaned).lower()
 
 
 def section_title_variants(title: str | None) -> list[str]:
@@ -128,13 +151,12 @@ def cites_evidence(answer: str, evidence: Evidence) -> bool:
     if evidence.chunk_id and evidence.chunk_id in answer:
         return True
     answer_norm = normalize_citation_text(answer)
-    title = evidence.section_title or ""
-    if title and normalize_citation_text(title) in answer_norm:
-        return True
-    return any(
-        normalize_citation_text(variant) in answer_norm
-        for variant in section_title_variants(title)
-    )
+    candidates = [evidence.section_title, evidence.section_leaf]
+    candidates.extend(section_title_variants(evidence.section_title))
+    for candidate in candidates:
+        if candidate and normalize_citation_text(candidate) in answer_norm:
+            return True
+    return False
 
 
 async def evaluate_case(
