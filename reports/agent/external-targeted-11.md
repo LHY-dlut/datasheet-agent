@@ -1,6 +1,6 @@
 # Agent test 评测
 
-模型：RCH_SYS_YJQ_GLM_5_3；裁判：RCH_SYS_YJQ_GLM_5
+模型：glm-5.3；裁判：glm-5
 
 Agent 完成：4/11；全量通过率：36.4%
 
