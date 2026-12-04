@@ -18,10 +18,12 @@ import asyncio
 import hashlib
 import io
 import json
+import shutil
 import sys
 import time
 import zipfile
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 import httpx
 
@@ -157,8 +159,61 @@ def part_name(out_parse: Path) -> str:
     return out_parse.parent.name
 
 
-async def parse_with_mineru(pdf: Path, out_parse: Path) -> bool:
-    """MinerU 解析；完成返回 True（含 failed/canceled/超时均返回 False）。"""
+def pdf_page_count(pdf: Path) -> int:
+    try:
+        from pypdf import PdfReader
+
+        return len(PdfReader(str(pdf)).pages)
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def page_ranges(pages: int, chunk_pages: int) -> list[tuple[int, int]]:
+    """1 基闭区间；chunk_pages<=0 或页数不足时返回整篇。"""
+    if chunk_pages <= 0 or pages <= chunk_pages:
+        return [(1, pages)] if pages else []
+    ranges = []
+    start = 1
+    while start <= pages:
+        end = min(start + chunk_pages - 1, pages)
+        ranges.append((start, end))
+        start = end + 1
+    return ranges
+
+
+async def _wait_job(client: Any, task_id: str, deadline: float) -> str:
+    while True:
+        await asyncio.sleep(10)
+        current = await client.get_task(task_id)
+        if current.status in {"completed", "partial", "failed", "canceled"}:
+            return current.status
+        if time.monotonic() > deadline:
+            return "timeout"
+
+
+def _merge_chunks(pieces: list[Path], out_parse: Path, part: str) -> int:
+    """把分段 markdown 按页序合并，并汇总图片。"""
+    merged = "\n\n".join(piece.read_text(encoding="utf-8") for piece in pieces)
+    out_parse.mkdir(parents=True, exist_ok=True)
+    (out_parse / f"{part}.md").write_text(merged, encoding="utf-8")
+    images_dir = out_parse / "images"
+    images_dir.mkdir(exist_ok=True)
+    copied = 0
+    for piece in pieces:
+        source = piece.parent / "images"
+        if not source.is_dir():
+            continue
+        for item in source.iterdir():
+            target = images_dir / item.name
+            if target.exists():
+                target = images_dir / f"{piece.parent.name}-{item.name}"
+            target.write_bytes(item.read_bytes())
+            copied += 1
+    return copied
+
+
+async def parse_with_mineru(pdf: Path, out_parse: Path, chunk_pages: int = 100) -> bool:
+    """MinerU 解析（>chunk_pages 页自动分段）；完成返回 True。"""
     from datasheet_agent.adapters.mineru import MinerUClient
     from datasheet_agent.config import get_settings
 
@@ -171,25 +226,46 @@ async def parse_with_mineru(pdf: Path, out_parse: Path) -> bool:
         timeout_seconds=settings.mineru_request_timeout_seconds,
     )
     started = time.monotonic()
+    part = pdf.parent.name
+    pages = pdf_page_count(pdf)
+    ranges = page_ranges(pages, chunk_pages)
+    if not ranges:
+        print(f"    cannot determine page count for {part}", flush=True)
+        return False
     try:
-        task = await client.submit(pdf)
-        deadline = started + MINERU_DOC_DEADLINE_SECONDS
-        while True:
-            await asyncio.sleep(10)
-            current = await client.get_task(task.task_id)
-            if current.status in {"completed", "partial", "failed", "canceled"}:
-                break
-            if time.monotonic() > deadline:
-                print(f"    MinerU timeout for {pdf.parent.name}", flush=True)
+        if len(ranges) == 1:
+            task = await client.submit(pdf)
+            status = await _wait_job(client, task.task_id, started + MINERU_DOC_DEADLINE_SECONDS)
+            if status != "completed":
+                print(f"    MinerU status {status} for {part}", flush=True)
                 return False
-        if current.status != "completed":
-            print(f"    MinerU status {current.status} for {pdf.parent.name}", flush=True)
-            return False
-        result = await client.download_result(task.task_id)
-        images = extract_mineru_zip(result.body, pdf.parent.name, out_parse)
+            result = await client.download_result(task.task_id)
+            images = extract_mineru_zip(result.body, part, out_parse)
+            print(
+                f"  parsed {part} via MinerU images={images} pages={pages} "
+                f"seconds={round(time.monotonic() - started, 1)}",
+                flush=True,
+            )
+            return True
+
+        pieces: list[Path] = []
+        for index, (begin, end) in enumerate(ranges, start=1):
+            task = await client.submit(pdf, page_range=f"{begin}-{end}")
+            status = await _wait_job(client, task.task_id, time.monotonic() + 900)
+            if status != "completed":
+                print(f"    MinerU status {status} for {part} range {begin}-{end}", flush=True)
+                return False
+            result = await client.download_result(task.task_id)
+            piece_dir = out_parse / f".chunk{index}"
+            extract_mineru_zip(result.body, part, piece_dir)
+            pieces.append(piece_dir / f"{part}.md")
+            print(f"  chunk {part} {begin}-{end} ok", flush=True)
+        images = _merge_chunks(pieces, out_parse, part)
+        for piece in pieces:
+            shutil.rmtree(piece.parent, ignore_errors=True)
         print(
-            f"  parsed {pdf.parent.name} via MinerU images={images} "
-            f"seconds={round(time.monotonic() - started, 1)}",
+            f"  parsed {part} via MinerU images={images} pages={pages} "
+            f"chunks={len(ranges)} seconds={round(time.monotonic() - started, 1)}",
             flush=True,
         )
         return True
@@ -197,7 +273,9 @@ async def parse_with_mineru(pdf: Path, out_parse: Path) -> bool:
         await client.close()
 
 
-def parse_missing(pdf: Path, out_parse: Path, *, require_mineru: bool = False) -> str:
+def parse_missing(
+    pdf: Path, out_parse: Path, *, require_mineru: bool = False, chunk_pages: int = 100
+) -> str:
     from datasheet_agent.config import get_settings
 
     settings = get_settings()
@@ -210,7 +288,7 @@ def parse_missing(pdf: Path, out_parse: Path, *, require_mineru: bool = False) -
     started = time.monotonic()
     if healthy:
         try:
-            if asyncio.run(parse_with_mineru(pdf, out_parse)):
+            if asyncio.run(parse_with_mineru(pdf, out_parse, chunk_pages)):
                 print(f"PARSE_RESULT part={pdf.parent.name} parser=mineru", flush=True)
                 return "mineru"
         except Exception as exc:  # noqa: BLE001
@@ -239,6 +317,12 @@ def main() -> int:
         "--require-mineru",
         action="store_true",
         help="MinerU 不可用或失败时直接报错，禁止静默降级到 pymupdf4llm",
+    )
+    parser.add_argument(
+        "--chunk-pages",
+        type=int,
+        default=100,
+        help="超过该页数按页段分段解析；0 表示整篇提交",
     )
     args = parser.parse_args()
 
@@ -269,7 +353,12 @@ def main() -> int:
                 drift.append(part)
         if not args.skip_parse and not (out_parse / f"{part}.md").exists():
             try:
-                parse_missing(pdf, out_parse, require_mineru=args.require_mineru)
+                parse_missing(
+                    pdf,
+                    out_parse,
+                    require_mineru=args.require_mineru,
+                    chunk_pages=args.chunk_pages,
+                )
             except RuntimeError as exc:
                 print(f"  FAIL {part}: {exc}", flush=True)
                 missing_parse.append(part)

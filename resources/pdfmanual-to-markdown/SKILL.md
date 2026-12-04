@@ -6,17 +6,20 @@ compatibility: "需要 Python 3.6+、requests 库、可访问已配置的 MinerU
 
 # PDF手册解析转MD
 
-通过已部署的 MinerU 服务转换本地 PDF 或 PDF 附件。内置脚本负责任务提交、大型手册按 100 页自动分段、状态轮询、安全解压、输出整理、Markdown 与图片合并、任务续查，以及机器可读的错误信息，从而保证整个流程是确定性的。
+通过已部署的 MinerU 服务转换本地 PDF 或 PDF 附件。内置脚本负责任务提交、大型手册按页段自动分段、状态轮询、安全解压、输出整理、Markdown 与图片合并、任务续查，以及机器可读的错误信息，从而保证整个流程是确定性的。
+
+> 部署已升级到 **MinerU 4.0.2（`/v1` 协议，端口 7000）**，旧的 3.4.0（`/tasks`，端口 8000）已下线。
+> 当前唯一可用的客户端是 `scripts/parse_pdf_v4.py`；`scripts/parse_pdf.py` 仅保留给仍在跑 3.4.0 的环境，默认不要使用。
 
 ## 默认行为
 
-- MinerU API：`http://your-mineru-host:8000`
-- 解析配置：`backend=hybrid-engine`、`parse_method=auto`、`effort=medium`
-- 上述默认值与既有的完整手册解析流程保持一致。除非用户明确要求，或 `auto` 已确实暴露出文本层问题，否则不要切换为强制 OCR。
-- 每个已提交任务最多等待 30 分钟，每 3 秒轮询一次。
-- 提交前先统计 PDF 页数。超过 100 页的 PDF 会自动通过 `/tasks` 配合 `start_page_id`/`end_page_id` 按 100 页分段解析；若某个跨多页的分段失败，脚本会将该页码范围二分并重试更小的分段，然后才判定失败。成功的分段会合并为一个 Markdown 文件，并生成统一的 `images/` 目录和本地结果 ZIP。
-- 除非用户指定保存位置，否则每次运行的结果默认保存在 `~/Documents` 或 `~/文档` 目录下的 `mineru_outputs/<pdf-name>/<timestamp>/` 下，绝不覆盖此前的运行结果。输出根目录基于当前用户主目录解析，因此在任何机器上都可用；需要指定具体位置时，用 `MINERU_OUTPUT_ROOT` 或 `--output-root` 覆盖。
-- 保存主 Markdown、`images/`、MinerU 结果 ZIP 和 `task_metadata.json`。解压出的原始文件默认视为临时文件；仅在排障时使用 `--keep-raw`。
+- MinerU API：`http://your-mineru-host:7000`（4.0.2，`/v1/parse/jobs` 协议；可用 `--base-url` 覆盖）
+- 解析配置：`tier=advanced`、`ocr_mode=auto`；4.x 的档位为 flash/basic/standard/advanced，advanced 与既有完整手册解析流程一致。
+- 除非用户明确要求，或 `auto` 已确实暴露出文本层问题，否则不要切换为强制 OCR，也不要改档位。
+- 每个已提交任务最多等待 30 分钟（`--timeout`），每 5 秒轮询一次；4.x 的 `ocr_mode=auto` 会按文本层自动决定是否 OCR，不需要再传文档语言。
+- 提交前先统计 PDF 页数。4.x 单文件上限 1000 页；本 skill 仍默认对超过 100 页的 PDF 按 100 页分段（`page_range="1-100"`），失败的分段自动二分重试。成功的分段会合并为一个 Markdown 文件，并生成统一的 `images/` 目录。
+- 除非用户指定保存位置，否则每次运行的结果默认保存在 `~/mineru_outputs/<pdf-name>/<timestamp>/` 下，绝不覆盖此前的运行结果。输出根目录可用 `MINERU_OUTPUT_ROOT` 或 `--output-root` 覆盖；在受限沙箱里建议显式指定到工作区内。
+- 保存主 Markdown、`images/` 和 `task_metadata.json`（含 pages、ranges、task_ids、tier）。
 - 多个 PDF 依次提交。无效文件单独报告，不影响后续有效 PDF 继续运行。
 
 仅在排查 API 问题或调整高级请求参数时，才需要阅读 [references/api-contract.md](references/api-contract.md)。
@@ -33,7 +36,7 @@ compatibility: "需要 Python 3.6+、requests 库、可访问已配置的 MinerU
 在一次请求中首次解析之前，先运行：
 
 ```bash
-python3 "$SKILL_DIR/scripts/parse_pdf.py" health
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" health
 ```
 
 如果健康检查失败，原样报告脚本输出的结构化错误。不要静默切换到其他解析器。恢复或重新配置远端 MinerU 服务属于常规转换之外的运维操作；仅在用户明确要求恢复服务时才执行。
@@ -43,48 +46,35 @@ python3 "$SKILL_DIR/scripts/parse_pdf.py" health
 使用确定性脚本，而不是临时手写 `curl` 命令：
 
 ```bash
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/manual.pdf"
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" parse "/path/to/manual.pdf"
 ```
 
 解析多个 PDF 时，按顺序传入：
 
 ```bash
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/a.pdf" "/path/b.pdf"
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" parse "/path/a.pdf" "/path/b.pdf"
 ```
 
 常用的高级覆盖参数：
 
 ```bash
-# 仅在必要时强制 OCR
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/scan.pdf" --parse-method ocr
+# 指定页段阈值（0 表示整篇提交）
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" parse "/path/to/manual.pdf" --chunk-pages 100
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" parse "/path/to/manual.pdf" --chunk-pages 0
 
-# 指定文档语言
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/manual.pdf" --lang en
-
-# 提交后不等待；分段运行时会提交所有分段并报告每个分段的 task_id
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/large.pdf" --no-wait
-
-# 调整或关闭大型手册自动分段
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/manual.pdf" \
-  --chunk-threshold-pages 100 --chunk-pages 100
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/manual.pdf" --no-auto-chunk
-
-# 仅在排障时保留 MinerU 解压出的原始文件
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/manual.pdf" --keep-raw
-
-# 覆盖输出根目录或服务地址
-python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/manual.pdf" \
-  --output-root "/other/output" --base-url "http://host:8000"
+# 覆盖输出根目录、档位或服务地址
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" parse "/path/to/manual.pdf" \
+  --output-root "/other/output" --tier advanced --base-url "http://your-mineru-host:7000"
 ```
 
-不要为大型手册手写分页脚本或临时 `curl` 请求。是否整本提交还是分段提交，交由 `parse_pdf.py` 判断。脚本内部使用 0 基页码范围字段，保留每个分段的 task ID 和 ZIP，对失败的多页分段拆分成更小范围重试，并且只有在合并后的 Markdown 通过产物校验后才报告 `completed`。
+不要为大型手册手写分页脚本或临时 `curl` 请求。是否整本提交还是分段提交，交由 `parse_pdf_v4.py` 判断。脚本使用 1 基的 `page_range`（如 `1-100`），保留每个分段的 task ID，对失败的多页分段拆分成更小范围重试，并且只有在合并后的 Markdown 通过产物校验后才报告 `completed`。
 
 ## 处理完成、超时与错误
 
 脚本输出 JSON。每条结果独立解读：
 
-- `status: completed`：单任务运行时报告 `main_markdown`、`images_dir`、`result_package`、`task_id`；分段运行时报告 `chunk_count` 和各分段 task ID，并附上质量检查结果。
-- `status: timeout_waiting`：本地 30 分钟等待结束，但远端任务并未被取消。报告 `task_id`、metadata 路径和准确的续查命令。
+- `status: completed`：报告 `main_markdown`、`images_dir`、`ranges`、`task_ids`、`characters`。
+- `status: timeout_waiting`：本地等待结束，但远端任务未被取消。报告 `job_id`、metadata 路径和续查命令。
 - `status: pending` 或 `processing`：报告当前状态和 task ID。
 - `status: failed` 或 `error`：原样报告错误对象，以及已保留的 task ID 和输出目录。
 - 退出码 `0` 表示全部完成；`2` 表示至少有一个任务仍可续查；`1` 表示至少有一个输入或任务失败。批量模式下，即使某个文件失败，也要照常报告成功的文件。
@@ -96,13 +86,14 @@ python3 "$SKILL_DIR/scripts/parse_pdf.py" parse "/path/to/manual.pdf" \
 查询并下载已知任务：
 
 ```bash
-python3 "$SKILL_DIR/scripts/parse_pdf.py" status "<task-id>" --wait
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" status "<job-id>"
 ```
 
 只查询状态，不等待也不下载：
 
 ```bash
-python3 "$SKILL_DIR/scripts/parse_pdf.py" status "<task-id>" --no-download
+# 只看状态，不下载结果
+python3 "$SKILL_DIR/scripts/parse_pdf_v4.py" status "<job-id>"
 ```
 
 MinerU API 重启会使内存中的 task ID 失效。如果 API 返回 `404`，应说明远端任务记录已不存在，并指向本地保留的 `task_metadata.json`；不要假装任务仍在运行。

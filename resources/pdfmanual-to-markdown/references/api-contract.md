@@ -1,60 +1,71 @@
-# MinerU API contract
+# MinerU API contract（4.0.2 / `/v1`）
 
 ## Verified deployment
 
-- External base URL: `http://your-mineru-host:8000`
-- Server listener: `0.0.0.0:8000`; `127.0.0.1:8000` is only the server's loopback address.
-- Verified MinerU version: 3.4.0
-- Protocol version: 2
-- Authentication: none observed in the current internal deployment. The script optionally supports a Bearer token through `--token-env` if deployment policy changes.
-- VLM runtime: transformers backend, ModelScope model source.
+- External base URL: `http://your-mineru-host:7000`
+- Version: **4.0.2**，协议 `/v1`，匿名访问（无 token）
+- 单文件上限：1000 页 / 200 MB；`max_concurrent_jobs = 2`
+- 档位（`GET /v1/tiers`）：`flash`、`basic`、`standard`、`advanced`
+  - `standard` 与 `advanced` 都用 `MinerU2.5-Pro-2605-1.2B`；`advanced` 面向难文档，本项目默认
+  - `ocr_mode`：`auto`（默认）/ `force` 等，由服务端解释
+- 任务保留：`task_retention_seconds = 86400`；服务重启后旧 job id 返回 404
+
+> 3.4.0 的 `:8000` + `/tasks` 协议已下线，`scripts/parse_pdf.py` 仅作历史参考。
+> 当前客户端：`scripts/parse_pdf_v4.py`；项目内实现：`src/datasheet_agent/adapters/mineru.py`。
 
 ## Endpoints
 
-- `GET /health`
-- `POST /tasks`: asynchronous multipart submission, returns HTTP 202 and `task_id`
-- `GET /tasks/{task_id}`: returns `pending`, `processing`, `completed`, or `failed`
-- `GET /tasks/{task_id}/result`: returns ZIP or JSON after completion
-- `POST /file_parse`: synchronous compatibility endpoint; the Skill prefers `/tasks` so a 30-minute local timeout can be resumed safely.
-
-## Default multipart fields
-
-| Field | Default | Rationale |
+| 方法 | 路径 | 说明 |
 |---|---|---|
-| `files` | required PDF | OpenAPI field is plural even for one file |
-| `lang_list` | `ch` | Override with `--lang` for other primary languages |
-| `backend` | `hybrid-engine` | Matches established full-manual parsing |
-| `parse_method` | `auto` | Matches established full-manual parsing; use `ocr` only deliberately |
-| `effort` | `medium` | Matches established full-manual parsing |
-| `formula_enable` | `true` | Preserve formulas |
-| `table_enable` | `true` | Preserve tables |
-| `image_analysis` | `true` | Preserve image analysis |
-| `return_md` | `true` | Main deliverable |
-| `return_middle_json` | `true` | Preserve diagnostics/raw structure |
-| `return_content_list` | `true` | Preserve structured content |
-| `return_images` | `true` | Package image files rather than Base64 in Markdown |
-| `response_format_zip` | `true` | Preserve Markdown, images, and raw output together |
-| `return_original_file` | `false` | Avoid duplicating the source PDF |
-| `start_page_id` | omitted | Optional 0-based inclusive start page; used by automatic chunking |
-| `end_page_id` | omitted | Optional 0-based inclusive end page; used by automatic chunking |
+| GET | `/v1/health` | `{"status":"ok","version":"4.0.2","features":{...}}` |
+| GET | `/v1/tiers` | 档位列表与当前模型 |
+| GET | `/v1/models` | 可用模型 |
+| POST | `/v1/uploads` | 创建上传：`{filename,bytes,mime_type,purpose:"parse",sha256sum}` |
+| PUT | `upload_url` | 按返回的 `upload_headers` 上传原始字节 |
+| POST | `/v1/uploads/{id}/complete` | `{sha256sum}`，完成后返回 `file.id` |
+| POST | `/v1/parse/jobs` | 创建解析作业（见下） |
+| GET | `/v1/parse/jobs/{job_id}` | 作业状态与产物引用 |
+| DELETE | `/v1/parse/jobs/{job_id}` | 取消作业（`200`，返回 `canceled`） |
+| GET | `/v1/files/{file_id}/content` | 下载结果 ZIP（以 `PK` 开头） |
+| GET | `/v1/usage` | 计费周期内的页数/文件数/作业数 |
 
-## Large manual chunking
+## 作业请求
 
-`POST /tasks` accepts `start_page_id` and `end_page_id`, both 0-based and inclusive. The Skill uses these fields for PDFs above 100 pages instead of hand-writing temporary split scripts. A 130-page PDF is initially submitted as pages 1-100 (`start_page_id=0`, `end_page_id=99`) and pages 101-130 (`start_page_id=100`, `end_page_id=129`). Each chunk has its own task ID, result ZIP, temporary extraction directory, and metadata entry. If a multi-page chunk fails, the client bisects that page range and retries smaller child chunks until they succeed or a single page still fails; only successful leaf chunks are merged into the final Markdown and combined `images/` directory. Temporary extraction directories are removed by default after successful merge; use `--keep-raw` when troubleshooting.
-
-## Result retention and restart behavior
-
-The current API reports `task_retention_seconds=86400`. Task state is maintained by the API process, so a service restart can make an old task ID return 404 even if a local `task_metadata.json` remains. Download completed results promptly.
-
-## Output archive
-
-MinerU ZIP paths normally follow:
-
-```text
-<document-stem>/hybrid_auto/<document-stem>.md
-<document-stem>/hybrid_auto/images/*
-<document-stem>/hybrid_auto/<document-stem>_middle.json
-<document-stem>/hybrid_auto/<document-stem>_content_list.json
+```json
+{
+  "files": [
+    {
+      "source": {"type": "file_id", "file_id": "file-..."},
+      "page_range": "1-100"
+    }
+  ],
+  "tier": "advanced",
+  "ocr_mode": "auto",
+  "output_formats": ["zip"]
+}
 ```
 
-The script safely extracts the archive, copies the principal Markdown to the run root, copies images to `images/`, keeps the original ZIP, removes the extracted raw directory by default, and records all paths in `task_metadata.json`. Pass `--keep-raw` to retain extracted raw files for diagnosis.
+- `page_range`：1 基、闭区间，如 `"1-100"`；整篇用 `"all"`。
+- 单个作业只支持一个文件（客户端按此约束实现）。
+- 收件后返回 `job_id`，状态机：`queued → running → completed | partial | failed | canceled`。
+
+## 结果
+
+- 完成后 `files[0].output_files.zip.file_id` 指向结果包：
+  `GET /v1/files/{file_id}/content`，内容是标准 ZIP。
+- ZIP 内主 Markdown 为 `markdown.md`（可能位于子目录），图片在 `images/` 下。
+- `partial` 表示部分页失败；`failed` 带 `files[0].error.message`。
+
+## 大文件
+
+- 4.x 单文件上限 1000 页，整篇提交是允许的。
+- 但 worker 对个别大 PDF 会卡死（`running` 但文件级长期 `queued`），因此默认仍按 100 页分段
+  （`page_range="1-100"`、`"101-200"`…），失败的分段二分重试，成功后按页序合并 Markdown 与图片。
+- 分段只影响传输与重试粒度，合并后的文本顺序与整篇一致。
+
+## 失败排查
+
+- 作业长期 `queued` 且 `started_at = null`：调度器/worker 卡死，只能重启服务；
+  取消作业（`DELETE`）不会释放已卡住的 worker。
+- 大量并发提交会显著提高卡死概率；串行提交、一份完成再提下一份最稳。
+- 服务重启后旧 job id 返回 404，且内存队列清空。

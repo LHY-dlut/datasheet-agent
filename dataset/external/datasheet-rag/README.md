@@ -11,7 +11,7 @@
 | `manifest.json` / `golden.jsonl` / `source_commit.txt` | 上游数据快照与来源 commit |
 | `eval_golden.yaml` | 转换为本项目 schema 1.3 的黄金集（90 题，split=test） |
 | `download_report.json` | 首次下载的 sha256/页数比对记录（18 份精确一致、19 份厂商字节漂移） |
-| `prepare_corpus.py` | **运行前预检**：缺 PDF 自动下载、缺 parse 自动补齐（MinerU 优先；`--require-mineru` 禁止静默降级） |
+| `prepare_corpus.py` | **运行前预检**：缺 PDF 自动下载、缺 parse 自动补齐（MinerU 优先；`--require-mineru` 禁止静默降级；默认按 100 页分段） |
 | `convert_golden.py` | 从 golden.jsonl 重新生成 eval_golden.yaml（一般无需执行） |
 | `import_and_index.py` | legacy 导入 + 逐份 reindex 入 ES（已 ready 自动跳过） |
 | `parse_external_pdfs.py` / `parse_local_fallback.py` | 批量解析脚本（MinerU / 本地兜底），prepare_corpus 内部已按需调用 |

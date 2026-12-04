@@ -104,7 +104,7 @@ class MinerUClient:
             raise MinerUError(f"MinerU response has no valid {field}")
         return value
 
-    async def submit(self, source_path: Path) -> MinerUTask:
+    async def submit(self, source_path: Path, *, page_range: str = "all") -> MinerUTask:
         suffix = source_path.suffix.lower()
         if suffix == ".pdf":
             mime_type = "application/pdf"
@@ -146,7 +146,7 @@ class MinerUClient:
         file_id = self._id(upload["file"], "id")
         entry: dict[str, Any] = {"source": {"type": "file_id", "file_id": file_id}}
         if suffix == ".pdf":
-            entry["page_range"] = "all"
+            entry["page_range"] = page_range
         payload = await self._json(
             "POST",
             "/v1/parse/jobs",
