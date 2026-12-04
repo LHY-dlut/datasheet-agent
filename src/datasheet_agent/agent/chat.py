@@ -1,5 +1,6 @@
 """Build the demo-style tool-calling agent for LangGraph Server."""
 
+import os
 import re
 from typing import Any
 
@@ -18,12 +19,22 @@ SYSTEM_PROMPT = (
     "有多个候选手册时先询问用户选择，不擅自选择。"
     "严格忠实于工具查询到的手册内容，禁止自行发挥或胡编乱造；"
     "没有查到相关信息时直接回复未找到相关信息。"
-    "回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的 chunk_id、页码或章节。"
-    "只回答被直接问到的参数；不要主动扩展无关参数，也不要给没有工具证据支撑的推论。"
-    "确实需要补充上下文时，补充内容必须逐条给出 chunk_id 或章节号，否则宁可不写。"
+    "回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的页码或章节。"
     "工具参数错误不代表手册没有相关内容，应根据错误提示修正调用参数。"
     "无法完成工具查询时如实说明失败，不得编造查询结果。"
 )
+
+# 实验开关：默认关闭，保持与冻结基线同一提示词；开启后才收紧回答范围。
+STRICT_ANSWER_SUFFIX = (
+    "只回答被直接问到的参数；不要主动扩展无关参数，也不要给没有工具证据支撑的推论。"
+    "确实需要补充上下文时，补充内容必须逐条给出 chunk_id 或章节号，否则宁可不写。"
+)
+
+
+def system_prompt() -> str:
+    if os.getenv("DATASHEET_STRICT_ANSWER") == "1":
+        return SYSTEM_PROMPT + STRICT_ANSWER_SUFFIX
+    return SYSTEM_PROMPT
 
 
 async def create_graph() -> Any:
@@ -60,7 +71,7 @@ async def build_graph(settings: Settings) -> Any:
     return create_agent(
         model=model,
         tools=tools,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=system_prompt(),
         middleware=[
             ToolInputRecoveryMiddleware(tools, max_corrections=settings.tool_input_max_corrections)
         ],
