@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 from collections.abc import Sequence
 from typing import Any, Protocol
 
@@ -178,11 +179,25 @@ class OpenAICompatibleJudge:
         # 保留裁判原始输出与失败类型，供复判/排障；不再只留一个异常类名。
         from pydantic import ValidationError
 
-        kind = "schema_violation" if isinstance(last_error, ValidationError) else "json_error"
-        raw = (last_content or "")[-2000:]
+        status = ""
+        if isinstance(last_error, httpx.HTTPStatusError):
+            kind = "http_error"
+            status = f"; http_status={last_error.response.status_code}"
+            raw = last_error.response.text
+        elif isinstance(last_error, httpx.TransportError):
+            kind = "transport_error"
+            raw = ""
+        else:
+            kind = "schema_violation" if isinstance(last_error, ValidationError) else "json_error"
+            raw = last_content or ""
+        # 先脱敏再截断，防止HTTP错误中的认证信息泄露或只剩半段凭据。
+        key = self._client.headers.get("Authorization", "").removeprefix("Bearer ")
+        if key:
+            raw = raw.replace(key, "[redacted]")
+        raw = re.sub(r"(?i)(Bearer\s+)\S+", r"\1[redacted]", raw)[-2000:]
         raise RuntimeError(
-            f"judge failed after {self._max_retries + 1} attempt(s): "
-            f"{type(last_error).__name__} ({kind}); raw={raw!r}"
+            f"judge failed after {attempt + 1} attempt(s): "
+            f"{type(last_error).__name__} ({kind}){status}; raw={raw!r}"
         ) from last_error
 
 

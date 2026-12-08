@@ -151,12 +151,15 @@ def reviewed_case(child: dict[str, Any], review: dict[str, Any]) -> GoldenCase:
         "question",
         "category",
         "expected_response",
+        "review_status",
         "reviewed_by",
         "reviewed_at",
         "notes",
     ):
         if not isinstance(review.get(field), str) or not review[field].strip():
             raise ValueError(f"review requires {field}: {child['child_id']}")
+    if review["review_status"] not in {"ai_verified", "human_verified"}:
+        raise ValueError(f"review_status must explicitly identify AI or human: {child['child_id']}")
     if not child["reference_quotes"]:
         raise ValueError(f"review cannot approve missing reference quotes: {child['child_id']}")
     name = "internal_" + child["source_sha256"][:16]
@@ -186,7 +189,8 @@ def reviewed_case(child: dict[str, Any], review: dict[str, Any]) -> GoldenCase:
                 for i, quote in enumerate(child["reference_quotes"], start=1)
             ],
             "source_review": {
-                "status": "human_verified",
+                # 审核主体必须显式保留，不能把助手核验自动升级为人工金标。
+                "status": review["review_status"],
                 "notes": (f"{review['reviewed_by']} at {review['reviewed_at']}: {review['notes']}"),
             },
         }

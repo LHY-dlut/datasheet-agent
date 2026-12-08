@@ -45,6 +45,7 @@ uv run --frozen python dataset/internal/gold20/prepare.py --documents-root /path
 
 将审核记录保存到未跟踪的 `runtime/internal75-reviews.json`，以完整child_id为键。
 每项要求审核后的独立题干、题型、应答/拒答行为、审核人/时间和备注。参考格式：
+还必须显式填写 `review_status=ai_verified` 或 `human_verified`。助手核对只能记为AI审核，不能自动升级为人工审核。
 
 ```json
 {
@@ -52,6 +53,7 @@ uv run --frozen python dataset/internal/gold20/prepare.py --documents-root /path
     "question": "仅查该手册的目标型号，查询指定参数及完整条件分支。",
     "category": "parameter_lookup",
     "expected_response": "answer",
+    "review_status": "ai_verified",
     "reviewed_by": "填写实际审核人",
     "reviewed_at": "填写实际审核时间",
     "notes": "记录题干适用性与原件、逐册答案的核对结论"
@@ -80,6 +82,8 @@ uv run --frozen python dataset/internal/gold20/run_single.py \
 默认串行、单题300秒；无已审核且ready的题时不构建模型图、不调用Judge。
 未审核/未就绪题以明确未运行状态保留在75题固定分母。不要把运行完成率、人工审核率和Judge通过率混为一谈。
 报告包含源集/候选/审核哈希、实际模型和代码指纹，不覆盖旧报告。
+报告逐题保留实际source_review，并统计AI/人工审核数；包含AI审核题的运行标记为
+`exploratory_ai_reviewed`，不能作为已经人工终审的正式内部基线。
 
 用 `coverage.py --report reports/internal/single75-first.json` 可将同一父题的逐册结果聚合成离线覆盖表；
 缺少报告时显示“未评测”，不会伪造多手册覆盖或宣称聚合正确。它是覆盖诊断，不是在线多册推理。
@@ -92,6 +96,7 @@ uv run --frozen python dataset/internal/gold20/run_single.py \
 离线gold拆分不等于在线Agent自动拆解MVP已完成。
 
 本轮同时修复通用评测器“实际24/30条但审计只记20条”的问题，并将失败处理测试改为自包含样本。
+Judge错误区分HTTP、传输、Schema与JSON错误，HTTP错误保留脱敏后的状态/响应摘要，并按实际请求次数记录重试。
 可运行以下无真实模型测试：
 
 ```bash

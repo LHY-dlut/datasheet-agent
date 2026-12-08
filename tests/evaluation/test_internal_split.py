@@ -84,7 +84,8 @@ def test_missing_reference_stays_in_denominator_and_is_flagged():
     assert result["cases"][0]["reference_quotes"] == []
 
 
-def test_approval_requires_explicit_question_and_reuses_per_manual_gold():
+@pytest.mark.parametrize("review_status", ["ai_verified", "human_verified"])
+def test_approval_requires_explicit_question_and_reuses_per_manual_gold(review_status):
     child = split_manual_cases([parent(manual())], "s")["cases"][0]
     with pytest.raises(ValueError, match="question"):
         reviewed_case(child, {})
@@ -92,6 +93,7 @@ def test_approval_requires_explicit_question_and_reuses_per_manual_gold():
         "question": "For M1, what is VIH?",
         "category": "pinout",
         "expected_response": "answer",
+        "review_status": review_status,
         "reviewed_by": "test reviewer",
         "reviewed_at": "2026-12-08",
         "notes": "fixture",
@@ -100,6 +102,12 @@ def test_approval_requires_explicit_question_and_reuses_per_manual_gold():
     assert case.gold_answer == "one"
     assert "reference only" not in case.question
     assert case.document_id.startswith("legacy:internal_")
+    assert case.source_review.status.value == review_status
+    missing_kind = {key: value for key, value in review.items() if key != "review_status"}
+    with pytest.raises(ValueError, match="review requires review_status"):
+        reviewed_case(child, missing_kind)
+    with pytest.raises(ValueError, match="explicitly identify AI or human"):
+        reviewed_case(child, {**review, "review_status": "candidate"})
 
 
 @pytest.mark.parametrize("change", ["duplicate_parent", "missing_answer", "invalid_path"])

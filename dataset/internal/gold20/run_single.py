@@ -46,11 +46,18 @@ async def run(args: argparse.Namespace) -> None:
                         status = "probe_failed:" + type(exc).__name__
                 probed.append((child, case, doc, status))
             prepared = probed
-    summary = {
+    summary: dict[str, Any] = {
         "selected": len(prepared),
         "reviewed": sum(case is not None for _, case, _, _ in prepared),
         "ready": sum(status == "ready" for _, _, _, status in prepared),
         "model_calls": "enabled" if args.run else 0,
+        "reference_review_counts": {
+            kind: sum(
+                case is not None and case.source_review.status.value == kind
+                for _, case, _, _ in prepared
+            )
+            for kind in ("ai_verified", "human_verified")
+        },
         "cases": [
             {
                 "child_id": child["child_id"],
@@ -96,6 +103,12 @@ async def run(args: argparse.Namespace) -> None:
         "candidate_sha256": source_digest(raw),
         "source_sha256": candidates["metadata"]["source_sha256"],
         "review_sha256": source_digest(args.reviews.read_bytes()),
+        "reference_review_counts": summary["reference_review_counts"],
+        "benchmark_status": (
+            "exploratory_ai_reviewed"
+            if summary["reference_review_counts"]["ai_verified"]
+            else "human_reviewed_subset"
+        ),
         "document_map": remap,
         "selected_ids": [child["id"] for child, _, _, _ in prepared],
         "skipped_ids": [child["id"] for child, _, _, status in prepared if status != "ready"],
@@ -114,7 +127,7 @@ async def run(args: argparse.Namespace) -> None:
                 row = {
                     "id": child["id"],
                     "document_id": doc,
-                    "category": "unreviewed",
+                    "category": case.category.value if case else "unreviewed",
                     "answer": None,
                     "judge": None,
                     "agent_error": "未运行：" + status,
@@ -128,6 +141,7 @@ async def run(args: argparse.Namespace) -> None:
                     "parent_id": child["parent_id"],
                     "source_state": status,
                     "reference_source": "per_manual_answer",
+                    "source_review": case.source_review.model_dump(mode="json") if case else None,
                 }
             )
             report["cases"].append(row)

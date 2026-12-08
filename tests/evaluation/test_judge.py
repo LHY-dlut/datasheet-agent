@@ -152,3 +152,55 @@ async def test_openai_judge_retries_rate_limit_and_validates_json() -> None:
     assert result.verdict == "pass"
     assert result.judge_model == "judge-model"
     assert result.rubric_version == "datasheet-answer-judge-v1"
+
+
+@pytest.mark.parametrize("status,attempts", [(400, 1), (401, 1), (429, 3)])
+async def test_judge_http_failure_preserves_status_actual_attempts_and_redacts_key(
+    status, attempts
+):
+    calls = 0
+    key = "private-test-credential"
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        return httpx.Response(
+            status, json={"error": {"message": "Unsupported parameter: temperature; " + key}}
+        )
+
+    case = GoldenCase.model_validate(
+        {
+            "id": 1,
+            "difficulty": "easy",
+            "data_source": "Generated",
+            "datasheet_name": "manual",
+            "document_page_count": 1,
+            "document_id": "legacy:manual",
+            "split": "test",
+            "category": "parameter_lookup",
+            "runnable": True,
+            "question": "Value?",
+            "gold_answer": "1 V",
+            "expected_response": "answer",
+            "evidence": [{"evidence_id": "ev", "type": "text", "section": "EC", "quote": "1 V"}],
+            "source_review": {"status": "ai_verified", "notes": "controlled fixture"},
+        }
+    )
+    judge = OpenAICompatibleJudge(
+        base_url="https://judge.example/v1",
+        api_key=key,
+        model="judge",
+        max_retries=2,
+        retry_base_seconds=0,
+        transport=httpx.MockTransport(handler),
+    )
+    try:
+        with pytest.raises(RuntimeError) as failure:
+            await judge.evaluate(case, AnswerPrediction(id=1, response=ExpectedResponse.ANSWER))
+    finally:
+        await judge.aclose()
+    message = str(failure.value)
+    assert calls == attempts
+    assert f"after {attempts} attempt(s)" in message and f"http_status={status}" in message
+    assert "http_error" in message and "json_error" not in message
+    assert "temperature" in message and "[redacted]" in message and key not in message
