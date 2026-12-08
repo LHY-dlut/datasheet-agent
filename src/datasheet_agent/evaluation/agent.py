@@ -129,18 +129,52 @@ def section_title_variants(title: str | None) -> list[str]:
     return variants
 
 
-_PAGE_REF = re.compile(r"(?:p\.?|page|第)\s*(\d{1,3})", re.IGNORECASE)
+_PAGE_REF = re.compile(
+    r"第\s*(?P<cn_start>\d{1,4})(?:\s*[-–—~至]\s*(?P<cn_end>\d{1,4}))?\s*页"
+    r"|(?<![A-Za-z0-9_])(?:pages?|pp?\.)\s*(?P<en_start>\d{1,4})"
+    r"(?:\s*[-–—~至]\s*(?P<en_end>\d{1,4}))?(?!\d|\.\d)",
+    re.IGNORECASE,
+)
+_SECTION_REF = re.compile(
+    r"(?:§\s*|(?<![A-Za-z0-9_])(?:sections?|chapters?|sec\.)\s*)"
+    r"(?P<en>\d+(?:\.\d+)*)(?![\dA-Za-z_.])"
+    r"|第\s*(?P<cn>\d+(?:\.\d+)*)\s*[章节]",
+    re.IGNORECASE,
+)
 
 
 def page_references(answer: str) -> set[int]:
-    """从答案里抽取页码引用，如 p.13 / page 13 / 第13页。"""
-    return {int(value) for value in _PAGE_REF.findall(answer or "")}
+    """只识别明确页标记；不把第4脚、P2、DIP8或第7.5节误当页码。"""
+    pages: set[int] = set()
+    for match in _PAGE_REF.finditer(_MARKDOWN_NOISE.sub("", answer or "")):
+        start = int(match.group("cn_start") or match.group("en_start"))
+        end = int(match.group("cn_end") or match.group("en_end") or start)
+        # 短范围覆盖实际的“第117–118页”；整册范围不能让所有候选自动变成引用。
+        if 1 <= start <= end and end - start < 20:
+            pages.update(range(start, end + 1))
+    return pages
+
+
+def section_references(answer: str) -> set[str]:
+    """章节号必须带§/Section/第…节等标记，裸7.5可能是电压。"""
+    cleaned = re.sub(r"[*_`~]", "", answer or "")
+    return {match.group("en") or match.group("cn") for match in _SECTION_REF.finditer(cleaned)}
+
+
+def _source_section_numbers(evidence: Evidence) -> set[str]:
+    numbers: set[str] = set()
+    for title in [evidence.section_title, evidence.section_leaf]:
+        for part in (title or "").split(">"):
+            match = re.match(r"\s*(\d+(?:\.\d+)*)(?:[.)])?(?=\s|$)", part.lstrip("# "))
+            if match:
+                numbers.add(match.group(1))
+    return numbers
 
 
 def evidence_relevance(answer: str, evidence: Evidence) -> float:
     """答案与证据的粗相关度：共享数字权重最高，其次共享词。
 
-    法官窗口只有 20 条，先按相关度排序，避免真正支撑结论的块被挤掉。
+    先按相关度排序，避免真正支撑结论的块被配置的法官窗口挤掉。
     """
     answer_numbers = set(re.findall(r"\d+(?:\.\d+)?", answer or ""))
     text_numbers = set(re.findall(r"\d+(?:\.\d+)?", evidence.text or ""))
@@ -148,7 +182,7 @@ def evidence_relevance(answer: str, evidence: Evidence) -> float:
     answer_tokens = set(re.findall(r"[A-Za-z_]{3,}", (answer or "").lower()))
     text_tokens = set(re.findall(r"[A-Za-z_]{3,}", (evidence.text or "").lower()))
     shared_tokens = len(answer_tokens & text_tokens)
-    # 答案显式写了 chunk_id 的证据必须排在前面，避免被法官 20 条窗口截掉；
+    # 答案显式写了 chunk_id 的证据必须排在前面，避免被法官窗口截掉；
     # 答案里提到的页码也加权，用于同名章节的消歧（仅影响排序，不删证据）。
     explicit = 1000 if evidence.chunk_id and evidence.chunk_id in (answer or "") else 0
     page_bonus = 500 if evidence.page and evidence.page in page_references(answer) else 0
@@ -171,19 +205,39 @@ def ambiguous_sections(evidence: list[Evidence]) -> list[str]:
     return sorted(ambiguous)
 
 
-def cites_evidence(answer: str, evidence: Evidence) -> bool:
-    """答案是否明确引用了这条证据：chunk_id、完整章节路径或任一短章节名。"""
+def citation_match_reasons(answer: str, evidence: Evidence) -> list[str]:
+    """解释定位匹配，不代表该块已经支撑所有声明。
+
+    调用前必须由collected_evidence按单册document_id限定可见池。页码/章节号是该册
+    内的候选范围，多手册不能只靠页码归属；不从数据库或金标补入Agent未见的正文。
+    """
     if not answer:
-        return False
+        return []
+    reasons = []
     if evidence.chunk_id and evidence.chunk_id in answer:
-        return True
+        reasons.append("chunk_id")
     answer_norm = normalize_citation_text(answer)
     candidates = [evidence.section_title, evidence.section_leaf]
     candidates.extend(section_title_variants(evidence.section_title))
     for candidate in candidates:
         if candidate and normalize_citation_text(candidate) in answer_norm:
-            return True
-    return False
+            reasons.append("section_text")
+            break
+    # “§7.5”应匹配带完整标题的7.5及其子节，但不能误配7.50或反向猜父节内容。
+    if any(
+        source == reference or source.startswith(reference + ".")
+        for reference in section_references(answer)
+        for source in _source_section_numbers(evidence)
+    ):
+        reasons.append("section_number")
+    if evidence.page is not None and evidence.page in page_references(answer):
+        reasons.append("page")
+    return reasons
+
+
+def cites_evidence(answer: str, evidence: Evidence) -> bool:
+    """兼容稳定chunk_id、章节标题/明确章节号及单册明确页码定位。"""
+    return bool(citation_match_reasons(answer, evidence))
 
 
 async def evaluate_case(
@@ -237,13 +291,16 @@ async def evaluate_case(
     available = collected_evidence(messages, case.document_id)
     row["retrieved_evidence"] = [e.model_dump(mode="json") for e in available]
     if row["answer"]:
-        # Cite only source IDs or chapter names explicitly present in the final answer.
+        # 仅按答案明确写出的定位关联本册工具证据；页码支持与Agent系统提示词一致。
         cited = [e for e in available if cites_evidence(row["answer"], e)]
         cited.sort(key=lambda e: evidence_relevance(row["answer"], e), reverse=True)
         # 报告里分开记录"取到的证据"和"真正送进裁判的证据"，便于审计漏送。
         row["cited_evidence_ids"] = [e.chunk_id for e in cited]
         row["retrieved_evidence_count"] = len(available)
         row["cited_evidence_count"] = len(cited)
+        row["citation_match_reasons"] = {
+            e.chunk_id: citation_match_reasons(row["answer"], e) for e in cited
+        }
         # 审计和真正构造 Judge 请求使用同一配置，防止默认值或覆盖值变化后漏记引用。
         limit = _evidence_limit()
         row["judge_evidence_limit"] = limit
