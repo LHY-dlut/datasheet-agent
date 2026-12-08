@@ -5,6 +5,9 @@
 章节分页读取接口。阶段 3～5 统一使用 LlamaIndex
 的 `TextNode`、`BaseRetriever` 和 Node Postprocessor；答案由 `agent/chat.py` 的 Agent 生成。
 
+内部 gold20 的逐册候选、审核入口和离线覆盖检查见
+[内部单册评测准备](dataset/internal/gold20/README.md)。当前为75个候选，尚未完成原件审核或真实模型基线。
+
 ## 代码架构
 
 项目采用“HTTP 接口层 → 应用服务层 → 领域模型与基础设施适配层”的组织方式。
