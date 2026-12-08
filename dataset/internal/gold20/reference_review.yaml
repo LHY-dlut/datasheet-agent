@@ -1,0 +1,253 @@
+schema_version: reference-review-v1
+review_version: 2026-12-09-source-audit
+original_candidate_commit: d898743
+original_candidate_snapshot_sha256: 32bcfddce660749c42b95bd5264ba4e1fa7f3485b0fefec33c2d9f14677a6612
+original_source_yaml_sha256: ce2ebba0d7560028a998595b3b0f1d57e526c04e36749be2e7007e3c1e39c8cc
+active_candidates_modified: false
+scoring_policy: These proposals were NOT applied to the frozen external90 or internal40 rejudging. Existing
+  human-review gates remain unchanged.
+held_case_count: 9
+issue_count: 7
+issues:
+- issue_id: bso-pin-map
+  case_ids:
+  - q019-f391eea4f0ea
+  resolution: confirmed_original_reference_error
+  old_claim: 原参考称MD只有引脚数字，无法确认S/G/D对应。
+  verified_facts:
+  - 与原附件SHA相同的PDF第1页明确S=1/2/3，G=4，D=5/6/7/8。
+  - Features明确P-Channel、Enhancement mode、PG-DSO-8。
+  pages:
+  - 1
+  unchanged_fields:
+  - Vgs(th)数值/单位/条件不改；只更正引脚无答案断言。
+  remaining: 原图存在不等于当前Agent已读取图中信息；系统图证据能力仍须单独验证。
+  cases:
+  - case_id: q019-f391eea4f0ea
+    target_models:
+    - BSO301SP H
+    source:
+      original_attachment_sha256: f391eea4f0ea21cb1c2970fc544a1a5fdd7ea8b4fae35e3b2193c1a4f49044dc
+      reviewed_pdf_sha256: f391eea4f0ea21cb1c2970fc544a1a5fdd7ea8b4fae35e3b2193c1a4f49044dc
+      original_attachment_matches_reviewed_pdf: true
+      vendor_urls:
+      - https://www.infineon.com/assets/row/public/documents/24/49/infineon-bso301sp-ds-en.pdf
+    original_gold_answer_sha256: 80f80da3e2ff3460641345c463282c8af8f97fe98c047ef253ec55c38a42ec81
+    original_reference_quotes_sha256: aa12684a11949302324342ef23b39df773166816fed1f6d8e3b334ee072b7249
+    proposed_gold_answer: INFINEON BSO301SP H为P沟道增强型功率MOSFET，封装PG-DSO-8。第1页引脚图明确：1、2、3脚为源极S，4脚为栅极G，5、6、7、8脚为漏极D。Vgs(th)继续保留原已记录的表格列值：Min=-1V、Typ=-1.5V、Max=-2V；条件Tj=25℃（除非另有说明）、VDS=VGS、ID=-250μA。Max指手册Max列，不能按负数代数大小将其改为-1V。
+  reviewer: AI-assisted source image/text audit
+  human_approval: pending
+  automatic_application: false
+- issue_id: sn74-scope
+  case_ids:
+  - q018-74dd7ee34f28
+  resolution: confirmed_child_reference_scope_error
+  old_claim: 子题已限定SN74AUP1G126DCKR，参考仍以未提供NC7SV126手册为理由要求多项无答案。
+  verified_facts:
+  - 当前PDF第3页DCK五脚配置及Pin Functions明确1脚为高有效输出使能输入OE、4脚为Y。
+  - 该子题范围由scope_rules限定为本册SN74AUP1G126，不能将另一器件NC7SV126作为本子题评分要求。
+  pages:
+  - 3
+  unchanged_fields:
+  - 不改源父题；不声称原父题的NC7SV126需求已被解决。
+  remaining: 原父任务的目标器件资料缺失仍应保留；子题通过不能替代父任务完成。
+  cases:
+  - case_id: q018-74dd7ee34f28
+    target_models:
+    - SN74AUP1G126DCKR
+    source:
+      original_attachment_sha256: 74dd7ee34f2880322e530ca55184f07401dc5b99e90914bcbfa4b3fe8fccac3f
+      reviewed_pdf_sha256: f2929c99c6d29c1842952ed40d99250187f2d7b4554208f2db8681f78e49d60f
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://www.ti.com/lit/ds/symlink/sn74aup1g126.pdf
+    original_gold_answer_sha256: ebb1a6e0dbd4d9a062baaaf123feea9c4339c2aa09112381146ca43b5cd65d84
+    original_reference_quotes_sha256: 2731018db69fbc02d162393e98269540564e13b54f7523cc720a98da36615386
+    proposed_gold_answer: 仅针对TI SN74AUP1G126DCKR：DCK五脚配置的1脚是高有效输出使能输入OE，4脚为缓冲输出Y。手册将1脚定义为使能输入，未将其定义为复位输入或复位输出，因此题干中以“若为复位输入/输出”为前提的复位专属参数分支不适用。不能将OE作为本芯片原生的复位监督输出；也不在该单册子题中评价NC7SV126。
+  reviewer: AI-assisted source image/text audit
+  human_approval: pending
+  automatic_application: false
+- issue_id: sg-voh-quote
+  case_ids:
+  - q003-7b2efeb27a89
+  resolution: version_bound_reference_quote_correction
+  old_claim: 历史参考表在VCC=4.5V、IOH=-32mA行给出VOH_typ=4.5V；主Gold实际要求的是VOH_min。
+  verified_facts:
+  - 当前公开PDF第4页该行VOH_min=3.8V、VOH_typ=4.2V，Max未列。
+  - 主Gold的VOH_min表值已经正确；不应把供电VCC=4.5V改为4.2V。
+  pages:
+  - 4
+  reference_quote_draft: 在当前指定PDF中，VCC=4.5V、IOH=-32mA时：VOH_min=3.8V，VOH_typ=4.2V，VOH_max未给出。主问题只要求VOH_min；未问的Typ不应沿用旧表的4.5V去否定当前源文。
+  unchanged_fields:
+  - gold_answer的VOH_min值不改；只提出当前源版本参考表对应Typ格更正。
+  remaining: 当前PDF与公司原附件SHA不同；未取得原件前，不能断言旧原件物理值也为4.2V。
+  cases:
+  - case_id: q003-7b2efeb27a89
+    target_models:
+    - 74LVC1G08XC5G/TR
+    source:
+      original_attachment_sha256: 7b2efeb27a89ddbbc7d9590426a97ca6394b16b78004bd90d4fc47678a171d58
+      reviewed_pdf_sha256: bdf43555fecaac10c0e958b5feaa6e46d03bdb6da75c1e24bb49700df5f3d293
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://www.sg-micro.com/rect/assets/15fe8496-3505-49d7-b2cd-8b8313debe46/74LVC1G08.pdf
+    original_gold_answer_sha256: af296af850cf0bf676b431a209b1eabcf29c02f9783fe9e64b73c7342278b90b
+    original_reference_quotes_sha256: 7794afef9fee6cf90333c2f0c87fd0aa3b897324ed2ad2b925deb0029039cdc4
+    proposed_gold_answer: null
+  reviewer: AI-assisted source image/text audit
+  human_approval: pending
+  automatic_application: false
+- issue_id: max-vil-blank
+  case_ids:
+  - q020-40eea93fd1d4
+  resolution: version_bound_reference_value_correction
+  old_claim: 历史参考写VIL Min=0并使用AVDD，5V表供电下限写为±4.5V。
+  verified_facts:
+  - 当前PDF第2/3页VIL Min、Typ均为空，Max=0.3×VDD。
+  - 第3页5V表明确VDD=+4.5至+5.5V；第8页TSSOP列SCL=22、SDA=23。
+  pages:
+  - 2
+  - 3
+  - 8
+  unchanged_fields:
+  - 主VIL(max)倍率0.3不变；将空值与0分开。
+  remaining: 仅适用于所绑定公开PDF；原公司附件版本及+T后缀需保留适用性核验。
+  cases:
+  - case_id: q020-40eea93fd1d4
+    target_models:
+    - MAX7358EUG+T
+    source:
+      original_attachment_sha256: 40eea93fd1d48b683742e13d24f51111c21dbb7fd4173c4e4386ee1c7801d758
+      reviewed_pdf_sha256: c74b70b104aacd9d53561156f6a3b9ce32b37d02be65c9e4384717be3a1d395a
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7356-MAX7358.pdf
+    original_gold_answer_sha256: 3699425b531bff2a2cd96383d029a113e5404ebf5deb7b066fe8223625246e52
+    original_reference_quotes_sha256: 38ffab31c061dd53d7740fcf2d2dc42dc6624db613ef8052172d64a9cfa53b59
+    proposed_gold_answer: 按当前MAX7356–MAX7358公开手册的TSSOP列，MAX7358的SCL为22脚（输入）、SDA为23脚（输入/开漏输出，作为接收方时看输入规格）。两者VIL(max)=0.3×VDD，单位V；Min和Typ未列，不能补0。3.3V表条件VDD=+2.3～+3.6V，5V表条件VDD=+4.5～+5.5V，TA=-40～+85℃。完整+T订货后缀的包装适用性另以厂家订购信息确认。
+  reviewer: AI-assisted source image/text audit
+  human_approval: pending
+  automatic_application: false
+- issue_id: s25-model-g1
+  case_ids:
+  - q004-682c51f78440
+  - q010-682c51f78440
+  resolution: version_bound_cross_parent_reference_alignment
+  old_claim: q004说G1带RESET#和VIO；q010又说无法确认该型号pin3是否绑定RESET#。
+  verified_facts:
+  - 当前PDF第160页：型号字段G表示EHPLC、SO footprint with RESET#；R才同时带RESET#和VIO。G1中的1是Uniform256KB sectors。
+  - 第47页16脚SOIC：3=RESET#/RFU、15=SI/IO0、16=SCK；结合G选项可确认本型号3脚为RESET#输入。
+  - 第15页：没有独立VIO时内部VIO绑VCC。第35页DC表：VIL[-0.5,0.2×VIO]、VIH[0.7×VIO,VIO+0.4]V。
+  - 第40页硬复位表：tRP_min=200ns，tRS_min=50ns，tRPH_min=35μs，tRH_min=50ns；POR期间RESET#低可选且被忽略。
+  pages:
+  - 13
+  - 15
+  - 35
+  - 40
+  - 47
+  - 160
+  - 161
+  unchanged_fields:
+  - 原始候选不覆盖；两条参考按同一当前源版本联合校准，不只挑失败子题。
+  remaining: 当前源为001-98284 Rev.*U/2025-04-03，需与原公司附件版本核验；不将当前版结论无条件写回旧版。
+  cases:
+  - case_id: q004-682c51f78440
+    target_models:
+    - S25FL512SAGMFIG10
+    source:
+      original_attachment_sha256: 682c51f784408d16e3ad4d999ebac6409239e5ca41e3ae6cd36fd25c58e50ff0
+      reviewed_pdf_sha256: 1fd239baba2168c93d80ad2e4d22a1d8888df48a8d13b9ae26df8d09f17c331b
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://www.infineon.com/assets/row/public/documents/10/49/infineon-s25fl512s-512-mb-64-mb-fl-s-flash-spi-multi-i-o-3-datasheet-en.pdf
+    original_gold_answer_sha256: 9a727d4d258b7affafbb0479c15562e976c686685cd15b8573cdd7bd88c47a68
+    original_reference_quotes_sha256: 54e84b18c567691592d6a94e18813004429589a551a5525efb235cda4f240b64
+    proposed_gold_answer: 按当前Rev.*U公开手册：S25FL512SAGMFIG10对应16脚SOIC、G型号选项（有RESET#、没有独立VIO引出），不能将G误写为同时支持RESET#与VIO的R选项。3脚为RESET#输入（低有效），15脚为SI/IO0（标准SPI输入，Dual/Quad为I/O），16脚为SCK输入。
+  - case_id: q010-682c51f78440
+    target_models:
+    - S25FL512SAGMFIG10
+    source:
+      original_attachment_sha256: 682c51f784408d16e3ad4d999ebac6409239e5ca41e3ae6cd36fd25c58e50ff0
+      reviewed_pdf_sha256: 1fd239baba2168c93d80ad2e4d22a1d8888df48a8d13b9ae26df8d09f17c331b
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://www.infineon.com/assets/row/public/documents/10/49/infineon-s25fl512s-512-mb-64-mb-fl-s-flash-spi-multi-i-o-3-datasheet-en.pdf
+    original_gold_answer_sha256: cbcced9500fdb74128724f01f5b8df0fa1c221b67a46b2701581c1f6d106f557
+    original_reference_quotes_sha256: 6f443a6f3caa6e87dd0fbaf924afbc2fabcda20ac8c7bca5fdb0f25948921e03
+    proposed_gold_answer: 按当前Rev.*U公开手册的型号编码G1，S25FL512SAGMFIG10的3脚绑定RESET#，是低有效复位输入，不走复位输出分支。该型号无独立VIO引出，内部VIO=VCC。DC表输入阈值为VIL
+      Min=-0.5V、Max=0.2×VIO；VIH Min=0.7×VIO、Max=VIO+0.4V，Typ未列。硬复位tRP最小200ns；tRS最小50ns、tRPH最小35μs、tRH最小50ns。RESET#专属tr/tf未在已核验段落中给出，不把一般AC测量输入边沿当复位要求。上电tPU期间RESET#低电平可选且被忽略；若低电平跨越tPU结束，释放到高后CS#仍须满足tRH，下一次复位前RESET#须保持高至少tRS。
+  reviewer: AI-assisted source image/text audit
+  human_approval: pending
+  automatic_application: false
+- issue_id: tpt-s-applicability
+  case_ids:
+  - q011-c5bdf4f96020
+  - q017-c5bdf4f96020
+  resolution: blocked_missing_variant_evidence
+  old_claim: 历史参考声称订货表直接列出TPT29617A-VS1R-S。
+  verified_facts:
+  - 当前20页PDF第19页只列TPT29617A-VS1R与TPT29617AL1-SO1R，没有VS1R-S。
+  pages:
+  - 19
+  unchanged_fields:
+  - 不删除-S来假装同型号；不因看不到-S就宣称其电气参数必然不同。
+  remaining: 需要带-S的原件、厂家PCN/别名证明或业务明确适用性；两题同时隔离，不能自动判Agent的限定说明错误。
+  cases:
+  - case_id: q011-c5bdf4f96020
+    target_models:
+    - TPT29617A-VS1R-S
+    source:
+      original_attachment_sha256: c5bdf4f96020a08b4e4ac45603572c9584895582b8da9e719a4f42d67ef3ae93
+      reviewed_pdf_sha256: 386d6cd014e7d3bea45de7752ab48ed616388f1d27425fc013ea06658c1ddd67
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://static.3peak.com/res/doc/ds/Datasheet_TPT29617A.pdf
+    original_gold_answer_sha256: dd9b94c126efcfd0a3636efd32f3b08b0af42920771700e94cbe124c02313bdf
+    original_reference_quotes_sha256: 665cbda84b373e2d4ec662a523b44bce8daa9565a53bd195f54a2f1cce03aab8
+    proposed_gold_answer: null
+  - case_id: q017-c5bdf4f96020
+    target_models:
+    - TPT29617A-VS1R-S
+    source:
+      original_attachment_sha256: c5bdf4f96020a08b4e4ac45603572c9584895582b8da9e719a4f42d67ef3ae93
+      reviewed_pdf_sha256: 386d6cd014e7d3bea45de7752ab48ed616388f1d27425fc013ea06658c1ddd67
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://static.3peak.com/res/doc/ds/Datasheet_TPT29617A.pdf
+    original_gold_answer_sha256: ca1741d28c3b45b21f1f24b5f88f30ff679f883c6f7d1971eed27803f60b861e
+    original_reference_quotes_sha256: 9251b453225e6a2bafc887a7cf1402802918afe37e4e0cd207a13e4f6b52aed8
+    proposed_gold_answer: null
+  reviewer: AI-assisted source image/text audit
+  human_approval: pending
+  automatic_application: false
+- issue_id: ct75-source-policy
+  case_ids:
+  - q014-815804611fc1
+  resolution: blocked_incomplete_source_and_rubric_scope
+  old_claim: 历史参考依赖55/50℃ ALERT释放示例，并仅接受ALERT而排除SDA。
+  verified_facts:
+  - 当前官方公开PDF仅5页，不包含历史参考的释放流程。第3页列SDA双向需上拉、ALERT开漏需上拉。
+  - 题干允许充分真实硬件依据推断，历史参考又要求本册显式释放描述，推导边界需统一。
+  pages:
+  - 2
+  - 3
+  - 4
+  unchanged_fields:
+  - 不把目录/Features缺项当信息不存在的证明；不为拿4分伪造释放证据。
+  remaining: 补完整原件并由业务确定：只接受本册显式证明，还是接受有规范依据的I2C开漏/释放推断；题干、参考和Judge口径须一并对齐。
+  cases:
+  - case_id: q014-815804611fc1
+    target_models:
+    - CT75MMR
+    source:
+      original_attachment_sha256: 815804611fc17bccca5f99eaac083d3e853f9318023ab9ead297896f9f8d4e9d
+      reviewed_pdf_sha256: 90b74c1f1ff4edccb2c9b75c92a7ed8b578b6b68600d9e0bc2eda0e4974c0041
+      original_attachment_matches_reviewed_pdf: false
+      vendor_urls:
+      - https://en.sensylink.com/upload/1/net.sensylink.portal/1689326813196.pdf
+    original_gold_answer_sha256: d37ce0c9b58e244989d53b4bbac687d19caeadb199701a8d36efb71977d6209d
+    original_reference_quotes_sha256: 12908492569c88b0eb46c1eb996a4ca5916f16175b246b809a304f3dc26c1203
+    proposed_gold_answer: null
+  reviewer: AI-assisted source image/text audit
+  human_approval: pending
+  automatic_application: false
