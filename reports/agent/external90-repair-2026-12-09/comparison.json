@@ -1,0 +1,67 @@
+{
+  "baseline": {
+    "report": "reports/agent/external90-gpt-2026-12-09/fixed-answer-rejudge.json",
+    "run_type": "rejudge_only",
+    "pass": 87,
+    "partial": 0,
+    "fail": 3,
+    "note": "Same fixed Agent answers from the preceding90 run, repaired evidence selection."
+  },
+  "after": {
+    "run_type": "rerun_agent",
+    "status": "stopped_for_inspection",
+    "complete_benchmark": false,
+    "selected": 90,
+    "summary": {
+      "selected": 90,
+      "completed_attempts": 66,
+      "answers_produced": 66,
+      "agent_failed": 0,
+      "judge_failed": 1,
+      "verdicts": {
+        "pass": 63,
+        "partial": 1,
+        "fail": 1
+      },
+      "judge_evidence_empty": 1,
+      "not_run": 24,
+      "complete_benchmark": false,
+      "pass_rate_all_selected": null
+    },
+    "metrics": null,
+    "provisional_metrics_on_judged_subset": {
+      "judge_attempted_cases": 66,
+      "evaluated_cases": 65,
+      "judge_failed_cases": 1,
+      "passed_cases": 63,
+      "partial_cases": 1,
+      "failed_cases": 1,
+      "completion_rate": 0.9848484848484849,
+      "pass_rate": 0.9692307692307692,
+      "response_accuracy": 1.0,
+      "semantic_correctness": 0.9846153846153847,
+      "numeric_correctness": 0.9863636363636363,
+      "unit_correctness": 1.0,
+      "qualifier_correctness": 1.0,
+      "condition_completeness": 0.9833333333333333,
+      "citation_groundedness": 0.9615384615384616
+    },
+    "report": "results-resume1.json"
+  },
+  "fixed": {
+    "golden_sha256": "8d35bb898177d62ca40fb0b9f4a03c7e8949b204b708d17ff8cfbc9ad5f5cd3e",
+    "agent_model": "gpt-6.2-sol",
+    "judge_model": "gpt-6.2-sol",
+    "judge_transport": "Responses",
+    "judge_max_output_tokens": 8192,
+    "judge_evidence_window": 24,
+    "same_upload_pdf_bytes": 37
+  },
+  "changed": [
+    "Generic default-condition and refusal prompt",
+    "MCP unsupported option schema removal and empty reading cursor handling",
+    "Characteristic group context normalization",
+    "Fresh37 advanced whole-document artifacts and independent index"
+  ],
+  "interpretation": "An end-to-end comparison. It does not isolate normalization, prompt, parse variance or Judge variance. No score gain is claimed for an incomplete run."
+}

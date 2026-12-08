@@ -1,0 +1,83 @@
+{
+  "case_id": 49,
+  "status": "requires_business_scope_clarification_not_applied",
+  "question": "What is the maximum quiescent current of the OPA188?",
+  "frozen_gold": "510 uA maximum",
+  "candidate_answer": "The OPA188’s highest specified quiescent current is **600 µA Max per amplifier** in high-voltage operation, at \\(I_O = 0\\) mA over \\(T_A = -40^\\circ\\text{C}\\) to \\(+125^\\circ\\text{C}\\) (datasheet §7.5, p. 5).\n\n| Operating mode | Max under default table conditions | Max at \\(I_O = 0\\) mA over −40°C to +125°C |\n|---|---:|---:|\n| High voltage (\\(V_S = \\pm4\\) V to \\(\\pm18\\) V), §7.5, p. 5 | 510 µA | 600 µA |\n| Low voltage, §7.6, p. 6 | 485 µA at \\(T_A = 25^\\circ\\text{C}\\) | 575 µA |\n\nAll values are per amplifier.",
+  "raw_judge": {
+    "case_id": 49,
+    "verdict": "fail",
+    "response_correct": true,
+    "semantic_correctness": {
+      "score": 2,
+      "reason": "The table includes the requested 510 µA maximum, but the main conclusion answers a different question: the highest limit across the full temperature range."
+    },
+    "numeric_correctness": {
+      "score": 2,
+      "reason": "The candidate reports 510 µA in the table but leads with 600 µA instead of the reference answer."
+    },
+    "unit_correctness": {
+      "score": 4,
+      "reason": "The current values are correctly expressed in microamperes per amplifier."
+    },
+    "qualifier_correctness": {
+      "score": 4,
+      "reason": "The candidate correctly labels both 510 µA and 600 µA as maximum limits under their respective conditions."
+    },
+    "condition_completeness": {
+      "score": 4,
+      "reason": "The candidate distinguishes the default high-voltage specification from the full-temperature, zero-output-current limit."
+    },
+    "citation_groundedness": {
+      "score": 4,
+      "reason": "The cited electrical-characteristics rows support the reported values and the distinction between the two limits."
+    },
+    "errors": [
+      "The headline substitutes the conditional 600 µA limit for the reference's 510 µA Features maximum."
+    ],
+    "rationale": "The 600 µA figure is supported as a separate full-temperature limit, but it should be supplemental to the requested 510 µA maximum rather than presented as the primary answer.",
+    "confidence": 0.98,
+    "judge_model": "gpt-6.2-sol",
+    "rubric_version": "datasheet-answer-judge-v1"
+  },
+  "source_facts": [
+    {
+      "page": 5,
+      "condition": "High-voltage table default TA25C",
+      "maximum_uA": 510
+    },
+    {
+      "page": 5,
+      "condition": "IO0mA, TA-40C..125C",
+      "maximum_uA": 600
+    },
+    {
+      "page": 6,
+      "condition": "Low-voltage table default TA25C",
+      "maximum_uA": 485
+    },
+    {
+      "page": 6,
+      "condition": "Low-voltage, IO0mA, TA-40C..125C",
+      "maximum_uA": 575
+    }
+  ],
+  "interpretation": "The new answer explicitly gives both510 and600 with supporting citations. Frozen Judge scores the600-leading main conclusion against an unspecified-temperature question with510-only Gold. This is a question/Gold/default-condition policy ambiguity, not absent evidence or a fabricated600 value. Raw fail is retained.",
+  "proposed_review_options": [
+    {
+      "option": "Keep510 Gold; explicitly scope the question to Features/default25C high-voltage table",
+      "effect": "Narrower question, unambiguous benchmark; requires a new Gold version and separate rerun."
+    },
+    {
+      "option": "Ask worst-case over full operating temperature",
+      "effect": "Gold should identify600 with conditions; not comparable to the frozen510 question."
+    },
+    {
+      "option": "Keep broad question and accept a qualified multi-condition answer",
+      "effect": "Needs approved rubric change, independently versioned; no retroactive silent pass."
+    }
+  ],
+  "gold_modified": false,
+  "judge_repeated_until_pass": false,
+  "human_approval": "pending"
+}

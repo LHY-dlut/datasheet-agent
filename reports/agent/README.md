@@ -1,5 +1,13 @@
 # 外部单手册评测：实验登记与对比规则
 
+## 2026-12-09 夜间修复回归（未完成90题）
+
+[修复、重新解析与实际评测报告](external90-repair-2026-12-09/README.md)：
+相同37份/2828页PDF已全部advanced整篇重解析，代码6329296；目前65题有判定，
+63 pass / 1 partial / 1 fail。另1题已有答案待Judge、24题未运行，受外部调用准入保护中断。
+新90题正式通过率尚不可用，不能用65题子集替代全量。恢复阶段保留全部已有判定，
+包括partial/fail；最新组合文件以该目录delivery-index.json为准，两阶段例数不要相加。
+
 ## 当前引用关联口径
 
 Agent提示词允许按页码或章节定位，评测器同时支持：明确`chunk_id`、完整/叶子章节标题、
@@ -42,13 +50,14 @@ Agent回答质量提升。拒答无明确引用应单列，不将其与可答题
 | `external-structured-2026-12-07.json` | rerun_agent | 2026-12-04-corrected | bc0c97a | 结构化索引迁移 A 轮：90 pass / 0 partial；citation 3.533；元数据不全（`started_at` 为合并脚本默认值） |
 | `external-structured-2026-12-07-b.json` | rerun_agent | 2026-12-04-corrected | bc0c97a | 结构化索引迁移 B 轮（独立重复）：90 pass / 0 partial；citation 3.500；同答案重判仍 90/90 |
 | `external-structured-2026-12-07-strict.json` | rerun_agent | 2026-12-04-corrected | ff27458 | 严格提示词（同索引单变量）：90 pass / 0 partial；citation 3.844（+0.344）；篇幅 −13%；保持 opt-in（`=1` 开启） |
+| `external90-repair-2026-12-09/` | rerun_agent | 2026-12-04-corrected | 6329296 | fresh37完成，65题判定63/1/1，1待Judge+24未运行；保留中断与恢复证据，**不是新的全量正式分** |
 
 ## 对比时必须固定的变量
 
 同一组对比里，以下必须一致，否则只能并列展示、不能作差：
 
 1. `gold_version`；
-2. Agent 提示词及其哈希（严格模式现为默认，`DATASHEET_STRICT_ANSWER=0`复现旧提示词）；
+2. Agent 提示词及其哈希（严格模式现为默认；`DATASHEET_STRICT_ANSWER=0`仅关闭后缀，历史严格后缀须检出对应commit或使用原报告快照，不能靠该开关复现所有旧版本）；
 3. 解析器与档位（见 `dataset/external/datasheet-rag/parse_manifest.json`）；
 4. 归一化代码（报告里的 `normalizer_sha`）；
 5. 裁判模型与代码（`judge_model` / `judge_code_sha`）；

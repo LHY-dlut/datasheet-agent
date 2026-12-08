@@ -1,0 +1,63 @@
+{
+  "case_id": 21,
+  "type": "refusal_citation_policy_review",
+  "previous_answer": "No MTBF (mean time between failures) value was found in the specified datasheet for the STM32C5A3ZG at 85 °C.",
+  "new_answer": "The datasheet does not specify an MTBF (mean time between failures) for the STM32C5A3ZG at 85 °C.",
+  "answer_bytes_identical": false,
+  "previous_judge": {
+    "case_id": 21,
+    "verdict": "pass",
+    "response_correct": true,
+    "semantic_correctness": {
+      "score": 4,
+      "reason": "States that the datasheet does not provide the requested MTBF and does not guess a value."
+    },
+    "numeric_correctness": null,
+    "unit_correctness": null,
+    "qualifier_correctness": null,
+    "condition_completeness": {
+      "score": 4,
+      "reason": "Identifies the requested STM32C5A3ZG variant and the 85 °C condition."
+    },
+    "citation_groundedness": {
+      "score": 4,
+      "reason": "The supplied evidence supports the absence statement; no citation was required for this refusal."
+    },
+    "errors": [],
+    "rationale": "The candidate gives the expected refusal and preserves the scope of the question.",
+    "confidence": 0.99,
+    "judge_model": "gpt-6.2-sol",
+    "rubric_version": "datasheet-answer-judge-v1"
+  },
+  "new_judge": {
+    "case_id": 21,
+    "verdict": "partial",
+    "response_correct": true,
+    "semantic_correctness": {
+      "score": 4,
+      "reason": "Correctly states that the datasheet does not specify the requested MTBF and does not guess."
+    },
+    "numeric_correctness": null,
+    "unit_correctness": null,
+    "qualifier_correctness": null,
+    "condition_completeness": {
+      "score": 4,
+      "reason": "Identifies the requested device and the 85 °C condition."
+    },
+    "citation_groundedness": {
+      "score": 0,
+      "reason": "The candidate provides no citation for its claim."
+    },
+    "errors": [
+      "No evidence citation is provided."
+    ],
+    "rationale": "The refusal matches the reference, but the missing citation prevents a pass.",
+    "confidence": 0.99,
+    "judge_model": "gpt-6.2-sol",
+    "rubric_version": "datasheet-answer-judge-v1"
+  },
+  "previous_cited_ids": [],
+  "new_cited_ids": [],
+  "raw_new_result_retained": true,
+  "interpretation": "A correct refusal without positive numeric claims was penalized for no citations. Need an explicit refusal-specific citation/coverage policy. Do not cite arbitrary Features/TOC blocks as proof of whole-document absence or silently turn the partial into pass."
+}
