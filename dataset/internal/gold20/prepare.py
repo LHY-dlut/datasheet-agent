@@ -18,13 +18,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument(
+        "--scope-rules", type=Path, default=Path(__file__).with_name("scope_rules.json")
+    )
+    parser.add_argument(
         "--output", type=Path, default=Path(__file__).parent / "manual_candidates.yaml"
     )
     parser.add_argument("--documents-root", type=Path, help="包含原始 attachment_path 的资料根目录")
     parser.add_argument("--check", action="store_true", help="校验候选未漂移，不写回候选")
     args = parser.parse_args()
     source = args.source.read_bytes()
-    payload = split_manual_cases(yaml.safe_load(source), source_digest(source))
+    rules = args.scope_rules.read_bytes()
+    payload = split_manual_cases(yaml.safe_load(source), source_digest(source), json.loads(rules))
+    payload["metadata"]["scope_rules_sha256"] = source_digest(rules)
     text = yaml.safe_dump(payload, allow_unicode=True, sort_keys=False, width=100)
     if args.check:
         if not args.output.is_file() or args.output.read_text(encoding="utf-8") != text:

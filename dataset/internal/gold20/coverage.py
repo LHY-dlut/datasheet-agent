@@ -10,6 +10,8 @@ from typing import Any
 
 import yaml
 
+from datasheet_agent.evaluation.internal_split import source_digest
+
 
 def render(candidates: dict[str, Any], report: dict[str, Any]) -> str:
     expected = {row["child_id"] for row in candidates["cases"]}
@@ -108,8 +110,12 @@ def main() -> None:
     parser.add_argument("--report", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runtime/internal75-coverage.html"))
     args = parser.parse_args()
-    candidates = yaml.safe_load(args.candidates.read_text(encoding="utf-8"))
+    raw = args.candidates.read_bytes()
+    candidates = yaml.safe_load(raw)
     report = json.loads(args.report.read_text(encoding="utf-8")) if args.report else {}
+    # 原始父集相同，子题范围/规则仍可能变动；不能把旧结果悄悄挂到新版题干上。
+    if args.report and report.get("candidate_sha256") != source_digest(raw):
+        raise ValueError("report uses a different or unrecorded candidate snapshot")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(render(candidates, report), encoding="utf-8")
     print(args.output)

@@ -12,18 +12,29 @@ from datasheet_agent.evaluation.models import GoldenCase
 _ATTACHMENT = re.compile(r"/documents/([a-f0-9]{64})/([^/]+)$")
 
 
-def _draft_question(parent: dict[str, Any], models: list[str], file_name: str) -> str:
+def _draft_question(
+    parent: dict[str, Any], models: list[str], file_name: str, edits: list[dict[str, str]]
+) -> str:
     original = parent["question"]
     if not isinstance(original, str) or not original.strip():
         raise ValueError("parent question must be nonempty text")
+    # 闭集单册不再让模型按父题物料代码重新选册；原始问题仍完整保存在parents中。
+    scoped = re.sub(r"^器件代码为[0-9]{12}[，,]\s*", "", original.strip())
+    for edit in edits:
+        if not edit.get("reason") or scoped.count(edit["old"]) != 1:
+            raise ValueError(f"scope edit no longer matches {parent['question_id']}")
+        scoped = scoped.replace(edit["old"], edit["new"], 1)
     return (
         f"仅根据指定的这一份手册，针对目标型号 {'、'.join(models) or file_name} 作答。\n"
-        "下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n"
-        + original.strip()
+        "下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n" + scoped
     )
 
 
-def split_manual_cases(records: list[dict[str, Any]], source_sha256: str) -> dict[str, Any]:
+def split_manual_cases(
+    records: list[dict[str, Any]],
+    source_sha256: str,
+    scope_edits: dict[str, list[dict[str, str]]] | None = None,
+) -> dict[str, Any]:
     children: list[dict[str, Any]] = []
     parents: list[dict[str, Any]] = []
     seen_parents: set[str] = set()
@@ -32,6 +43,7 @@ def split_manual_cases(records: list[dict[str, Any]], source_sha256: str) -> dic
         if parent_id in seen_parents:
             raise ValueError(f"duplicate parent: {parent_id}")
         seen_parents.add(parent_id)
+        edits = (scope_edits or {}).get(parent_id, [])
         groups: dict[str, dict[str, Any]] = {}
         child_ids = []
         for manual in parent["document_answers"]:
@@ -58,7 +70,7 @@ def split_manual_cases(records: list[dict[str, Any]], source_sha256: str) -> dic
                     for s in manual.get("sources", [])
                     if s.get("brand_style") and s["brand_style"] not in models
                 )
-                child["question"] = _draft_question(parent, models, child["file_name"])
+                child["question"] = _draft_question(parent, models, child["file_name"], edits)
                 continue
             models = list(
                 dict.fromkeys(
@@ -66,7 +78,7 @@ def split_manual_cases(records: list[dict[str, Any]], source_sha256: str) -> dic
                 )
             )
             child_id = f"{parent_id}-{sha[:12]}"
-            question = _draft_question(parent, models, file_name)
+            question = _draft_question(parent, models, file_name, edits)
             flags = [
                 "question_scope_review",
                 "reference_vs_original_review",
@@ -89,6 +101,7 @@ def split_manual_cases(records: list[dict[str, Any]], source_sha256: str) -> dic
                 "attachment_paths": [manual["attachment_path"]],
                 "target_models": models,
                 "question": question,
+                "question_scope_edits": edits,
                 "gold_answer": answer,
                 "reference_quotes": list(dict.fromkeys(quotes)),
                 "review_status": "candidate",

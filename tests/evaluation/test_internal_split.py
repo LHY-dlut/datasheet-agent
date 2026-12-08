@@ -53,6 +53,23 @@ def test_same_manual_in_different_parents_keeps_task_identity():
     assert len({c["child_id"] for c in result["cases"]}) == 2
 
 
+def test_scoping_removes_parent_routing_without_changing_reference_or_branches():
+    row = parent(manual(model="ALT"))
+    row["question"] = (
+        "器件代码为123456789012，Device ORIGINAL. If input, query VIH; else query VOH."
+    )
+    edit = {"old": "Device ORIGINAL.", "new": "", "reason": "scope to target metadata"}
+    output = split_manual_cases([row], "s", {"q001": [edit]})
+    question = output["cases"][0]["question"]
+    assert "ORIGINAL" not in question and "123456789012" not in question
+    assert "ALT" in question and "If input, query VIH; else query VOH." in question
+    assert output["parents"][0]["original_question"] == row["question"]
+    assert output["cases"][0]["gold_answer"] == "one"
+    assert output["cases"][0]["review_status"] == "candidate"
+    with pytest.raises(ValueError, match="scope edit"):
+        split_manual_cases([row], "s", {"q001": [{**edit, "old": "does not exist"}]})
+
+
 def test_conflicting_same_file_answers_require_review_not_silent_merge():
     with pytest.raises(ValueError, match="conflicting"):
         split_manual_cases([parent(manual(), manual(answer="different"))], "s")

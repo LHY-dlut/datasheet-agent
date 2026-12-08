@@ -1,12 +1,13 @@
 import argparse
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
-from datasheet_agent.evaluation.internal_split import split_manual_cases
+from datasheet_agent.evaluation.internal_split import source_digest, split_manual_cases
 
 
 def load_script(name):
@@ -86,3 +87,45 @@ def test_parent_coverage_distinguishes_no_run_from_a_failed_answer():
         module.render(data, {"source_sha256": "other", "cases": []})
     with pytest.raises(ValueError, match="unknown or duplicate"):
         module.render(data, {"source_sha256": "source", "cases": [{"child_id": "unknown"}]})
+
+
+@pytest.mark.parametrize("snapshot_matches", [True, False])
+def test_coverage_cli_requires_the_actual_candidate_snapshot(
+    tmp_path, monkeypatch, snapshot_matches
+):
+    module = load_script("coverage")
+    raw = yaml.safe_dump(candidate()).encode()
+    candidates = tmp_path / "candidates.yaml"
+    candidates.write_bytes(raw)
+    report = tmp_path / "report.json"
+    report.write_text(
+        json.dumps(
+            {
+                "source_sha256": "source",
+                "candidate_sha256": source_digest(raw) if snapshot_matches else "old-snapshot",
+                "cases": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "coverage.html"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "coverage",
+            "--candidates",
+            str(candidates),
+            "--report",
+            str(report),
+            "--output",
+            str(output),
+        ],
+    )
+    if snapshot_matches:
+        module.main()
+        assert output.is_file()
+    else:
+        with pytest.raises(ValueError, match="candidate snapshot"):
+            module.main()
+        assert not output.exists()
