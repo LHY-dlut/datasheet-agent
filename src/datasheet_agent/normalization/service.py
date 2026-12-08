@@ -312,15 +312,37 @@ class DatasheetNormalizer:
         context_headers = retrieval_column_headers(headers)
         result: list[Chunk] = []
         parent_id = self._section_id(document.document_id, headings, page)
-        for row_index, row in enumerate(data_rows):
-            row_text = clip_head_tail(
-                self._row_text(headers, row), self.max_table_row_chars
+        table_group: str | None = None
+        characteristic_columns = (
+            sum(
+                bool(re.fullmatch(r"(?:min|typ|max)\.?", header.strip(), re.IGNORECASE))
+                for header in headers
             )
+            >= 2
+        )
+        for row_index, row in enumerate(data_rows):
+            # 电气特性表的全宽分组标题只作为下方参数的上下文，不能伪装成 Min/Typ/Max 值。
+            # 保留原始行号和原表；普通枚举表、重复数值行仍正常入库。
+            cells = [cell.strip() for cell in row]
+            if (
+                characteristic_columns
+                and len(cells) == len(headers)
+                and len(cells) > 1
+                and len(set(cells)) == 1
+                and cells[0]
+                and re.search(r"[A-Za-z\u4e00-\u9fff]", cells[0])
+                and not re.search(r"\d", cells[0])
+            ):
+                table_group = cells[0]
+                continue
+            row_text = clip_head_tail(self._row_text(headers, row), self.max_table_row_chars)
             if not row_text:
                 continue
             parts = [*self._heading_path(headings)]
             if title:
                 parts.append(f"Table: {title}")
+            if table_group:
+                parts.append(f"Table group: {table_group}")
             if context_headers:
                 columns = clip_head_tail(" | ".join(context_headers), self.max_columns_chars)
                 parts.append("Columns: " + columns)

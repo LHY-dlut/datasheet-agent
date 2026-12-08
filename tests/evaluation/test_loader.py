@@ -1,9 +1,15 @@
 from pathlib import Path
 
+import pytest
+
 from datasheet_agent.evaluation.loader import load_golden_dataset
 from datasheet_agent.evaluation.models import DataSource, Difficulty, ReviewStatus
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).parents[2] / "dataset/golden/eval_golden.yaml").is_file(),
+    reason="历史34题金标未随当前仓库发布；不生成替代文件冒充历史数据",
+)
 def test_repository_golden_dataset_loads() -> None:
     path = Path(__file__).parents[2] / "dataset" / "golden" / "eval_golden.yaml"
     dataset = load_golden_dataset(path)
@@ -29,3 +35,12 @@ def test_repository_golden_dataset_loads() -> None:
         case for case in dataset.cases if case.datasheet_name.startswith("Spec20260727005")
     ]
     assert {case.document_page_count for case in docx_cases} == {15}
+
+
+def test_published_external90_golden_dataset_loads() -> None:
+    path = Path(__file__).parents[2] / "dataset/external/datasheet-rag/eval_golden.yaml"
+    dataset = load_golden_dataset(path)
+    cases = [case for case in dataset.cases if case.split.value == "test" and case.runnable]
+    assert len(cases) == 90
+    assert len({case.id for case in cases}) == 90
+    assert len({case.datasheet_name for case in cases}) == 37

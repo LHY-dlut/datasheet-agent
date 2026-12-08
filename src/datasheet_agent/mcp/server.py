@@ -298,8 +298,6 @@ async def search_evidence_tool(
     headers = _headers()
     trace_id = _trace_id(headers)
     reading = state.reading_service
-    if any(query.filters or query.cursor for query in queries):
-        raise ReadingError(kind="invalid", message="search filters and cursors are not implemented")
     page = await asyncio.to_thread(reading.get_outline, document_id, limit=1)
     batch_queries = [SearchBatchQuery(q.query_id, q.query, q.limit) for q in queries]
     if state.retrieval_service is None:
@@ -409,7 +407,7 @@ async def get_document_outline_tool(
     page = await asyncio.to_thread(
         reading.get_outline,
         document_id,
-        cursor=cursor,
+        cursor=cursor or None,
         limit=limit,
     )
     return {
@@ -463,7 +461,7 @@ async def read_document_sections_tool(
         document_id,
         section_ids=section_ids,
         element_types=element_types,
-        cursor=cursor,
+        cursor=cursor or None,
         limit=limit,
     )
     return {

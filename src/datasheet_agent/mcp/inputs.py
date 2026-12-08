@@ -26,6 +26,4 @@ class EvidenceQueryInput(BaseModel):
 
     query_id: Annotated[str, Field(min_length=1, max_length=128)]
     query: Annotated[str, Field(min_length=1, max_length=4000)]
-    filters: EvidenceFiltersInput = None  # type: ignore[assignment]
-    cursor: str = None  # type: ignore[assignment]
     limit: Annotated[int, Field(ge=1, le=50)] = 10

@@ -62,22 +62,69 @@ async def test_tools_list_matches_yaml_contract(tmp_path: Path, database) -> Non
 
 
 @pytest.mark.asyncio
-async def test_unsupported_search_options_are_domain_error(tmp_path: Path, database) -> None:
-    server = create_mcp_server(fixed_state=_state(tmp_path, database))
+async def test_unsupported_search_options_are_not_advertised() -> None:
+    from mcp.shared.exceptions import MCPError
+
+    server = create_mcp_server(fixed_state=object())
     async with Client(server) as session:
-        result = await session.call_tool_mcp(
-            "search_evidence",
-            {
-                "document_id": "doc-1",
-                "queries": [{"query_id": "q1", "query": "voltage", "cursor": "opaque"}],
-            },
+        tools = await session.list_tools()
+        search = next(tool for tool in tools if tool.name == "search_evidence")
+        schema = search.input_schema
+        query_schema = schema["properties"]["queries"]["items"]["properties"]
+        assert "filters" not in query_schema and "cursor" not in query_schema
+        with pytest.raises(MCPError) as error:
+            await session.call_tool_mcp(
+                "search_evidence",
+                {
+                    "document_id": "doc-1",
+                    "queries": [
+                        {"query_id": "q1", "query": "voltage", "cursor": "opaque"},
+                    ],
+                },
+            )
+        assert error.value.error.code == -32602
+
+
+@pytest.mark.parametrize("tool", ["get_document_outline", "read_document_sections"])
+async def test_empty_cursor_reads_first_page(tool):
+    calls = []
+
+    def page(document_id, *, cursor=None, **kwargs):
+        calls.append(cursor)
+        return SimpleNamespace(
+            document=SimpleNamespace(document_id=document_id, revision=None),
+            artifact_version="test",
+            sections=[],
+            blocks=[],
+            truncated=False,
+            next_cursor=None,
         )
 
-    assert result.is_error is True
-    assert result.structured_content is None
-    error = json.loads(result.content[0].text)  # type: ignore[union-attr]
-    assert error["code"] == "INVALID_REQUEST"
-    assert error["trace_id"]
+    state = SimpleNamespace(reading_service=SimpleNamespace(get_outline=page, read_sections=page))
+    async with Client(create_mcp_server(fixed_state=state)) as session:
+        args = {"document_id": "doc-1", "cursor": ""}
+        if tool == "read_document_sections":
+            args["section_ids"] = ["section-1"]
+        result = await session.call_tool_mcp(tool, args)
+    assert not result.is_error
+    assert calls == [None]
+
+
+async def test_old_search_option_is_rejected_before_state_access(tmp_path: Path, database) -> None:
+    from mcp.shared.exceptions import MCPError
+
+    server = create_mcp_server(fixed_state=_state(tmp_path, database))
+    async with Client(server) as session:
+        with pytest.raises(MCPError):
+            await session.call_tool_mcp(
+                "search_evidence",
+                {
+                    "document_id": "doc-1",
+                    "queries": [
+                        {"query_id": "q1", "query": "voltage", "filters": {"page_from": 1}}
+                    ],
+                },
+            )
 
 
 @pytest.mark.asyncio

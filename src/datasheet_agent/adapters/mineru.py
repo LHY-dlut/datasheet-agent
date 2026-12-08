@@ -10,9 +10,16 @@ from pydantic import HttpUrl, SecretStr
 
 
 class MinerUError(RuntimeError):
-    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        status_code: int | None = None,
+        submission_outcome_unknown: bool = False,
+    ) -> None:
         super().__init__(message)
         self.status_code = status_code
+        self.submission_outcome_unknown = submission_outcome_unknown
 
 
 @dataclass(frozen=True)
@@ -40,6 +47,7 @@ class MinerUClient:
         tier: str = "advanced",
         ocr_mode: str = "auto",
         transport: httpx.AsyncBaseTransport | None = None,
+        retry_base_seconds: float = 0.5,
     ) -> None:
         self.client = httpx.AsyncClient(
             base_url=str(base_url).rstrip("/"),
@@ -53,6 +61,7 @@ class MinerUClient:
         )
         self.tier = tier
         self.ocr_mode = ocr_mode
+        self.retry_base_seconds = retry_base_seconds
 
     async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         # Explicitly check every redirect: httpx retains Authorization across a
@@ -63,10 +72,35 @@ class MinerUClient:
             headers = dict(supplied_headers)
             if self._same_origin(target):
                 headers.update(self.api_headers)
-            try:
-                response = await self.client.request(method, target, headers=headers, **kwargs)
-            except httpx.HTTPError as exc:
-                raise MinerUError(f"MinerU request failed: {type(exc).__name__}") from exc
+            # 仅重试幂等 GET；查询失败不能触发重新创建解析作业。
+            for attempt in range(3):
+                try:
+                    response = await self.client.request(method, target, headers=headers, **kwargs)
+                except httpx.TransportError as exc:
+                    if method == "GET" and attempt < 2:
+                        await asyncio.sleep(self.retry_base_seconds * 2**attempt)
+                        continue
+                    # 已发送 create 但响应丢失时，无法判断远端是否已创建；禁止盲目重提。
+                    unknown = (
+                        method == "POST"
+                        and target.path == "/v1/parse/jobs"
+                        and not isinstance(
+                            exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+                        )
+                    )
+                    raise MinerUError(
+                        f"MinerU request failed: {type(exc).__name__}",
+                        submission_outcome_unknown=unknown,
+                    ) from exc
+                if (
+                    method == "GET"
+                    and response.status_code in {408, 429, 500, 502, 503, 504}
+                    and attempt < 2
+                ):
+                    await response.aclose()
+                    await asyncio.sleep(self.retry_base_seconds * 2**attempt)
+                    continue
+                break
             if response.is_error:
                 raise MinerUError(
                     f"MinerU request returned HTTP {response.status_code}",

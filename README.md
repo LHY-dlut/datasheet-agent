@@ -760,6 +760,18 @@ API Key 可选；当前服务匿名访问，无需配置 `DATASHEET_MINERU_API_K
 PDF 坐标从 0～1 按页面尺寸换算为 points；API/MCP 产物类型为 `structured_content`。
 新入库必须有完整的新版结构产物，不回退为纯 Markdown。
 
+解析查询与下载遇到瞬时网络错误、408/429 或常见 5xx 时，对同一个 GET 最多尝试三次，
+退避 0.5/1 秒；404 保留原有作业丢失处理。创建作业请求不做网络层自动重试。
+若创建请求已发送但响应丢失，作业标记 `submission_unknown` 并停止自动/手动盲目重提；
+需先在 MinerU 核对远端作业再恢复，避免重复解析。已知 `mineru_task_id` 的查询/下载失败，
+重试沿用原作业。该保护尚不能自动恢复“创建成功但未收到 ID”的远端关联。
+
+MCP 的 `search_evidence` 仅公布已实现的查询、limit、mode 和 rerank，不再公布预留的
+filters/cursor；章节读取仍支持 element_types 与分页，空字符串 cursor 视为首页。
+依赖旧预留字段的客户端应移除这些参数。更新后执行 `uv run datasheet-agent-mcp-export --check`
+核对契约，`uv run pytest tests/unit/test_mineru_recovery.py tests/normalization/test_table_groups.py`
+验证网络恢复和表格上下文；数据库验证方式见下节。
+
 本次部署使用新的 PostgreSQL 数据库、文件目录和 Elasticsearch 索引，从原始 PDF 重新入库。
 不迁移旧 SQLite 数据；旧数据库、运行产物、`dataset/`、评测集和历史报告不删除。
 启动只做幂等建表，不自动清理数据；resources 独立脚本不在本次升级范围内。
