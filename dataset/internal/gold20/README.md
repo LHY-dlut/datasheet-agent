@@ -97,6 +97,7 @@ uv run --frozen python dataset/internal/gold20/run_single.py \
 
 本轮同时修复通用评测器“实际24/30条但审计只记20条”的问题，并将失败处理测试改为自包含样本。
 Judge错误区分HTTP、传输、Schema与JSON错误，HTTP错误保留脱敏后的状态/响应摘要，并按实际请求次数记录重试。
+裁判提示词明确置信度为0到1的数字；Schema重试反馈具体校验字段与类型，不把high等标签擅自转换成分数。
 可运行以下无真实模型测试：
 
 ```bash

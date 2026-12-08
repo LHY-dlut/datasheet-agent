@@ -204,3 +204,51 @@ async def test_judge_http_failure_preserves_status_actual_attempts_and_redacts_k
     assert f"after {attempts} attempt(s)" in message and f"http_status={status}" in message
     assert "http_error" in message and "json_error" not in message
     assert "temperature" in message and "[redacted]" in message and key not in message
+
+
+async def test_judge_schema_retry_identifies_confidence_type_without_coercing_labels():
+    requests = []
+
+    def handler(request):
+        requests.append(json.loads(request.content))
+        raw = _result(1, "pass", 4).model_dump(mode="json")
+        raw["confidence"] = "high" if len(requests) == 1 else 0.9
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(raw)}}]})
+
+    case = GoldenCase.model_validate(
+        {
+            "id": 1,
+            "difficulty": "easy",
+            "data_source": "Generated",
+            "datasheet_name": "manual",
+            "document_page_count": 1,
+            "document_id": "legacy:manual",
+            "split": "test",
+            "category": "parameter_lookup",
+            "runnable": True,
+            "question": "Value?",
+            "gold_answer": "1 V",
+            "expected_response": "answer",
+            "evidence": [{"evidence_id": "ev", "type": "text", "section": "EC", "quote": "1 V"}],
+            "source_review": {"status": "ai_verified", "notes": "controlled fixture"},
+        }
+    )
+    judge = OpenAICompatibleJudge(
+        base_url="https://judge.example/v1",
+        api_key="test",
+        model="judge",
+        max_retries=1,
+        retry_base_seconds=0,
+        transport=httpx.MockTransport(handler),
+    )
+    try:
+        result = await judge.evaluate(
+            case, AnswerPrediction(id=1, response=ExpectedResponse.ANSWER)
+        )
+    finally:
+        await judge.aclose()
+    assert len(requests) == 2 and result.confidence == 0.9
+    feedback = requests[1]["messages"][-1]["content"]
+    assert "Validation details:" in feedback and '"confidence"' in feedback
+    assert "float_parsing" in feedback and '"input"' not in feedback
+    assert "JSON number" in requests[0]["messages"][0]["content"]
