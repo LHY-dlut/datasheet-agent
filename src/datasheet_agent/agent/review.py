@@ -431,7 +431,7 @@ class ReviewRuntime:
         return "\n".join(lines)
 
     async def investigate_document(
-        self, document: ReviewDocument, state: State
+        self, document: ReviewDocument, state: State, *, trace: dict[str, Any] | None = None
     ) -> tuple[list[Item], dict[str, Evidence], list[str]]:
         remaining = state["deadline"] - 5 - monotonic()
         if remaining <= 0:
@@ -451,13 +451,24 @@ class ReviewRuntime:
             max_tool_calls=self.settings.review_max_tool_calls,
             max_model_calls=self.settings.review_max_model_calls,
         )
+
+        async def invoke() -> Any:
+            inputs = {"messages": [message]}
+            config = {"recursion_limit": REVIEW_GRAPH_RECURSION_LIMIT}
+            if trace is None:
+                return await self.agent.ainvoke(inputs, config=config, context=budget)
+            # 评测复用同一查证图；记录完整状态快照，超时时也保留最后已完成的消息。
+            result: dict[str, Any] = {}
+            async for value in self.agent.astream(
+                inputs, config=config, context=budget, stream_mode="values"
+            ):
+                result = value
+                trace["messages"] = list(value.get("messages", []))
+            return result
+
         try:
             result = await asyncio.wait_for(
-                self.agent.ainvoke(
-                    {"messages": [message]},
-                    config={"recursion_limit": REVIEW_GRAPH_RECURSION_LIMIT},
-                    context=budget,
-                ),
+                invoke(),
                 timeout=remaining,
             )
         finally:
@@ -512,10 +523,18 @@ class ReviewRuntime:
                 ):
                     raise ValueError("完整原文缺失或证据归属不匹配")
                 self.register_evidence(payload, document, registry)
+                if trace is not None:
+                    trace.setdefault("evidence_reads", []).append(
+                        {"chunk_id": chunk_id, "status": "ok", "payload": payload}
+                    )
             except Exception:
                 logger.warning("Review evidence hydration failed chunk=%s", chunk_id, exc_info=True)
                 failed_refs.add(f"{document['document_id']}:{chunk_id}")
                 warnings.append(f"{document['file_name']}：完整证据回填失败（chunk_id={chunk_id}）")
+                if trace is not None:
+                    trace.setdefault("evidence_reads", []).append(
+                        {"chunk_id": chunk_id, "status": "failed"}
+                    )
         items: list[Item] = []
         for index, finding in enumerate(assessment.items, start=1):
             refs = list(dict.fromkeys(f"{document['document_id']}:{c}" for c in finding.chunk_ids))
@@ -630,7 +649,8 @@ class ReviewRuntime:
         return builder.compile()
 
 
-async def build_graph(settings: Settings) -> Any:
+async def build_runtime(settings: Settings) -> ReviewRuntime:
+    """API与单册评测共用依赖初始化，避免评测悄悄回到自由文本Agent。"""
     if not settings.llm_url or not settings.llm_model:
         raise ValueError("请配置 DATASHEET_LLM_URL 和 DATASHEET_LLM_MODEL")
     target: Any = (
@@ -656,4 +676,8 @@ async def build_graph(settings: Settings) -> Any:
         max_retries=0,
         extra_body={"reasoning_split": True},
     )
-    return ReviewRuntime(settings, model, {tool.name: tool for tool in tools}).graph()
+    return ReviewRuntime(settings, model, {tool.name: tool for tool in tools})
+
+
+async def build_graph(settings: Settings) -> Any:
+    return (await build_runtime(settings)).graph()

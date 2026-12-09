@@ -1,5 +1,8 @@
 # 夜间修复、同源重解析与外部90题回归
 
+**入口审计更正**：本目录跑的是 `chat.py` 自由文本Agent，没有经过项目现有的Review结构化chunk ID校验链路。
+因此，以下数据仅是Chat配置诊断，不能作为用户更新后的Review措施验收。详见[入口审计](ENTRYPOINT_AUDIT.md)。
+
 本轮尚未完成90题：状态 `stopped_for_inspection`，已完成尝试 66/90；判定 {'pass': 63, 'partial': 1, 'fail': 1}。不计算正式新通过率，不能据此宣称提升。
 上一轮修复引用供证后的对照为 **87 pass / 0 partial / 3 fail**，属于固定答案重判；原GLM历史90/90报告保留。
 

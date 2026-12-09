@@ -1,4 +1,4 @@
-"""Evaluate the production tool-calling graph, directly rather than through /v1/ask."""
+"""Evaluate an explicit chat or structured-review path; record the actual entrypoint."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from datasheet_agent.agent import chat
+from datasheet_agent.agent import chat, review
+from datasheet_agent.agent.review_budget import REVIEW_GRAPH_RECURSION_LIMIT
 from datasheet_agent.config import get_settings
 from datasheet_agent.domain import Answer, AnswerConfidence, Evidence
 from datasheet_agent.evaluation.judge import (
@@ -80,9 +81,21 @@ def _merge_evidence(existing: Evidence | None, incoming: Evidence) -> Evidence:
 def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
     evidence: dict[str, Evidence] = {}
     for message in messages:
-        if not isinstance(message, ToolMessage):
+        if not isinstance(message, ToolMessage) or message.status == "error":
             continue
-        for payload in tool_payloads(message.content):
+        artifact = message.artifact
+        structured = (
+            artifact.get("structured_content")
+            if isinstance(artifact, dict)
+            else getattr(artifact, "structured_content", None)
+        )
+        # 与Review主链一致：优先读取MCP结构化产物，正文可以只是短展示文本。
+        payloads = (
+            [review.decode_tool_result(message)]
+            if structured is not None
+            else tool_payloads(message.content)
+        )
+        for payload in payloads:
             if payload.get("document_id") != document_id:
                 continue
             items = list(payload.get("blocks", []))
@@ -351,6 +364,8 @@ def _append_run_index(path: Path, report: dict[str, Any]) -> None:
         "git_commit": report.get("git_commit"),
         "model": report.get("model"),
         "judge_model": report.get("judge_model"),
+        "agent_path": report.get("agent_path", "chat"),
+        "citation_binding": report.get("citation_binding"),
         "cases": len(report.get("cases") or []),
     }
     try:
@@ -384,6 +399,7 @@ def _code_fingerprint() -> dict[str, Any]:
         diff = subprocess.check_output(
             ["git", "diff", "HEAD", "--", "src", "dataset/external/datasheet-rag"],
             text=True,
+            encoding="utf-8",
             stderr=subprocess.DEVNULL,
         )
     except (OSError, subprocess.CalledProcessError):
@@ -418,6 +434,8 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
         f"# Agent {report['split']} 评测",
         "",
         f"模型：{report['model']}；裁判：{report['judge_model']}",
+        f"Agent路径：{report.get('agent_path', 'chat')}；"
+        f"引用绑定：{report.get('citation_binding', 'answer_locators')}",
         "",
         f"Agent 完成：{report['agent_completed']}/{len(rows)}；"
         f"全量通过率：{report['pass_rate_all_attempted']:.1%}",
@@ -448,18 +466,62 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
     path.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def route_cases(cases: list[GoldenCase], corpus_lock: Path) -> list[GoldenCase]:
+    """已上传语料用锁文件绑定真实ID；不把legacy身份校验误当作实际路由。"""
+    payload = json.loads(corpus_lock.read_text(encoding="utf-8"))
+    documents = payload.get("documents") if isinstance(payload, dict) else None
+    if not isinstance(documents, list):
+        raise ValueError("corpus-lock必须包含documents数组")
+    mapping: dict[str, str] = {}
+    for document in documents:
+        part, identity = document.get("part"), document.get("document_id")
+        if (
+            not isinstance(part, str)
+            or not part.strip()
+            or not isinstance(identity, str)
+            or not identity.strip()
+        ):
+            raise ValueError("corpus-lock的part/document_id必须是非空字符串")
+        if part in mapping:
+            raise ValueError(f"corpus-lock包含重复手册：{part}")
+        digest = document.get("upload_sha256")
+        if digest is not None and (
+            not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or identity != f"doc-{digest[:32]}"
+        ):
+            raise ValueError(f"corpus-lock的上传SHA与document_id不一致：{part}")
+        mapping[part] = identity
+    missing = sorted({case.datasheet_name for case in cases} - mapping.keys())
+    if missing:
+        raise ValueError(f"corpus-lock缺少目标手册：{', '.join(missing)}")
+    return [case.model_copy(update={"document_id": mapping[case.datasheet_name]}) for case in cases]
+
+
 async def run_evaluation(args: argparse.Namespace) -> None:
     settings = get_settings()
     dataset = load_golden_dataset(args.golden)
     selected = [c for c in dataset.cases if c.split.value == args.split]
     cases = [c for c in selected if c.runnable and (not args.case_ids or c.id in args.case_ids)]
-    graph = await chat.create_graph()
+    original_document_ids = {case.id: case.document_id for case in cases}
+    corpus_lock = getattr(args, "corpus_lock", None)
+    if corpus_lock is not None:
+        cases = route_cases(cases, corpus_lock)
+    agent_path = getattr(args, "agent_path", "chat")
+    if agent_path == "review" and args.report.exists():
+        raise ValueError("Review新实验必须使用新报告路径，不得覆盖历史评测")
+    runtime = await review.build_runtime(settings) if agent_path == "review" else None
+    graph = await chat.create_graph() if agent_path == "chat" else None
+    prompt = review.SYSTEM_PROMPT if agent_path == "review" else chat.system_prompt()
     judge = OpenAICompatibleJudge.from_settings(settings)
     report: dict[str, Any] = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "run_type": args.run_type,
         "gold_version": dataset.metadata.get("gold_version"),
         "git_commit": _git_commit(),
+        "agent_path": agent_path,
+        "citation_binding": "structured_item_ids" if agent_path == "review" else "answer_locators",
+        "corpus_lock_sha256": _sha256_file(corpus_lock) if corpus_lock is not None else None,
         "normalizer_sha": _sha256_files(
             [
                 Path("src/datasheet_agent/normalization/tables.py"),
@@ -467,7 +529,9 @@ async def run_evaluation(args: argparse.Namespace) -> None:
             ]
         ),
         "code_fingerprint": _code_fingerprint(),
-        "strict_answer": os.getenv("DATASHEET_STRICT_ANSWER", "1") != "0",
+        "strict_answer": (os.getenv("DATASHEET_STRICT_ANSWER", "1") != "0")
+        if agent_path == "chat"
+        else None,
         "judge_evidence_limit": _evidence_limit(),
         "judge_code_sha": _sha256_file(Path("src/datasheet_agent/evaluation/judge.py")),
         "split": args.split,
@@ -489,24 +553,45 @@ async def run_evaluation(args: argparse.Namespace) -> None:
             )
             and "key" not in name
         },
-        "system_prompt": chat.system_prompt(),
-        "prompt_sha256": hashlib.sha256(chat.system_prompt().encode()).hexdigest(),
+        "system_prompt": prompt,
+        "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
         "golden_sha256": hashlib.sha256(args.golden.read_bytes()).hexdigest(),
         "mcp_url": str(settings.agent_mcp_url) if settings.agent_mcp_url else "local-stdio",
         "timeout": args.timeout,
-        "recursion_limit": args.recursion_limit,
+        "recursion_limit": REVIEW_GRAPH_RECURSION_LIMIT
+        if agent_path == "review"
+        else args.recursion_limit,
+        "review_max_tool_calls": settings.review_max_tool_calls if runtime is not None else None,
+        "review_max_model_calls": settings.review_max_model_calls if runtime is not None else None,
         "concurrency": args.concurrency,
         "selected_ids": [c.id for c in cases],
         "skipped_ids": [c.id for c in selected if not c.runnable],
         "cases": [],
     }
+    print(
+        json.dumps(
+            {
+                "agent_path": agent_path,
+                "citation_binding": report["citation_binding"],
+                "prompt_sha256": report["prompt_sha256"],
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
     semaphore = asyncio.Semaphore(args.concurrency)
 
     async def one(case: GoldenCase) -> None:
         async with semaphore:
-            row = await evaluate_case(
-                graph, judge, case, timeout=args.timeout, recursion_limit=args.recursion_limit
-            )
+            if runtime is not None:
+                from datasheet_agent.evaluation.review import evaluate_review_case
+
+                row = await evaluate_review_case(runtime, judge, case, timeout=args.timeout)
+            else:
+                row = await evaluate_case(
+                    graph, judge, case, timeout=args.timeout, recursion_limit=args.recursion_limit
+                )
+            row["original_document_id"] = original_document_ids[case.id]
             report["cases"].append(row)
             report["cases"].sort(key=lambda r: r["id"])
             write_report(args.report, report)
@@ -529,8 +614,10 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         write_report(args.report, report)
 
 
-def run() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate agent/chat.py using MCP tools")
+def run(*, default_agent_path: str = "chat") -> None:
+    parser = argparse.ArgumentParser(description="Evaluate the explicit chat/review MCP agent path")
+    parser.add_argument("--agent-path", choices=["chat", "review"], default=default_agent_path)
+    parser.add_argument("--corpus-lock", type=Path, help="绑定已入库文档ID，不修改问题或Gold")
     parser.add_argument("--golden", type=Path, default=Path("dataset/golden/eval_golden.yaml"))
     parser.add_argument("--split", required=True, choices=["tuning", "test"])
     parser.add_argument("--report", required=True, type=Path)
@@ -548,6 +635,11 @@ def run() -> None:
     if args.concurrency < 1 or args.timeout <= 0 or args.recursion_limit < 1:
         parser.error("concurrency, timeout and recursion-limit must be positive")
     asyncio.run(run_evaluation(args))
+
+
+def run_review() -> None:
+    """结构化查证评测入口；旧evaluate-chat命令仍可复现历史自由文本基线。"""
+    run(default_agent_path="review")
 
 
 if __name__ == "__main__":

@@ -776,6 +776,32 @@ filters/cursor；章节读取仍支持 element_types 与分页，空字符串 cu
 不迁移旧 SQLite 数据；旧数据库、运行产物、`dataset/`、评测集和历史报告不删除。
 启动只做幂等建表，不自动清理数据；resources 独立脚本不在本次升级范围内。
 
+## 评测入口与结构化引用
+
+查证接口 `/v1/datasheet-agent/ask` 使用 `agent/review.py`，通过
+`DocumentAssessment.items[].chunk_ids` 提交事实，再校验与回填原文。
+单手册评测使用同一查证内核，区别只是预先指定一份已入库手册，跳过料号定位和入库等待。
+Judge直接使用 `items[].evidence_ids → response.evidence`，不从答案文字猜章节或页码。
+可读答案不必重复输出chunk ID；缺失、未知或跨文档引用不能成为已证实结论。
+
+```bash
+uv sync --frozen
+uv run datasheet-agent-evaluate-review \
+  --golden dataset/external/datasheet-rag/eval_golden.yaml --split test \
+  --corpus-lock reports/agent/external90-repair-2026-12-09/corpus-lock.json \
+  --case-ids 1 21 49 88 --report local-notes/evals/review-smoke.json
+```
+
+目标MCP服务必须与corpus-lock属于同一部署；该选项仅将题集legacy名称映射到已上传的真实文档ID，
+不会改动问题和Gold，也不重新解析PDF。旧legacy导入可省略该选项。
+每轮使用新报告路径，先验证小样本再完整运行；报告必须记录 `agent_path=review`、
+`citation_binding=structured_item_ids` 与真实提示词指纹。
+报告分开保留工具候选、结构化引用、完整原文回填和最终Judge证据，超时保留已有消息。
+
+`datasheet-agent-evaluate-chat` 保留为旧自由文本路径的对照入口，显式标记 `agent_path=chat`；
+它的成绩不能代表结构化Review措施的效果。拒答项允许无事实引用，不得引用无关证据充数；
+Judge如何评价纯拒答的citation维度仍需独立固定口径。
+
 ## PostgreSQL 与数据库测试
 
 服务仅支持 PostgreSQL，不再读取 `DATASHEET_DATABASE_PATH`。配置

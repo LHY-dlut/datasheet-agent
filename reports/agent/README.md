@@ -1,5 +1,12 @@
 # 外部单手册评测：实验登记与对比规则
 
+## 入口必须先对齐
+
+结构化查证措施由 `agent/review.py` 实现；使用 `datasheet-agent-evaluate-review`，
+Judge从查询项的结构化ID读取已校验原文。单手册是输入范围，不等于改用自由文本Chat实现。
+`evaluate-chat` 及其页码/章节文本匹配仅为旧路径对照；[此前入口选错的更正](external90-repair-2026-12-09/ENTRYPOINT_AUDIT.md)。
+后续报告登记 `agent_path` 和 `citation_binding`，不得混为同一Agent的升级成绩。
+
 ## 2026-12-09 夜间修复回归（未完成90题）
 
 [修复、重新解析与实际评测报告](external90-repair-2026-12-09/README.md)：

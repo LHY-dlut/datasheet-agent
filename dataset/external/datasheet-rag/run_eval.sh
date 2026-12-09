@@ -2,7 +2,7 @@
 # 一键运行 datasheet-rag golden 单手册题评测：
 #   1) 语料预检（缺手册自动下载、缺解析自动补齐）
 #   2) legacy 导入 + 检索索引（已 ready 的文档自动跳过）
-#   3) datasheet-agent-evaluate-chat 全量评测
+#   3) datasheet-agent-evaluate-review 结构化查证评测（chunk ID直接绑定原文）
 #
 # 前置：ES/Postgres 已起（docker-compose-base.yaml）、8001 服务已启动
 # （uv run datasheet-agent）、embedding/rerank/LLM 依赖 .env 配置可达。
@@ -11,7 +11,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$ROOT"
 
-REPORT="${REPORT:-reports/agent/external-datasheet-rag-golden-test.json}"
+REPORT="${REPORT:-reports/agent/external-datasheet-rag-review-test.json}"
 SPLIT="${SPLIT:-test}"
 CONCURRENCY="${CONCURRENCY:-2}"
 # 默认模型与 .env 一致；可用环境变量覆盖
@@ -29,7 +29,7 @@ DATASHEET_LLM_MODEL="$AGENT_MODEL" \
 JUDGE_LLM_MODEL="$JUDGE_MODEL" \
 DATASHEET_JUDGE_LLM_MAX_TOKENS="${DATASHEET_JUDGE_LLM_MAX_TOKENS:-16384}" \
 DATASHEET_JUDGE_LLM_MAX_RETRIES="${DATASHEET_JUDGE_LLM_MAX_RETRIES:-4}" \
-  uv run datasheet-agent-evaluate-chat \
+  uv run datasheet-agent-evaluate-review \
   --golden dataset/external/datasheet-rag/eval_golden.yaml \
   --split "$SPLIT" \
   --concurrency "$CONCURRENCY" \
