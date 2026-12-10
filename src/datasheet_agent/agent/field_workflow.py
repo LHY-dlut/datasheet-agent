@@ -66,22 +66,26 @@ PLAN_PROMPT = (
     "超出范围或无法计划的用户请求必须写入omitted_requests，不得静默删减。"
 ) + INPUT_CLASSIFICATION_POLICY
 FIELD_PROMPT = (
-    "本轮按 QuestionPlan 的全部字段提交 FieldAssessment，field_id 必须原样保留。"
-    "这是内部结构化提交，question留空；只在chunk_ids填写引用ID，fact/conclusion/conditions不重复引用。"
-    "应用负责补回问题和显示引用；直接查值的conclusion留空，不复述fact。"
-    "所有字段都需返回，包括未找到、歧义、不适用和失败项，不能只答主要参数。"
-    "先确认依赖项，再依据有引用的事实判断条件分支；不执行条件中的代码。"
-    "仅在本册查证，逐项区分事实与按用户规则作出的结论，保留必要工况。"
-    "已证实项必须引用工具实际返回的原始 chunk_id，"
-    "使用get_evidence或read_document_sections核对正文。"
-    "已读取章节返回的块就是完整原文，无需再为同一chunk重复get_evidence；搜索摘要不能代替正文。"
-    "表头默认条件及脚注同样属于来源，保留会改变所问数值的温度、脉冲宽度及占空比限制。"
-    "不能从TTL/CMOS驱动兼容性推定输入级结构或内部上下拉；"
-    "不能从端点漏电指标推定整个工作范围的内部结构或高阻行为。"
-    "分类依据不够时，按用户给出的规则处理未知情况，不编造分类依据。"
-    "not_found只表示本轮未找到证据，不能声称功能不存在。"
-    "图片只有路径时不能假装已读图，明确标记相关字段尚未得到证据。"
-) + INPUT_CLASSIFICATION_POLICY + SOURCE_MAPPING_POLICY
+    (
+        "本轮按 QuestionPlan 的全部字段提交 FieldAssessment，field_id 必须原样保留。"
+        "这是内部结构化提交，question留空；只在chunk_ids填写引用ID，fact/conclusion/conditions不重复引用。"
+        "应用负责补回问题和显示引用；直接查值的conclusion留空，不复述fact。"
+        "所有字段都需返回，包括未找到、歧义、不适用和失败项，不能只答主要参数。"
+        "先确认依赖项，再依据有引用的事实判断条件分支；不执行条件中的代码。"
+        "仅在本册查证，逐项区分事实与按用户规则作出的结论，保留必要工况。"
+        "已证实项必须引用工具实际返回的原始 chunk_id，"
+        "使用get_evidence或read_document_sections核对正文。"
+        "已读取章节返回的块就是完整原文，无需再为同一chunk重复get_evidence；搜索摘要不能代替正文。"
+        "表头默认条件及脚注同样属于来源，保留会改变所问数值的温度、脉冲宽度及占空比限制。"
+        "不能从TTL/CMOS驱动兼容性推定输入级结构或内部上下拉；"
+        "不能从端点漏电指标推定整个工作范围的内部结构或高阻行为。"
+        "分类依据不够时，按用户给出的规则处理未知情况，不编造分类依据。"
+        "not_found只表示本轮未找到证据，不能声称功能不存在。"
+        "图片只有路径时不能假装已读图，明确标记相关字段尚未得到证据。"
+    )
+    + INPUT_CLASSIFICATION_POLICY
+    + SOURCE_MAPPING_POLICY
+)
 
 
 def prompt_fingerprints(base_prompt: str) -> dict[str, str]:
@@ -465,7 +469,18 @@ class FieldRuntime:
         # 同请求的兄弟子图复用完整原文；各自消息、字段状态与额度仍独立。
         with request_reads():
             state = await self.seed_plan_reads(state)
-            result = await self._investigate_groups(state)
+            available = FieldBudget(**state["field_budget"])
+            # 已一次读到各章节时，同册先批量提交全部字段，避免四组重复模型循环耗尽窗口。
+            # 最多16字段，仍按原依赖逐项校验；遗漏项再走既有一次定向补查。
+            if (
+                state.get("coalesce_ready")
+                and state.get("prefetch_trace", {}).get("full_chunks")
+                and available.max_model_calls - available.model_calls >= 2
+                and state["deadline"] - monotonic() > 5
+            ):
+                result = await self.investigate_seeded_plan(state)
+            else:
+                result = await self._investigate_groups(state)
             result["prefetch_trace"] = state.get("prefetch_trace", {})
             result["repair_used"] = state.get("repair_used", False)
             budget = FieldBudget(**result["field_budget"])
@@ -505,6 +520,63 @@ class FieldRuntime:
                 "repair_used": True,
                 "prefetch_trace": state.get("prefetch_trace", {}),
             }
+
+    async def investigate_seeded_plan(self, state: FieldState) -> dict[str, Any]:
+        started = monotonic()
+        budget = FieldBudget(**state["field_budget"])
+        original_limit = budget.max_model_calls
+        used_tools, used_models = budget.tool_calls, budget.model_calls
+        closing = min(15.0, max(1.0, state["deadline"] - started) / 3)
+        budget.investigation_deadline = state["deadline"] - 1 - closing
+        budget.finalization_deadline = state["deadline"] - 1
+        budget.hard_model_limit = original_limit
+        budget.max_model_calls = max(budget.model_calls + 1, original_limit - 1)
+        payload = {
+            "document_id": state["document_id"],
+            "question": state["question"],
+            "fields": [f.model_dump() for f in state["field_plan"].fields],
+            "instruction": "已按计划读取本册相关原文。先利用已读内容一次提交全部field_id，"
+            "在同一次提交中判断依赖与条件分支；缺少证据才定向补读，不重复完整检索。"
+            "后缀适用性与系列事实分别说明，不把不相关的封装疑问变成整册拒答。",
+        }
+        child = await self.investigate(
+            {
+                **state,
+                "worker_messages": [
+                    HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
+                    *state.get("group_messages", []),
+                ],
+                "field_budget": asdict(budget),
+            }
+        )
+        used = FieldBudget(**child["field_budget"])
+        used.max_model_calls = original_limit
+        trace = {
+            "field_id": state["field_plan"].fields[0].id,
+            "field_ids": [f.id for f in state["field_plan"].fields],
+            "document_id": state["document_id"],
+            "mode": "prefetched_document_batch",
+            "status": "supported"
+            if all(r.status in {"supported", "not_applicable"} for r in child["field_results"])
+            else "partial",
+            "seconds": round(monotonic() - started, 3),
+            "tool_calls": used.tool_calls - used_tools,
+            "model_calls": used.model_calls - used_models,
+            "tool_limit": budget.max_tool_calls - used_tools,
+            "model_limit": original_limit - used_models,
+            "finalization_reserved_seconds": closing,
+            "assessment_audit": child.get("assessment_audit", {}),
+            "reason": "；".join(child["warnings"]) or None,
+            "repair": False,
+        }
+        result = {
+            **child,
+            "messages": [*state.get("group_messages", []), *child["messages"]],
+            "field_budget": asdict(used),
+            "task_trace": [trace],
+        }
+        state.get("progress", {}).update(result)
+        return result
 
     async def seed_plan_reads(self, state: FieldState) -> FieldState:
         """复杂多册先按证据组批量定位原文，避免每组用模型重复检索/补读。
