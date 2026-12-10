@@ -18,7 +18,7 @@ def pdf_page_words(pdf: Path, page: int) -> PageWords | None:
     """使用既有审计所用Poppler，按物理页读取；不可读/缺工具时不猜列。"""
     try:
         result = subprocess.run(
-            ["pdftohtml", "-xml", "-f", str(page), "-l", str(page), "-stdout", str(pdf)],
+            ["pdftohtml", "-xml", "-i", "-f", str(page), "-l", str(page), "-stdout", str(pdf)],
             capture_output=True,
             check=False,
             timeout=15,

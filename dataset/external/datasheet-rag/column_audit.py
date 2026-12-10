@@ -54,7 +54,7 @@ def decrypted_copy(pdf: Path) -> Path | None:
 
 def _run_pdftohtml(pdf: Path, page_no: int) -> tuple[str, str]:
     result = subprocess.run(
-        ["pdftohtml", "-xml", "-f", str(page_no), "-l", str(page_no), "-stdout", str(pdf)],
+        ["pdftohtml", "-xml", "-i", "-f", str(page_no), "-l", str(page_no), "-stdout", str(pdf)],
         capture_output=True,
         text=False,
         check=False,
