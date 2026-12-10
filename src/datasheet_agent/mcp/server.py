@@ -428,6 +428,7 @@ async def get_evidence_tool(
         "evidence": {
             "chunk_id": chunk.chunk_id,
             "content": chunk.text,
+            "footnotes": chunk.footnotes,
             "conditions": {str(i): value for i, value in enumerate(chunk.conditions)},
             "page": chunk.page,
             "bbox": _bbox(chunk.bbox),
@@ -527,6 +528,7 @@ async def read_document_sections_tool(
                 "sequence": b.entry.seq,
                 "element_type": element_block_kind(b.chunk.element_type),
                 "content": b.chunk.text,
+                "footnotes": b.chunk.footnotes,
                 "page": b.chunk.page,
                 "bbox": _bbox(b.chunk.bbox),
             }

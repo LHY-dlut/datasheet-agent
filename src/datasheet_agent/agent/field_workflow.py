@@ -36,6 +36,7 @@ from datasheet_agent.agent.review_budget import (
     ReviewBudget,
     ReviewBudgetMiddleware,
 )
+from datasheet_agent.agent.source_policy import SOURCE_MAPPING_POLICY
 from datasheet_agent.agent.tool_input import ToolInputRecoveryMiddleware
 from datasheet_agent.config import Settings
 
@@ -74,12 +75,13 @@ FIELD_PROMPT = (
     "已证实项必须引用工具实际返回的原始 chunk_id，"
     "使用get_evidence或read_document_sections核对正文。"
     "已读取章节返回的块就是完整原文，无需再为同一chunk重复get_evidence；搜索摘要不能代替正文。"
+    "表头默认条件及脚注同样属于来源，保留会改变所问数值的温度、脉冲宽度及占空比限制。"
     "不能从TTL/CMOS驱动兼容性推定输入级结构或内部上下拉；"
     "不能从端点漏电指标推定整个工作范围的内部结构或高阻行为。"
     "分类依据不够时，按用户给出的规则处理未知情况，不编造分类依据。"
     "not_found只表示本轮未找到证据，不能声称功能不存在。"
     "图片只有路径时不能假装已读图，明确标记相关字段尚未得到证据。"
-) + INPUT_CLASSIFICATION_POLICY
+) + INPUT_CLASSIFICATION_POLICY + SOURCE_MAPPING_POLICY
 
 
 def prompt_fingerprints(base_prompt: str) -> dict[str, str]:

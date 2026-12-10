@@ -237,6 +237,7 @@ class EvidenceDetail(DTOModel):
 
     chunk_id: str
     content: str
+    footnotes: list[str] = Field(default_factory=list)
     conditions: dict[str, Any] = Field(default_factory=dict)
     page: int | None = Field(default=None, ge=1)
     bbox: BBox | None = None
@@ -299,6 +300,7 @@ class SectionBlock(DTOModel):
     sequence: int = Field(ge=0)
     element_type: SectionElementType
     content: str
+    footnotes: list[str] = Field(default_factory=list)
     page: int | None = Field(default=None, ge=1)
     bbox: BBox | None = None
 

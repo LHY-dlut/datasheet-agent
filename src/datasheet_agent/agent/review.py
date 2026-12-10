@@ -56,6 +56,7 @@ from datasheet_agent.agent.review_synthesis import (
     render_comparison,
     target_names,
 )
+from datasheet_agent.agent.source_policy import SOURCE_MAPPING_POLICY
 from datasheet_agent.agent.tool_input import (
     ToolInputRecoveryExhaustedError,
     ToolInputRecoveryMiddleware,
@@ -114,7 +115,7 @@ SYSTEM_PROMPT = (
     "not_applicable 表示前置条件不成立并说明跳过原因；failed 表示工具失败等导致未完成查证。"
     "chunk_ids 只填支持本项的工具原始 chunk_id，不拼接 document_id，不引用无关命中，"
     "不生成原文摘录；未找到或失败不得编造事实、条件或引用。"
-)
+) + SOURCE_MAPPING_POLICY
 
 
 SYNTHESIS_PROMPT = (
@@ -1022,6 +1023,14 @@ class ReviewRuntime:
                 page=row.get("page"),
                 section=row.get("section_title") or row.get("section_id"),
                 quote=row["content"],
+                footnotes=list(
+                    dict.fromkeys(
+                        [
+                            *(registry[identity].footnotes if identity in registry else []),
+                            *row.get("footnotes", []),
+                        ]
+                    )
+                ),
             )
 
     def finalize(self, state: State) -> dict[str, Any]:

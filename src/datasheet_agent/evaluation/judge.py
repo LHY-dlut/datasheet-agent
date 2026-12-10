@@ -311,6 +311,7 @@ def _judge_payload(
                     "page": item.page,
                     "section": item.section_title,
                     "text": item.text[:3000],
+                    "footnotes": item.footnotes,
                 }
                 for item in judge_evidence_window(answer.evidence)
             ],

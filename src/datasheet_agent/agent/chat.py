@@ -11,6 +11,7 @@ from langchain.mcp import MCPAdapter
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from datasheet_agent.agent.review_synthesis import ANSWER_FORMAT_PROMPT
+from datasheet_agent.agent.source_policy import SOURCE_MAPPING_POLICY
 from datasheet_agent.agent.tool_input import ToolInputRecoveryMiddleware
 from datasheet_agent.config import Settings, get_settings
 
@@ -46,10 +47,11 @@ SINGLE_PARAM_GUARD_SUFFIX = (
     "只回答问题点名的数值属性；只问典型值就不展开最大/最小值，只问最大值就不展开典型/最小值。"
     "用户未指定测试条件时，必须先核对表头默认条件和同参数各条件行，"
     "不能把特殊工况行的值当成默认值；需要时补读对应参数表与表头条件。"
+    "还要核对会改变数值含义的表格脚注，如脉冲宽度、占空比等测试限制，不能只看独立数值行。"
     "验证候选值时不要把该数值作为后续检索的必需前提，以免只找到支持先入结论的片段。"
     "字段未提供或不适用时只说明未提供或不适用；"
     "不得根据器件类别、图中未画出某模块等推断数量为零或功能不存在。"
-)
+) + SOURCE_MAPPING_POLICY
 
 
 def system_prompt() -> str:

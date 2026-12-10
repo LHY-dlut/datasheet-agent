@@ -73,6 +73,7 @@ def _merge_evidence(existing: Evidence | None, incoming: Evidence) -> Evidence:
             "section_title": full,
             "section_leaf": leaf,
             "source": existing.source or incoming.source,
+            "footnotes": list(dict.fromkeys([*existing.footnotes, *incoming.footnotes])),
         }
     )
 
@@ -101,6 +102,7 @@ def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
                         page=item.get("page"),
                         section_title=item.get("section_title"),
                         source=getattr(message, "name", None),
+                        footnotes=item.get("footnotes", []),
                     )
                     evidence[item["chunk_id"]] = _merge_evidence(
                         evidence.get(item["chunk_id"]), incoming
