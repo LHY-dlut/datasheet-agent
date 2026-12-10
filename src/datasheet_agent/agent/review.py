@@ -410,6 +410,9 @@ class ReviewRuntime:
                 "source_mapping": document.get("sources", []),
                 "requests": [field.question for field in plan.fields],
                 "scope_notes": plan.scope_notes,
+                # 分类a/b/c/d/e、条件分支等不能只留在主图，必须原样传到查证子图。
+                "original_question": state["question"],
+                "rule_scope": "原题仅用于保留业务规则；本册只完成requests，不处理其他型号的任务。",
             },
             ensure_ascii=False,
         )
