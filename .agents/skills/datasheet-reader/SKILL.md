@@ -21,7 +21,7 @@ description: 器件手册解读。用户给出物料代码、上传PDF/DOCX或�
 python "<SKILL_DIR>/scripts/datasheet_client.py" request GET /health/ready
 ```
 
-- **物料代码**：保留前导零的12位字符串。GET候选，保留原样file_name、brand_style、ingestible。
+- **物料代码**：保留前导零的12位字符串。GET候选，保留原样file_name、brand_name、brand_style、model_sources、ingestible。
   仅一个可入库候选、用户已指定目标或要求全册比较时继续；其他多候选先请用户选择。
   POST选中候选入库，保存document_id并等待ready。不可入库项单列，不用近似型号静默代替。
 - **上传PDF/DOCX**：使用Harness实际可读的附件路径；没有路径请用户提供，不能编造。
@@ -80,6 +80,8 @@ force_refresh仅用于用户要求或已确认缓存不适用的情况。缺项�
 资料缺失和未找到参数分别记录。当前后端Review多册计划尚有q017漏答，不能当作默认快捷路径。
 
 ## 输出与追溯
+
+输出前遵循[leader回答模板](references/answer-format.md)：厂家＋完整型号、共同结论、差异项、不可直接比较和未完成项，只保留有内容的部分。
 
 先直接回答问题；引用格式可用`[文件名 p.N；chunk-ID]`。页码为空则列章节与chunk ID，不编页码。
 多册按共同点、差异表、未完成项展示完整型号、工况和来源。

@@ -110,8 +110,17 @@ async def test_model_and_condition_differences_remain_separate():
     input_state["items"][1].conditions = ["ID=1 mA"]
     response = await aggregate(runtime, input_state)
     assert response.status == "answered"
-    assert "MOS-A：Vgs(th) Max=1.5 V，ID=250 µA。" in response.answer
-    assert "MOS-B：Vgs(th) Max=2.0 V，ID=1 mA。" in response.answer
+    assert (
+        "MOS-A" in response.answer
+        and "Max=1.5 V" in response.answer
+        and "ID=250 µA" in response.answer
+    )
+    assert (
+        "MOS-B" in response.answer
+        and "Max=2.0 V" in response.answer
+        and "ID=1 mA" in response.answer
+    )
+    assert "不可直接比较" in response.answer
 
 
 async def test_same_model_conflict_is_reported_as_partial():

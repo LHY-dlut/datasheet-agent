@@ -2,7 +2,8 @@
 
 import re
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from datasheet_agent.agent.review_models import Evidence, Item
 
@@ -12,11 +13,56 @@ _TOPICS = re.compile(
     re.I,
 )
 _STATUS = {
-    "not_found": "未找到足够证据",
+    "not_found": "本轮未查到，暂无法比较",
     "not_applicable": "不适用",
     "ambiguous": "待确认",
     "failed": "查证失败",
 }
+
+ANSWER_FORMAT_PROMPT = (
+    "多手册回答遵循共同结论、差异项、不可直接比较、未完成项的顺序，仅显示有内容的部分。"
+    "共同参数值只说一次；差异明确对应厂家和完整型号，保留单位、Min/Typ/Max和工况。"
+    "只使用本次来源给出的厂家和型号；缺失时注明厂家未注明或型号未确认，不从文件名猜型号。"
+    "条件、单位或数值属性不同不能直接判相同或不同；缺项、歧义与执行失败分别保留，不填0。"
+    "引用可用页码和真实来源ID，不编页码，不省略原有chunk_id引用协议。单册简单问题直接回答。"
+    "该规则约束最终展示，内部计划/查证/合成工具仍按原Schema提交，不为排版增加查询项。"
+)
+
+
+def target_names(
+    items: Iterable[Item], documents: Iterable[Mapping[str, Any]] = ()
+) -> tuple[str, str]:
+    """展示身份来自元数据；不修改Item.target或依赖/推导所用的原始型号。"""
+    by_doc = {d["document_id"]: d for d in documents}
+    labels: dict[str, None] = {}
+    unknown: dict[str, None] = {}
+    for item in items:
+        for model in item.target.split("、"):
+            brands = dict.fromkeys(
+                source["brand_name"].strip()
+                for doc_id in item.document_ids
+                for source in by_doc.get(doc_id, {}).get("sources", [])
+                if source.get("brand_style") == model and source.get("brand_name", "").strip()
+            )
+            if not brands:
+                brands.update(
+                    {
+                        by_doc[doc_id]["manufacturer"]: None
+                        for doc_id in item.document_ids
+                        if by_doc.get(doc_id, {}).get("manufacturer")
+                        and model in by_doc[doc_id].get("mpn", [])
+                    }
+                )
+            if brands:
+                labels.update({f"{brand} {model}": None for brand in brands})
+            else:
+                file_only = any(
+                    by_doc.get(d, {}).get("file_name") == model for d in item.document_ids
+                )
+                labels[f"型号未确认（文件 {model}）" if file_only else model] = None
+                unknown[model] = None
+    note = "厂家未注明" if unknown else ""
+    return "、".join(labels), note
 
 
 def reference_locations(items: Iterable[Item], evidence: dict[str, Evidence]) -> list[str]:
@@ -29,6 +75,8 @@ def reference_locations(items: Iterable[Item], evidence: dict[str, Evidence]) ->
                 location += f"，第 {entry.page} 页"
             elif entry.section:
                 location += f"，{entry.section}"
+            if entry.page is None:
+                location += f"，{entry.chunk_id}"
             locations[location] = None
     return list(locations)
 
@@ -71,48 +119,131 @@ def can_merge(items: list[Item]) -> bool:
     return all(comparison_scope(item) == scope and fact_identity(item) == facts for item in items)
 
 
-def _format(items: list[Item], evidence: dict[str, Evidence]) -> str:
+def _format(
+    items: list[Item],
+    evidence: dict[str, Evidence],
+    documents: Iterable[Mapping[str, Any]],
+    text_overrides: dict[frozenset[str], str],
+) -> str:
     first = items[0]
-    targets = "、".join(dict.fromkeys(item.target for item in items))
-    qualifiers = [x.rstrip("。；") for x in dict.fromkeys((first.fact, first.conclusion)) if x]
+    targets, identity_note = target_names(items, documents)
+    override = text_overrides.get(frozenset(item.id for item in items))
+    qualifiers = [
+        x.rstrip("。；")
+        for x in dict.fromkeys((override,) if override else (first.fact, first.conclusion))
+        if x
+    ]
+    if identity_note:
+        qualifiers.append(identity_note)
     if first.status != "supported":
         qualifiers.insert(0, _STATUS[first.status])
-    if first.conditions:
-        qualifiers.append(f"条件 {'；'.join(first.conditions)}")
+    remaining_conditions = [
+        condition for condition in first.conditions if condition not in "；".join(qualifiers)
+    ]
+    if remaining_conditions:
+        qualifiers.append(f"条件 {'；'.join(remaining_conditions)}")
     references = reference_locations(items, evidence)
     if references:
         qualifiers.append(f"来源 {'；'.join(references)}")
     return f"- **{targets} · {first.question}** {'；'.join(qualifiers)}"
 
 
-def render_comparison(items: list[Item], evidence: list[Evidence], warnings: list[str]) -> str:
+def _attributes(item: Item) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    # 仅对显式单位/数值属性作保守区分，不提取新参数、不换算单位或猜测等价表述。
+    units = tuple(
+        sorted(
+            set(
+                re.findall(
+                    r"(?<![A-Za-z])(?:[µμunmkMG]?(?:V|A|Hz|F|Ω|s)|°C|℃|[KMGT]?B|bits?|bytes?)(?![A-Za-z])",
+                    item.fact,
+                )
+            )
+        )
+    )
+
+    def qualifiers(text: str) -> tuple[str, ...]:
+        return tuple(
+            kind
+            for kind, pattern in [
+                ("min", r"\bmin(?:imum)?\b|最小|最低|下限"),
+                ("typ", r"\btyp(?:ical)?\b|典型"),
+                ("max", r"\bmax(?:imum)?\b|最大|最高|上限"),
+            ]
+            if re.search(pattern, text, re.I)
+        )
+
+    labels = qualifiers(item.fact) or qualifiers(item.question)
+    return units, labels
+
+
+def render_comparison(
+    items: list[Item],
+    evidence: list[Evidence],
+    warnings: list[str],
+    *,
+    documents: Iterable[Mapping[str, Any]] = (),
+    text_overrides: dict[frozenset[str], str] | None = None,
+) -> str:
     by_ref = {entry.id: entry for entry in evidence}
-    by_topic: dict[str, list[Item]] = defaultdict(list)
+    documents = list(documents)
+    text_overrides = text_overrides or {}
+    by_question: dict[str, list[Item]] = defaultdict(list)
     unresolved = []
     for item in items:
         if item.status == "supported":
-            by_topic[_topic(item)].append(item)
+            by_question[" ".join(item.question.split())].append(item)
         else:
             unresolved.append(item)
 
-    sections = []
-    for topic, topic_items in by_topic.items():
+    categories: dict[str, list[str]] = {
+        "共同结论": [],
+        "差异项": [],
+        "不可直接比较": [],
+        "逐项结果": [],
+    }
+    for topic_items in by_question.values():
+        owners = {(item.target, tuple(item.document_ids)) for item in topic_items}
+        same_scope = len({comparison_scope(item) for item in topic_items}) == 1
+        same_attributes = len({_attributes(item) for item in topic_items}) == 1
+        same_facts = len({fact_identity(item) for item in topic_items}) == 1
+        has_numeric_without_conditions = not topic_items[0].conditions and any(
+            re.search(r"\d", item.fact + item.conclusion) for item in topic_items
+        )
+        if len(owners) < 2:
+            category = "逐项结果"
+        elif not same_scope or not same_attributes or has_numeric_without_conditions:
+            category = "不可直接比较"
+        else:
+            category = "共同结论" if same_facts else "差异项"
         by_fact: dict[tuple[object, ...], list[Item]] = defaultdict(list)
         for item in topic_items:
             identity = (comparison_scope(item), fact_identity(item))
             key = identity if can_merge([item]) else (item.id,)
             by_fact[key].append(item)
-        lines = [f"### {topic}"]
+        lines = [f"### {_topic(topic_items[0])}"]
+        if category == "共同结论":
+            lines.append("所列型号的本项参数一致：")
+        elif category == "不可直接比较":
+            lines.append("工况、单位、数值属性或可比条件未统一，分别列示：")
         for records in by_fact.values():
             unique_docs = {doc for item in records for doc in item.document_ids}
             if len(unique_docs) > 1:
-                lines.append(_format(records, by_ref))
+                lines.append(_format(records, by_ref, documents, text_overrides))
             else:
-                lines.extend(_format([item], by_ref) for item in records)
-        sections.append("\n".join(lines))
+                lines.extend(_format([item], by_ref, documents, text_overrides) for item in records)
+        if category == "差异项":
+            targets, _ = target_names(topic_items, documents)
+            lines.append(
+                f"**差异点：{targets}的{topic_items[0].question}记录不同，按上述型号分别保留。**"
+            )
+        categories[category].append("\n".join(lines))
+    sections = [
+        f"## {category}\n\n" + "\n\n".join(parts) for category, parts in categories.items() if parts
+    ]
     if unresolved:
         sections.append(
-            "### 尚未核实或不适用\n" + "\n".join(_format([item], by_ref) for item in unresolved)
+            "## 未完成或不适用\n"
+            + "\n".join(_format([item], by_ref, documents, text_overrides) for item in unresolved)
         )
     if warnings:
         sections.append(

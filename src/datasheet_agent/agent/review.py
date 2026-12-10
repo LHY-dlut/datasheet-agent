@@ -49,11 +49,12 @@ from datasheet_agent.agent.review_models import (
 )
 from datasheet_agent.agent.review_planning import REVIEW_PLAN_PROMPT, ReviewPlan
 from datasheet_agent.agent.review_synthesis import (
+    ANSWER_FORMAT_PROMPT,
     can_merge,
     comparison_scope,
     fact_identity,
-    reference_locations,
     render_comparison,
+    target_names,
 )
 from datasheet_agent.agent.tool_input import (
     ToolInputRecoveryExhaustedError,
@@ -132,7 +133,7 @@ SYNTHESIS_PROMPT = (
     "每个输入查询项必须且只能在一个 group 的 item_ids 中出现；不生成新 ID。"
     "text 写结论及必要条件，来源和组内型号由程序补充；组内存在差异时 text 仍须明确对应型号。"
     "最后调用 ReviewSynthesis 提交结果。"
-)
+) + ANSWER_FORMAT_PROMPT
 
 
 class DocumentIdentity(TypedDict):
@@ -298,10 +299,24 @@ class ReviewRuntime:
                     )
                     source = {
                         key: candidate.get(key) or ""
-                        for key in ("file_name", "brand_style", "item_uuid", "material_code")
+                        for key in (
+                            "file_name",
+                            "brand_style",
+                            "brand_name",
+                            "item_uuid",
+                            "material_code",
+                        )
                     }
-                    if source not in document["sources"]:
-                        document["sources"].append(source)
+                    # SHA去重可能让同一PDF代表多个厂家/型号；展示保留配对，不丢成单一厂家。
+                    identities = candidate.get("model_sources") or [source]
+                    for identity in identities:
+                        mapped = {
+                            **source,
+                            "brand_style": identity.get("brand_style") or source["brand_style"],
+                            "brand_name": identity.get("brand_name") or "",
+                        }
+                        if mapped not in document["sources"]:
+                            document["sources"].append(mapped)
                 except Exception:
                     logger.warning("Review document preparation failed", exc_info=True)
                     warnings.append(f"未覆盖附件：{name}（入库失败或超时）")
@@ -603,12 +618,21 @@ class ReviewRuntime:
             return await self.aggregate_planned(state)
         items = state.get("items", [])
         supported = [item for item in items if item.status == "supported"]
-        if len(state["documents"]) < 2 or not items:
+        if not items:
             return {}
         warnings = list(state.get("warnings", []))
         evidence = state.get("evidence", [])
         started = monotonic()
-        answer = render_comparison(items, evidence, warnings)
+        answer = render_comparison(items, evidence, warnings, documents=state.get("documents", []))
+        if len(state["documents"]) < 2:
+            return {
+                "answer": answer,
+                "synthesis_trace": {
+                    "mode": "template_single",
+                    "input_items": len(items),
+                    "seconds": round(monotonic() - started, 3),
+                },
+            }
         remaining = state["deadline"] - 5 - monotonic()
         trace = {
             "mode": "comparison",
@@ -657,9 +681,14 @@ class ReviewRuntime:
                 ),
             )
             synthesis = ReviewSynthesis.model_validate(result.get("structured_response"))
-            compact, conflicts = self.render_synthesis(synthesis, supported, evidence)
+            compact, conflicts = self.render_synthesis(
+                synthesis, supported, evidence, state["documents"]
+            )
             trailing = render_comparison(
-                [item for item in items if item.status != "supported"], evidence, warnings
+                [item for item in items if item.status != "supported"],
+                evidence,
+                warnings,
+                documents=state.get("documents", []),
             )
             answer = "\n\n".join(part for part in (compact, trailing) if part)
             warnings.extend(conflicts)
@@ -754,8 +783,13 @@ class ReviewRuntime:
             filter(
                 None,
                 [
-                    "跨册结论：\n" + render_comparison(derived, evidence, []) if derived else "",
-                    render_comparison(items, evidence, warnings),
+                    "跨册结论：\n"
+                    + render_comparison(derived, evidence, [], documents=state.get("documents", []))
+                    if derived
+                    else "",
+                    render_comparison(
+                        items, evidence, warnings, documents=state.get("documents", [])
+                    ),
                 ],
             )
         )
@@ -780,31 +814,34 @@ class ReviewRuntime:
 
     @staticmethod
     def render_synthesis(
-        synthesis: ReviewSynthesis, items: list[Item], evidence: list[Evidence]
+        synthesis: ReviewSynthesis,
+        items: list[Item],
+        evidence: list[Evidence],
+        documents: list[ReviewDocument] | None = None,
     ) -> tuple[str, list[str]]:
         by_id = {item.id: item for item in items}
         refs = [ref for group in synthesis.groups for ref in group.item_ids]
         if Counter(refs) != Counter(by_id.keys()):
             raise ValueError("合成结果遗漏、重复或引用未知查询项")
-        by_evidence = {entry.id: entry for entry in evidence}
-        lines: list[str] = []
+        overrides: dict[frozenset[str], str] = {}
         warnings: list[str] = []
         for group in synthesis.groups:
             sources = [by_id[ref] for ref in group.item_ids]
             if group.conflict:
-                if len({item.target for item in sources}) != 1 or (
+                if len({target_names([item], documents or [])[0] for item in sources}) != 1 or (
                     len({comparison_scope(item) for item in sources}) != 1
                     or len({fact_identity(item) for item in sources}) < 2
                 ):
                     raise ValueError("不同型号或工况的记录不能归为同一来源冲突")
             elif len(sources) > 1 and not can_merge(sources):
                 raise ValueError("不同字段、工况或结论必须分别保留")
-            targets = "、".join(dict.fromkeys(item.target for item in sources))
-            locations = reference_locations(sources, by_evidence)
-            lines.append(f"{targets}：{group.text}（来源：{'；'.join(locations)}）")
+            targets, _ = target_names(sources, documents or [])
+            overrides[frozenset(group.item_ids)] = group.text
             if group.conflict:
-                warnings.append(f"{targets}：多手册证据存在冲突，结论未统一")
-        return "\n".join(lines), warnings
+                warnings.append(f"来源冲突：{targets}，多手册证据相互矛盾，结论未统一")
+        return render_comparison(
+            items, evidence, warnings, documents=documents or [], text_overrides=overrides
+        ), warnings
 
     def item(
         self,

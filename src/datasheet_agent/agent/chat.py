@@ -5,10 +5,12 @@ import re
 from typing import Any
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import ModelRequest, dynamic_prompt
 from langchain.chat_models import init_chat_model
 from langchain.mcp import MCPAdapter
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+from datasheet_agent.agent.review_synthesis import ANSWER_FORMAT_PROMPT
 from datasheet_agent.agent.tool_input import ToolInputRecoveryMiddleware
 from datasheet_agent.config import Settings, get_settings
 
@@ -62,6 +64,25 @@ def system_prompt() -> str:
     return prompt
 
 
+@dynamic_prompt
+def answer_format_prompt(request: ModelRequest) -> str:
+    """只在当前轮已确认多册后增加展示约束，保留原单册90题提示词指纹。"""
+    from datasheet_agent.agent.review import decode_tool_result
+
+    ids: set[str] = set()
+    for message in request.messages:
+        if isinstance(message, HumanMessage):
+            ids = set(re.findall(r"document_id\s*=\s*([A-Za-z0-9_:-]+)", message.text))
+        elif isinstance(message, ToolMessage):
+            try:
+                payload = decode_tool_result(message)
+            except (ValueError, TypeError):
+                continue
+            if payload.get("document_id"):
+                ids.add(payload["document_id"])
+    return system_prompt() + (ANSWER_FORMAT_PROMPT if len(ids) > 1 else "")
+
+
 async def create_graph() -> Any:
     """Let LangGraph Server own conversation checkpoints and streaming."""
     return await build_graph(get_settings())
@@ -98,7 +119,8 @@ async def build_graph(settings: Settings) -> Any:
         tools=tools,
         system_prompt=system_prompt(),
         middleware=[
-            ToolInputRecoveryMiddleware(tools, max_corrections=settings.tool_input_max_corrections)
+            answer_format_prompt,
+            ToolInputRecoveryMiddleware(tools, max_corrections=settings.tool_input_max_corrections),
         ],
     )
     if settings.field_workflow_enabled:

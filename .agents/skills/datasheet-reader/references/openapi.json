@@ -1263,6 +1263,18 @@
             "type": "string",
             "title": "Brand Style"
           },
+          "brand_name": {
+            "type": "string",
+            "title": "Brand Name",
+            "default": ""
+          },
+          "model_sources": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateModelSource"
+            },
+            "type": "array",
+            "title": "Model Sources"
+          },
           "item_name": {
             "type": "string",
             "title": "Item Name"
@@ -1326,6 +1338,24 @@
           "documents"
         ],
         "title": "CandidateDocumentsResponse"
+      },
+      "CandidateModelSource": {
+        "properties": {
+          "brand_name": {
+            "type": "string",
+            "title": "Brand Name",
+            "default": ""
+          },
+          "brand_style": {
+            "type": "string",
+            "title": "Brand Style",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CandidateModelSource",
+        "description": "供展示的厂家与完整型号配对，不携带下载地址或SRM认证信息。"
       },
       "ComparisonCell": {
         "properties": {

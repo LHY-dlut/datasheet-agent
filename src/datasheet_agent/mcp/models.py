@@ -8,6 +8,8 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from datasheet_agent.datasheets.service import CandidateModelSource
+
 # Contract identifiers --------------------------------------------------------
 
 _COMPONENT_CODE_PATTERN = r"^[0-9]{12}$"
@@ -81,6 +83,8 @@ class DatasheetCandidate(DTOModel):
     material_code: str
     item_uuid: str
     brand_style: str
+    brand_name: str = ""
+    model_sources: list[CandidateModelSource] = Field(default_factory=list)
     item_name: str
     file_name: str
     file_type: DatasheetFileType

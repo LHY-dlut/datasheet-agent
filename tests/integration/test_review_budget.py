@@ -110,7 +110,8 @@ async def test_document_can_submit_cited_results_at_investigation_deadline(
         [AIMessage(content="", tool_calls=[read_call()]), assessment(missing=True)]
     )
     # 完成第一次原文读取后推进查证时钟，保留外层请求的收尾时间。
-    monkeypatch.setattr(review_budget, "monotonic", lambda: monotonic() + (60 if calls else 0))
+    # 推过查证阶段但不越过收尾截止；原+60连收尾也过期，测试只靠1ms调度偶然通过。
+    monkeypatch.setattr(review_budget, "monotonic", lambda: monotonic() + (20 if calls else 0))
     response = await run_document(runtime)
     assert response.status == "partial"
     assert [item.status for item in response.items] == ["supported", "failed"]

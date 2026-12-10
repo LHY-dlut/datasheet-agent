@@ -48,12 +48,22 @@ class IngestionGateway(Protocol):
     async def get_job(self, document_id: str) -> IngestionJob | None: ...
 
 
+class CandidateModelSource(BaseModel):
+    """供展示的厂家与完整型号配对，不携带下载地址或SRM认证信息。"""
+
+    model_config = ConfigDict(extra="forbid")
+    brand_name: str = ""
+    brand_style: str = ""
+
+
 class CandidateDocument(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     material_code: str
     item_uuid: str
     brand_style: str
+    brand_name: str = ""
+    model_sources: list[CandidateModelSource] = Field(default_factory=list)
     item_name: str
     file_name: str
     file_type: str
@@ -122,6 +132,18 @@ async def resolve_datasheet(
         values = asdict(attachment)
         values.pop("file_url")
         values.pop("srm_sources")
+        identities = dict.fromkeys(
+            (source.brand_name.strip(), (source.brand_style or attachment.brand_style).strip())
+            for source in attachment.srm_sources
+        )
+        if not identities:
+            identities[("", attachment.brand_style)] = None
+        values["model_sources"] = [
+            CandidateModelSource(brand_name=brand, brand_style=model) for brand, model in identities
+        ]
+        values["brand_name"] = next(
+            (brand for brand, model in identities if model == attachment.brand_style and brand), ""
+        )
         candidates.append(CandidateDocument(**values, ingestible=attachment.file_type == "PDF"))
     return candidates
 
