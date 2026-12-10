@@ -11,7 +11,11 @@ from langchain.mcp import MCPAdapter
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from datasheet_agent.agent.review_synthesis import ANSWER_FORMAT_PROMPT
-from datasheet_agent.agent.source_policy import SOURCE_MAPPING_POLICY
+from datasheet_agent.agent.source_policy import (
+    INPUT_CLASSIFICATION_POLICY,
+    INPUT_STRUCTURE_EVIDENCE_POLICY,
+    SOURCE_MAPPING_POLICY,
+)
 from datasheet_agent.agent.tool_input import ToolInputRecoveryMiddleware
 from datasheet_agent.config import Settings, get_settings
 
@@ -66,15 +70,26 @@ def system_prompt() -> str:
     return prompt
 
 
+def requires_input_classification_policy(text: str) -> bool:
+    """仅对明确的管脚输入分类任务共享既有业务规则，不改变一般参数问答口径。"""
+    return bool(
+        re.search(r"引脚|管脚|\bpin\b|\binput\b", text, re.I)
+        and re.search(r"分类|classif|categor", text, re.I)
+        and re.search(r"CMOS|TTL|上拉|下拉|高阻|pull.?up|pull.?down|impedance", text, re.I)
+    )
+
+
 @dynamic_prompt
 def answer_format_prompt(request: ModelRequest) -> str:
     """只在当前轮已确认多册后增加展示约束，保留原单册90题提示词指纹。"""
     from datasheet_agent.agent.review import decode_tool_result
 
     ids: set[str] = set()
+    classification = False
     for message in request.messages:
         if isinstance(message, HumanMessage):
             ids = set(re.findall(r"document_id\s*=\s*([A-Za-z0-9_:-]+)", message.text))
+            classification = requires_input_classification_policy(message.text)
         elif isinstance(message, ToolMessage):
             try:
                 payload = decode_tool_result(message)
@@ -82,7 +97,11 @@ def answer_format_prompt(request: ModelRequest) -> str:
                 continue
             if payload.get("document_id"):
                 ids.add(payload["document_id"])
-    return system_prompt() + (ANSWER_FORMAT_PROMPT if len(ids) > 1 else "")
+    return (
+        system_prompt()
+        + (ANSWER_FORMAT_PROMPT if len(ids) > 1 else "")
+        + (INPUT_STRUCTURE_EVIDENCE_POLICY + INPUT_CLASSIFICATION_POLICY if classification else "")
+    )
 
 
 async def create_graph() -> Any:

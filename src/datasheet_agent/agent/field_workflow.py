@@ -36,17 +36,9 @@ from datasheet_agent.agent.review_budget import (
     ReviewBudget,
     ReviewBudgetMiddleware,
 )
-from datasheet_agent.agent.source_policy import SOURCE_MAPPING_POLICY
+from datasheet_agent.agent.source_policy import INPUT_CLASSIFICATION_POLICY, SOURCE_MAPPING_POLICY
 from datasheet_agent.agent.tool_input import ToolInputRecoveryMiddleware
 from datasheet_agent.config import Settings
-
-INPUT_CLASSIFICATION_POLICY = (
-    "业务规则：当题干分类表确实包含其他输入管脚类别（例如e类）时，"
-    "若已确认目标引脚是输入，但查证后无法确定具体输入级结构或内部上下拉，"
-    "按该表的其他输入类别兜底，并明确写结构未知；不推断上下拉不存在。"
-    "这属于题设分类规则，不是手册原文中的物理结构事实。"
-    "型号、封装或引脚方向本身未确认时，不得用此规则兜底为已证实的目标分类。"
-)
 
 PLAN_PROMPT = (
     "将用户当前问题拆成不遗漏的单册必答字段，提交 QuestionPlan。只规划，不作答。"
