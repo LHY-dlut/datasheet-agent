@@ -239,6 +239,7 @@ class FieldState(TypedDict, total=False):
     task_trace: list[dict[str, Any]]
     group_messages: list[BaseMessage]
     repair_field_ids: list[str]
+    prefetch_trace: dict[str, Any]
 
 
 class FieldRuntime:
@@ -454,7 +455,9 @@ class FieldRuntime:
     async def investigate_fields(self, state: FieldState) -> dict[str, Any]:
         # 同请求的兄弟子图复用完整原文；各自消息、字段状态与额度仍独立。
         with request_reads():
+            state = await self.seed_plan_reads(state)
             result = await self._investigate_groups(state)
+            result["prefetch_trace"] = state.get("prefetch_trace", {})
             result["repair_used"] = state.get("repair_used", False)
             budget = FieldBudget(**result["field_budget"])
             missing = {
@@ -488,7 +491,95 @@ class FieldRuntime:
                 "repair_used": True,
                 "repair_field_ids": sorted(missing),
             }
-            return {**await self._investigate_groups(repair_state), "repair_used": True}
+            return {
+                **await self._investigate_groups(repair_state),
+                "repair_used": True,
+                "prefetch_trace": state.get("prefetch_trace", {}),
+            }
+
+    async def seed_plan_reads(self, state: FieldState) -> FieldState:
+        """复杂多册先按证据组批量定位原文，避免每组用模型重复检索/补读。
+
+        只共享实际返回的本册正文；两次调用计入原总预算，分页未完不宣称全章已读。
+        定位失败退回原查证流程，不把搜索摘要当完整证据，也不额外重试请求。
+        """
+        required = {"search_evidence", "read_document_sections"}
+        budget = FieldBudget(**state["field_budget"])
+        if (
+            not state.get("coalesce_ready")
+            or len(state["field_plan"].fields) < 4
+            or state.get("group_messages")
+            or not self.tools.keys() >= required
+            or budget.max_tool_calls - budget.tool_calls < 6
+        ):
+            return state
+        started = monotonic()
+        deadline = min(state["deadline"] - 2, started + 12)
+        if deadline - started < 3:
+            return state
+        grouped: dict[str, list[str]] = {}
+        for field in state["field_plan"].fields:
+            grouped.setdefault(field.evidence_group or field.id, []).append(field.question)
+        queries = [
+            {"query_id": f"plan-{i}", "query": "；".join(questions)[:4000], "limit": 2}
+            for i, questions in enumerate(list(grouped.values())[:8])
+        ]
+        messages = list(state.get("group_messages", []))
+        trace: dict[str, Any] = {"tool_calls": 0, "full_chunks": 0}
+
+        async def call(name: str, args: dict[str, Any]) -> dict[str, Any]:
+            ident = "plan-read-" + uuid4().hex
+            invocation = {"name": name, "args": args, "id": ident, "type": "tool_call"}
+            budget.tool_calls += 1
+            trace["tool_calls"] += 1
+            value = await asyncio.wait_for(
+                read_once(invocation, lambda: self.tools[name].ainvoke(invocation)),
+                timeout=max(0.001, deadline - monotonic()),
+            )
+            payload = decode_tool_result(value)
+            if payload.get("document_id") != state["document_id"]:
+                raise ValueError("预读结果不属于当前文档")
+            message = (
+                value
+                if isinstance(value, ToolMessage)
+                else ToolMessage(
+                    name=name, tool_call_id=ident, content=json.dumps(payload, ensure_ascii=False)
+                )
+            )
+            messages.extend([AIMessage(content="", tool_calls=[invocation]), message])
+            return payload
+
+        try:
+            search = await call(
+                "search_evidence", {"document_id": state["document_id"], "queries": queries}
+            )
+            # 每组只取真实返回的首个有章节定位的候选；不从标题拼造section_id。
+            sections = []
+            for group in search.get("results", []):
+                for hit in group.get("evidence", []):
+                    if hit.get("section_id"):
+                        if hit["section_id"] not in sections:
+                            sections.append(hit["section_id"])
+                        break
+            trace["section_ids"] = sections
+            if sections:
+                body = await call(
+                    "read_document_sections",
+                    {"document_id": state["document_id"], "section_ids": sections, "limit": 50},
+                )
+                trace["full_chunks"] = len(
+                    raw_read_rows(body, state["document_id"], "read_document_sections")
+                )
+                trace["has_more"] = bool(body.get("next_cursor"))
+        except Exception as exc:
+            trace["error"] = type(exc).__name__
+        trace["seconds"] = round(monotonic() - started, 3)
+        return {
+            **state,
+            "group_messages": messages,
+            "field_budget": asdict(budget),
+            "prefetch_trace": trace,
+        }
 
     async def _investigate_groups(self, state: FieldState) -> dict[str, Any]:
         plan = state["field_plan"]

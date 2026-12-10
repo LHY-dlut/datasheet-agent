@@ -480,6 +480,7 @@ class ReviewRuntime:
                 "error": error,
                 "item_statuses": dict(Counter(i.status for i in items)),
                 "groups": progress.get("task_trace", []),
+                "prefetch": progress.get("prefetch_trace", {}),
                 "plan": plan.model_dump(),
                 "budget": progress.get("field_budget", asdict(budget)),
                 "execution_mode": "evidence_groups",
