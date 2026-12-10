@@ -56,6 +56,8 @@ PLAN_PROMPT = (
     "寄存器分辨率等独立事实无需等待准确度的封装/温区确认。"
     "输入输出方向确实决定查输入或输出指标，或题干明确说若不满足则跳过时，才设硬依赖。"
     "条件分支记录 activation_condition，不假定前置结论。"
+    "用户已给定的DIR高低、温度等测试工况直接写入question，不填activation_condition，"
+    "也不为已知工况创建查询前置；只有依赖尚未查证事实的分支才填写activation_condition及depends_on。"
     "仅当用户明确给出查证无结果时的处理规则，才设accept_not_found_dependency为true。"
     "只问最大值不增添最小/典型值；必要的适用条件归入对应字段，不扩张为全文总结。"
     "共用同一表/章节且同一依赖的关联项如VIH/VIL、多个增益档或速率档设置相同evidence_group，"
@@ -1126,7 +1128,8 @@ def make_field_runtime(
         model=model,
         tools=[],
         system_prompt=PLAN_PROMPT,
-        response_format=ToolStrategy(QuestionPlan, handle_errors=False),
+        # 复用框架的Schema反馈修正；外层6步与总deadline限制仍生效，不直接吞掉坏计划。
+        response_format=ToolStrategy(QuestionPlan, handle_errors=True),
     )
     worker = create_agent(
         model=model,
