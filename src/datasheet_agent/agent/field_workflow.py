@@ -524,24 +524,30 @@ class FieldRuntime:
     async def investigate_seeded_plan(self, state: FieldState) -> dict[str, Any]:
         started = monotonic()
         budget = FieldBudget(**state["field_budget"])
-        original_limit = budget.max_model_calls
+        original_limit, original_tools = budget.max_model_calls, budget.max_tool_calls
         used_tools, used_models = budget.tool_calls, budget.model_calls
-        closing = min(15.0, max(1.0, state["deadline"] - started) / 3)
-        budget.investigation_deadline = state["deadline"] - 1 - closing
-        budget.finalization_deadline = state["deadline"] - 1
-        budget.hard_model_limit = original_limit
-        budget.max_model_calls = max(budget.model_calls + 1, original_limit - 1)
+        phase_deadline = min(state["deadline"], started + (state["deadline"] - started) / 2)
+        closing = max(1.0, phase_deadline - started - 1)
+        # 首轮只把已读原文转成结构化结果，关闭新检索；给缺项补查保留至少半个剩余窗口。
+        # 复用既有强制提交中间件，最多两次格式提交，不新造第二个模型/代理。
+        budget.max_tool_calls = used_tools
+        budget.evidence_reserve = 0
+        budget.investigation_deadline = phase_deadline - 1
+        budget.finalization_deadline = phase_deadline - 1
+        budget.hard_model_limit = min(original_limit, used_models + 2)
+        budget.max_model_calls = min(original_limit, used_models + 1)
         payload = {
             "document_id": state["document_id"],
             "question": state["question"],
             "fields": [f.model_dump() for f in state["field_plan"].fields],
             "instruction": "已按计划读取本册相关原文。先利用已读内容一次提交全部field_id，"
-            "在同一次提交中判断依赖与条件分支；缺少证据才定向补读，不重复完整检索。"
+            "在同一次提交中判断依赖与条件分支；本阶段不再检索，缺少证据的字段明确标未完成，随后定向补查。"
             "后缀适用性与系列事实分别说明，不把不相关的封装疑问变成整册拒答。",
         }
         child = await self.investigate(
             {
                 **state,
+                "deadline": phase_deadline,
                 "worker_messages": [
                     HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
                     *state.get("group_messages", []),
@@ -550,7 +556,13 @@ class FieldRuntime:
             }
         )
         used = FieldBudget(**child["field_budget"])
+        phase_stop = used.stop_reason
         used.max_model_calls = original_limit
+        used.max_tool_calls = original_tools
+        used.hard_model_limit = original_limit
+        # 局部“只提交”限制不是请求总额度耗尽；错误仍保留在本阶段审计中。
+        if used.model_calls < original_limit and used.tool_calls < original_tools:
+            used.stop_reason = None
         trace = {
             "field_id": state["field_plan"].fields[0].id,
             "field_ids": [f.id for f in state["field_plan"].fields],
@@ -562,8 +574,9 @@ class FieldRuntime:
             "seconds": round(monotonic() - started, 3),
             "tool_calls": used.tool_calls - used_tools,
             "model_calls": used.model_calls - used_models,
-            "tool_limit": budget.max_tool_calls - used_tools,
-            "model_limit": original_limit - used_models,
+            "tool_limit": 0,
+            "model_limit": budget.hard_model_limit - used_models,
+            "phase_stop_reason": phase_stop,
             "finalization_reserved_seconds": closing,
             "assessment_audit": child.get("assessment_audit", {}),
             "reason": "；".join(child["warnings"]) or None,

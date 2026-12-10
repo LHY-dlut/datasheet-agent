@@ -22,6 +22,10 @@ async def test_seeded_batch_submits_all_fields_once_and_repairs_only_the_missing
             ids = [f["id"] for f in fields]
             calls.append(ids)
             context.model_calls += 1
+            if len(calls) == 1:
+                assert context.max_tool_calls == context.tool_calls == 2
+                assert context.hard_model_limit == 2
+                context.stop_reason = "工具调用预算耗尽"
             selected = ids[:-1] if omit_once and len(calls) == 1 else ids
             yield {
                 "model": {
@@ -81,4 +85,5 @@ async def test_seeded_batch_submits_all_fields_once_and_repairs_only_the_missing
     assert all(row.status == "supported" for row in result["field_results"])
     assert result["field_budget"]["tool_calls"] == 2
     assert result["field_budget"]["max_model_calls"] == 16
+    assert result["field_budget"]["max_tool_calls"] == 12
     assert result["task_trace"][0]["mode"] == "prefetched_document_batch"
