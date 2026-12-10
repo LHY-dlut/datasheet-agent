@@ -118,6 +118,20 @@ class ReadingService:
 
     # --- evidence ---------------------------------------------------------------
 
+    def locate_sections(
+        self, document_id: str, chunk_ids: list[str], *, artifact_version: str
+    ) -> dict[str, SectionRecord]:
+        """从同版阅读目录批量定位检索命中；ES的parent_id不是阅读API章节ID。"""
+        _, catalog = self._resolve_document(document_id)
+        if catalog.fingerprint != artifact_version:
+            raise ReadingError(kind="stale", message="document artifact changed during search")
+        result = {}
+        for key in chunk_ids:
+            entry = catalog.chunk_by_id.get(key)
+            if entry and entry.section_id in catalog.section_by_id:
+                result[key] = catalog.section_by_id[entry.section_id]
+        return result
+
     def get_evidence(
         self,
         chunk_id: str,

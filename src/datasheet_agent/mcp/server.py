@@ -352,11 +352,18 @@ async def search_evidence_tool(
         mode=RetrievalMode(mode),
         rerank=rerank,
     )
+    sections = await asyncio.to_thread(
+        reading.locate_sections,
+        document_id,
+        [node.node.node_id for nodes in ranked for node in nodes],
+        artifact_version=page.artifact_version,
+    )
     results = []
     for query, nodes in zip(batch_queries, ranked, strict=True):
         evidence = []
         for node in nodes:
             metadata = node.node.metadata
+            section = sections.get(node.node.node_id)
             text = node.node.get_content()
             excerpt = text[:1200]
             evidence.append(
@@ -364,8 +371,10 @@ async def search_evidence_tool(
                     "chunk_id": node.node.node_id,
                     "excerpt": excerpt,
                     "page": metadata.get("page"),
-                    "section_id": metadata.get("section_id"),
-                    "section_title": (metadata.get("heading_path") or [None])[-1],
+                    "section_id": section.section_id if section else None,
+                    "section_title": section.title
+                    if section
+                    else (metadata.get("heading_path") or [None])[-1],
                     "element_type": element_block_kind(
                         ElementType(metadata.get("element_type", "paragraph"))
                     ),
