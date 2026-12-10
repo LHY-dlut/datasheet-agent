@@ -531,6 +531,7 @@ class FieldRuntime:
         # 首轮只把已读原文转成结构化结果，关闭新检索；给缺项补查保留至少半个剩余窗口。
         # 复用既有强制提交中间件，最多两次格式提交，不新造第二个模型/代理。
         budget.max_tool_calls = used_tools
+        budget.stop_reason = "原文预读已完成，本阶段只提交已有证据"
         budget.evidence_reserve = 0
         budget.investigation_deadline = phase_deadline - 1
         budget.finalization_deadline = phase_deadline - 1
@@ -611,16 +612,15 @@ class FieldRuntime:
         deadline = min(state["deadline"] - 2, started + 12)
         if deadline - started < 3:
             return state
-        grouped: dict[str, list[str]] = {}
-        for field in state["field_plan"].fields:
-            grouped.setdefault(field.evidence_group or field.id, []).append(field.question)
-        group_keys = list(grouped)[:8]
+        fields = state["field_plan"].fields
+        query_groups = {f"plan-{i}": f.evidence_group or f.id for i, f in enumerate(fields)}
         queries = [
-            {"query_id": f"plan-{i}", "query": "；".join(questions)[:4000], "limit": 2}
-            for i, questions in enumerate(grouped[key] for key in group_keys)
+            {"query_id": f"plan-{i}", "query": field.question[:4000], "limit": 2}
+            for i, field in enumerate(fields)
         ]
         messages = list(state.get("group_messages", []))
         trace: dict[str, Any] = {"tool_calls": 0, "full_chunks": 0}
+        trace.update(atomic_queries=len(queries), lookup_rerank=False)
 
         async def call(name: str, args: dict[str, Any]) -> dict[str, Any]:
             ident = "plan-read-" + uuid4().hex
@@ -645,34 +645,43 @@ class FieldRuntime:
             return payload
 
         try:
-            search = await call(
-                "search_evidence", {"document_id": state["document_id"], "queries": queries}
-            )
+            results = []
+            # 定位章节要保留每个参数的召回；合并长查询会使VIH/VIL等不同项互相稀释。
+            # 此处只做高召回路由，跳过昂贵rerank；最终补查仍沿用原混合检索/Rerank。
+            for offset in range(0, len(queries), 8):
+                search = await call(
+                    "search_evidence",
+                    {
+                        "document_id": state["document_id"],
+                        "queries": queries[offset : offset + 8],
+                        "rerank": False,
+                    },
+                )
+                results.extend(search.get("results", []))
             # 每组只取真实返回的首个有章节定位的候选；不从标题拼造section_id。
             sections = []
             group_sections: dict[str, list[str]] = {}
-            for group in search.get("results", []):
+            for group in results:
                 for hit in group.get("evidence", []):
                     if hit.get("section_id"):
                         if hit["section_id"] not in sections:
                             sections.append(hit["section_id"])
-                        index = next(
-                            (
-                                i
-                                for i in range(len(group_keys))
-                                if group.get("query_id") == f"plan-{i}"
-                            ),
-                            None,
-                        )
-                        if index is not None:
-                            group_sections[group_keys[index]] = [hit["section_id"]]
-                        break
+                        key = query_groups.get(group.get("query_id", ""))
+                        if key is not None:
+                            assigned = group_sections.setdefault(key, [])
+                            if hit["section_id"] not in assigned:
+                                assigned.append(hit["section_id"])
             trace["section_ids"] = sections
             trace["group_sections"] = group_sections
             if sections:
+                trace["omitted_section_ids"] = sections[20:]
                 body = await call(
                     "read_document_sections",
-                    {"document_id": state["document_id"], "section_ids": sections, "limit": 50},
+                    {
+                        "document_id": state["document_id"],
+                        "section_ids": sections[:20],
+                        "limit": 50,
+                    },
                 )
                 trace["full_chunks"] = len(
                     raw_read_rows(body, state["document_id"], "read_document_sections")

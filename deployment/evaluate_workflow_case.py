@@ -197,8 +197,9 @@ async def run(args):
             model,
             tools,
         )
-        # 与历史24题一致：175秒查证预算后合成另给23秒；q017保持240秒总预算。
-        timeout = inputs["timeout"] if q017 else 175
+        # 统一走生产主图。常规题总上限仍为原175+23=198秒，允许阶段间使用已节省余量。
+        # q017仍240秒；不再由评测脚本手动切图、重置合成deadline。
+        timeout = inputs["timeout"] if q017 else 198
         data: dict[str, Any] = {}
         try:
             if q017:
@@ -214,15 +215,8 @@ async def run(args):
                     timeout=timeout + 2,
                 )
             else:
-                # 通过一个主图节点承载调查，确保回调覆盖内部模型和MCP调用。
-                from langgraph.graph import END, START, StateGraph
-
-                graph = StateGraph(review.State)
-                graph.add_node("investigate", runtime.investigate)
-                graph.add_edge(START, "investigate")
-                graph.add_edge("investigate", END)
                 data = await asyncio.wait_for(
-                    graph.compile().ainvoke(
+                    runtime.graph().ainvoke(
                         {
                             "question": case["question"],
                             "documents": documents,
@@ -233,9 +227,6 @@ async def run(args):
                     ),
                     timeout=timeout + 2,
                 )
-                data["deadline"] = monotonic() + 23
-                data.update(await runtime.aggregate(data))
-                data.update(runtime.finalize(data))
             report.update(
                 response=data["response"],
                 document_trace=data.get("document_trace", []),

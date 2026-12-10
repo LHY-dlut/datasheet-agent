@@ -68,7 +68,10 @@ async def test_prefetch_groups_queries_and_shares_only_actual_raw_content_with_c
     runtime, state, search, read = setup()
     result = await runtime.seed_plan_reads(state)
     assert len(search.calls) == len(read.calls) == 1
-    assert len(search.calls[0]["args"]["queries"]) == 1
+    assert {q["query"] for q in search.calls[0]["args"]["queries"]} == {
+        f"参数{i}" for i in range(4)
+    }
+    assert search.calls[0]["args"]["rerank"] is False
     assert read.calls[0]["args"]["section_ids"] == ["s"]
     assert result["field_budget"]["tool_calls"] == 2
     assert state["field_budget"]["tool_calls"] == 0

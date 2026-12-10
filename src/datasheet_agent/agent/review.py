@@ -73,6 +73,8 @@ INVESTIGATION_TOOLS = (
 )
 SYNTHESIS_MAX_ITEMS = 16
 SYNTHESIS_MAX_SECONDS = 18
+# 推导是原题必答项，可在原请求总时限内使用查证节省的余量；不延长请求SLA。
+DERIVATION_MAX_SECONDS = 45
 
 SYSTEM_PROMPT = (
     "你是原理图评审的器件手册查证助手。系统已为目标手册完成入库，"
@@ -752,6 +754,7 @@ class ReviewRuntime:
                                 HumanMessage(
                                     content=json.dumps(
                                         {
+                                            "original_question": state["question"],
                                             "tasks": tasks,
                                             "facts": [
                                                 by_id[key].model_dump()
@@ -766,7 +769,9 @@ class ReviewRuntime:
                         },
                         {"recursion_limit": 4},
                     ),
-                    timeout=max(0.001, min(18, state["deadline"] - monotonic() - 2)),
+                    timeout=max(
+                        0.001, min(DERIVATION_MAX_SECONDS, state["deadline"] - monotonic() - 2)
+                    ),
                 )
                 assessment = DerivedAssessment.model_validate(result.get("structured_response"))
                 if Counter(i.task_id for i in assessment.items) != Counter(
