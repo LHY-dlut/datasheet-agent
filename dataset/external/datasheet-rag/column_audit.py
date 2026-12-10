@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """表格列位审计（只读，不改解析结果）。
 
-用 MinerU 的表格 bbox + poppler(pdftohtml) 的词坐标，检查三类异常：
+用 MinerU 的表格 bbox + poppler(pdftohtml) 的词坐标，检查四类异常：
 1. header_merge：表头单元格里同时出现 MIN/TYP/MAX 两个以上标签；
 2. same_column：同一行两个数值落在同一个 x 列；
 3. order_inversion：按 HTML 判定的 MIN 值 x 坐标大于 TYP（或 TYP 大于 MAX）。
+4. single_value_role_mismatch：单值行经原PDF的唯一行锚与表头定位后，列属性不符。
+   仅报告可定位的疑点；定位不唯一时跳过，不代表该表已通过逐值核验，也不自动修复。
 
 用法：
   python dataset/external/datasheet-rag/column_audit.py --datasheets dataset/datasheets \
@@ -63,9 +65,7 @@ def _run_pdftohtml(pdf: Path, page_no: int) -> tuple[str, str]:
     )
 
 
-def page_words(
-    pdf: Path, page_no: int
-) -> tuple[list[tuple[int, int, str, int]], int, int] | None:
+def page_words(pdf: Path, page_no: int) -> tuple[list[tuple[int, int, str, int]], int, int] | None:
     try:
         out, err = _run_pdftohtml(pdf, page_no)
         if "Permission Error" in err or "<pdf2xml" not in out:
@@ -84,13 +84,13 @@ def page_words(
             (
                 int(item.get("left")),
                 int(item.get("top")),
-                item.text or "",
+                "".join(item.itertext()),
                 int(item.get("width") or 0),
             )
             for item in node.findall("text")
         ]
         return words, width, height
-    except (subprocess.SubprocessError, ValueError, ET.ParseError):
+    except (OSError, subprocess.SubprocessError, ValueError, ET.ParseError):
         return None
 
 
@@ -107,6 +107,78 @@ def cluster(values: list[float], gap: float = 18.0) -> list[float]:
 
 def column_of(x: float, centers: list[float]) -> int:
     return min(range(len(centers)), key=lambda i: abs(centers[i] - x))
+
+
+def single_value_role_mismatches(rows, col_index, inside, height) -> list[dict]:
+    """复用原PDF文字坐标，只查单值错列；不拿其他数值的聚类顺序猜MIN/TYP/MAX。"""
+    tolerance = max(3.0, height * 0.003)
+    headers = {
+        label: [(x + w / 2, y) for x, y, text, w in inside if text.strip().upper() == label]
+        for label in LABELS
+    }
+    if any(len(headers[label]) != 1 for label in LABELS):
+        return []
+    centers = [headers[label][0][0] for label in LABELS]
+    if centers != sorted(centers) or min(
+        b - a for a, b in zip(centers, centers[1:], strict=False)
+    ) <= 0:
+        return []
+    if (
+        max(headers[label][0][1] for label in LABELS)
+        - min(headers[label][0][1] for label in LABELS)
+        > tolerance
+    ):
+        return []
+
+    def normalized(text):
+        return " ".join(re.sub(r"\(\d+\)", "", text).split()).casefold()
+
+    out = []
+    for row in rows[1:]:
+        values = {
+            label: row[index].strip()
+            for label, index in col_index.items()
+            if index < len(row) and row[index].strip()
+        }
+        if len(values) != 1:
+            continue
+        assigned, value = next(iter(values.items()))
+        if not NUM.fullmatch(value):
+            continue
+        # 同值可能出现在条件列或其他行，必须先由本行的独特文本定位，不能全页搜数值。
+        anchors = []
+        for cell in row:
+            anchor = normalized(cell)
+            if len(anchor) < 6 or not re.search(r"[a-z]{3}", anchor):
+                continue
+            ys = {y for _, y, text, _ in inside if normalized(text) == anchor}
+            if len(ys) == 1:
+                anchors.append(next(iter(ys)))
+        if not anchors or max(anchors) - min(anchors) > tolerance:
+            continue
+        anchor_y = sum(anchors) / len(anchors)
+        candidates = []
+        for x, y, text, w in inside:
+            if text.strip() != value or abs(y - anchor_y) > tolerance:
+                continue
+            center = x + w / 2
+            index = column_of(center, centers)
+            gap = min(abs(centers[index] - other) for other in centers if other != centers[index])
+            if abs(center - centers[index]) <= gap * 0.4:
+                candidates.append((LABELS[index], x, y))
+        if len(set(candidates)) != 1:
+            continue
+        actual = candidates[0][0]
+        if actual != assigned:
+            out.append(
+                {
+                    "row": [cell for cell in row if cell][:6],
+                    "value": value,
+                    "html_role": assigned,
+                    "pdf_role": actual,
+                }
+            )
+    return out
 
 
 def audit_table(
@@ -145,20 +217,26 @@ def audit_table(
         if left * width <= x <= right * width and top * height <= y <= bottom * height
     ]
     # 数值列按右边缘对齐（右对齐数字更稳定），用 right=x+width 聚类
-    numbers = [
-        (x + w, y, text.strip())
-        for x, y, text, w in inside
-        if NUM.match(text.strip())
-    ]
+    numbers = [(x + w, y, text.strip()) for x, y, text, w in inside if NUM.match(text.strip())]
     if not numbers:
         return out
+    for detail in single_value_role_mismatches(rows, col_index, inside, height):
+        out.append(
+            {
+                "doc": doc_id,
+                "page": page_no,
+                "table": table_no,
+                "type": "single_value_role_mismatch",
+                "detail": detail,
+            }
+        )
     centers = cluster([x for x, _, _ in numbers], gap=5.0)
 
     # same_column：同一 y 行内两个不同数值落在同一个列中心
     by_row: dict[int, list[tuple[float, str]]] = defaultdict(list)
     for x, y, text in numbers:
         by_row[round(y / 6)].append((x, text))
-    for key, cells in by_row.items():
+    for cells in by_row.values():
         cols = Counter(column_of(x, centers) for x, _ in cells)
         repeated = [col for col, count in cols.items() if count > 1]
         if repeated:
@@ -235,7 +313,7 @@ def audit_table(
                     used.add(index)
                     break
         order = [label for label in LABELS if label in positions]
-        for first, second in zip(order, order[1:]):
+        for first, second in zip(order, order[1:], strict=False):
             if positions[first] - positions[second] > 5:
                 out.append(
                     {
@@ -260,20 +338,23 @@ def main() -> int:
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
 
-    docs = sorted(p for p in args.datasheets.iterdir() if (p / "parse/structured_content.json").is_file())
+    docs = sorted(
+        p for p in args.datasheets.iterdir() if (p / "parse/structured_content.json").is_file()
+    )
     if args.only:
         docs = [p for p in docs if p.name in args.only]
 
     stats = Counter()
     unreadable: list[str] = []
     tables_total = 0
-    rows_checked = 0
     anomalies: list[dict] = []
     per_doc: dict[str, Counter] = defaultdict(Counter)
 
     for index, doc_dir in enumerate(docs, start=1):
         part = doc_dir.name
-        content = json.loads((doc_dir / "parse/structured_content.json").read_text(encoding="utf-8"))
+        content = json.loads(
+            (doc_dir / "parse/structured_content.json").read_text(encoding="utf-8")
+        )
         pdf = doc_dir / f"{part}.pdf"
         print(f"[{index}/{len(docs)}] {part}", flush=True)
         for page in content["pages"]:
