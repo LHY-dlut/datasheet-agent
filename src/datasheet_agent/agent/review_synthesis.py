@@ -5,6 +5,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from datasheet_agent.agent.compare_key import comparison_key, layout_candidate
 from datasheet_agent.agent.review_models import Evidence, Item
 
 _PARAMETER = re.compile(r"(?<![A-Za-z0-9_])(VIH|VIL|VOH|VOL)(?![A-Za-z0-9_])", re.I)
@@ -66,7 +67,7 @@ def target_names(
 
 
 def reference_locations(items: Iterable[Item], evidence: dict[str, Evidence]) -> list[str]:
-    locations: dict[str, None] = {}
+    locations: dict[tuple[str, str], None] = {}
     for item in items:
         for ref in item.evidence_ids:
             entry = evidence[ref]
@@ -77,8 +78,15 @@ def reference_locations(items: Iterable[Item], evidence: dict[str, Evidence]) ->
                 location += f"，{entry.section}"
             if entry.page is None:
                 location += f"，{entry.chunk_id}"
-            locations[location] = None
-    return list(locations)
+            locations[(entry.document_id, location)] = None
+    # 同名文件同页可能属于不同文档，只有显示冲突时补真实文档ID，避免合并丢来源。
+    owners: dict[str, set[str]] = defaultdict(set)
+    for doc_id, location in locations:
+        owners[location].add(doc_id)
+    return [
+        f"{location}（{doc_id}）" if len(owners[location]) > 1 else location
+        for doc_id, location in locations
+    ]
 
 
 def _topic(item: Item) -> str:
@@ -101,12 +109,22 @@ def _topic(item: Item) -> str:
 
 def comparison_scope(item: Item) -> tuple[str, tuple[str, ...]]:
     return " ".join(item.question.split()), tuple(
-        sorted(" ".join(condition.split()) for condition in item.conditions)
+        sorted(comparison_key(condition) for condition in item.conditions)
     )
 
 
 def fact_identity(item: Item) -> tuple[str, str]:
-    return " ".join(item.fact.split()), " ".join(item.conclusion.split())
+    # 判等键不覆盖原始fact/conditions；完整型号和厂家永远不经过数值规范化。
+    metadata = bool(re.search(r"型号|厂家|品牌|\bMPN\b|part number", item.question, re.I))
+    key = (
+        "raw:" + " ".join(item.fact.split())
+        if metadata
+        else comparison_key(item.fact, strip_role=True)
+    )
+    conclusion = (
+        "raw:" + " ".join(item.conclusion.split()) if metadata else comparison_key(item.conclusion)
+    )
+    return key + repr(_attributes(item)[1]), conclusion
 
 
 def can_merge(items: list[Item]) -> bool:
@@ -155,7 +173,7 @@ def _attributes(item: Item) -> tuple[tuple[str, ...], tuple[str, ...]]:
             set(
                 re.findall(
                     r"(?<![A-Za-z])(?:[µμunmkMG]?(?:V|A|Hz|F|Ω|s)|°C|℃|[KMGT]?B|bits?|bytes?)(?![A-Za-z])",
-                    item.fact,
+                    layout_candidate(item.fact),
                 )
             )
         )

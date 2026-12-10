@@ -117,3 +117,83 @@ async def test_parallel_repair_does_not_start_without_remaining_model_budget():
     result = await run(worker, models=2)
     assert worker.calls == {"a": 1, "b": 1}
     assert not result.get("repair_used", False)
+
+
+async def test_successful_field_unlocks_dependent_before_unrelated_sibling_repair():
+    calls = []
+
+    class Worker:
+        async def astream(self, state, config, *, context, stream_mode):
+            fields = json.loads(state["messages"][0].text)["fields"]
+            keys = [f["id"] for f in fields]
+            calls.append(keys)
+            context.model_calls += 1
+            if len(calls) == 1:
+                context.tool_calls += 1
+                yield {
+                    "tools": {
+                        "messages": [
+                            ToolMessage(
+                                name="read_document_sections",
+                                tool_call_id="chapter",
+                                content=json.dumps(
+                                    {
+                                        "document_id": "doc",
+                                        "blocks": [
+                                            {
+                                                "chunk_id": k,
+                                                "content": k + " source",
+                                                "section_id": "s",
+                                            }
+                                            for k in ["f1", "f2", "f3"]
+                                        ],
+                                    }
+                                ),
+                            )
+                        ]
+                    }
+                }
+            yield {
+                "model": {
+                    "structured_response": {
+                        "items": [
+                            {
+                                "field_id": k,
+                                "status": "failed"
+                                if k == "f2" and len(calls) == 1
+                                else "supported",
+                                "fact": "" if k == "f2" and len(calls) == 1 else k,
+                                "conclusion": "omitted" if k == "f2" and len(calls) == 1 else "",
+                                "conditions": [],
+                                "chunk_ids": [] if k == "f2" and len(calls) == 1 else [k],
+                            }
+                            for k in keys
+                        ]
+                    }
+                }
+            }
+
+    runtime = FieldRuntime(
+        Settings(_env_file=None, field_workflow_concurrency=2), None, Worker(), None, {}, ""
+    )
+    plan = QuestionPlan.model_validate(
+        {
+            "fields": [
+                {"id": "f1", "question": "f1", "evidence_group": "shared"},
+                {"id": "f2", "question": "f2", "evidence_group": "shared"},
+                {"id": "f3", "question": "f3", "depends_on": ["f1"]},
+            ]
+        }
+    )
+    result = await runtime.investigate_fields(
+        {
+            "document_id": "doc",
+            "question": "q",
+            "field_plan": plan,
+            "deadline": monotonic() + 30,
+            "warnings": [],
+            "field_budget": asdict(FieldBudget(max_tool_calls=10, max_model_calls=10)),
+        }
+    )
+    assert calls == [["f1", "f2"], ["f3"], ["f2"]]
+    assert all(r.status == "supported" for r in result["field_results"])

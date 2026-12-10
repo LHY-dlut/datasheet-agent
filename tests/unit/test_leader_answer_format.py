@@ -129,3 +129,12 @@ def test_document_metadata_manufacturer_and_mpn_are_used_when_srm_sources_are_ab
     docs, rows, refs = fixture()
     docs[0].update(sources=[], manufacturer="甲厂", mpn=["ABC123A"])
     assert "甲厂 ABC123A" in render(rows[:1], refs, docs)
+
+
+def test_same_filename_and_page_do_not_collapse_distinct_document_sources():
+    docs, rows, refs = fixture()
+    rows = [rows[0], rows[2]]
+    refs[0].file_name = refs[2].file_name = "manual.pdf"
+    text = render(rows, refs, docs)
+    assert "manual.pdf，第 4 页（a）" in text
+    assert "manual.pdf，第 4 页（b）" in text
