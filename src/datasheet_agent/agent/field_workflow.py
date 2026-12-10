@@ -18,6 +18,7 @@ from langgraph.graph import END, START, StateGraph, add_messages
 from datasheet_agent.agent.evidence_cache import (
     RAW_READ_TOOLS,
     raw_read_rows,
+    read_context_for_sections,
     read_once,
     request_reads,
 )
@@ -411,6 +412,12 @@ class FieldRuntime:
             state.get("field_results"),
             state.get("dependencies"),
         )
+        if execution_error and assessment is None:
+            for result in results:
+                if result.status == "failed" and result.conclusion.startswith("模型未返回唯一"):
+                    result.conclusion = (
+                        f"查证执行未完成（{execution_error['type']}），本字段尚未核对。"
+                    )
         old = {item.field_id: item for item in state.get("field_results", [])}
         # 补查不能删除或用失败结果覆盖已经完成的字段。
         results = [
@@ -520,9 +527,10 @@ class FieldRuntime:
         grouped: dict[str, list[str]] = {}
         for field in state["field_plan"].fields:
             grouped.setdefault(field.evidence_group or field.id, []).append(field.question)
+        group_keys = list(grouped)[:8]
         queries = [
             {"query_id": f"plan-{i}", "query": "；".join(questions)[:4000], "limit": 2}
-            for i, questions in enumerate(list(grouped.values())[:8])
+            for i, questions in enumerate(grouped[key] for key in group_keys)
         ]
         messages = list(state.get("group_messages", []))
         trace: dict[str, Any] = {"tool_calls": 0, "full_chunks": 0}
@@ -555,13 +563,25 @@ class FieldRuntime:
             )
             # 每组只取真实返回的首个有章节定位的候选；不从标题拼造section_id。
             sections = []
+            group_sections: dict[str, list[str]] = {}
             for group in search.get("results", []):
                 for hit in group.get("evidence", []):
                     if hit.get("section_id"):
                         if hit["section_id"] not in sections:
                             sections.append(hit["section_id"])
+                        index = next(
+                            (
+                                i
+                                for i in range(len(group_keys))
+                                if group.get("query_id") == f"plan-{i}"
+                            ),
+                            None,
+                        )
+                        if index is not None:
+                            group_sections[group_keys[index]] = [hit["section_id"]]
                         break
             trace["section_ids"] = sections
+            trace["group_sections"] = group_sections
             if sections:
                 body = await call(
                     "read_document_sections",
@@ -608,6 +628,7 @@ class FieldRuntime:
                 task_trace=list(traces),
                 field_budget=asdict(budget),
                 repair_used=state.get("repair_used", False),
+                prefetch_trace=state.get("prefetch_trace", {}),
             )
 
         async def run_group(
@@ -662,6 +683,11 @@ class FieldRuntime:
                 "原文测试条件随事实返回，不为不相关封装问题阻断独立字段。"
                 "一轮批量检索后定向读取，证据足够立即提交，缺项至多定向补查一轮。",
             }
+            section_map = state.get("prefetch_trace", {}).get("group_sections", {})
+            preferred_sections = {
+                s for f in fields for s in section_map.get(f.evidence_group or f.id, [])
+            }
+            payload["located_section_ids"] = sorted(preferred_sections)
             if state.get("repair_used"):
                 payload["repair"] = [results[f.id].model_dump() for f in fields if f.id in results]
                 payload["instruction"] += "本轮只修复这些缺项；先复用已读正文，不重查已完成项。"
@@ -681,6 +707,14 @@ class FieldRuntime:
                         payload_read = decode_tool_result(message)
                         rows = raw_read_rows(payload_read, state["document_id"], message.name)
                         if not rows:
+                            continue
+                        context_message = read_context_for_sections(
+                            message,
+                            state["document_id"],
+                            preferred_sections,
+                            {key for dep in dependencies.values() for key in dep.chunk_ids},
+                        )
+                        if context_message is None:
                             continue
                         call = original_calls.get(message.tool_call_id)
                         if call is None:
@@ -711,7 +745,7 @@ class FieldRuntime:
                         shared.extend(
                             [
                                 AIMessage(content="", tool_calls=[call]),
-                                message,
+                                context_message,
                             ]
                         )
                     except (ValueError, KeyError, TypeError):

@@ -25,7 +25,10 @@ def setup():
         {
             "document_id": "doc",
             "results": [
-                {"evidence": [{"chunk_id": "summary", "section_id": "s", "excerpt": "摘要"}]}
+                {
+                    "query_id": "plan-0",
+                    "evidence": [{"chunk_id": "summary", "section_id": "s", "excerpt": "摘要"}],
+                }
             ],
         }
     )
@@ -72,6 +75,7 @@ async def test_prefetch_groups_queries_and_shares_only_actual_raw_content_with_c
     seen, full = evidence_registry(result["group_messages"], "doc")
     assert "summary" in seen and full == {"full"}
     assert result["prefetch_trace"]["has_more"] is True
+    assert result["prefetch_trace"]["group_sections"] == {"table": ["s"]}
 
 
 async def test_prefetch_rejects_other_document_and_preserves_consumed_attempt():

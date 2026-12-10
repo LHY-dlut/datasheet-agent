@@ -13,6 +13,34 @@ from langchain_core.messages import ToolMessage
 RAW_READ_TOOLS = frozenset({"get_evidence", "read_document_sections"})
 
 
+def read_context_for_sections(
+    message: ToolMessage, document_id: str, sections: set[str], dependencies: set[str]
+) -> ToolMessage | None:
+    """给子图的原文视图按目标章节裁剪；父图保留未经修改的真实工具响应。"""
+    if not sections:
+        return message
+    from datasheet_agent.agent.review import decode_tool_result
+
+    try:
+        payload = decode_tool_result(message)
+    except (ValueError, TypeError):
+        return None
+    rows = raw_read_rows(payload, document_id, message.name or "")
+    selected = [r for r in rows if r.get("section_id") in sections or r["chunk_id"] in dependencies]
+    if not selected:
+        return None
+    if len(selected) == len(rows) or message.name == "get_evidence":
+        return message
+    # 不截短单块正文、不造新chunk、不把摘录升格原文；仅缩小模型上下文的块集合。
+    view = {**payload, "blocks": selected, "context_subset": {"original_blocks": len(rows)}}
+    return ToolMessage(
+        name=message.name,
+        tool_call_id=message.tool_call_id,
+        content=json.dumps(view, ensure_ascii=False),
+        status=message.status,
+    )
+
+
 def raw_read_rows(
     payload: dict[str, Any], document_id: str, tool_name: str
 ) -> list[dict[str, Any]]:
