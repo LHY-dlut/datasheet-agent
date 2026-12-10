@@ -24,6 +24,7 @@ from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 
+from datasheet_agent.agent.evidence_cache import RAW_READ_TOOLS, raw_read_rows
 from datasheet_agent.agent.field_models import FieldResult, QuestionPlan
 from datasheet_agent.agent.review_budget import (
     REVIEW_GRAPH_RECURSION_LIMIT,
@@ -418,12 +419,12 @@ class ReviewRuntime:
             logger.warning("Grouped document investigation stopped", exc_info=True)
         registry: dict[str, Evidence] = {}
         for message in progress.get("messages", []):
-            if not isinstance(message, ToolMessage) or message.name != "get_evidence":
+            if not isinstance(message, ToolMessage) or message.name not in RAW_READ_TOOLS:
                 continue
             try:
                 payload = decode_tool_result(message)
                 if payload.get("document_id") == document["document_id"]:
-                    self.register_evidence(payload, document, registry)
+                    self.register_evidence(payload, document, registry, message.name)
             except (TypeError, ValueError):
                 continue
         completed = {r.field_id: r for r in progress.get("field_results", [])}
@@ -466,7 +467,8 @@ class ReviewRuntime:
                 "groups": progress.get("task_trace", []),
                 "plan": plan.model_dump(),
                 "budget": progress.get("field_budget", asdict(budget)),
-                "execution_mode": "dependency_frontiers",
+                "execution_mode": "evidence_groups",
+                "repair_used": progress.get("repair_used", False),
             },
         }
 
@@ -899,8 +901,8 @@ class ReviewRuntime:
             for group in payload.get("results", []):
                 rows.extend(group.get("evidence", []))
             seen.update(row["chunk_id"] for row in rows if row.get("chunk_id"))
-            if entry.name == "get_evidence":
-                self.register_evidence(payload, document, registry)
+            if entry.name in RAW_READ_TOOLS:
+                self.register_evidence(payload, document, registry, entry.name)
         assessment = DocumentAssessment.model_validate(result.get("structured_response"))
         warnings: list[str] = []
         cited = dict.fromkeys(c for finding in assessment.items for c in finding.chunk_ids)
@@ -966,26 +968,23 @@ class ReviewRuntime:
 
     @staticmethod
     def register_evidence(
-        result: dict[str, Any], document: ReviewDocument, registry: dict[str, Evidence]
+        result: dict[str, Any],
+        document: ReviewDocument,
+        registry: dict[str, Evidence],
+        tool_name: str = "get_evidence",
     ) -> None:
-        # Only get_evidence.content is raw chunk.text; search/section text may be enhanced.
-        row = result.get("evidence")
-        if not isinstance(row, dict):
-            return
-        text = row.get("content")
-        if not text or not row.get("chunk_id"):
-            return
-        identity = f"{document['document_id']}:{row['chunk_id']}"
-        # Only source text enters the response; the model never supplies quotes.
-        registry[identity] = Evidence(
-            id=identity,
-            document_id=document["document_id"],
-            file_name=document["file_name"],
-            chunk_id=row["chunk_id"],
-            page=row.get("page"),
-            section=row.get("section_title") or row.get("section_id"),
-            quote=text,
-        )
+        # 两个读取接口均返回chunk.text；搜索摘要和模型自行摘录不能进入引用池。
+        for row in raw_read_rows(result, document["document_id"], tool_name):
+            identity = f"{document['document_id']}:{row['chunk_id']}"
+            registry[identity] = Evidence(
+                id=identity,
+                document_id=document["document_id"],
+                file_name=document["file_name"],
+                chunk_id=row["chunk_id"],
+                page=row.get("page"),
+                section=row.get("section_title") or row.get("section_id"),
+                quote=row["content"],
+            )
 
     def finalize(self, state: State) -> dict[str, Any]:
         items = state.get("items", [])

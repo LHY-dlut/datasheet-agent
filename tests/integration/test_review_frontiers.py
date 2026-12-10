@@ -12,9 +12,10 @@ from datasheet_agent.config import Settings
 
 
 class Worker:
-    def __init__(self, ambiguous=()):
+    def __init__(self, ambiguous=(), tool_cost=3):
         self.calls = []
         self.ambiguous = set(ambiguous)
+        self.tool_cost = tool_cost
 
     async def astream(self, state, config, *, context, stream_mode):
         fields = json.loads(state["messages"][0].text)["fields"]
@@ -24,7 +25,7 @@ class Worker:
             assert context.max_tool_calls >= 4
             assert context.hard_model_limit >= 4
             assert context.evidence_reserve >= 1
-        context.tool_calls += 3
+        context.tool_calls += self.tool_cost
         context.model_calls += 3
         assert context.tool_calls <= context.max_tool_calls
         assert context.model_calls <= context.hard_model_limit
@@ -64,7 +65,7 @@ class Worker:
         }
 
 
-async def run(fields, worker):
+async def run(fields, worker, *, tools=12, models=16):
     runtime = FieldRuntime(
         Settings(_env_file=None, field_workflow_concurrency=1), None, worker, None, {}, ""
     )
@@ -75,7 +76,7 @@ async def run(fields, worker):
             "deadline": monotonic() + 90,
             "field_plan": QuestionPlan.model_validate({"fields": fields}),
             "field_budget": asdict(
-                FieldBudget(max_tool_calls=12, max_model_calls=16, document_id="doc")
+                FieldBudget(max_tool_calls=tools, max_model_calls=models, document_id="doc")
             ),
             "warnings": [],
             "coalesce_ready": True,
@@ -83,7 +84,7 @@ async def run(fields, worker):
     )
 
 
-async def test_ten_fields_share_three_frontiers_and_prerequisite_floor_within_budget():
+async def test_ten_fields_share_evidence_groups_and_prerequisite_floor_within_budget():
     fields = [
         {"id": "gate", "question": "is translator"},
         {"id": "pins", "question": "pins", "depends_on": ["gate"]},
@@ -93,7 +94,7 @@ async def test_ten_fields_share_three_frontiers_and_prerequisite_floor_within_bu
             "id": f"level{i}",
             "question": "level",
             "depends_on": ["gate", "pins"],
-            "evidence_group": f"port{i}",
+            "evidence_group": "electrical_table",
         }
         for i in range(4)
     ]
@@ -102,16 +103,58 @@ async def test_ten_fields_share_three_frontiers_and_prerequisite_floor_within_bu
             "id": f"feature{i}",
             "question": "feature",
             "depends_on": ["gate"],
-            "evidence_group": f"function{i}",
+            "evidence_group": "functional_description",
         }
         for i in range(4)
     ]
     worker = Worker()
     result = await run(fields, worker)
-    assert [len(c) for c in worker.calls] == [1, 5, 4]
+    assert [len(c) for c in worker.calls] == [1, 1, 4, 4]
     assert all(r.status == "supported" for r in result["field_results"])
-    assert result["field_budget"]["tool_calls"] == 9
-    assert result["field_budget"]["model_calls"] == 9
+    assert result["field_budget"]["tool_calls"] == 12
+    assert result["field_budget"]["model_calls"] == 12
+
+
+async def test_same_frontier_keeps_different_sections_apart_and_groups_same_table():
+    fields = [
+        {"id": "direction", "question": "direction", "evidence_group": "function"},
+        {"id": "pins", "question": "pins", "evidence_group": "pinout"},
+        {"id": "vil", "question": "VIL", "evidence_group": "electrical"},
+        {"id": "vih", "question": "VIH", "evidence_group": "electrical"},
+    ]
+    worker = Worker()
+    result = await run(fields, worker)
+    assert worker.calls == [["vil", "vih"], ["direction"], ["pins"]]
+    assert [r.field_id for r in result["field_results"]] == [f["id"] for f in fields]
+    assert all(r.status == "supported" for r in result["field_results"])
+
+
+async def test_small_group_can_search_then_read_before_final_submission():
+    class SmallWorker(Worker):
+        def __init__(self):
+            super().__init__(tool_cost=2)
+
+        async def astream(self, state, config, *, context, stream_mode):
+            assert context.max_tool_calls == 2
+            assert context.investigation_tool_limit == 2
+            async for update in super().astream(
+                state, config, context=context, stream_mode=stream_mode
+            ):
+                yield update
+
+    worker = SmallWorker()
+    result = await run(
+        [
+            {"id": "pins", "question": "pins", "evidence_group": "pinout"},
+            {"id": "levels", "question": "levels", "evidence_group": "electrical"},
+            {"id": "mode", "question": "mode", "evidence_group": "function"},
+        ],
+        worker,
+        tools=6,
+        models=9,
+    )
+    assert all(r.status == "supported" for r in result["field_results"])
+    assert result["field_budget"]["tool_calls"] == 6
 
 
 async def test_failed_branch_does_not_block_independent_ready_branch():

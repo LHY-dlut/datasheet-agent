@@ -192,3 +192,26 @@ def test_interval_intersection_still_requires_citing_every_bound():
     ]
     # 即使两个目标都已有引用，交集也不能省略任一端点的来源。
     assert derived_item(task, sources, finding).status == "ambiguous"
+
+
+@pytest.mark.parametrize("same_document", [False, True])
+def test_intersection_cannot_mix_bounds_between_different_targets(same_document):
+    finding = make_finding()
+    finding.intervals[0].upper.item_id = "b"
+    finding.intervals[0].upper.quote = "4.5–36 V"
+    finding.intervals[1].upper.item_id = "a"
+    finding.intervals[1].upper.quote = "4–36 V"
+    task = ComparisonTask(id="common", question="common range", field_ids=["a", "b"])
+    sources = [source("a", 4, 36), source("b", 4.5, 36)]
+    if same_document:
+        sources[1].document_ids = ["a"]
+    result = derived_item(task, sources, finding)
+    assert result.status == "ambiguous"
+
+
+def test_absolute_ratings_in_question_cannot_be_used_as_recommended_operating_range():
+    sources = [source("a", 4, 36), source("b", 4.5, 36)]
+    sources[1].question = "Absolute maximum supply voltage"
+    task = ComparisonTask(id="common", question="common operating range", field_ids=["a", "b"])
+    assert direct_intersection(task, sources) is None
+    assert derived_item(task, sources, make_finding()).status == "ambiguous"

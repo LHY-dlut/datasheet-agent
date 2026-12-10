@@ -10,6 +10,26 @@ from typing import Any
 
 from langchain_core.messages import ToolMessage
 
+RAW_READ_TOOLS = frozenset({"get_evidence", "read_document_sections"})
+
+
+def raw_read_rows(
+    payload: dict[str, Any], document_id: str, tool_name: str
+) -> list[dict[str, Any]]:
+    """只接受实际读取工具的本册正文；章节分页标记不截断本页已返回的chunk正文。"""
+    if tool_name not in RAW_READ_TOOLS or payload.get("document_id") != document_id:
+        return []
+    rows = [payload.get("evidence")] if tool_name == "get_evidence" else payload.get("blocks", [])
+    return [
+        row
+        for row in rows
+        if isinstance(row, dict)
+        and row.get("document_id") in (None, document_id)
+        and row.get("chunk_id")
+        and isinstance(row.get("content"), str)
+        and row["content"].strip()
+    ]
+
 
 @dataclass
 class ReadCache:
@@ -34,10 +54,10 @@ def request_reads() -> Iterator[None]:
 
 async def read_once(call: dict[str, Any], execute: Callable[[], Awaitable[Any]]) -> Any:
     cache = _cache.get()
-    if cache is None or call["name"] != "get_evidence":
+    if cache is None or call["name"] not in RAW_READ_TOOLS:
         return await execute()
     # 文档范围已经由调用方校验；读取选项也进入key，截断结果不能冒充完整读取。
-    key = json.dumps(call["args"], sort_keys=True, ensure_ascii=False)
+    key = json.dumps([call["name"], call["args"]], sort_keys=True, ensure_ascii=False)
     async with cache.locks.setdefault(key, asyncio.Lock()):
         if key in cache.values:
             return cache.values[key].model_copy(deep=True, update={"tool_call_id": call["id"]})

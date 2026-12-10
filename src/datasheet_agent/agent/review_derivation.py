@@ -53,6 +53,25 @@ DERIVATION_PROMPT = (
 )
 
 
+def _rating_kind(text: str) -> str | None:
+    # 只判断明确写出的范围类别；“not absolute maximum”不能反被识别为绝对额定值。
+    text = re.sub(
+        r"\b(?:not|rather than)\s+absolute maximum(?: ratings?)?|非绝对最大(?:额定)?(?:值)?",
+        "",
+        text,
+        flags=re.I,
+    )
+    absolute = bool(re.search(r"absolute maximum|绝对最大|绝对极限", text, re.I))
+    operating = bool(re.search(r"\brecommended\b|\boperating\b|\bworking\b|推荐|工作", text, re.I))
+    return (
+        "mixed"
+        if absolute and operating
+        else "absolute"
+        if absolute
+        else ("operating" if operating else None)
+    )
+
+
 def direct_intersection(task: ComparisonTask, sources: list[Item]) -> DerivedFinding | None:
     """明确的上下限直接作为操作数，避免简单交集还等待模型重新抄写数值。"""
     if not re.search(
@@ -69,6 +88,11 @@ def direct_intersection(task: ComparisonTask, sources: list[Item]) -> DerivedFin
     conditions: dict[str, set[str]] = {}
     for item in sources:
         if item.status != "supported" or len(item.document_ids) != 1:
+            return None
+        if _rating_kind(" ".join([item.question, item.fact, *item.conditions])) in {
+            "absolute",
+            "mixed",
+        }:
             return None
         owner = item.document_ids[0]
         target = groups.setdefault(owner, {})
@@ -166,9 +190,18 @@ def intersection(intervals: list[IntervalOperand], allowed: dict[str, Item]) -> 
     if len({r.unit for r in intervals}) != 1 or len({r.scope for r in intervals}) != 1:
         raise ValueError("区间单位或比较口径不一致")
     bounds = []
+    kinds = {_rating_kind(interval.scope) for interval in intervals}
     for interval in intervals:
         lower = _bound(interval.lower, allowed)
         upper = _bound(interval.upper, allowed)
+        endpoints = [allowed[operand.item_id] for operand in (interval.lower, interval.upper)]
+        # 每个区间属于同一文档和目标型号；ID合法并不允许把A的下限与B的上限拼成区间。
+        if (endpoints[0].target, sorted(endpoints[0].document_ids)) != (
+            endpoints[1].target,
+            sorted(endpoints[1].document_ids),
+        ):
+            raise ValueError("同一区间的上下限来自不同目标或手册")
+        kinds.update(_rating_kind(" ".join([i.question, i.fact, *i.conditions])) for i in endpoints)
         if lower > upper:
             raise ValueError("来源区间上下限倒置")
         # 单位也要出现在对应事实里，禁止把mV静默当成V。
@@ -178,6 +211,8 @@ def intersection(intervals: list[IntervalOperand], allowed: dict[str, Item]) -> 
             if not re.search(rf"(?<![A-Za-z]){re.escape(interval.unit)}(?![A-Za-z])", text):
                 raise ValueError("单位没有对应来源")
         bounds.append((lower, upper))
+    if "mixed" in kinds or {"absolute", "operating"} <= kinds:
+        raise ValueError("绝对最大额定值与推荐工作范围不能混合推导")
     low, high = max(r[0] for r in bounds), min(r[1] for r in bounds)
     if low > high:
         return "这些已查证范围没有共同交集。"

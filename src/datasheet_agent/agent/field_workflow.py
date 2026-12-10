@@ -15,7 +15,12 @@ from langchain.agents.structured_output import ToolStrategy
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph, add_messages
 
-from datasheet_agent.agent.evidence_cache import read_once, request_reads
+from datasheet_agent.agent.evidence_cache import (
+    RAW_READ_TOOLS,
+    raw_read_rows,
+    read_once,
+    request_reads,
+)
 from datasheet_agent.agent.field_models import (
     FieldAssessment,
     FieldFinding,
@@ -65,7 +70,9 @@ FIELD_PROMPT = (
     "所有字段都需返回，包括未找到、歧义、不适用和失败项，不能只答主要参数。"
     "先确认依赖项，再依据有引用的事实判断条件分支；不执行条件中的代码。"
     "仅在本册查证，逐项区分事实与按用户规则作出的结论，保留必要工况。"
-    "已证实项必须引用工具实际返回的原始 chunk_id，并优先用 get_evidence 核对完整原文。"
+    "已证实项必须引用工具实际返回的原始 chunk_id，"
+    "使用get_evidence或read_document_sections核对正文。"
+    "已读取章节返回的块就是完整原文，无需再为同一chunk重复get_evidence；搜索摘要不能代替正文。"
     "不能从TTL/CMOS驱动兼容性推定输入级结构或内部上下拉；"
     "不能从端点漏电指标推定整个工作范围的内部结构或高阻行为。"
     "分类依据不够时，按用户给出的规则处理未知情况，不编造分类依据。"
@@ -103,12 +110,7 @@ def evidence_registry(messages: list[BaseMessage], document_id: str) -> tuple[se
             rows.extend(group.get("evidence", []))
         rows = [r for r in rows if r.get("document_id") in (None, document_id)]
         seen.update(r["chunk_id"] for r in rows if r.get("chunk_id"))
-        if message.name == "get_evidence":
-            full.update(
-                r["chunk_id"]
-                for r in rows
-                if r.get("chunk_id") and isinstance(r.get("content"), str) and r["content"].strip()
-            )
+        full.update(r["chunk_id"] for r in raw_read_rows(payload, document_id, message.name or ""))
     return seen, full
 
 
@@ -235,6 +237,8 @@ class FieldState(TypedDict, total=False):
     field_trace: dict[str, Any]
     dependencies: dict[str, FieldResult]
     task_trace: list[dict[str, Any]]
+    group_messages: list[BaseMessage]
+    repair_field_ids: list[str]
 
 
 class FieldRuntime:
@@ -450,14 +454,49 @@ class FieldRuntime:
     async def investigate_fields(self, state: FieldState) -> dict[str, Any]:
         # 同请求的兄弟子图复用完整原文；各自消息、字段状态与额度仍独立。
         with request_reads():
-            return await self._investigate_groups(state)
+            result = await self._investigate_groups(state)
+            result["repair_used"] = state.get("repair_used", False)
+            budget = FieldBudget(**result["field_budget"])
+            missing = {
+                row.field_id
+                for row in result["field_results"]
+                if row.status in {"failed", "not_found"}
+            }
+            if (
+                not missing
+                or result["repair_used"]
+                or budget.stop_reason
+                or budget.tool_calls >= budget.max_tool_calls
+                or budget.model_calls >= budget.max_model_calls
+                or state["deadline"] - monotonic() <= 3
+            ):
+                return result
+            # 上游补查成功后允许被阻塞的分支继续；不重做已完成字段或独立的真实歧义。
+            rows = {row.field_id: row for row in result["field_results"]}
+            for _ in state["field_plan"].fields:
+                missing.update(
+                    f.id
+                    for f in state["field_plan"].fields
+                    if rows[f.id].status == "ambiguous" and missing.intersection(f.depends_on)
+                )
+            repair_state: FieldState = {
+                **state,
+                "field_results": result["field_results"],
+                "field_budget": result["field_budget"],
+                "group_messages": result["messages"],
+                "task_trace": result["task_trace"],
+                "repair_used": True,
+                "repair_field_ids": sorted(missing),
+            }
+            return {**await self._investigate_groups(repair_state), "repair_used": True}
 
     async def _investigate_groups(self, state: FieldState) -> dict[str, Any]:
         plan = state["field_plan"]
-        pending = {field.id: field for field in plan.fields}
-        results: dict[str, FieldResult] = {}
-        messages: list[BaseMessage] = []
-        traces: list[dict[str, Any]] = []
+        retry = set(state.get("repair_field_ids", []))
+        pending = {field.id: field for field in plan.fields if not retry or field.id in retry}
+        results = {row.field_id: row for row in state.get("field_results", [])}
+        messages = list(state.get("group_messages", []))
+        traces = list(state.get("task_trace", []))
         budget = FieldBudget(**state["field_budget"])
         concurrency = self.settings.field_workflow_concurrency
         progress = state.get("progress", {})
@@ -477,6 +516,7 @@ class FieldRuntime:
                 messages=list(messages),
                 task_trace=list(traces),
                 field_budget=asdict(budget),
+                repair_used=state.get("repair_used", False),
             )
 
         async def run_group(
@@ -515,12 +555,13 @@ class FieldRuntime:
                 max_model_calls=max(1, models - 1),
                 hard_model_limit=models,
                 document_id=state["document_id"],
-                evidence_reserve=min(2, max(int(coalesce and tools >= 2), tools // 4)),
+                # 小组仅2~3次读取额度时不提前扣走一格，让“检索→读正文”在提交前完成。
+                evidence_reserve=min(2, tools // 4),
                 investigation_deadline=deadline - 1 - closing,
                 finalization_deadline=deadline - 1,
             )
             child_plan = QuestionPlan.model_construct(fields=fields)
-            payload = {
+            payload: dict[str, Any] = {
                 "document_id": state["document_id"],
                 "question": state["question"],
                 "fields": [f.model_dump() for f in fields],
@@ -530,35 +571,55 @@ class FieldRuntime:
                 "原文测试条件随事实返回，不为不相关封装问题阻断独立字段。"
                 "一轮批量检索后定向读取，证据足够立即提交，缺项至多定向补查一轮。",
             }
+            if state.get("repair_used"):
+                payload["repair"] = [results[f.id].model_dump() for f in fields if f.id in results]
+                payload["instruction"] += "本轮只修复这些缺项；先复用已读正文，不重查已完成项。"
             # 仅带入已经完整读取的原文及对应工具调用，不共享兄弟模型的自由结论。
             shared: list[BaseMessage] = []
+            original_calls = {
+                call["id"]: call
+                for message in messages
+                if isinstance(message, AIMessage)
+                for call in message.tool_calls
+            }
             for message in messages:
-                if isinstance(message, ToolMessage) and message.name == "get_evidence":
+                if isinstance(message, ToolMessage) and message.name in RAW_READ_TOOLS:
                     if message.status == "error":
                         continue
                     try:
                         payload_read = decode_tool_result(message)
-                        row = payload_read.get("evidence", {})
-                        if payload_read.get("document_id") != state["document_id"]:
+                        rows = raw_read_rows(payload_read, state["document_id"], message.name)
+                        if not rows:
                             continue
-                        if not row.get("content"):
-                            continue
+                        call = original_calls.get(message.tool_call_id)
+                        if call is None:
+                            # 兼容只有工具消息的恢复轨迹；不伪造没有实际返回的正文或章节。
+                            args = (
+                                {
+                                    "chunk_id": rows[0]["chunk_id"],
+                                    "expected_document_id": state["document_id"],
+                                }
+                                if message.name == "get_evidence"
+                                else {
+                                    "document_id": state["document_id"],
+                                    "section_ids": list(
+                                        dict.fromkeys(
+                                            row["section_id"]
+                                            for row in rows
+                                            if row.get("section_id")
+                                        )
+                                    ),
+                                }
+                            )
+                            call = {
+                                "name": message.name,
+                                "id": message.tool_call_id,
+                                "args": args,
+                                "type": "tool_call",
+                            }
                         shared.extend(
                             [
-                                AIMessage(
-                                    content="",
-                                    tool_calls=[
-                                        {
-                                            "name": "get_evidence",
-                                            "id": message.tool_call_id,
-                                            "args": {
-                                                "chunk_id": row["chunk_id"],
-                                                "expected_document_id": state["document_id"],
-                                            },
-                                            "type": "tool_call",
-                                        }
-                                    ],
-                                ),
+                                AIMessage(content="", tool_calls=[call]),
                                 message,
                             ]
                         )
@@ -597,11 +658,17 @@ class FieldRuntime:
         while pending:
             grouped: dict[tuple[Any, ...], list[QuestionField]] = {}
             for field in pending.values():
-                if results.keys() >= set(field.depends_on):
-                    # 多册路径已有文档级并发：同一依赖层合并查证，避免逐组重复模型往返。
-                    # 未确认依赖单独分组，不能阻断同层可独立查证的字段。
+                if results.keys() >= set(field.depends_on) and not pending.keys() & set(
+                    field.depends_on
+                ):
+                    # 多册已有册间并行；册内按证据位置合查，避免同层的功能/管脚/电气表混成大任务。
+                    # 没有位置提示的字段保留同层合查；不靠关键词硬编码具体评测题。
                     key = (
-                        ("frontier", dependencies_confirmed(field))
+                        (
+                            "evidence",
+                            field.evidence_group or "unlocated",
+                            dependencies_confirmed(field),
+                        )
                         if coalesce
                         else (
                             field.evidence_group or field.id,
@@ -611,10 +678,19 @@ class FieldRuntime:
                         )
                     )
                     grouped.setdefault(key, []).append(field)
-            batch = list(grouped.values())[:concurrency]
+            prerequisites = {parent for f in pending.values() for parent in f.depends_on}
+            groups = list(grouped.values())
+            if coalesce:
+                # 先完成能解锁后续任务的组，再优先一次读取可覆盖更多必答项的组；展示顺序仍按计划。
+                groups.sort(
+                    key=lambda fields: (
+                        -int(any(f.id in prerequisites for f in fields)),
+                        -len(fields),
+                    )
+                )
+            batch = groups[:concurrency]
             if not batch:
                 raise ValueError("字段计划中存在未解决的依赖环或未知依赖")
-            prerequisites = {parent for f in pending.values() for parent in f.depends_on}
             weights = {key: 1 + int(key in prerequisites) for key in pending}
             total_weight = sum(weights.values())
             tool_quota = max(0, budget.max_tool_calls - budget.tool_calls)
@@ -622,18 +698,37 @@ class FieldRuntime:
             allocated_tools = allocated_models = 0
             calls = []
             # 按剩余证据组分配时间，保留后续组机会；同表字段只消耗一个查证循环。
-            group_count = len({f.evidence_group or f.id for f in pending.values()})
+            group_count = len(
+                {
+                    (
+                        f.evidence_group or ("unlocated" if coalesce else f.id),
+                        tuple(sorted(f.depends_on)),
+                    )
+                    for f in pending.values()
+                }
+            )
             waves = max(1, (group_count + concurrency - 1) // concurrency)
             for fields in batch:
                 weight = sum(weights[f.id] for f in fields)
                 floor = 4 if coalesce and any(f.id in prerequisites for f in fields) else 0
+                # 先为后续证据组保留基本的检索/读文和结构化提交机会，再按字段权重分配余量。
+                # 总额不足时按现有额度降级，不增加整册调用上限。
+                tool_floor = min(2, tool_quota // group_count) if coalesce else 0
+                model_floor = min(3, model_quota // group_count) if coalesce else 0
+                tool_extra = tool_quota - tool_floor * group_count
+                model_extra = model_quota - model_floor * group_count
                 tools = min(
                     tool_quota - allocated_tools,
-                    max(floor, (tool_quota * weight + total_weight - 1) // total_weight),
+                    max(
+                        floor, tool_floor + (tool_extra * weight + total_weight - 1) // total_weight
+                    ),
                 )
                 models = min(
                     model_quota - allocated_models,
-                    max(floor, (model_quota * weight + total_weight - 1) // total_weight),
+                    max(
+                        floor,
+                        model_floor + (model_extra * weight + total_weight - 1) // total_weight,
+                    ),
                 )
                 allocated_tools += tools
                 allocated_models += models
@@ -683,6 +778,7 @@ class FieldRuntime:
                             "model_limit": ml,
                             "finalization_reserved_seconds": round(closing, 3),
                             "assessment_audit": audit,
+                            "repair": state.get("repair_used", False),
                         }
                     )
                     publish()
