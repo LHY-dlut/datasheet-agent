@@ -26,6 +26,58 @@ class EvidenceQueryInput(BaseModel):
 
     query_id: Annotated[str, Field(min_length=1, max_length=128)]
     query: Annotated[str, Field(min_length=1, max_length=4000)]
-    filters: EvidenceFiltersInput = None  # type: ignore[assignment]
-    cursor: str = None  # type: ignore[assignment]
     limit: Annotated[int, Field(ge=1, le=50)] = 10
+
+
+class CustomParameterInput(BaseModel):
+    """Strict custom parameter specification for MCP extraction/comparison tools."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    key: Annotated[str, Field(min_length=1, max_length=128, pattern=r"^[a-z][a-z0-9_]*$")]
+    display_name: Annotated[str, Field(min_length=1, max_length=200)]
+    symbols: list[Annotated[str, Field(min_length=1, max_length=64)]] = None  # type: ignore[assignment]
+    aliases: list[Annotated[str, Field(min_length=1, max_length=128)]] = None  # type: ignore[assignment]
+    allowed_domains: list[
+        Literal[
+            "absolute_max_ratings",
+            "recommended_operating",
+            "electrical_characteristics",
+            "switching_timing",
+            "thermal_characteristics",
+            "pin_functions",
+            "package_ordering",
+            "application_notes",
+            "other",
+        ]
+    ] = None  # type: ignore[assignment]
+    excluded_domains: list[
+        Literal[
+            "absolute_max_ratings",
+            "recommended_operating",
+            "electrical_characteristics",
+            "switching_timing",
+            "thermal_characteristics",
+            "pin_functions",
+            "package_ordering",
+            "application_notes",
+            "other",
+        ]
+    ] = None  # type: ignore[assignment]
+    dimension: Literal[
+        "voltage",
+        "current",
+        "resistance",
+        "capacitance",
+        "frequency",
+        "time",
+        "temperature",
+        "power",
+        "charge",
+        "ratio",
+        "enum",
+        "text",
+    ] = "text"
+    canonical_unit: Annotated[str, Field(min_length=1, max_length=32)] = None  # type: ignore[assignment]
+    key_conditions: list[Annotated[str, Field(min_length=1, max_length=64)]] = None  # type: ignore[assignment]
+    description: Annotated[str, Field(max_length=500)] = ""

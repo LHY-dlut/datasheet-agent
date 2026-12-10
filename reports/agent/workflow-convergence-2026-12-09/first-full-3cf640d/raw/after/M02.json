@@ -1,0 +1,507 @@
+{
+  "id": "M02",
+  "arm": "after",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "3cf640d06aa7b2be5c4be8b6a8637ca6002e7266",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "sha256": "78212e91e478035a91165397a8de8a90bfc776759dc445243c033537f0c4b789",
+      "chunk_count": 592
+    },
+    {
+      "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+      "sha256": "b0a93950c14a02d1849f7aa37d0a795be01bb44fb8f54af99925b06af39cdde3",
+      "chunk_count": 468
+    },
+    {
+      "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+      "sha256": "16cc14f9be43fc87a233085b920f623fd3519cabed9e232139dd336170123e4c",
+      "chunk_count": 555
+    }
+  ],
+  "question": "Which of TMP117, LM75B and MCP9700B is an analog temperature sensor, and which have a digital serial interface? Give the output or interface for every model. For LM75B also identify its separate overtemperature output.",
+  "error": null,
+  "response": {
+    "status": "answered",
+    "answer": "跨册结论：\n### 按温度读数的输出方式判断哪些型号是模拟温度传感器，哪些具有数字串行接口；不将独立过温输出计作温度读数接口。\n- **TMP117、LM75B、MCP9700 · 按温度读数的输出方式判断哪些型号是模拟温度传感器，哪些具有数字串行接口；不将独立过温输出计作温度读数接口。** MCP9700B 是模拟温度传感器，通过 VOUT 输出表示温度的模拟电压。TMP117 和 LM75B 均通过数字串行接口提供温度读数：TMP117 兼容 I²C 和 SMBus，LM75B 使用双线 I²C；条件 仅按温度读数的输出方式分类，独立过温输出不计入。；模拟输出结论明确适用于手册所列的 MCP9700B。；手册明确将 MCP9700B 列在 MCP9700/9700A/9700B 组中。；来源 TMP117.pdf，第 1 页；TMP117.pdf，第 26 页；LM75B.pdf，第 1 页；LM75B.pdf，第 5 页；MCP9700.pdf，第 1 页；MCP9700.pdf，第 9 页\n\n### TMP117 通过何种输出或接口提供温度读数？注明输出类型或接口协议。\n- **TMP117 · TMP117 通过何种输出或接口提供温度读数？注明输出类型或接口协议。** TMP117 通过兼容 I²C 和 SMBus 的数字串行接口提供温度读数；从只读温度寄存器（0x00）读取 16 位数字结果；来源 TMP117.pdf，第 1 页；TMP117.pdf，第 26 页\n\n### LM75B 通过何种输出或接口提供温度读数？注明输出类型或接口协议。\n- **LM75B · LM75B 通过何种输出或接口提供温度读数？注明输出类型或接口协议。** LM75B 通过双线串行 I²C 总线提供数字温度读数，控制器从温度寄存器（Temp）读取；来源 LM75B.pdf，第 1 页；LM75B.pdf，第 5 页\n\n### 信号引脚\n- **LM75B · LM75B 独立于温度读数接口的过温输出叫什么（信号名或引脚名）？** OS（Overtemperature Shutdown，独立开漏输出）；来源 LM75B.pdf，第 1 页；LM75B.pdf，第 5 页\n\n### 手册中明确适用于 MCP9700B 的温度读数输出或接口是什么？注明输出类型或接口协议；若无法确认适用性，保留手册原有的型号限定。\n- **MCP9700 · 手册中明确适用于 MCP9700B 的温度读数输出或接口是什么？注明输出类型或接口协议；若无法确认适用性，保留手册原有的型号限定。** MCP9700B 通过 VOUT 引脚输出表示温度的模拟电压，不是数字协议接口；条件 手册明确将 MCP9700B 列在 MCP9700/9700A/9700B 组中。；来源 MCP9700.pdf，第 1 页；MCP9700.pdf，第 9 页",
+    "items": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:tmp117_temp_interface",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "TMP117 通过何种输出或接口提供温度读数？注明输出类型或接口协议。",
+        "status": "supported",
+        "fact": "TMP117 通过兼容 I²C 和 SMBus 的数字串行接口提供温度读数；从只读温度寄存器（0x00）读取 16 位数字结果。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-8ea20ccddd75fc37795bc4cd",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-7760933b79bf44249b4740b6"
+        ]
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:lm75b_temp_interface",
+        "target": "LM75B",
+        "document_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b"
+        ],
+        "question": "LM75B 通过何种输出或接口提供温度读数？注明输出类型或接口协议。",
+        "status": "supported",
+        "fact": "LM75B 通过双线串行 I²C 总线提供数字温度读数，控制器从温度寄存器（Temp）读取。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-b175b9e4ed20ef17fb95b87d"
+        ]
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:lm75b_overtemp_output",
+        "target": "LM75B",
+        "document_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b"
+        ],
+        "question": "LM75B 独立于温度读数接口的过温输出叫什么（信号名或引脚名）？",
+        "status": "supported",
+        "fact": "OS（Overtemperature Shutdown，独立开漏输出）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-df1db60d62e695a765048a1f"
+        ]
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:mcp9700b_temp_output",
+        "target": "MCP9700",
+        "document_ids": [
+          "doc-16cc14f9be43fc87a233085b920f623f"
+        ],
+        "question": "手册中明确适用于 MCP9700B 的温度读数输出或接口是什么？注明输出类型或接口协议；若无法确认适用性，保留手册原有的型号限定。",
+        "status": "supported",
+        "fact": "MCP9700B 通过 VOUT 引脚输出表示温度的模拟电压，不是数字协议接口。",
+        "conclusion": "",
+        "conditions": [
+          "手册明确将 MCP9700B 列在 MCP9700/9700A/9700B 组中。"
+        ],
+        "evidence_ids": [
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-7eeb0990f0e74e7c273922d0",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-767cd47e15a2498ff0f4e761"
+        ]
+      },
+      {
+        "id": "derived:classify_temperature_readout",
+        "target": "TMP117、LM75B、MCP9700",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b",
+          "doc-16cc14f9be43fc87a233085b920f623f"
+        ],
+        "question": "按温度读数的输出方式判断哪些型号是模拟温度传感器，哪些具有数字串行接口；不将独立过温输出计作温度读数接口。",
+        "status": "supported",
+        "fact": "",
+        "conclusion": "MCP9700B 是模拟温度传感器，通过 VOUT 输出表示温度的模拟电压。TMP117 和 LM75B 均通过数字串行接口提供温度读数：TMP117 兼容 I²C 和 SMBus，LM75B 使用双线 I²C。",
+        "conditions": [
+          "仅按温度读数的输出方式分类，独立过温输出不计入。",
+          "模拟输出结论明确适用于手册所列的 MCP9700B。",
+          "手册明确将 MCP9700B 列在 MCP9700/9700A/9700B 组中。"
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-8ea20ccddd75fc37795bc4cd",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-7760933b79bf44249b4740b6",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-b175b9e4ed20ef17fb95b87d",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-7eeb0990f0e74e7c273922d0",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-767cd47e15a2498ff0f4e761"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-8ea20ccddd75fc37795bc4cd",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-8ea20ccddd75fc37795bc4cd",
+        "page": 1,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 3 Description",
+        "quote": "The TMP117 is a high-precision digital temperature sensor. It is designed to meet ASTM E1112 and ISO 80601 requirements for electronic patient thermometers. The TMP117 provides a 16-bit temperature result with a resolution of $0 . 0 0 7 8 ~ ^ { \\circ } \\mathsf { C }$ and an accuracy of up to $\\pm 0 . 1 \\mathrm { ~ ~ } ^ { \\circ } \\mathrm { C }$ across the temperature range $\\mathrm { o f } \\mathrm { ~ - 2 0 ~ } ^ { \\circ } \\mathrm { C }$ to $5 0 ~ ^ { \\circ } \\mathbf { C }$ with no calibration. The TMP117 has in interface that is I2C- and SMBus™-compatible, programmable alert functionality, and the device can support up to four devices on a single bus. Integrated EEPROM is included for device programming with an additional 48-bits memory available for general use."
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-7760933b79bf44249b4740b6",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-7760933b79bf44249b4740b6",
+        "page": 26,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 7.6.2 Temperature Register (address = 00h) [default reset = 8000h]",
+        "quote": "This register is a 16-bit, read-only register that stores the output of the most recent conversion. One LSB equals 7.8125 m°C. Data are represented in binary two's complement format. Following a reset, the temperature register reads –256 °C until the first conversion, including averaging, is complete. See the Power Up section for more information."
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3",
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "file_name": "LM75B.pdf",
+        "chunk_id": "chunk-d5a95898bb3158e66aeb82a3",
+        "page": 1,
+        "section": "1. General description",
+        "quote": "The LM75B is a temperature-to-digital converter using an on-chip band gap temperature sensor and Sigma-Delta A-to-D conversion technique with an overtemperature detection output. The LM75B contains a number of data registers: Configuration register (Conf) to store the device settings such as device operation mode, OS operation mode, OS polarity and OS fault queue as described in Section 7 \"Functional description\"; temperature register (Temp) to store the digital temp reading, and set-point registers (Tos and Thyst) to store programmable overtemperature shutdown and hysteresis limits, that can be communicated by a controller via the 2-wire serial I²C-bus interface. The device also includes an open-drain output (OS) which becomes active when the temperature exceeds the programmed limits. There are three selectable logic address pins so that eight devices can be connected on the same bus without address conflict."
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-b175b9e4ed20ef17fb95b87d",
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "file_name": "LM75B.pdf",
+        "chunk_id": "chunk-b175b9e4ed20ef17fb95b87d",
+        "page": 5,
+        "section": "7.1 General operation",
+        "quote": "The LM75B uses the on-chip band gap sensor to measure the device temperature with the resolution of 0.125 °C and stores the 11-bit two's complement digital data, resulted from 11-bit A-to-D conversion, into the device Temp register. This Temp register can be read at any time by a controller on the I²C-bus. Reading temperature data does not affect the conversion in progress during the read operation."
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-df1db60d62e695a765048a1f",
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "file_name": "LM75B.pdf",
+        "chunk_id": "chunk-df1db60d62e695a765048a1f",
+        "page": 5,
+        "section": "6.2 Pin description",
+        "quote": "Symbol: OS | Pin: 3 | Description: Overtemperature Shutdown output; open-drain."
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:chunk-767cd47e15a2498ff0f4e761",
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "file_name": "MCP9700.pdf",
+        "chunk_id": "chunk-767cd47e15a2498ff0f4e761",
+        "page": 9,
+        "section": "3.2 Output Voltage Pin ( $V_{OUT}$ )",
+        "quote": "The sensor output can be measured at $V_{OUT}$ . The voltage range over the operating temperature range for the MCP9700/9700A/9700B is 100 mV to 1.75V. The voltage range over the operating temperature range for the MCP9701/9701A is 200 mV to 3V."
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:chunk-7eeb0990f0e74e7c273922d0",
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "file_name": "MCP9700.pdf",
+        "chunk_id": "chunk-7eeb0990f0e74e7c273922d0",
+        "page": 1,
+        "section": "General Description",
+        "quote": "MCP9700/9700A/9700B and MCP9701/9701A sensors with Linear Active Thermistor Integrated Circuit (IC) comprise a family of analog temperature sensors that convert temperature to analog voltage."
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "seconds": 30.488,
+      "error": null,
+      "item_statuses": {
+        "supported": 1
+      },
+      "groups": [
+        {
+          "field_id": "tmp117_temp_interface",
+          "field_ids": [
+            "tmp117_temp_interface"
+          ],
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "status": "supported",
+          "seconds": 30.407,
+          "reason": null,
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "tmp117_temp_interface",
+            "question": "TMP117 通过何种输出或接口提供温度读数？注明输出类型或接口协议。",
+            "evidence_group": "tmp117_interface",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+      "seconds": 32.607,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "lm75b_temp_interface",
+          "field_ids": [
+            "lm75b_temp_interface",
+            "lm75b_overtemp_output"
+          ],
+          "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+          "status": "supported",
+          "seconds": 32.555,
+          "reason": null,
+          "tool_calls": 4,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "lm75b_temp_interface",
+            "question": "LM75B 通过何种输出或接口提供温度读数？注明输出类型或接口协议。",
+            "evidence_group": "lm75b_signals",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "lm75b_overtemp_output",
+            "question": "LM75B 独立于温度读数接口的过温输出叫什么（信号名或引脚名）？",
+            "evidence_group": "lm75b_signals",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 4,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+      "seconds": 32.982,
+      "error": null,
+      "item_statuses": {
+        "supported": 1
+      },
+      "groups": [
+        {
+          "field_id": "mcp9700b_temp_output",
+          "field_ids": [
+            "mcp9700b_temp_output"
+          ],
+          "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+          "status": "supported",
+          "seconds": 32.955,
+          "reason": null,
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "mcp9700b_temp_output",
+            "question": "手册中明确适用于 MCP9700B 的温度读数输出或接口是什么？注明输出类型或接口协议；若无法确认适用性，保留手册原有的型号限定。",
+            "evidence_group": "mcp9700b_output",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "不因文件名或系列名称相近而将 MCP9700 的规格直接归给 MCP9700B。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "planned_comparison",
+    "reason": null,
+    "input_items": 4,
+    "input_evidence": 7,
+    "derivations": [
+      {
+        "id": "derived:classify_temperature_readout",
+        "target": "TMP117、LM75B、MCP9700",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b",
+          "doc-16cc14f9be43fc87a233085b920f623f"
+        ],
+        "question": "按温度读数的输出方式判断哪些型号是模拟温度传感器，哪些具有数字串行接口；不将独立过温输出计作温度读数接口。",
+        "status": "supported",
+        "fact": "",
+        "conclusion": "MCP9700B 是模拟温度传感器，通过 VOUT 输出表示温度的模拟电压。TMP117 和 LM75B 均通过数字串行接口提供温度读数：TMP117 兼容 I²C 和 SMBus，LM75B 使用双线 I²C。",
+        "conditions": [
+          "仅按温度读数的输出方式分类，独立过温输出不计入。",
+          "模拟输出结论明确适用于手册所列的 MCP9700B。",
+          "手册明确将 MCP9700B 列在 MCP9700/9700A/9700B 组中。"
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-8ea20ccddd75fc37795bc4cd",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-7760933b79bf44249b4740b6",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-b175b9e4ed20ef17fb95b87d",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-7eeb0990f0e74e7c273922d0",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-767cd47e15a2498ff0f4e761"
+        ]
+      }
+    ],
+    "derivation_methods": {
+      "classify_temperature_readout": "model"
+    },
+    "derivation_assessments": [
+      {
+        "task_id": "classify_temperature_readout",
+        "status": "supported",
+        "operation": "qualitative",
+        "source_item_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:tmp117_temp_interface",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:lm75b_temp_interface",
+          "doc-16cc14f9be43fc87a233085b920f623f:mcp9700b_temp_output"
+        ],
+        "conclusion": "MCP9700B 是模拟温度传感器，通过 VOUT 输出表示温度的模拟电压。TMP117 和 LM75B 均通过数字串行接口提供温度读数：TMP117 兼容 I²C 和 SMBus，LM75B 使用双线 I²C。",
+        "conditions": [
+          "仅按温度读数的输出方式分类，独立过温输出不计入。",
+          "模拟输出结论明确适用于手册所列的 MCP9700B。"
+        ],
+        "intervals": []
+      }
+    ],
+    "seconds": 10.185
+  },
+  "review_plan": {
+    "documents": [
+      {
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "plan": {
+          "fields": [
+            {
+              "id": "tmp117_temp_interface",
+              "question": "TMP117 通过何种输出或接口提供温度读数？注明输出类型或接口协议。",
+              "evidence_group": "tmp117_interface",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "plan": {
+          "fields": [
+            {
+              "id": "lm75b_temp_interface",
+              "question": "LM75B 通过何种输出或接口提供温度读数？注明输出类型或接口协议。",
+              "evidence_group": "lm75b_signals",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "lm75b_overtemp_output",
+              "question": "LM75B 独立于温度读数接口的过温输出叫什么（信号名或引脚名）？",
+              "evidence_group": "lm75b_signals",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "plan": {
+          "fields": [
+            {
+              "id": "mcp9700b_temp_output",
+              "question": "手册中明确适用于 MCP9700B 的温度读数输出或接口是什么？注明输出类型或接口协议；若无法确认适用性，保留手册原有的型号限定。",
+              "evidence_group": "mcp9700b_output",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "不因文件名或系列名称相近而将 MCP9700 的规格直接归给 MCP9700B。"
+          ],
+          "omitted_requests": []
+        }
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "classify_temperature_readout",
+        "question": "按温度读数的输出方式判断哪些型号是模拟温度传感器，哪些具有数字串行接口；不将独立过温输出计作温度读数接口。",
+        "field_ids": [
+          "tmp117_temp_interface",
+          "lm75b_temp_interface",
+          "mcp9700b_temp_output"
+        ]
+      }
+    ],
+    "omitted_requests": []
+  },
+  "seconds": 63.351,
+  "model_calls": 11,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

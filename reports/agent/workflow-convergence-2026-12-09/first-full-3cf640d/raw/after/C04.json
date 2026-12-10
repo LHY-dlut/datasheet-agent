@@ -1,0 +1,1204 @@
+{
+  "id": "C04",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "3cf640d06aa7b2be5c4be8b6a8637ca6002e7266",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+      "sha256": "b018e20dbe34b63a43e49365518b186ef0e0e8e899deeabc1c9f53a3a10c1add",
+      "chunk_count": 3168
+    }
+  ],
+  "question": "For STM32G474RE firmware, compare the allowed CPU clock in regulator Range 1 boost, Range 1 normal and Range 2. Give one ceiling per mode and identify whether 160 MHz fits the stated mode.",
+  "error": null,
+  "answer": "- Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 boost? Note any condition that qualifies this ceiling.：已查证。Max: 170 MHz；160 MHz fits this mode.（条件：Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 normal? Note any condition that qualifies this ceiling.：已查证。Max: 150 MHz；160 MHz exceeds this mode's ceiling.（条件：Run mode with the regulator in Range 1 normal (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 2? Note any condition that qualifies this ceiling.：已查证。Max: 26 MHz；160 MHz exceeds this mode's ceiling.（条件：Run mode with the regulator in Range 2 (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 boost?：已查证。Max: 170 MHz；Yes. 160 MHz fits the documented CPU clock limit.（条件：Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 normal?：已查证。Max: 150 MHz [chunk-f3ce398a6fbe1fd84e71f384]；No. A 160 MHz CPU clock exceeds the documented ceiling [chunk-f3ce398a6fbe1fd84e71f384].（条件：Run mode with the regulator in Range 1 normal (p. 24, §3.11.3) [chunk-771979bd82b223a501bf1015] [chunk-f3ce398a6fbe1fd84e71f384].） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 2?：已查证。The documented CPU clock ceiling is 26 MHz (Max).；No. A 160 MHz CPU clock exceeds the 26 MHz ceiling.（条件：Run mode with the voltage regulator in Range 2 (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n说明：No single operating mode is selected for the 160 MHz check, so evaluate it separately in all three named modes.",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "range1_boost_ceiling",
+          "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 boost? Note any condition that qualifies this ceiling.",
+          "evidence_group": "regulator_cpu_clock",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range1_normal_ceiling",
+          "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 normal? Note any condition that qualifies this ceiling.",
+          "evidence_group": "regulator_cpu_clock",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range2_ceiling",
+          "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 2? Note any condition that qualifies this ceiling.",
+          "evidence_group": "regulator_cpu_clock",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range1_boost_fit",
+          "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 boost?",
+          "evidence_group": "clock_fit_comparison",
+          "depends_on": [
+            "range1_boost_ceiling"
+          ],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range1_normal_fit",
+          "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 normal?",
+          "evidence_group": "clock_fit_comparison",
+          "depends_on": [
+            "range1_normal_ceiling"
+          ],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range2_fit",
+          "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 2?",
+          "evidence_group": "clock_fit_comparison",
+          "depends_on": [
+            "range2_ceiling"
+          ],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [
+        "No single operating mode is selected for the 160 MHz check, so evaluate it separately in all three named modes."
+      ],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "range1_boost_ceiling",
+        "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 boost? Note any condition that qualifies this ceiling.",
+        "status": "supported",
+        "fact": "Max: 170 MHz",
+        "conclusion": "160 MHz fits this mode.",
+        "conditions": [
+          "Run mode with the regulator in Range 1 boost (p. 24, §3.11.3)."
+        ],
+        "chunk_ids": [
+          "chunk-f3ce398a6fbe1fd84e71f384",
+          "chunk-771979bd82b223a501bf1015"
+        ]
+      },
+      {
+        "field_id": "range1_normal_ceiling",
+        "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 normal? Note any condition that qualifies this ceiling.",
+        "status": "supported",
+        "fact": "Max: 150 MHz",
+        "conclusion": "160 MHz exceeds this mode's ceiling.",
+        "conditions": [
+          "Run mode with the regulator in Range 1 normal (p. 24, §3.11.3)."
+        ],
+        "chunk_ids": [
+          "chunk-f3ce398a6fbe1fd84e71f384",
+          "chunk-771979bd82b223a501bf1015"
+        ]
+      },
+      {
+        "field_id": "range2_ceiling",
+        "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 2? Note any condition that qualifies this ceiling.",
+        "status": "supported",
+        "fact": "Max: 26 MHz",
+        "conclusion": "160 MHz exceeds this mode's ceiling.",
+        "conditions": [
+          "Run mode with the regulator in Range 2 (p. 24, §3.11.3)."
+        ],
+        "chunk_ids": [
+          "chunk-f3ce398a6fbe1fd84e71f384",
+          "chunk-771979bd82b223a501bf1015"
+        ]
+      },
+      {
+        "field_id": "range1_boost_fit",
+        "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 boost?",
+        "status": "supported",
+        "fact": "Max: 170 MHz",
+        "conclusion": "Yes. 160 MHz fits the documented CPU clock limit.",
+        "conditions": [
+          "Run mode with the regulator in Range 1 boost (p. 24, §3.11.3)."
+        ],
+        "chunk_ids": [
+          "chunk-f3ce398a6fbe1fd84e71f384",
+          "chunk-771979bd82b223a501bf1015"
+        ]
+      },
+      {
+        "field_id": "range1_normal_fit",
+        "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 normal?",
+        "status": "supported",
+        "fact": "Max: 150 MHz [chunk-f3ce398a6fbe1fd84e71f384]",
+        "conclusion": "No. A 160 MHz CPU clock exceeds the documented ceiling [chunk-f3ce398a6fbe1fd84e71f384].",
+        "conditions": [
+          "Run mode with the regulator in Range 1 normal (p. 24, §3.11.3) [chunk-771979bd82b223a501bf1015] [chunk-f3ce398a6fbe1fd84e71f384]."
+        ],
+        "chunk_ids": [
+          "chunk-f3ce398a6fbe1fd84e71f384",
+          "chunk-771979bd82b223a501bf1015"
+        ]
+      },
+      {
+        "field_id": "range2_fit",
+        "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 2?",
+        "status": "supported",
+        "fact": "The documented CPU clock ceiling is 26 MHz (Max).",
+        "conclusion": "No. A 160 MHz CPU clock exceeds the 26 MHz ceiling.",
+        "conditions": [
+          "Run mode with the voltage regulator in Range 2 (p. 24, §3.11.3)."
+        ],
+        "chunk_ids": [
+          "chunk-f3ce398a6fbe1fd84e71f384",
+          "chunk-771979bd82b223a501bf1015"
+        ]
+      }
+    ],
+    "planned_fields": 6,
+    "supported_fields": 6,
+    "status": "answered",
+    "covered_fields": 6,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 4,
+      "model_calls": 6,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [
+      "No single operating mode is selected for the 160 MHz check, so evaluate it separately in all three named modes."
+    ],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "range1_boost_ceiling",
+        "field_ids": [
+          "range1_boost_ceiling",
+          "range1_normal_ceiling",
+          "range2_ceiling"
+        ],
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "supported",
+        "seconds": 33.029,
+        "reason": null,
+        "tool_calls": 4,
+        "model_calls": 3,
+        "tool_limit": 27,
+        "model_limit": 16
+      },
+      {
+        "field_id": "range1_normal_fit",
+        "field_ids": [
+          "range1_normal_fit"
+        ],
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "supported",
+        "seconds": 10.133,
+        "reason": null,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 12,
+        "model_limit": 7
+      },
+      {
+        "field_id": "range1_boost_fit",
+        "field_ids": [
+          "range1_boost_fit"
+        ],
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "supported",
+        "seconds": 10.711,
+        "reason": null,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 12,
+        "model_limit": 7
+      },
+      {
+        "field_id": "range2_fit",
+        "field_ids": [
+          "range2_fit"
+        ],
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "supported",
+        "seconds": 8.586,
+        "reason": null,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 36,
+        "model_limit": 19
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"range1_boost_ceiling\",\"question\":\"Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 boost? Note any condition that qualifies this ceiling.\",\"evidence_group\":\"regulator_cpu_clock\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"range1_normal_ceiling\",\"question\":\"Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 normal? Note any condition that qualifies this ceiling.\",\"evidence_group\":\"regulator_cpu_clock\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"range2_ceiling\",\"question\":\"Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 2? Note any condition that qualifies this ceiling.\",\"evidence_group\":\"regulator_cpu_clock\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"range1_boost_fit\",\"question\":\"Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 boost?\",\"evidence_group\":\"clock_fit_comparison\",\"depends_on\":[\"range1_boost_ceiling\"],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"range1_normal_fit\",\"question\":\"Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 normal?\",\"evidence_group\":\"clock_fit_comparison\",\"depends_on\":[\"range1_normal_ceiling\"],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"range2_fit\",\"question\":\"Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 2?\",\"evidence_group\":\"clock_fit_comparison\",\"depends_on\":[\"range2_ceiling\"],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[\"No single operating mode is selected for the 160 MHz check, so evaluate it separately in all three named modes.\"],\"omitted_requests\":[]}",
+          "call_id": "call_85021212d2b644e2b03850f204eef74e",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_0ac3749fc1d66072006b193fb65cf487d0bbd18e60d1ec3d9f",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0ac3749fc1d66072006b193fb5cc3887d0852de196158375df",
+        "created_at": 1796816821.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0ac3749fc1d66072006b193fb5cc3887d0852de196158375df",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "range1_boost_ceiling",
+                "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 boost? Note any condition that qualifies this ceiling.",
+                "evidence_group": "regulator_cpu_clock",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range1_normal_ceiling",
+                "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 normal? Note any condition that qualifies this ceiling.",
+                "evidence_group": "regulator_cpu_clock",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range2_ceiling",
+                "question": "Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 2? Note any condition that qualifies this ceiling.",
+                "evidence_group": "regulator_cpu_clock",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range1_boost_fit",
+                "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 boost?",
+                "evidence_group": "clock_fit_comparison",
+                "depends_on": [
+                  "range1_boost_ceiling"
+                ],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range1_normal_fit",
+                "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 normal?",
+                "evidence_group": "clock_fit_comparison",
+                "depends_on": [
+                  "range1_normal_ceiling"
+                ],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range2_fit",
+                "question": "Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 2?",
+                "evidence_group": "clock_fit_comparison",
+                "depends_on": [
+                  "range2_ceiling"
+                ],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [
+              "No single operating mode is selected for the 160 MHz check, so evaluate it separately in all three named modes."
+            ],
+            "omitted_requests": []
+          },
+          "id": "call_85021212d2b644e2b03850f204eef74e",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 864,
+        "output_tokens": 501,
+        "total_tokens": 1365,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='range1_boost_ceiling', question='Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 boost? Note any condition that qualifies this ceiling.', evidence_group='regulator_cpu_clock', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='range1_normal_ceiling', question='Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 normal? Note any condition that qualifies this ceiling.', evidence_group='regulator_cpu_clock', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='range2_ceiling', question='Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 2? Note any condition that qualifies this ceiling.', evidence_group='regulator_cpu_clock', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='range1_boost_fit', question='Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 boost?', evidence_group='clock_fit_comparison', depends_on=['range1_boost_ceiling'], activation_condition='', accept_not_found_dependency=False), QuestionField(id='range1_normal_fit', question='Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 normal?', evidence_group='clock_fit_comparison', depends_on=['range1_normal_ceiling'], activation_condition='', accept_not_found_dependency=False), QuestionField(id='range2_fit', question='Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 2?', evidence_group='clock_fit_comparison', depends_on=['range2_ceiling'], activation_condition='', accept_not_found_dependency=False)] scope_notes=['No single operating mode is selected for the 160 MHz check, so evaluate it separately in all three named modes.'] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "51ec72c5-b3e3-4d99-b9dc-48decbba2f93",
+      "tool_call_id": "call_85021212d2b644e2b03850f204eef74e",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"queries\":[{\"query_id\":\"reg\",\"query\":\"Voltage regulator Range 1 boost mode Range 1 normal mode Range 2 CPU clock HCLK maximum frequency STM32G474RE\",\"limit\":6},{\"query_id\":\"table\",\"query\":\"General operating conditions fHCLK internal AHB clock frequency Range 1 boost Range 1 normal Range 2 maximum table\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_abd4b11272294c34a1e5b7804db63c64",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0f73a6b4ea2eadfd006b193fc2e88087d2b11975ad7b21874d",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0f73a6b4ea2eadfd006b193fc1f7c087d294ddf8048628b8b1",
+        "created_at": 1796816834.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0f73a6b4ea2eadfd006b193fc1f7c087d294ddf8048628b8b1",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "queries": [
+              {
+                "query_id": "reg",
+                "query": "Voltage regulator Range 1 boost mode Range 1 normal mode Range 2 CPU clock HCLK maximum frequency STM32G474RE",
+                "limit": 6
+              },
+              {
+                "query_id": "table",
+                "query": "General operating conditions fHCLK internal AHB clock frequency Range 1 boost Range 1 normal Range 2 maximum table",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_abd4b11272294c34a1e5b7804db63c64",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2156,
+        "output_tokens": 126,
+        "total_tokens": 2282,
+        "input_token_details": {
+          "cache_creation": 488,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"baab496498554caa9adf4ee2cfc64ed2\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"results\":[{\"query_id\":\"reg\",\"evidence\":[{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"excerpt\":\"3.11.3 Voltage regulator\\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"section_id\":null,\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"bm25_score\":167.66298,\"vector_score\":0.9159961,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9955533146858215,\"truncated\":false},{\"chunk_id\":\"chunk-66544ab2e709d0ffccc681f4\",\"excerpt\":\"Typical and maximum current consumption\\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \\\"STM32G4 Series advanced $\\\\dot { \\\\mathsf { A r m } } ^ { \\\\textcircled { R } }$ based 32-bit MCUs\\\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\\\mathsf { < f _ { H C L K } \\\\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\\\mathsf { M H z } < \\\\mathsf { f } _ { \\\\mathsf { H C L K } } \\\\leq 1 5 0 \\\\; \\\\mathsf { M H z }$\\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK\",\"page\":88,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.8566847,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.9249484539031982,\"truncated\":false},{\"chunk_id\":\"chunk-60646d16db03fee8a86c624b\",\"excerpt\":\"On-chip peripheral current consumption\\nTable: Table 35. Peripheral current consumption (continued)\\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\\nBus: Independent clock domain | Peripheral: ADC1/ADC2 | Peripheral: independent clock domain | Range 1 Boost mode: 0.72 | Range 1 Normal mode: 0.67 | Range 2: 0.53 | Low-power run and sleep: 0.63 | Unit: μA/MHz\\nSearch aliases: uA | microampere | 微安\",\"page\":113,\"section_id\":null,\"section_title\":\"On-chip peripheral current consumption\",\"element_type\":\"table\",\"bm25_score\":122.72764,\"vector_score\":null,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.4106845557689667,\"truncated\":false},{\"chunk_id\":\"chunk-771979bd82b223a501bf1015\",\"excerpt\":\"3.11.3 Voltage regulator\\nThe device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.\",\"page\":24,\"section_id\":null,\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.8513198,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.5468972325325012,\"truncated\":false},{\"chunk_id\":\"chunk-1e4ba4223b03374d2ef74d51\",\"excerpt\":\"2 Description\\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\\nPeripheral: Max. CPU frequency | STM32G474Qx: 170 MHz\\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.\",\"page\":16,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8397546,\"fusion_score\":0.011904761904761904,\"rerank_score\":0.7213453054428101,\"truncated\":false},{\"chunk_id\":\"chunk-ec8891463f268fe474ca2665\",\"excerpt\":\"On-chip peripheral current consumption\\nTable: Table 35. Peripheral current consumption (continued)\\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\\nBus: Independent clock domain | Peripheral: I2C1 | Peripheral: independent clock domain | Range 1 Boost mode: 4.03 | Range 1 Normal mode: 3.76 | Range 2: 3.12 | Low-power run and sleep: 4.15 | Unit: μA/MHz\\nSearch aliases: uA | microampere | 微安\",\"page\":113,\"section_id\":null,\"section_title\":\"On-chip peripheral current consumption\",\"element_type\":\"table\",\"bm25_score\":122.72764,\"vector_score\":null,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.3896597623825073,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"table\",\"evidence\":[{\"chunk_id\":\"chunk-f067db933f3d24c6d122021d\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{HCLK} | Parameter: Internal AHB clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8528242,\"fusion_score\":0.01639344262295082,\"rerank_score\":0.988250732421875,\"truncated\":false},{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"excerpt\":\"3.11.3 Voltage regulator\\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"section_id\":null,\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"bm25_score\":102.73652,\"vector_score\":0.83346367,\"fusion_score\":0.025859192525859193,\"rerank_score\":0.8733806610107422,\"truncated\":false},{\"chunk_id\":\"chunk-e733e6edb58ae313bde0594b\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 Boost mode | fHCLK: 170 MHz | Typ: 29.50 | Typ: 30 | Typ: 31 | Typ: 32 | Typ: 34.5 | column_11: 31.0 | column_12: 35.0 | column_13: 42.0 | column_14: 48.0 | Max(1): 56.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.83746004,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.9295229315757751,\"truncated\":false},{\"chunk_id\":\"chunk-60646d16db03fee8a86c624b\",\"excerpt\":\"On-chip peripheral current consumption\\nTable: Table 35. Peripheral current consumption (continued)\\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\\nBus: Independent clock domain | Peripheral: ADC1/ADC2 | Peripheral: independent clock domain | Range 1 Boost mode: 0.72 | Range 1 Normal mode: 0.67 | Range 2: 0.53 | Low-power run and sleep: 0.63 | Unit: μA/MHz\\nSearch aliases: uA | microampere | 微安\",\"page\":113,\"section_id\":null,\"section_title\":\"On-chip peripheral current consumption\",\"element_type\":\"table\",\"bm25_score\":105.407104,\"vector_score\":null,\"fusion_score\":0.01639344262295082,\"rerank_score\":0.324911504983902,\"truncated\":false},{\"chunk_id\":\"chunk-560a7de21de9af1066425f92\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 2 | fHCLK: 100 KHz | Typ: 0.22 | Typ: 0.44 | Typ: 0.975 | Typ: 1.8 | Typ: 3.1 | column_11: 0.690 | column_12: 2.30 | column_13: 6.30 | column_14: 11.0 | Max(1): 18.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8324261,\"fusion_score\":0.012195121951219513,\"rerank_score\":0.9141956567764282,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_86c74afd-6819-4d67-ae29-097534857b02"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "3b9af51b-e4b8-4f3e-80c4-e25fef91c0d1",
+      "tool_call_id": "call_abd4b11272294c34a1e5b7804db63c64",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "baab496498554caa9adf4ee2cfc64ed2",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "results": [
+            {
+              "query_id": "reg",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+                  "excerpt": "3.11.3 Voltage regulator\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+                  "page": 24,
+                  "section_id": null,
+                  "section_title": "3.11.3 Voltage regulator",
+                  "element_type": "text",
+                  "bm25_score": 167.66298,
+                  "vector_score": 0.9159961,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9955533146858215,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-66544ab2e709d0ffccc681f4",
+                  "excerpt": "Typical and maximum current consumption\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \"STM32G4 Series advanced $\\dot { \\mathsf { A r m } } ^ { \\textcircled { R } }$ based 32-bit MCUs\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\mathsf { < f _ { H C L K } \\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\mathsf { M H z } < \\mathsf { f } _ { \\mathsf { H C L K } } \\leq 1 5 0 \\; \\mathsf { M H z }$\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK",
+                  "page": 88,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.8566847,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.9249484539031982,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-60646d16db03fee8a86c624b",
+                  "excerpt": "On-chip peripheral current consumption\nTable: Table 35. Peripheral current consumption (continued)\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\nBus: Independent clock domain | Peripheral: ADC1/ADC2 | Peripheral: independent clock domain | Range 1 Boost mode: 0.72 | Range 1 Normal mode: 0.67 | Range 2: 0.53 | Low-power run and sleep: 0.63 | Unit: μA/MHz\nSearch aliases: uA | microampere | 微安",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "On-chip peripheral current consumption",
+                  "element_type": "table",
+                  "bm25_score": 122.72764,
+                  "vector_score": null,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.4106845557689667,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-771979bd82b223a501bf1015",
+                  "excerpt": "3.11.3 Voltage regulator\nThe device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.",
+                  "page": 24,
+                  "section_id": null,
+                  "section_title": "3.11.3 Voltage regulator",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.8513198,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.5468972325325012,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-1e4ba4223b03374d2ef74d51",
+                  "excerpt": "2 Description\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\nPeripheral: Max. CPU frequency | STM32G474Qx: 170 MHz\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8397546,
+                  "fusion_score": 0.011904761904761904,
+                  "rerank_score": 0.7213453054428101,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ec8891463f268fe474ca2665",
+                  "excerpt": "On-chip peripheral current consumption\nTable: Table 35. Peripheral current consumption (continued)\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\nBus: Independent clock domain | Peripheral: I2C1 | Peripheral: independent clock domain | Range 1 Boost mode: 4.03 | Range 1 Normal mode: 3.76 | Range 2: 3.12 | Low-power run and sleep: 4.15 | Unit: μA/MHz\nSearch aliases: uA | microampere | 微安",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "On-chip peripheral current consumption",
+                  "element_type": "table",
+                  "bm25_score": 122.72764,
+                  "vector_score": null,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.3896597623825073,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "table",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-f067db933f3d24c6d122021d",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{HCLK} | Parameter: Internal AHB clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8528242,
+                  "fusion_score": 0.01639344262295082,
+                  "rerank_score": 0.988250732421875,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+                  "excerpt": "3.11.3 Voltage regulator\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+                  "page": 24,
+                  "section_id": null,
+                  "section_title": "3.11.3 Voltage regulator",
+                  "element_type": "text",
+                  "bm25_score": 102.73652,
+                  "vector_score": 0.83346367,
+                  "fusion_score": 0.025859192525859193,
+                  "rerank_score": 0.8733806610107422,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e733e6edb58ae313bde0594b",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 Boost mode | fHCLK: 170 MHz | Typ: 29.50 | Typ: 30 | Typ: 31 | Typ: 32 | Typ: 34.5 | column_11: 31.0 | column_12: 35.0 | column_13: 42.0 | column_14: 48.0 | Max(1): 56.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.83746004,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.9295229315757751,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-60646d16db03fee8a86c624b",
+                  "excerpt": "On-chip peripheral current consumption\nTable: Table 35. Peripheral current consumption (continued)\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\nBus: Independent clock domain | Peripheral: ADC1/ADC2 | Peripheral: independent clock domain | Range 1 Boost mode: 0.72 | Range 1 Normal mode: 0.67 | Range 2: 0.53 | Low-power run and sleep: 0.63 | Unit: μA/MHz\nSearch aliases: uA | microampere | 微安",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "On-chip peripheral current consumption",
+                  "element_type": "table",
+                  "bm25_score": 105.407104,
+                  "vector_score": null,
+                  "fusion_score": 0.01639344262295082,
+                  "rerank_score": 0.324911504983902,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-560a7de21de9af1066425f92",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 2 | fHCLK: 100 KHz | Typ: 0.22 | Typ: 0.44 | Typ: 0.975 | Typ: 1.8 | Typ: 3.1 | column_11: 0.690 | column_12: 2.30 | column_13: 6.30 | column_14: 11.0 | Max(1): 18.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8324261,
+                  "fusion_score": 0.012195121951219513,
+                  "rerank_score": 0.9141956567764282,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_SxmoyapT2gtQSFPJtJM1rDNY",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0f73a6b4ea2eadfd006b193fd0b13087d29ab1bbc1e76016ed",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-771979bd82b223a501bf1015\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_uAUPbmY0gCNks5X610yL72dj",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0f73a6b4ea2eadfd006b193fd0b14487d2b816011964049d18",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-66544ab2e709d0ffccc681f4\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_bi1kBHMfzZm9nsAHRUq0DM21",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0f73a6b4ea2eadfd006b193fd0b15087d2ba6de6cdee4ad07b",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0f73a6b4ea2eadfd006b193fcd1c1487d2bbfc87264be096bc",
+        "created_at": 1796816845.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0f73a6b4ea2eadfd006b193fcd1c1487d2bbfc87264be096bc",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_SxmoyapT2gtQSFPJtJM1rDNY",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-771979bd82b223a501bf1015",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_uAUPbmY0gCNks5X610yL72dj",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-66544ab2e709d0ffccc681f4",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_bi1kBHMfzZm9nsAHRUq0DM21",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 5272,
+        "output_tokens": 181,
+        "total_tokens": 5453,
+        "input_token_details": {
+          "cache_creation": 3116,
+          "cache_read": 2030
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"e12c44ec96ab472aba6a24471a1bfa5e\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"content\":\"Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"conditions\":{},\"page\":24,\"bbox\":[121.38,606.24,417.09499999999997,649.182],\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_cad3c031-a38b-4c63-98d6-68f9ae75ed9b"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "0e4a8f89-1bbb-49e9-a628-dbed4d0ee130",
+      "tool_call_id": "call_SxmoyapT2gtQSFPJtJM1rDNY",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "e12c44ec96ab472aba6a24471a1bfa5e",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "content": "Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+            "conditions": {},
+            "page": 24,
+            "bbox": [
+              121.38,
+              606.24,
+              417.09499999999997,
+              649.182
+            ],
+            "section_id": "sec-d3618a6521986ac1b7f2",
+            "section_title": "3.11.3 Voltage regulator",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"6d96c45ac7214f6aad8b89c5cefba457\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-771979bd82b223a501bf1015\",\"content\":\"The device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.\",\"conditions\":{},\"page\":24,\"bbox\":[120.19000000000001,548.984,526.575,586.8739999999999],\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_38069478-cd7c-4114-9108-f46ce4bf6434"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "3629884e-66f2-4c70-8b8d-2b3777b2b5db",
+      "tool_call_id": "call_uAUPbmY0gCNks5X610yL72dj",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "6d96c45ac7214f6aad8b89c5cefba457",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-771979bd82b223a501bf1015",
+            "content": "The device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.",
+            "conditions": {},
+            "page": 24,
+            "bbox": [
+              120.19000000000001,
+              548.984,
+              526.575,
+              586.8739999999999
+            ],
+            "section_id": "sec-d3618a6521986ac1b7f2",
+            "section_title": "3.11.3 Voltage regulator",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"f461d23ac9e948c6b96d7ba510f606ed\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-66544ab2e709d0ffccc681f4\",\"content\":\"All I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \\\"STM32G4 Series advanced $\\\\dot { \\\\mathsf { A r m } } ^ { \\\\textcircled { R } }$ based 32-bit MCUs\\\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\\\mathsf { < f _ { H C L K } \\\\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\\\mathsf { M H z } < \\\\mathsf { f } _ { \\\\mathsf { H C L K } } \\\\leq 1 5 0 \\\\; \\\\mathsf { M H z }$\",\"conditions\":{},\"page\":88,\"bbox\":[121.38,496.78,524.195,636.552],\"section_id\":\"sec-336171d5d51e6e032459\",\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_81236052-b462-4a3e-80d6-505c7eba39d8"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "68ad01da-c60f-4e1e-b4a9-8cbebf6dcb2a",
+      "tool_call_id": "call_bi1kBHMfzZm9nsAHRUq0DM21",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "f461d23ac9e948c6b96d7ba510f606ed",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-66544ab2e709d0ffccc681f4",
+            "content": "All I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \"STM32G4 Series advanced $\\dot { \\mathsf { A r m } } ^ { \\textcircled { R } }$ based 32-bit MCUs\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\mathsf { < f _ { H C L K } \\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\mathsf { M H z } < \\mathsf { f } _ { \\mathsf { H C L K } } \\leq 1 5 0 \\; \\mathsf { M H z }$",
+            "conditions": {},
+            "page": 88,
+            "bbox": [
+              121.38,
+              496.78,
+              524.195,
+              636.552
+            ],
+            "section_id": "sec-336171d5d51e6e032459",
+            "section_title": "Typical and maximum current consumption",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Range 1 boost CPU clock ceiling\",\"status\":\"supported\",\"fact\":\"Max: 170 MHz\",\"conclusion\":\"160 MHz fits this mode.\",\"conditions\":[\"Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).\"],\"chunk_ids\":[\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk-771979bd82b223a501bf1015\"],\"field_id\":\"range1_boost_ceiling\"},{\"question\":\"Range 1 normal CPU clock ceiling\",\"status\":\"supported\",\"fact\":\"Max: 150 MHz\",\"conclusion\":\"160 MHz exceeds this mode's ceiling.\",\"conditions\":[\"Run mode with the regulator in Range 1 normal (p. 24, §3.11.3).\"],\"chunk_ids\":[\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk-771979bd82b223a501bf1015\"],\"field_id\":\"range1_normal_ceiling\"},{\"question\":\"Range 2 CPU clock ceiling\",\"status\":\"supported\",\"fact\":\"Max: 26 MHz\",\"conclusion\":\"160 MHz exceeds this mode's ceiling.\",\"conditions\":[\"Run mode with the regulator in Range 2 (p. 24, §3.11.3).\"],\"chunk_ids\":[\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk-771979bd82b223a501bf1015\"],\"field_id\":\"range2_ceiling\"}]}",
+          "call_id": "call_1x0l4yRLvIBQjKlGEeXsK4c8",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0f73a6b4ea2eadfd006b193fd9105087d28f84f995c667733e",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0f73a6b4ea2eadfd006b193fd7a12887d2920dde8222bafedf",
+        "created_at": 1796816855.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0f73a6b4ea2eadfd006b193fd7a12887d2920dde8222bafedf",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Range 1 boost CPU clock ceiling",
+                "status": "supported",
+                "fact": "Max: 170 MHz",
+                "conclusion": "160 MHz fits this mode.",
+                "conditions": [
+                  "Run mode with the regulator in Range 1 boost (p. 24, §3.11.3)."
+                ],
+                "chunk_ids": [
+                  "chunk-f3ce398a6fbe1fd84e71f384",
+                  "chunk-771979bd82b223a501bf1015"
+                ],
+                "field_id": "range1_boost_ceiling"
+              },
+              {
+                "question": "Range 1 normal CPU clock ceiling",
+                "status": "supported",
+                "fact": "Max: 150 MHz",
+                "conclusion": "160 MHz exceeds this mode's ceiling.",
+                "conditions": [
+                  "Run mode with the regulator in Range 1 normal (p. 24, §3.11.3)."
+                ],
+                "chunk_ids": [
+                  "chunk-f3ce398a6fbe1fd84e71f384",
+                  "chunk-771979bd82b223a501bf1015"
+                ],
+                "field_id": "range1_normal_ceiling"
+              },
+              {
+                "question": "Range 2 CPU clock ceiling",
+                "status": "supported",
+                "fact": "Max: 26 MHz",
+                "conclusion": "160 MHz exceeds this mode's ceiling.",
+                "conditions": [
+                  "Run mode with the regulator in Range 2 (p. 24, §3.11.3)."
+                ],
+                "chunk_ids": [
+                  "chunk-f3ce398a6fbe1fd84e71f384",
+                  "chunk-771979bd82b223a501bf1015"
+                ],
+                "field_id": "range2_ceiling"
+              }
+            ]
+          },
+          "id": "call_1x0l4yRLvIBQjKlGEeXsK4c8",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6306,
+        "output_tokens": 326,
+        "total_tokens": 6632,
+        "input_token_details": {
+          "cache_creation": 1034,
+          "cache_read": 5146
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Range 1 boost CPU clock ceiling', status='supported', fact='Max: 170 MHz', conclusion='160 MHz fits this mode.', conditions=['Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).'], chunk_ids=['chunk-f3ce398a6fbe1fd84e71f384', 'chunk-771979bd82b223a501bf1015'], field_id='range1_boost_ceiling'), FieldFinding(question='Range 1 normal CPU clock ceiling', status='supported', fact='Max: 150 MHz', conclusion=\"160 MHz exceeds this mode's ceiling.\", conditions=['Run mode with the regulator in Range 1 normal (p. 24, §3.11.3).'], chunk_ids=['chunk-f3ce398a6fbe1fd84e71f384', 'chunk-771979bd82b223a501bf1015'], field_id='range1_normal_ceiling'), FieldFinding(question='Range 2 CPU clock ceiling', status='supported', fact='Max: 26 MHz', conclusion=\"160 MHz exceeds this mode's ceiling.\", conditions=['Run mode with the regulator in Range 2 (p. 24, §3.11.3).'], chunk_ids=['chunk-f3ce398a6fbe1fd84e71f384', 'chunk-771979bd82b223a501bf1015'], field_id='range2_ceiling')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "9d0be94a-a69b-4e47-8d74-14f4ff9cbfd6",
+      "tool_call_id": "call_1x0l4yRLvIBQjKlGEeXsK4c8",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_05c9b494fc2cbc4b006b193fe46fcc87d18d85657f5bf0320d",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGT_kNRZvxsWeFeOn8OCCCv-GVgl3UzOWhxdfUJV9yQMn1MUCvW7SHXoviNx0Ckw2ViH16WV2oOmZ_rCPUFjnr5W8okW_VhT7-K_MFGzd8FSNXqf7w4TorMMwLGnzxRaXXadfV3LeI0ukAb8c-KBASB07-wsOvyKAHyKVOvc0h5Ufe_tXKTMZyJIbPE_mRleZECs8MWjOl6-P15nU19DXCB9zM6enBDKU5z2fwyVkkWhYaHUj75_6P3xWVMfeRr4sSVOQQVR4X5g2Qzl2wZhY7GkzbvtTuHBURBvrslWnoLiimp_HZo8scAaBDegzQGoWlD68aVeSJRqde30U53DTTpORY8BlX2W5mR5Df24pZutFTYTxdKtZZR3MVNVF4mV01f-5RIxObiA6HhE73QExYT9GOeFTCl7x_8jbhlZugz7jt0lN05a5FzW3XpMsxaApF4gVOFRMJxHDvqV52kQdHU9H7AgszLtM2eTprAg7mXIwNdhveuujpSPGSwFah46bWwzL7dMrHNQxQ_6agyDQuHk1gnvJxgGSafKrsHh1oWAayCGTwASh-oMTAVzbrCffFGXqpz8p9b9NKRJITEAI9MO1hv2ePCl1AJQalbHnbAXxZZ-a2frg00Qv2fGSSoXjxuQ6IG6M-al_-QSDgiHzx3y3mest95VQmoDyFamq5omGxqRbuZBOoNlME-TiuDHDPLt0EtuUqO5R4mvEpknPjAOV_54aIiJZeABjqHbDERxcDJRDaZkvhiqLMW0wTg0hgGnsbJHXF_lm6d5A5T761kKRtac4e2Fg_bO5xMT9Bf0TGDx1T9TAUCfCtA5NSRabwrmyhm6aCz17SJJKn0x9228LyeaGo1vZ_rve7gQJgRRCzArnzidTFa8U8u-hSpnu887-6xdUm9HYi5ezmgTic-R4hRNfIRChKTvyHp51E7kEqo0pmb9SEszAcPMgUILZb54VNH-ygCVprZSZf5zUWbd4EiuSgalWN3ykNb4z5FdG6tURCkWwhdVzPVHeN_mA6wxmJabNSVjDHVbkwavdFHj3cWvzYQikXu4vcKzUHQptViN7ZoShx7Bfcfts4_3A_yl00CYm6vT2JeqVhrYXGt21FG3Deuas7Gtq9HjeXRiHiqcSLVEyKdcmjX_r0iPDsUWs9NgJJ0_AM2rctsdBNQM63tFhYDtwfLz08g1l118xlMSg6ViQlnqY2FmxYlGwJqJOP0lmOoZZL8AgmJbgnIYoX9mJUNqewIXL6JR4IOb4lfmXhEf6ZD6NgWw2Z7-r5CMgcm4JRCRh2O6kmtp9wqGzKynp475wTFvk1yqcKxeoB83a54Whm29ZBHWre30X7UygMiCTkOxK3JCPa3KPsmuX4PATdcjK_bLFAmFQ1xB8TXrXRhc_R7rsrENL4lO_AgY1-7WhkrURp882nWnRgyv4b-llFpQTv_MvcxiEat5IhYWjF5_omEOShzmkFcwHSuljV0xBtsjCryZiRXJdQ6_1q1MN6eULjNctDlAGFTvXZtSwtb9Mp10ImCDcgshAKpYhiDOT1kPdEgVdiNJ6CmiM9TtBrSkKBaLcTAHjDmjnWFJ722UfSksUFZT4fv3Q_QCOQ9TAjBSuWR5SP94B9ZbfV2KgT2sQyT7FU4nDYbq7Zzr_7WmWhP6Mj_2kovapfC5s8eVRZhyi-ZU9EY4jltq91p1rFwpmW3JvQOvj0QhZ_SmNoIOf_kNVjdLPPXTjJtmEnmE1tW2FbeC5WnOpZrX6JnV5R91pMzG05KFMHmmg9IhJb1BtIaVd2u2Q8tN6MT9xfHxViCG79IyY5Kgzz_jbeAncP5U7v_Z56G-KHEz4eJwLVuJmjM2f3sfG1BcPey3zjKYZpXgYgCNshBetyejRThoe2ROhu-p297KzpUbI3XH2pyri9Q0RM50uYxDzWru4j9DExzJypITCZhBqNjBxLpr_ibRVy5YL7BbsgcUrA5vlAmTGv9DGbQEP3pA-FRI2GYPQV7jkelj_EYPWepR6cwvlqN5dG59pFYtel-G558ff0a_3M0H8vgWaYSFsUNqIqfAMgPuU31-KMBM1Y07fOrjMKtAVpXn_vLDlcfp1jZHaYeHwcK7ymUbpgdz52n1SDwnM8HGWBZzVszcmskXRK-s1IRoaFu7jIkmwLOlKMxr_ct9O1nLtPm6KghEwNPbkzW8mb1SxnP0LfAuWk3zd19n88Gr0Mnss9soqFjA7XeqtlN83m7jeI2EV2GWcz0e0fndDhyrK5M1GMtbKZ7bMI7obWWa2H7J7KhN3E8nTEHaaHgxuX5A6OEllJSbQHZTFb4rYTwiKAvCvnaNJGAoYfc72pPn0twtlrXGi8md-n2aissLhCMwJOQ5EXiGQmwya7HhMJ1R4IJjwY_QDubMnRF_YrNQmMss22_jCT6Lh71ghyZqffRNu7VsyEeH-eQOV6wW_VCXav0HWFXp93DfqH50OfsEzuR6mKRjjUqFnsqKDOiP_PGSpqt77be5GJXzy3cPMqnOadV71a_x95JxNlSyM6zikb4jyPHN5LuPtYpLQ6DXJmQw_uFUzHku1s1SfI7zYLIThUF1Ro4-9HNZeFy-b6exMV8tMe5SjtbK_lhESGqeO4ZYZwXf3FYraepuuWMbUAl79PmCzjyBVY3_J0Nhl647fVcUNvLW6-UZYrbKvjwzggXunveODoWNf_Os4lsApiOiTgQuhxogMz5hJHQUK5LFrrK6fJXojRYvHdp7ohFPKLO-7r5fu_28akVdaGMVfvPpztYIy1iDDiYcGM-H8K18pJtZhLCtWoU07W00geqABct15FHaihNVnUTPryvLv3OLjEOgHVecune8hWG75JNiV1UCfP81yTtHRAhyWQNZNVt8UX9nHLPqCX2RDdTtAVLtTmKm8P1dpYTmpuGC56uUezeJiadFxnzN-MQeQXbTPvrA7ntvU2pO_jSjEgrOStzAvNRpWDQPuOhzScX30MUe1ABNJpdNUCcBuefZoyL8BKdEWxh-kcKTVKOFDA1rCQWxidtJZGQ6yTF1x8YfvzCc2iSAlf6Um_G0xWvIPFDG1OG-UJmx1flCB8sSJJCcEmBT9Rw1pY0pflNXDIw=="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"160 MHz CPU clock in regulator Range 1 normal\",\"status\":\"supported\",\"fact\":\"Max: 150 MHz [chunk-f3ce398a6fbe1fd84e71f384]\",\"conclusion\":\"No. A 160 MHz CPU clock exceeds the documented ceiling [chunk-f3ce398a6fbe1fd84e71f384].\",\"conditions\":[\"Run mode with the regulator in Range 1 normal (p. 24, §3.11.3) [chunk-771979bd82b223a501bf1015] [chunk-f3ce398a6fbe1fd84e71f384].\"],\"chunk_ids\":[\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk-771979bd82b223a501bf1015\"],\"field_id\":\"range1_normal_fit\"}]}",
+          "call_id": "call_3231932a7bc6431c81f47150c797eff1",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_05c9b494fc2cbc4b006b193fe49c9087d18f1ae95e0e97b470",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_05c9b494fc2cbc4b006b193fe39d8c87d18c62b12244d6b24f",
+        "created_at": 1796816867.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_05c9b494fc2cbc4b006b193fe39d8c87d18c62b12244d6b24f",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "160 MHz CPU clock in regulator Range 1 normal",
+                "status": "supported",
+                "fact": "Max: 150 MHz [chunk-f3ce398a6fbe1fd84e71f384]",
+                "conclusion": "No. A 160 MHz CPU clock exceeds the documented ceiling [chunk-f3ce398a6fbe1fd84e71f384].",
+                "conditions": [
+                  "Run mode with the regulator in Range 1 normal (p. 24, §3.11.3) [chunk-771979bd82b223a501bf1015] [chunk-f3ce398a6fbe1fd84e71f384]."
+                ],
+                "chunk_ids": [
+                  "chunk-f3ce398a6fbe1fd84e71f384",
+                  "chunk-771979bd82b223a501bf1015"
+                ],
+                "field_id": "range1_normal_fit"
+              }
+            ]
+          },
+          "id": "call_3231932a7bc6431c81f47150c797eff1",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3132,
+        "output_tokens": 212,
+        "total_tokens": 3344,
+        "input_token_details": {
+          "cache_creation": 1464,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 12
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='160 MHz CPU clock in regulator Range 1 normal', status='supported', fact='Max: 150 MHz [chunk-f3ce398a6fbe1fd84e71f384]', conclusion='No. A 160 MHz CPU clock exceeds the documented ceiling [chunk-f3ce398a6fbe1fd84e71f384].', conditions=['Run mode with the regulator in Range 1 normal (p. 24, §3.11.3) [chunk-771979bd82b223a501bf1015] [chunk-f3ce398a6fbe1fd84e71f384].'], chunk_ids=['chunk-f3ce398a6fbe1fd84e71f384', 'chunk-771979bd82b223a501bf1015'], field_id='range1_normal_fit')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "667e12ac-cb58-4e59-83e2-8e8e133d621e",
+      "tool_call_id": "call_3231932a7bc6431c81f47150c797eff1",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"160 MHz CPU clock in Range 1 boost\",\"status\":\"supported\",\"fact\":\"Max: 170 MHz\",\"conclusion\":\"Yes. 160 MHz fits the documented CPU clock limit.\",\"conditions\":[\"Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).\"],\"chunk_ids\":[\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk-771979bd82b223a501bf1015\"],\"field_id\":\"range1_boost_fit\"}]}",
+          "call_id": "call_71623521d12c49a4a24123950fed8e56",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0e57a1b7bbefa374006b193fe4560087d0b3e821bf23f6133b",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0e57a1b7bbefa374006b193fe375b087d0b950b678fb5c4108",
+        "created_at": 1796816867.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0e57a1b7bbefa374006b193fe375b087d0b950b678fb5c4108",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "160 MHz CPU clock in Range 1 boost",
+                "status": "supported",
+                "fact": "Max: 170 MHz",
+                "conclusion": "Yes. 160 MHz fits the documented CPU clock limit.",
+                "conditions": [
+                  "Run mode with the regulator in Range 1 boost (p. 24, §3.11.3)."
+                ],
+                "chunk_ids": [
+                  "chunk-f3ce398a6fbe1fd84e71f384",
+                  "chunk-771979bd82b223a501bf1015"
+                ],
+                "field_id": "range1_boost_fit"
+              }
+            ]
+          },
+          "id": "call_71623521d12c49a4a24123950fed8e56",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3133,
+        "output_tokens": 128,
+        "total_tokens": 3261,
+        "input_token_details": {
+          "cache_creation": 1465,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='160 MHz CPU clock in Range 1 boost', status='supported', fact='Max: 170 MHz', conclusion='Yes. 160 MHz fits the documented CPU clock limit.', conditions=['Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).'], chunk_ids=['chunk-f3ce398a6fbe1fd84e71f384', 'chunk-771979bd82b223a501bf1015'], field_id='range1_boost_fit')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "e0a7f85a-6ec2-4a4f-98a5-e0e533a95e87",
+      "tool_call_id": "call_71623521d12c49a4a24123950fed8e56",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"160 MHz CPU clock fit in regulator Range 2\",\"status\":\"supported\",\"fact\":\"The documented CPU clock ceiling is 26 MHz (Max).\",\"conclusion\":\"No. A 160 MHz CPU clock exceeds the 26 MHz ceiling.\",\"conditions\":[\"Run mode with the voltage regulator in Range 2 (p. 24, §3.11.3).\"],\"chunk_ids\":[\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk-771979bd82b223a501bf1015\"],\"field_id\":\"range2_fit\"}]}",
+          "call_id": "call_66213a50d6ad4dd599e1c7a30bdf7e72",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0c2b494bc1d2dd5c006b193fee54a487d2a49ecc577be960db",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0c2b494bc1d2dd5c006b193fed469887d281cdc226140e06cc",
+        "created_at": 1796816877.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0c2b494bc1d2dd5c006b193fed469887d281cdc226140e06cc",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "160 MHz CPU clock fit in regulator Range 2",
+                "status": "supported",
+                "fact": "The documented CPU clock ceiling is 26 MHz (Max).",
+                "conclusion": "No. A 160 MHz CPU clock exceeds the 26 MHz ceiling.",
+                "conditions": [
+                  "Run mode with the voltage regulator in Range 2 (p. 24, §3.11.3)."
+                ],
+                "chunk_ids": [
+                  "chunk-f3ce398a6fbe1fd84e71f384",
+                  "chunk-771979bd82b223a501bf1015"
+                ],
+                "field_id": "range2_fit"
+              }
+            ]
+          },
+          "id": "call_66213a50d6ad4dd599e1c7a30bdf7e72",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3126,
+        "output_tokens": 137,
+        "total_tokens": 3263,
+        "input_token_details": {
+          "cache_creation": 1458,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='160 MHz CPU clock fit in regulator Range 2', status='supported', fact='The documented CPU clock ceiling is 26 MHz (Max).', conclusion='No. A 160 MHz CPU clock exceeds the 26 MHz ceiling.', conditions=['Run mode with the voltage regulator in Range 2 (p. 24, §3.11.3).'], chunk_ids=['chunk-f3ce398a6fbe1fd84e71f384', 'chunk-771979bd82b223a501bf1015'], field_id='range2_fit')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "723f0865-268d-4943-bf8e-697589c86afd",
+      "tool_call_id": "call_66213a50d6ad4dd599e1c7a30bdf7e72",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 boost? Note any condition that qualifies this ceiling.：已查证。Max: 170 MHz；160 MHz fits this mode.（条件：Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 1 normal? Note any condition that qualifies this ceiling.：已查证。Max: 150 MHz；160 MHz exceeds this mode's ceiling.（条件：Run mode with the regulator in Range 1 normal (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Using only doc-b018e20dbe34b63a43e49365518b186e, what is the single maximum allowed CPU clock in MHz for the STM32G474RE in regulator Range 2? Note any condition that qualifies this ceiling.：已查证。Max: 26 MHz；160 MHz exceeds this mode's ceiling.（条件：Run mode with the regulator in Range 2 (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 boost?：已查证。Max: 170 MHz；Yes. 160 MHz fits the documented CPU clock limit.（条件：Run mode with the regulator in Range 1 boost (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 1 normal?：已查证。Max: 150 MHz [chunk-f3ce398a6fbe1fd84e71f384]；No. A 160 MHz CPU clock exceeds the documented ceiling [chunk-f3ce398a6fbe1fd84e71f384].（条件：Run mode with the regulator in Range 1 normal (p. 24, §3.11.3) [chunk-771979bd82b223a501bf1015] [chunk-f3ce398a6fbe1fd84e71f384].） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n- Does a 160 MHz CPU clock fit the documented limit for the STM32G474RE in regulator Range 2?：已查证。The documented CPU clock ceiling is 26 MHz (Max).；No. A 160 MHz CPU clock exceeds the 26 MHz ceiling.（条件：Run mode with the voltage regulator in Range 2 (p. 24, §3.11.3).） [chunk-f3ce398a6fbe1fd84e71f384] [chunk-771979bd82b223a501bf1015]\n说明：No single operating mode is selected for the 160 MHz check, so evaluate it separately in all three named modes.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "c2167b47-d10c-40b9-8391-42fe88478372",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-f3ce398a6fbe1fd84e71f384",
+      "chunk-771979bd82b223a501bf1015"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 65.254,
+  "model_calls": 7,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

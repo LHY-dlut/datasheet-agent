@@ -1,0 +1,244 @@
+{
+  "run_type": "rerun_agent",
+  "commits": {
+    "before": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+    "after": "f7c174eff22318ca0ec5102d13b89244eb78a766"
+  },
+  "expected_per_arm": 25,
+  "scores": {
+    "multi": {
+      "before": {
+        "n": 12,
+        "matched": 53,
+        "total": 53,
+        "seconds_median": 63.46,
+        "model_calls": 114,
+        "mcp_calls": 143,
+        "errors": 0,
+        "model_api_error_cases": 0,
+        "statuses": {
+          "partial": 12
+        },
+        "cross_matched": 1,
+        "cross_total": 2,
+        "docs_supported": 33,
+        "docs_total": 33,
+        "failed_items": 0
+      },
+      "after": {
+        "n": 12,
+        "matched": 50,
+        "total": 53,
+        "seconds_median": 54.56,
+        "model_calls": 134,
+        "mcp_calls": 123,
+        "errors": 0,
+        "model_api_error_cases": 1,
+        "statuses": {
+          "answered": 10,
+          "partial": 2
+        },
+        "cross_matched": 1,
+        "cross_total": 2,
+        "docs_supported": 32,
+        "docs_total": 33,
+        "failed_items": 2
+      }
+    },
+    "complex": {
+      "before": {
+        "n": 12,
+        "matched": 29,
+        "total": 37,
+        "seconds_median": 145.214,
+        "model_calls": 173,
+        "mcp_calls": 150,
+        "errors": 0,
+        "model_api_error_cases": 0,
+        "statuses": {
+          "partial": 7,
+          "answered": 5
+        },
+        "cross_matched": 0,
+        "cross_total": 0,
+        "docs_supported": 0,
+        "docs_total": 0,
+        "failed_items": 0
+      },
+      "after": {
+        "n": 12,
+        "matched": 36,
+        "total": 37,
+        "seconds_median": 48.461,
+        "model_calls": 85,
+        "mcp_calls": 75,
+        "errors": 0,
+        "model_api_error_cases": 0,
+        "statuses": {
+          "answered": 12
+        },
+        "cross_matched": 0,
+        "cross_total": 0,
+        "docs_supported": 0,
+        "docs_total": 0,
+        "failed_items": 0
+      }
+    }
+  },
+  "q017": {
+    "before": {
+      "id": "q017",
+      "arm": "before",
+      "track": "q017",
+      "seconds": 206.69,
+      "status": "partial",
+      "error": null,
+      "model_calls": 34,
+      "mcp_calls": 88,
+      "checks": [],
+      "cross": [],
+      "docs_supported": 3,
+      "docs_total": 6,
+      "docs_timeout": 3,
+      "failed_items": 3,
+      "item_statuses": {
+        "failed": 3,
+        "supported": 53,
+        "not_applicable": 8,
+        "not_found": 4
+      },
+      "synthesis_seconds": 0.002,
+      "model_api_error": false,
+      "stop_reasons": [
+        "查证超时",
+        "查证超时",
+        "查证超时"
+      ],
+      "matched": 0,
+      "total": 0,
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly answers all four parts for three models, but leaves four of the seven reference datasheet records unanswered."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "Reported pin numbers and voltage values match the reference for the three covered models, but the other models' values are missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Reported voltage, current, and temperature units and scale factors are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Reported minimum, typical, and maximum values are correctly labeled, and no numeric VOH is invented."
+        },
+        "condition_completeness": {
+          "score": 2,
+          "reason": "Includes the key load conditions for the covered models, but omits NCA9617A general and typical test conditions and does not cover the remaining variants."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "The cited excerpts support the main conclusions and several exact specifications, but do not directly substantiate every page-cited detail."
+        },
+        "errors": [
+          "Leaves PCA9617ADP, PI6ULS5V9617AUEX and its PCN record, and both TPT29617A order variants unanswered despite supplied reference evidence.",
+          "Omits the NCA9617A-DMSR electrical table's general supply and temperature conditions and typical-value setup."
+        ],
+        "rationale": "The three covered models are answered accurately, including TI's unusual B-side VIH reference to VCCA. The missing four datasheet records make the answer materially incomplete.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "judge_error": null
+    },
+    "after": {
+      "id": "q017",
+      "arm": "after",
+      "track": "q017",
+      "seconds": 204.27,
+      "status": "partial",
+      "error": null,
+      "model_calls": 34,
+      "mcp_calls": 49,
+      "checks": [],
+      "cross": [],
+      "docs_supported": 5,
+      "docs_total": 6,
+      "docs_timeout": 0,
+      "failed_items": 26,
+      "item_statuses": {
+        "supported": 24,
+        "failed": 26,
+        "ambiguous": 10
+      },
+      "synthesis_seconds": 0.001,
+      "model_api_error": false,
+      "stop_reasons": [
+        "本册模型调用达到查证截止时间",
+        "本册模型调用达到查证截止时间",
+        "工具调用预算耗尽",
+        "本轮查证未完整结束：TimeoutError；本册模型调用达到查证截止时间",
+        "工具调用预算耗尽",
+        "本册模型调用达到查证截止时间",
+        "工具调用预算耗尽",
+        "本册模型调用达到查证截止时间",
+        "工具调用预算耗尽",
+        "dependency_unresolved"
+      ],
+      "matched": 0,
+      "total": 0,
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly identifies several variants as level translators and gives correct pinout, open-drain, and direction-control information for some, but does not answer all four parts across the referenced variants."
+        },
+        "numeric_correctness": {
+          "score": 1,
+          "reason": "Reported signal pin numbers are correct, but no variant has its requested VIL, VIH, or VOL specifications reported."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "The voltage units and scale factors used in the values actually reported are correct."
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "The requested minimum, typical, and maximum electrical limits are not reported."
+        },
+        "condition_completeness": {
+          "score": 1,
+          "reason": "Some package, supply, and enable conditions are correct, but variant coverage and the test conditions for the requested electrical specifications are largely missing."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "Most affirmative claims are supported by datasheet excerpts, though some cited excerpts are truncated and do not independently establish the full direction-sensing descriptions."
+        },
+        "errors": [
+          "Omits all tabulated VIL, VIH, and VOL specifications, including the associated load-current and supply conditions.",
+          "Does not establish that none of the seven manuals specifies a numeric VOH; explains open-drain high-level behavior for only two variants.",
+          "Leaves the PCN record and TPT29617A-VS1R-S classification unresolved despite the reference, and omits pinout, open-drain, or direction-control answers for several variants."
+        ],
+        "rationale": "The reported pinouts and qualitative behavior are useful and mostly correct, but the requested electrical limits and several variant-specific conclusions are missing.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "judge_error": null
+    }
+  },
+  "missing": [],
+  "paired_questions": 24,
+  "captured_by_arm": {
+    "before": 25,
+    "after": 25
+  },
+  "unpaired_captured": [],
+  "completion_status": "finished",
+  "protocol_note": "Before arm reused unchanged from04cb343; all25 after records fresh underf7c174e. Prior after variants and recoveries remain separate."
+}

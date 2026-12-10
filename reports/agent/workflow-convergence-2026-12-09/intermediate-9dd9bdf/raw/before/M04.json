@@ -1,0 +1,325 @@
+{
+  "id": "M04",
+  "arm": "before",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+      "sha256": "25d64dad417c4cdeb72eb5493ccfc109bda0f346245d8b59da9b5fcdd3b8421a",
+      "chunk_count": 359
+    },
+    {
+      "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+      "sha256": "827309a37ff4847f27ac898aaee2dbc1287934481e784ec9364297b5b3822b81",
+      "chunk_count": 390
+    },
+    {
+      "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+      "chunk_count": 933
+    }
+  ],
+  "question": "Give the datasheet headline slew rate for OPA620, OPA2591 and TLV9062. Identify each model. Preserve any test context that accompanies the cited value, and keep headline slew rate distinct from gain bandwidth.",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "OPA620：190 V/µs typical slew rate at V_S = 5.5 V, G = +1, with a 4 V step, T_A = 25 °C, R_F = 0 Ω, and R_L = 1 kΩ connected to V_S/2.（来源：OPA620.pdf，第 1 页；OPA620.pdf，第 7 页）\nOPA2591：100 V/µs typical slew rate at G = ±1 with a 70 V output step. Table defaults unless otherwise noted: V_S = 85 V (±42.5 V), T_A = 25 °C, R_L = 10 kΩ to mid-supply, and V_CM = V_OUT = mid-supply.（来源：OPA2591.pdf，第 6 页）\nTLV9062：6.5 V/µs typical slew rate at a total supply V_S = 5 V, closed-loop gain G = +1, T_A = 25 °C, R_L = 10 kΩ to V_S/2, and V_CM = V_OUT = V_S/2. The 10 MHz typical figure is the gain-bandwidth product, not the slew rate.（来源：TLV9061.pdf，第 1 页；TLV9061.pdf，第 24 页；TLV9061.pdf，第 13 页）\n\n### 尚未核实或不适用\n- **OPA620 · OPA2591 headline slew rate** 未找到足够证据；No slew rate for OPA2591 was found in the supplied datasheet.\n- **OPA620 · TLV9062 headline slew rate** 未找到足够证据；No slew rate for TLV9062 was found in the supplied datasheet.\n- **OPA2591 · OPA620 headline slew rate** 未找到足够证据；No OPA620 slew-rate specification was found in the supplied datasheet.\n- **OPA2591 · TLV9062 headline slew rate** 未找到足够证据；No TLV9062 slew-rate specification was found in the supplied datasheet.\n- **TLV9062 · OPA620 headline slew rate** 未找到足够证据；The supplied datasheet does not cover OPA620.\n- **TLV9062 · OPA2591 headline slew rate** 未找到足够证据；The supplied datasheet does not cover OPA2591.",
+    "items": [
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:item-1",
+        "target": "OPA620",
+        "document_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109"
+        ],
+        "question": "OPA620 headline slew rate",
+        "status": "supported",
+        "fact": "OPA620: 190 V/µs (Typ) slew rate.",
+        "conclusion": "",
+        "conditions": [
+          "V_S = 5.5 V, G = +1, 4 V step",
+          "T_A = 25 °C, R_F = 0 Ω, R_L = 1 kΩ connected to V_S/2"
+        ],
+        "evidence_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-1da7fd74ba5522eaa2c1c6ec",
+          "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-0998d38af2da8ccfb335e0a1",
+          "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-e6d728e9a9b624040f4f039a"
+        ]
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:item-2",
+        "target": "OPA620",
+        "document_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109"
+        ],
+        "question": "OPA2591 headline slew rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "No slew rate for OPA2591 was found in the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:item-3",
+        "target": "OPA620",
+        "document_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109"
+        ],
+        "question": "TLV9062 headline slew rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "No slew rate for TLV9062 was found in the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:item-1",
+        "target": "OPA2591",
+        "document_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1"
+        ],
+        "question": "OPA620 headline slew rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "No OPA620 slew-rate specification was found in the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:item-2",
+        "target": "OPA2591",
+        "document_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1"
+        ],
+        "question": "OPA2591 headline slew rate",
+        "status": "supported",
+        "fact": "OPA2591: 100 V/µs (typical slew rate).",
+        "conclusion": "",
+        "conditions": [
+          "G = ±1; output-voltage step = 70 V.",
+          "Table defaults unless otherwise noted: V_S = 85 V (±42.5 V), T_A = 25 °C, R_L = 10 kΩ to mid-supply, and V_CM = V_OUT = mid-supply."
+        ],
+        "evidence_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-8118530c0c7784c66b7f0c98",
+          "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-9ffc3a6e9f621d0072d08cd3"
+        ]
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:item-3",
+        "target": "OPA2591",
+        "document_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1"
+        ],
+        "question": "TLV9062 headline slew rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "No TLV9062 slew-rate specification was found in the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:item-1",
+        "target": "TLV9062",
+        "document_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed"
+        ],
+        "question": "OPA620 headline slew rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied datasheet does not cover OPA620.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:item-2",
+        "target": "TLV9062",
+        "document_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed"
+        ],
+        "question": "OPA2591 headline slew rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied datasheet does not cover OPA2591.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:item-3",
+        "target": "TLV9062",
+        "document_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed"
+        ],
+        "question": "TLV9062 headline slew rate",
+        "status": "supported",
+        "fact": "TLV9062 (dual operational amplifier): 6.5 V/µs (Typ).",
+        "conclusion": "The 10 MHz (Typ) figure is the gain-bandwidth product, not the slew rate.",
+        "conditions": [
+          "Total supply voltage V_S = 5 V; closed-loop gain G = +1.",
+          "T_A = 25 °C; R_L = 10 kΩ connected to V_S/2; V_CM = V_OUT = V_S/2."
+        ],
+        "evidence_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-96d988d3af9189142723ff44",
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-0fd998d392b89ab4d8be6df2",
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-7563b2b7f81ccea2d1fa3645",
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-6ecdc369fa977e5a57902964",
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-a73813f339fbc8977406e721"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-0998d38af2da8ccfb335e0a1",
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "file_name": "OPA620.pdf",
+        "chunk_id": "chunk-0998d38af2da8ccfb335e0a1",
+        "page": 7,
+        "section": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 6.6 Electrical Characteristics",
+        "quote": "PARAMETER: SR | PARAMETER: Slew rate | TEST CONDITIONS: V_S=5.5V, G=+1, 4V step | TYP: 190 | UNIT: V/μs"
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-1da7fd74ba5522eaa2c1c6ec",
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "file_name": "OPA620.pdf",
+        "chunk_id": "chunk-1da7fd74ba5522eaa2c1c6ec",
+        "page": 1,
+        "section": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 1 Features",
+        "quote": "• High slew rate: 190V/µs"
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-e6d728e9a9b624040f4f039a",
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "file_name": "OPA620.pdf",
+        "chunk_id": "chunk-e6d728e9a9b624040f4f039a",
+        "page": 7,
+        "section": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 6.6 Electrical Characteristics",
+        "quote": "at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}, \\mathsf{R}_{\\mathsf{F}} = 0\\Omega, \\mathsf{R}_{\\mathsf{L}} = 1\\mathsf{k}\\Omega$ , and connected to $\\nabla _ { \\mathbb { S } } / 2$ (unless otherwise noted)"
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-8118530c0c7784c66b7f0c98",
+        "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+        "file_name": "OPA2591.pdf",
+        "chunk_id": "chunk-8118530c0c7784c66b7f0c98",
+        "page": 6,
+        "section": "OPAx591 85V, Precision (1µV/°C), Low-Power (450μA), High-Slew Rate (100V/μs) Op Amps With MUX-Friendly Inputs > 5.6 Electrical Characteristics",
+        "quote": "PARAMETER: SR | PARAMETER: Slew rate | TEST CONDITIONS: G = ±1, V_O = 70V step | TYP: 100 | UNIT: V/μs"
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-9ffc3a6e9f621d0072d08cd3",
+        "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+        "file_name": "OPA2591.pdf",
+        "chunk_id": "chunk-9ffc3a6e9f621d0072d08cd3",
+        "page": 6,
+        "section": "OPAx591 85V, Precision (1µV/°C), Low-Power (450μA), High-Slew Rate (100V/μs) Op Amps With MUX-Friendly Inputs > 5.6 Electrical Characteristics",
+        "quote": "at $V _ { S } = 8 5 V$ (±42.5V), $\\mathsf { T } _ { \\mathsf { A } } = 2 5 ^ { \\circ } \\mathsf { C }$ $R _ { L } = 1 0 \\kappa \\Omega$ to mid-supply, and $V _ { \\mathsf { C M } } = V _ { \\mathsf { O U T } }$ = mid-supply (unless otherwise noted)"
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-7563b2b7f81ccea2d1fa3645",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-7563b2b7f81ccea2d1fa3645",
+        "page": 13,
+        "section": "6.10 Electrical Characteristics",
+        "quote": "PARAMETER: SR | PARAMETER: Slew rate | TEST CONDITIONS: V_S=5V, G=+1 | TYP: 6.5 | UNIT: V/μs"
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-96d988d3af9189142723ff44",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-96d988d3af9189142723ff44",
+        "page": 1,
+        "section": "3 Description",
+        "quote": "The TLV9061 (single), TLV9062 (dual), and TLV9064 (quad) are single-, dual-, and quad- low-voltage, 1.8V to 5.5V) operational amplifiers, op amps) with rail-to-rail input and output swing capabilities."
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-0fd998d392b89ab4d8be6df2",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-0fd998d392b89ab4d8be6df2",
+        "page": 24,
+        "section": "8.1 Application Information",
+        "quote": "The TLV906x family features 10MHz bandwidth and 6.5V/µs slew rate with only 538µA of supply current per channel, providing good AC-performance at very low power consumption. DC applications are well served with a very low input noise voltage of 10nV/√ Hz at 10kHz, low input bias current, and a typical input offset voltage of 0.3mV."
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-6ecdc369fa977e5a57902964",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-6ecdc369fa977e5a57902964",
+        "page": 13,
+        "section": "6.10 Electrical Characteristics",
+        "quote": "For $\\nabla _ { \\mathbb { S } }$ (Total Supply Voltage) = (V+) – (V–) = 1.8V to 5.5V at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ} \\mathsf{C}, \\mathsf{R}_{\\mathsf{L}} = 10 \\mathsf{k} \\mathsf{\\Omega}$ connected to $V_{\\mathrm{S}} / 2, V_{\\mathrm{CM}} = V_{\\mathrm{S}} / 2,$ and $V _ { \\mathrm { O U T } } = V _ { \\mathrm { S } } / 2$ (unless otherwise noted)"
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-a73813f339fbc8977406e721",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-a73813f339fbc8977406e721",
+        "page": 13,
+        "section": "6.10 Electrical Characteristics",
+        "quote": "PARAMETER: GBP | PARAMETER: Gain bandwidth product | TEST CONDITIONS: V_S=5V, G=+1 | TYP: 10 | UNIT: MHz"
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+      "seconds": 70.49,
+      "error": null,
+      "item_statuses": {
+        "supported": 1,
+        "not_found": 2
+      }
+    },
+    {
+      "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+      "seconds": 70.247,
+      "error": null,
+      "item_statuses": {
+        "not_found": 2,
+        "supported": 1
+      }
+    },
+    {
+      "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+      "seconds": 70.549,
+      "error": null,
+      "item_statuses": {
+        "not_found": 2,
+        "supported": 1
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "model",
+    "input_items": 9,
+    "supported_items": 3,
+    "input_evidence": 10,
+    "seconds": 15.988
+  },
+  "review_plan": null,
+  "seconds": 87.929,
+  "model_calls": 13,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "read_document_sections",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

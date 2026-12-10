@@ -1,0 +1,1748 @@
+{
+  "experiment_id": "parallel-field-q011-reserved-evidence",
+  "run_type": "rerun_agent",
+  "formal_benchmark": false,
+  "selected": 1,
+  "available_frozen49": 49,
+  "full_candidates": 75,
+  "unrun_missing_evidence": 26,
+  "selection_policy": "One diagnostic case with dependency and independent bus fields",
+  "code_commit": "c4069b44e1583f28d8acecfca8c7e85fa9ae637a",
+  "baseline_current49_report_sha256": "daa9196e8713af27ec11aa13bc5c26003efde55214daa24ca322a5134e650164",
+  "candidate_sha256": "32bcfddce660749c42b95bd5264ba4e1fa7f3485b0fefec33c2d9f14677a6612",
+  "source_yaml_sha256": "ce2ebba0d7560028a998595b3b0f1d57e526c04e36749be2e7007e3c1e39c8cc",
+  "concurrency": 1,
+  "timeout": 600,
+  "recursion_limit": 40,
+  "settings": {
+    "field_workflow_enabled": true,
+    "field_workflow_timeout_seconds": 300,
+    "field_workflow_max_tool_calls": 32,
+    "field_workflow_max_model_calls": 24,
+    "field_workflow_concurrency": 2
+  },
+  "not_selected_ready_ids": [
+    "q001-10a2307db8c8",
+    "q001-a244b0f8bd60",
+    "q001-ab9bf944773b",
+    "q002-89e207f5a961",
+    "q002-1e884c303a99",
+    "q003-471449bcb2e9",
+    "q003-7b2efeb27a89",
+    "q004-5c98715f181e",
+    "q004-30b321bd0d25",
+    "q004-682c51f78440",
+    "q004-db423e9011bc",
+    "q004-292558888496",
+    "q010-5c98715f181e",
+    "q010-30b321bd0d25",
+    "q010-682c51f78440",
+    "q010-292558888496",
+    "q011-c5bdf4f96020",
+    "q011-ec835b6fda36",
+    "q011-f7f75dc4cc30",
+    "q011-b09e51ba9495",
+    "q011-67dde2d9fb39",
+    "q011-386d6cd014e7",
+    "q013-372ce91351dd",
+    "q014-3097ae9f7378",
+    "q014-815804611fc1",
+    "q014-a8db19f95ef6",
+    "q014-d02d0fd80f9a",
+    "q014-ea64f3bf9a6f",
+    "q017-c5bdf4f96020",
+    "q017-ec835b6fda36",
+    "q017-ea69a7b981ea",
+    "q017-f7f75dc4cc30",
+    "q017-b09e51ba9495",
+    "q017-67dde2d9fb39",
+    "q017-386d6cd014e7",
+    "q018-74dd7ee34f28",
+    "q019-52babf459933",
+    "q020-7104961eaf77",
+    "q020-40eea93fd1d4",
+    "q020-bde1033aebdb",
+    "q020-52f923f6dfbd",
+    "q020-d3ec1183ecc1",
+    "q020-6241b51c69fc"
+  ],
+  "reference_policy": "Same original references/Judge as current49. All references remain unreviewed; BSO preheld. No Gold modification/rejudge to pass.",
+  "previous_v1_report_sha256": "209e8a371c7cb2a755eb4d1225a181fe803c0242414ff8275f160a168ef16ecc",
+  "runtime_business_policy": "Explicit user clarification: confirmed input with unknown internal structure/pulls uses question-defined other-input/e fallback, with unknown structure stated. Does not resolve target model/package/direction uncertainty.",
+  "change_scope": "New runtime business rule plus qualified source-fact retention and blocked-dependency status repair; no Gold/Judge/corpus changes. Multiple changes; not a pure causal ablation.",
+  "started_at": "2026-12-09T08:22:06.225145+00:00",
+  "status": "finished",
+  "input_sha256": "281c6bdc72812f137109d894d00443fbc364a93ba1cb9a2995609ffcfb491785",
+  "agent_path": "original_chat_optin_field_workflow",
+  "system_prompt": "你是一个器件手册问答 Agent，负责根据用户提供的器件代码下载手册，或使用用户指定的已入库手册回答问题。使用工具完成手册定位、下载、入库和检索；入库后确认状态为 ready 再检索。有多个候选手册时先询问用户选择，不擅自选择。严格忠实于工具查询到的手册内容，禁止自行发挥或胡编乱造；没有查到相关信息时直接回复未找到相关信息。回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的页码或章节。工具参数错误不代表手册没有相关内容，应根据错误提示修正调用参数。无法完成工具查询时如实说明失败，不得编造查询结果。只回答被直接问到的参数；不要主动扩展无关参数，也不要给没有工具证据支撑的推论。确实需要补充上下文时，补充内容必须逐条给出 chunk_id 或章节号，否则宁可不写。本次引用要求：上述页码、章节仅作辅助定位，不能替代原始 chunk_id。每项有依据的事实结论后必须附工具真实返回的原始ID，如 [chunk-实际ID]；只引用支持该结论的片段，不得编造或改写ID。未找到所需信息可以明确拒答且不附引用，不得为凑引用附上无关片段。只回答问题点名的数值属性；只问典型值就不展开最大/最小值，只问最大值就不展开典型/最小值。用户未指定测试条件时，必须先核对表头默认条件和同参数各条件行，不能把特殊工况行的值当成默认值；需要时补读对应参数表与表头条件。验证候选值时不要把该数值作为后续检索的必需前提，以免只找到支持先入结论的片段。字段未提供或不适用时只说明未提供或不适用；不得根据器件类别、图中未画出某模块等推断数量为零或功能不存在。",
+  "prompt_sha256": "e0802678db71d3f12fe4dae08dd811556a212dc3f3c8d842c2c89fc8fd17ea95",
+  "workflow_prompt_sha256": {
+    "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+    "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+  },
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "cases": [
+    {
+      "id": 40,
+      "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+      "question": "仅根据指定的这一份手册，针对目标型号 TCA9617BDGKR 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请提供该器件信号输入输出管脚在最坏工况下的最大输出低电平电压 VOL(max) 的确切数值。具体请给出 SCL1/SDA1 (Side-1) 和 SCL2/SDA2 (Side-2) 各自的 VOL(max) 最大值是多少（如果数据手册给出 max 值请给出；如果只有典型值没有 max 值请明确说明）。另外请给出该器件各输入侧的输入低电平阈值 VIL(max) 的值。",
+      "category": "condition_lookup",
+      "answer": "- 指定手册是否明确涵盖完整订购型号 TCA9617BDGKR？确认其对应封装，以及后续引脚定义和电气规格对该型号及封装的适用性。：已查证。第20页订购信息明确列出 TCA9617BDGKR，封装为 VSSOP（DGK），8 引脚 [chunk-51ba2def768e5ab0f44bbd3c]。；第3页第4节的 DGK 8 引脚 VSSOP 引脚定义适用于该订购型号 [chunk-51ba2def768e5ab0f44bbd3c] [chunk-29c0c298ed3b3dd942c2adf3]；第5页第5.5节的 TCA9617B 电气特性也适用，须遵守表头和各参数注明的条件 [chunk-51ba2def768e5ab0f44bbd3c] [chunk-3de7051ab41a1b875a3a2315]。（条件：第5.5节默认条件（除非另有注明）：VCCB = 2.2–5.5 V，GND = 0 V，TA = −40 至 85 °C [chunk-3de7051ab41a1b875a3a2315]。） [chunk-51ba2def768e5ab0f44bbd3c] [chunk-29c0c298ed3b3dd942c2adf3] [chunk-3de7051ab41a1b875a3a2315]\n- 核对题称 SCL1、SDA1（Side-1）及 SCL2、SDA2（Side-2）各自在手册中的实际名称、侧别和输入/输出方向，明确每个引脚是否适用输出 VOL 和输入 VIL。：已查证。第3页表4-1：A 侧 SCLA（2脚）、SDAA（3脚）[chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b]；B 侧 SCLB（7脚）、SDAB（6脚）[chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878]。第10页§7.1说明两侧的 SCL 和 SDA 均可接收低电平并驱动对侧的对应信号，因此四脚均为双向 I/O [chunk-2df771285c956fa443e7aea3]。；按题称 Side-1 对应 A 侧、Side-2 对应 B 侧：SCL1/SDA1 对应 SCLA/SDAA [chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b]；SCL2/SDA2 对应 SCLB/SDAB [chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878]。四个引脚各自在驱动低电平时适用本侧输出 VOL，在接收低电平时适用本侧输入 VIL [chunk-2df771285c956fa443e7aea3]。（条件：第10页§7.1描述的是上电后且 EN 为高电平时的工作行为 [chunk-2df771285c956fa443e7aea3]。） [chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b] [chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878] [chunk-2df771285c956fa443e7aea3]\n- 逐项给出 Side-1 的 SCL1、SDA1 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。：已查证。第 5 页 §5.5：SCL1（SCLA）为 0.23 V（Max）；SDA1（SDAA）为 0.23 V（Max）。[chunk-783bc6f1d59b88b799fc9735]（条件：两脚共用同一规格行：IOL = 30 mA，VCCB = 2.2–5.5 V；该行未另列 VCCA 测试条件。[chunk-783bc6f1d59b88b799fc9735]；§5.5 表头默认条件：GND = 0 V，TA = −40 至 +85 °C。[chunk-3de7051ab41a1b875a3a2315]） [chunk-783bc6f1d59b88b799fc9735] [chunk-3de7051ab41a1b875a3a2315]\n- 逐项给出 Side-2 的 SCL2、SDA2 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。：已查证。第5页 §5.5：SCL2（SCLB）的 VOL(Max) 为 0.58 V；SDA2（SDAB）的 VOL(Max) 为 0.58 V [chunk-718cdebf48770b3c4c8683c5]。；两脚共用同一条 Max 规格，不以典型值代替 [chunk-718cdebf48770b3c4c8683c5]。（条件：VCCB = 2.2–5.5 V，IOL = 100 µA 或 30 mA，VILA = 0 V [chunk-718cdebf48770b3c4c8683c5]。；表头默认条件：GND = 0 V，TA = −40 至 +85 °C [chunk-3de7051ab41a1b875a3a2315]。） [chunk-718cdebf48770b3c4c8683c5] [chunk-3de7051ab41a1b875a3a2315]\n- 分别给出 Side-1 的 SCL1、SDA1 和 Side-2 的 SCL2、SDA2 适用的输入低电平阈值 VIL(max)，逐项注明手册给出的确切数值及单位或供电比例表达式，以及相应适用条件。：已查证。第5页 §5.5 MAX 列：Side-1 的 SCL1（SCLA）与 SDA1（SDAA）各为 0.3 × VCCA（V）[chunk-9fd9a104806b0a0583bcc092]；Side-2 的 SCL2（SCLB）与 SDA2（SDAB）各为 0.4 V [chunk-ff801b366e1ab9d92fc68240]。；前置项已确认四脚均有输入功能，故逐引脚适用。（条件：两侧各参数行均指定 VCCB = 2.2–5.5 V，未列额外测试条件 [chunk-9fd9a104806b0a0583bcc092] [chunk-ff801b366e1ab9d92fc68240]；§5.5 表头默认 GND = 0 V，TA = −40 至 85 °C [chunk-3de7051ab41a1b875a3a2315]。） [chunk-9fd9a104806b0a0583bcc092] [chunk-ff801b366e1ab9d92fc68240] [chunk-3de7051ab41a1b875a3a2315]\n说明：题称 Side-1/Side-2 与手册实际侧别命名可能不同；必须以手册明确支持的对应关系归属数值，不按编号或字母顺序推定。",
+      "judge": {
+        "case_id": 40,
+        "verdict": "pass",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 3,
+          "reason": "Correctly answers for both SCL/SDA sides but omits the EN input threshold included in the reference."
+        },
+        "numeric_correctness": {
+          "score": 3,
+          "reason": "All four bus-side limits are correct; EN's VIL(max) of 0.3 × VCCB is missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Voltage, current, and temperature units and scale factors are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "The reported limits are correctly identified as datasheet maxima, not typical values."
+        },
+        "condition_completeness": {
+          "score": 4,
+          "reason": "Includes the applicable supply, ground, temperature, load-current, and B-side input-voltage conditions."
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "The cited datasheet excerpts support the package, pin names, electrical limits, and test conditions."
+        },
+        "errors": [
+          "Omits EN VIL(max) = 0.3 × VCCB."
+        ],
+        "rationale": "The answer correctly gives the maximum output and input low-level voltages for both requested bus sides under the specified conditions. The only omission is the separate EN input threshold listed in the reference.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "field_workflow": {
+        "route": "single_document_fields",
+        "plan": {
+          "fields": [
+            {
+              "id": "model_package",
+              "question": "指定手册是否明确涵盖完整订购型号 TCA9617BDGKR？确认其对应封装，以及后续引脚定义和电气规格对该型号及封装的适用性。",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "pin_mapping_direction",
+              "question": "核对题称 SCL1、SDA1（Side-1）及 SCL2、SDA2（Side-2）各自在手册中的实际名称、侧别和输入/输出方向，明确每个引脚是否适用输出 VOL 和输入 VIL。",
+              "depends_on": [
+                "model_package"
+              ],
+              "activation_condition": "手册已确认目标型号和封装适用。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "vol_side1",
+              "question": "逐项给出 Side-1 的 SCL1、SDA1 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。",
+              "depends_on": [
+                "model_package",
+                "pin_mapping_direction"
+              ],
+              "activation_condition": "Side-1 对应引脚及其输出功能已确认；逐引脚适用。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "vol_side2",
+              "question": "逐项给出 Side-2 的 SCL2、SDA2 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。",
+              "depends_on": [
+                "model_package",
+                "pin_mapping_direction"
+              ],
+              "activation_condition": "Side-2 对应引脚及其输出功能已确认；逐引脚适用。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "vil_sides",
+              "question": "分别给出 Side-1 的 SCL1、SDA1 和 Side-2 的 SCL2、SDA2 适用的输入低电平阈值 VIL(max)，逐项注明手册给出的确切数值及单位或供电比例表达式，以及相应适用条件。",
+              "depends_on": [
+                "model_package",
+                "pin_mapping_direction"
+              ],
+              "activation_condition": "对应侧别及引脚的输入功能已确认；逐引脚适用。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "题称 Side-1/Side-2 与手册实际侧别命名可能不同；必须以手册明确支持的对应关系归属数值，不按编号或字母顺序推定。"
+          ],
+          "omitted_requests": []
+        },
+        "prompt_sha256": {
+          "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+          "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+        },
+        "planner_model_calls": 1,
+        "results": [
+          {
+            "field_id": "model_package",
+            "question": "指定手册是否明确涵盖完整订购型号 TCA9617BDGKR？确认其对应封装，以及后续引脚定义和电气规格对该型号及封装的适用性。",
+            "status": "supported",
+            "fact": "第20页订购信息明确列出 TCA9617BDGKR，封装为 VSSOP（DGK），8 引脚 [chunk-51ba2def768e5ab0f44bbd3c]。",
+            "conclusion": "第3页第4节的 DGK 8 引脚 VSSOP 引脚定义适用于该订购型号 [chunk-51ba2def768e5ab0f44bbd3c] [chunk-29c0c298ed3b3dd942c2adf3]；第5页第5.5节的 TCA9617B 电气特性也适用，须遵守表头和各参数注明的条件 [chunk-51ba2def768e5ab0f44bbd3c] [chunk-3de7051ab41a1b875a3a2315]。",
+            "conditions": [
+              "第5.5节默认条件（除非另有注明）：VCCB = 2.2–5.5 V，GND = 0 V，TA = −40 至 85 °C [chunk-3de7051ab41a1b875a3a2315]。"
+            ],
+            "chunk_ids": [
+              "chunk-51ba2def768e5ab0f44bbd3c",
+              "chunk-29c0c298ed3b3dd942c2adf3",
+              "chunk-3de7051ab41a1b875a3a2315"
+            ]
+          },
+          {
+            "field_id": "pin_mapping_direction",
+            "question": "核对题称 SCL1、SDA1（Side-1）及 SCL2、SDA2（Side-2）各自在手册中的实际名称、侧别和输入/输出方向，明确每个引脚是否适用输出 VOL 和输入 VIL。",
+            "status": "supported",
+            "fact": "第3页表4-1：A 侧 SCLA（2脚）、SDAA（3脚）[chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b]；B 侧 SCLB（7脚）、SDAB（6脚）[chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878]。第10页§7.1说明两侧的 SCL 和 SDA 均可接收低电平并驱动对侧的对应信号，因此四脚均为双向 I/O [chunk-2df771285c956fa443e7aea3]。",
+            "conclusion": "按题称 Side-1 对应 A 侧、Side-2 对应 B 侧：SCL1/SDA1 对应 SCLA/SDAA [chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b]；SCL2/SDA2 对应 SCLB/SDAB [chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878]。四个引脚各自在驱动低电平时适用本侧输出 VOL，在接收低电平时适用本侧输入 VIL [chunk-2df771285c956fa443e7aea3]。",
+            "conditions": [
+              "第10页§7.1描述的是上电后且 EN 为高电平时的工作行为 [chunk-2df771285c956fa443e7aea3]。"
+            ],
+            "chunk_ids": [
+              "chunk-aeb6feac9d23718ac80fb19c",
+              "chunk-766587579897bbda3ad9d17b",
+              "chunk-c11fc47fb62cbae32c69f056",
+              "chunk-c3269937e73edb59adcbc878",
+              "chunk-2df771285c956fa443e7aea3"
+            ]
+          },
+          {
+            "field_id": "vol_side1",
+            "question": "逐项给出 Side-1 的 SCL1、SDA1 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。",
+            "status": "supported",
+            "fact": "第 5 页 §5.5：SCL1（SCLA）为 0.23 V（Max）；SDA1（SDAA）为 0.23 V（Max）。[chunk-783bc6f1d59b88b799fc9735]",
+            "conclusion": "",
+            "conditions": [
+              "两脚共用同一规格行：IOL = 30 mA，VCCB = 2.2–5.5 V；该行未另列 VCCA 测试条件。[chunk-783bc6f1d59b88b799fc9735]",
+              "§5.5 表头默认条件：GND = 0 V，TA = −40 至 +85 °C。[chunk-3de7051ab41a1b875a3a2315]"
+            ],
+            "chunk_ids": [
+              "chunk-783bc6f1d59b88b799fc9735",
+              "chunk-3de7051ab41a1b875a3a2315"
+            ]
+          },
+          {
+            "field_id": "vol_side2",
+            "question": "逐项给出 Side-2 的 SCL2、SDA2 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。",
+            "status": "supported",
+            "fact": "第5页 §5.5：SCL2（SCLB）的 VOL(Max) 为 0.58 V；SDA2（SDAB）的 VOL(Max) 为 0.58 V [chunk-718cdebf48770b3c4c8683c5]。",
+            "conclusion": "两脚共用同一条 Max 规格，不以典型值代替 [chunk-718cdebf48770b3c4c8683c5]。",
+            "conditions": [
+              "VCCB = 2.2–5.5 V，IOL = 100 µA 或 30 mA，VILA = 0 V [chunk-718cdebf48770b3c4c8683c5]。",
+              "表头默认条件：GND = 0 V，TA = −40 至 +85 °C [chunk-3de7051ab41a1b875a3a2315]。"
+            ],
+            "chunk_ids": [
+              "chunk-718cdebf48770b3c4c8683c5",
+              "chunk-3de7051ab41a1b875a3a2315"
+            ]
+          },
+          {
+            "field_id": "vil_sides",
+            "question": "分别给出 Side-1 的 SCL1、SDA1 和 Side-2 的 SCL2、SDA2 适用的输入低电平阈值 VIL(max)，逐项注明手册给出的确切数值及单位或供电比例表达式，以及相应适用条件。",
+            "status": "supported",
+            "fact": "第5页 §5.5 MAX 列：Side-1 的 SCL1（SCLA）与 SDA1（SDAA）各为 0.3 × VCCA（V）[chunk-9fd9a104806b0a0583bcc092]；Side-2 的 SCL2（SCLB）与 SDA2（SDAB）各为 0.4 V [chunk-ff801b366e1ab9d92fc68240]。",
+            "conclusion": "前置项已确认四脚均有输入功能，故逐引脚适用。",
+            "conditions": [
+              "两侧各参数行均指定 VCCB = 2.2–5.5 V，未列额外测试条件 [chunk-9fd9a104806b0a0583bcc092] [chunk-ff801b366e1ab9d92fc68240]；§5.5 表头默认 GND = 0 V，TA = −40 至 85 °C [chunk-3de7051ab41a1b875a3a2315]。"
+            ],
+            "chunk_ids": [
+              "chunk-9fd9a104806b0a0583bcc092",
+              "chunk-ff801b366e1ab9d92fc68240",
+              "chunk-3de7051ab41a1b875a3a2315"
+            ]
+          }
+        ],
+        "planned_fields": 5,
+        "supported_fields": 5,
+        "status": "answered",
+        "covered_fields": 5,
+        "repair_used": false,
+        "budget": {
+          "max_tool_calls": 32,
+          "max_model_calls": 24,
+          "tool_calls": 24,
+          "model_calls": 19,
+          "final_calls": 0,
+          "stop_reason": null,
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "hard_model_limit": null,
+          "evidence_reserve": 0
+        },
+        "warnings": [
+          "题称 Side-1/Side-2 与手册实际侧别命名可能不同；必须以手册明确支持的对应关系归属数值，不按编号或字母顺序推定。"
+        ],
+        "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+        "subgraphs": [
+          {
+            "field_id": "model_package",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "supported",
+            "seconds": 38.255,
+            "reason": null,
+            "tool_calls": 5,
+            "model_calls": 4,
+            "tool_limit": 10,
+            "model_limit": 7
+          },
+          {
+            "field_id": "pin_mapping_direction",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "supported",
+            "seconds": 49.746,
+            "reason": null,
+            "tool_calls": 8,
+            "model_calls": 5,
+            "tool_limit": 11,
+            "model_limit": 8
+          },
+          {
+            "field_id": "vol_side1",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "supported",
+            "seconds": 40.717,
+            "reason": null,
+            "tool_calls": 4,
+            "model_calls": 4,
+            "tool_limit": 7,
+            "model_limit": 5
+          },
+          {
+            "field_id": "vol_side2",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "supported",
+            "seconds": 30.97,
+            "reason": null,
+            "tool_calls": 3,
+            "model_calls": 3,
+            "tool_limit": 7,
+            "model_limit": 5
+          },
+          {
+            "field_id": "vil_sides",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "supported",
+            "seconds": 28.26,
+            "reason": null,
+            "tool_calls": 4,
+            "model_calls": 3,
+            "tool_limit": 12,
+            "model_limit": 8
+          }
+        ]
+      },
+      "agent_seconds": 169.609,
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "model_package",
+                "question": "指定手册是否明确涵盖完整订购型号 TCA9617BDGKR？确认其对应封装，以及后续引脚定义和电气规格对该型号及封装的适用性。",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "pin_mapping_direction",
+                "question": "核对题称 SCL1、SDA1（Side-1）及 SCL2、SDA2（Side-2）各自在手册中的实际名称、侧别和输入/输出方向，明确每个引脚是否适用输出 VOL 和输入 VIL。",
+                "depends_on": [
+                  "model_package"
+                ],
+                "activation_condition": "手册已确认目标型号和封装适用。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "vol_side1",
+                "question": "逐项给出 Side-1 的 SCL1、SDA1 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。",
+                "depends_on": [
+                  "model_package",
+                  "pin_mapping_direction"
+                ],
+                "activation_condition": "Side-1 对应引脚及其输出功能已确认；逐引脚适用。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "vol_side2",
+                "question": "逐项给出 Side-2 的 SCL2、SDA2 在适用最坏工况下手册规定的输出低电平电压 VOL(max) 确切数值和单位，并注明对应的供电、负载电流、温度等手册所列条件；若仅列典型值而无 Max，明确说明，不以典型值代替最大值。",
+                "depends_on": [
+                  "model_package",
+                  "pin_mapping_direction"
+                ],
+                "activation_condition": "Side-2 对应引脚及其输出功能已确认；逐引脚适用。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "vil_sides",
+                "question": "分别给出 Side-1 的 SCL1、SDA1 和 Side-2 的 SCL2、SDA2 适用的输入低电平阈值 VIL(max)，逐项注明手册给出的确切数值及单位或供电比例表达式，以及相应适用条件。",
+                "depends_on": [
+                  "model_package",
+                  "pin_mapping_direction"
+                ],
+                "activation_condition": "对应侧别及引脚的输入功能已确认；逐引脚适用。",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [
+              "题称 Side-1/Side-2 与手册实际侧别命名可能不同；必须以手册明确支持的对应关系归属数值，不按编号或字母顺序推定。"
+            ],
+            "omitted_requests": []
+          },
+          "id": "call_4083ae4e2d5a49ab9a36d0cc3e67745b",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "order",
+                "query": "TCA9617BDGKR package VSSOP DGK 8 package option addendum ordering information",
+                "limit": 4
+              },
+              {
+                "query_id": "scope",
+                "query": "TCA9617B DGK package pin configuration pin functions electrical characteristics recommended operating conditions",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_357276461d97426aa44170db9e807799",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "p",
+                "query": "Table 4-1 Pin Functions DGK SCLA I/O",
+                "limit": 3
+              },
+              {
+                "query_id": "e",
+                "query": "5.5 Electrical Characteristics over operating free-air temperature range unless otherwise noted",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_YQxvEbZo55l5H8QsTOCra4wF",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-51ba2def768e5ab0f44bbd3c",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_zJUgyN6NTuF6i5R6nZBrtrNH",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-29c0c298ed3b3dd942c2adf3",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_TCWNWGKZLbMZ2QJoHdMigIgM",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-3de7051ab41a1b875a3a2315",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_X79svuKnOXBCrz3LgGPPPKRe",
+          "type": "tool_call"
+        },
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "订购型号、封装及规格适用性",
+                "status": "supported",
+                "fact": "第20页订购信息明确列出 TCA9617BDGKR，封装为 VSSOP（DGK），8 引脚 [chunk-51ba2def768e5ab0f44bbd3c]。",
+                "conclusion": "第3页第4节的 DGK 8 引脚 VSSOP 引脚定义适用于该订购型号 [chunk-51ba2def768e5ab0f44bbd3c] [chunk-29c0c298ed3b3dd942c2adf3]；第5页第5.5节的 TCA9617B 电气特性也适用，须遵守表头和各参数注明的条件 [chunk-51ba2def768e5ab0f44bbd3c] [chunk-3de7051ab41a1b875a3a2315]。",
+                "conditions": [
+                  "第5.5节默认条件（除非另有注明）：VCCB = 2.2–5.5 V，GND = 0 V，TA = −40 至 85 °C [chunk-3de7051ab41a1b875a3a2315]。"
+                ],
+                "chunk_ids": [
+                  "chunk-51ba2def768e5ab0f44bbd3c",
+                  "chunk-29c0c298ed3b3dd942c2adf3",
+                  "chunk-3de7051ab41a1b875a3a2315"
+                ],
+                "field_id": "model_package"
+              }
+            ]
+          },
+          "id": "call_3HTzZmAZLwGMvtCvAmItwbfx",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-29c0c298ed3b3dd942c2adf3",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_c24fc345a9df472fb4d833fd1f3b4429",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "pin",
+                "query": "Pin Functions SCLA SDAA SCLB SDAB I/O A-side B-side pin table",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_bJUnhZq0Pnxs7EDVx0Ic4xAS",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "dir",
+                "query": "bidirectional SCL SDA I2C A side B side input output drivers direction both ports functional description",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_rKvQiwnW165thtBv7wa5KeWf",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-2df771285c956fa443e7aea3",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_X9qPUa3RrccW6hTBMYnkQy5C",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-aeb6feac9d23718ac80fb19c",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_1ZlxqXKnI6wkrBwAvZaziojJ",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-766587579897bbda3ad9d17b",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_2BSmFTcGgGn1RrnvQsBESQZ8",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-c11fc47fb62cbae32c69f056",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_FognKxGvi6jFxvvYcW9mmrW9",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-c3269937e73edb59adcbc878",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_xXRogyKrb8iUaBtx02uqBmUG",
+          "type": "tool_call"
+        },
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "I²C 引脚映射、方向及 VOL/VIL 适用性",
+                "status": "supported",
+                "fact": "第3页表4-1：A 侧 SCLA（2脚）、SDAA（3脚）[chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b]；B 侧 SCLB（7脚）、SDAB（6脚）[chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878]。第10页§7.1说明两侧的 SCL 和 SDA 均可接收低电平并驱动对侧的对应信号，因此四脚均为双向 I/O [chunk-2df771285c956fa443e7aea3]。",
+                "conclusion": "按题称 Side-1 对应 A 侧、Side-2 对应 B 侧：SCL1/SDA1 对应 SCLA/SDAA [chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b]；SCL2/SDA2 对应 SCLB/SDAB [chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878]。四个引脚各自在驱动低电平时适用本侧输出 VOL，在接收低电平时适用本侧输入 VIL [chunk-2df771285c956fa443e7aea3]。",
+                "conditions": [
+                  "第10页§7.1描述的是上电后且 EN 为高电平时的工作行为 [chunk-2df771285c956fa443e7aea3]。"
+                ],
+                "chunk_ids": [
+                  "chunk-aeb6feac9d23718ac80fb19c",
+                  "chunk-766587579897bbda3ad9d17b",
+                  "chunk-c11fc47fb62cbae32c69f056",
+                  "chunk-c3269937e73edb59adcbc878",
+                  "chunk-2df771285c956fa443e7aea3"
+                ],
+                "field_id": "pin_mapping_direction"
+              }
+            ]
+          },
+          "id": "call_gkJb4lvbB6NGCMfqKXoHv5bc",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "vol",
+                "query": "5.5 Electrical Characteristics VOL low-level output voltage A-side SCLA SDAA IOL VCCA MIN TYP MAX",
+                "limit": 12
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_e33ff38143794a26a0f88aaa779df444",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-783bc6f1d59b88b799fc9735",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_EFMd3JSAxeOccpF2QhKKs3oW",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-3de7051ab41a1b875a3a2315",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_Z8aW5FRcZKfDIgEvUkzee5Om",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "operating",
+                "query": "5.3 Recommended Operating Conditions supply voltage VCCA",
+                "limit": 4
+              },
+              {
+                "query_id": "rows",
+                "query": "\"Low-level output voltage\" \"SDAA, SCLA\" VOL IOL Electrical Characteristics",
+                "limit": 8
+              }
+            ],
+            "mode": "bm25",
+            "rerank": true
+          },
+          "id": "call_xMFmB7kTDADHcWERHIP3TiR8",
+          "type": "tool_call"
+        },
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Side-1 输出低电平电压 VOL(max)",
+                "status": "supported",
+                "fact": "第 5 页 §5.5：SCL1（SCLA）为 0.23 V（Max）；SDA1（SDAA）为 0.23 V（Max）。[chunk-783bc6f1d59b88b799fc9735]",
+                "conclusion": "",
+                "conditions": [
+                  "两脚共用同一规格行：IOL = 30 mA，VCCB = 2.2–5.5 V；该行未另列 VCCA 测试条件。[chunk-783bc6f1d59b88b799fc9735]",
+                  "§5.5 表头默认条件：GND = 0 V，TA = −40 至 +85 °C。[chunk-3de7051ab41a1b875a3a2315]"
+                ],
+                "chunk_ids": [
+                  "chunk-783bc6f1d59b88b799fc9735",
+                  "chunk-3de7051ab41a1b875a3a2315"
+                ],
+                "field_id": "vol_side1"
+              }
+            ]
+          },
+          "id": "call_a7z85sqheHBUsgFzd5IMxPSs",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "vol",
+                "query": "5.5 Electrical Characteristics VOL low-level output voltage B side SCLB SDAB max IOL VCCB MIN TYP MAX temperature",
+                "limit": 12
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_0fe2f79fd9c64c619cc1a9fd79826845",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-718cdebf48770b3c4c8683c5",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_5r8Z6SYfO9F56oqoI1NuObfi",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-3de7051ab41a1b875a3a2315",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_CpP0vAvK1SOJ3pKrgplrd8Lz",
+          "type": "tool_call"
+        },
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Side-2 输出低电平电压 Max",
+                "status": "supported",
+                "fact": "第5页 §5.5：SCL2（SCLB）的 VOL(Max) 为 0.58 V；SDA2（SDAB）的 VOL(Max) 为 0.58 V [chunk-718cdebf48770b3c4c8683c5]。",
+                "conclusion": "两脚共用同一条 Max 规格，不以典型值代替 [chunk-718cdebf48770b3c4c8683c5]。",
+                "conditions": [
+                  "VCCB = 2.2–5.5 V，IOL = 100 µA 或 30 mA，VILA = 0 V [chunk-718cdebf48770b3c4c8683c5]。",
+                  "表头默认条件：GND = 0 V，TA = −40 至 +85 °C [chunk-3de7051ab41a1b875a3a2315]。"
+                ],
+                "chunk_ids": [
+                  "chunk-718cdebf48770b3c4c8683c5",
+                  "chunk-3de7051ab41a1b875a3a2315"
+                ],
+                "field_id": "vol_side2"
+              }
+            ]
+          },
+          "id": "call_ITCi4GCYnZw8Glyb4ymdD9sX",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "vil",
+                "query": "VIL low-level input voltage SCLA SDAA SCLB SDAB MAX 5.5 electrical characteristics VCCA",
+                "limit": 10
+              },
+              {
+                "query_id": "conditions",
+                "query": "VIL input low threshold Side A Side B VILC contention recommended operating conditions TCA9617B",
+                "limit": 8
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_46f0ce83694840ec8d577c9548e3844e",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-9fd9a104806b0a0583bcc092",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_yjequUSY9vsE6D5CvsfPGJCc",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-ff801b366e1ab9d92fc68240",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_T6XVP079r7wOFdueoKWTiRsI",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-3de7051ab41a1b875a3a2315",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_IR4ujIFB8zhqRIzuRT9ZJUgg",
+          "type": "tool_call"
+        },
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "各 I/O 的 VIL(max)",
+                "status": "supported",
+                "fact": "第5页 §5.5 MAX 列：Side-1 的 SCL1（SCLA）与 SDA1（SDAA）各为 0.3 × VCCA（V）[chunk-9fd9a104806b0a0583bcc092]；Side-2 的 SCL2（SCLB）与 SDA2（SDAB）各为 0.4 V [chunk-ff801b366e1ab9d92fc68240]。",
+                "conclusion": "前置项已确认四脚均有输入功能，故逐引脚适用。",
+                "conditions": [
+                  "两侧各参数行均指定 VCCB = 2.2–5.5 V，未列额外测试条件 [chunk-9fd9a104806b0a0583bcc092] [chunk-ff801b366e1ab9d92fc68240]；§5.5 表头默认 GND = 0 V，TA = −40 至 85 °C [chunk-3de7051ab41a1b875a3a2315]。"
+                ],
+                "chunk_ids": [
+                  "chunk-9fd9a104806b0a0583bcc092",
+                  "chunk-ff801b366e1ab9d92fc68240",
+                  "chunk-3de7051ab41a1b875a3a2315"
+                ],
+                "field_id": "vil_sides"
+              }
+            ]
+          },
+          "id": "call_utpcMCDf4UvfdlK4KGWpuoc2",
+          "type": "tool_call"
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-51ba2def768e5ab0f44bbd3c",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 20,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 11 Mechanical, Packaging, and Orderable Information",
+          "section_leaf": "11 Mechanical, Packaging, and Orderable Information",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n11 Mechanical, Packaging, and Orderable Information\nTable: PACKAGING INFORMATION\nColumns: Orderable part number | Status (1) | Material type (2) | Package | Pins | Package qty | Carrier | RoHS (3) | Lead finish/ Ball material (4) | MSL rating/ Peak reflow (5) | Op temp (°C) | Part marking (6)\nOrderable part number: TCA9617BDGKR | Status (1): Active | Material type (2): Production | Package | Pins: VSSOP (DGK) | 8 | Package qty | Carrier: 2500 | LARGE T&R | RoHS (3): Yes | Lead finish/ Ball material (4): NIPDAU | SN | NIPDAUAG | MSL rating/ Peak reflow (5): Level-1-260C-UNLIM | Op temp (°C): -40 to 85 | Part marking (6): ZBOK\nNotes: (1) Status: For more details on status, see our [product life cycle](https://www.ti.com/support-quality/quality-policies-procedures/product-life-cycle.html). (2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to f"
+        },
+        {
+          "chunk_id": "chunk-cdc5355dc74abdd48584629b",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 22,
+          "bbox": null,
+          "section_title": "TAPE AND REEL INFORMATION",
+          "section_leaf": "TAPE AND REEL INFORMATION",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\nTAPE AND REEL INFORMATION\nTable: \\*All dimensions are nominal\nColumns: Device | Package Type | Package Drawing | Pins | SPQ | Length (mm) | Width (mm) | Height (mm)\nDevice: TCA9617BDGKR | Package Type: VSSOP | Package Drawing: DGK | Pins: 8 | SPQ: 2500 | Length (mm): 353.0 | Width (mm): 353.0 | Height (mm): 32.0"
+        },
+        {
+          "chunk_id": "chunk-6352379fd043d4e2d034cd0d",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 20,
+          "bbox": null,
+          "section_title": "11 Mechanical, Packaging, and Orderable Information",
+          "section_leaf": "11 Mechanical, Packaging, and Orderable Information",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n11 Mechanical, Packaging, and Orderable Information\nTable: PACKAGING INFORMATION\nColumns: Orderable part number | Status (1) | Material type (2) | Package | Pins | Package qty | Carrier | RoHS (3) | Lead finish/ Ball material (4) | MSL rating/ Peak reflow (5) | Op temp (°C) | Part marking (6)\nOrderable part number: TCA9617BDGKR.A | Status (1): Active | Material type (2): Production | Package | Pins: VSSOP (DGK) | 8 | Package qty | Carrier: 2500 | LARGE T&R | RoHS (3): Yes | Lead finish/ Ball material (4): NIPDAU | MSL rating/ Peak reflow (5): Level-1-260C-UNLIM | Op temp (°C): -40 to 85 | Part marking (6): ZBOK\nNotes: (1) Status: For more details on status, see our [product life cycle](https://www.ti.com/support-quality/quality-policies-procedures/product-life-cycle.html). (2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes"
+        },
+        {
+          "chunk_id": "chunk-29c0c298ed3b3dd942c2adf3",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nFigure 4-1. DGK Package, 8-Pin VSSOP (Top View) VCCA 1 8 VCCB SCLA 2 7 SCLB SDAA 3 6 SDAB GND 4 5 EN Not to scale ![image](images/page_2_image_7.jpg)"
+        },
+        {
+          "chunk_id": "chunk-eab1d5f36dd3be53f587c554",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 2,
+          "bbox": null,
+          "section_title": "Table of Contents",
+          "section_leaf": "Table of Contents",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\nTable of Contents\n**1 Features**.... **2 Applications**...... . 1 **3 Description**....... **4 Pin Configuration and Functions**... .3 **5 Specifications**.... 4 5.1 Absolute Maximum Ratings.... 4 5.2 ESD Ratings.... 4 5.3 Recommended Operating Conditions.... 4 5.4 Thermal Information... 5 5.5 Electrical Characteristics... 5 5.6 Timing Requirements.... 1 5.7 Typical Characteristics.. . 7 **6 Parameter Measurement Information**..... 8 **7 Detailed Description**.... ... 10 7.1 Overview...... .. 10 7.2 Functional Block Diagram.... . 11"
+        },
+        {
+          "chunk_id": "chunk-b118f0c236bdcebe32ac569d",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\n4 Pin Configuration and Functions"
+        },
+        {
+          "chunk_id": "chunk-c5752e6df425493ec19eb6db",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.3 Recommended Operating Conditions",
+          "section_leaf": "5.3 Recommended Operating Conditions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.3 Recommended Operating Conditions\nTable: 5.3 Recommended Operating Conditions\nColumns: MIN | MAX | UNIT\ncolumn_1: V_{CCB} | column_2: Supply voltage, B-side bus | column_3: Supply voltage, B-side bus | MIN: 2.2 | MAX: 5.5 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-1226a903583ebef0e22adbf4",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.3 Recommended Operating Conditions",
+          "section_leaf": "5.3 Recommended Operating Conditions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.3 Recommended Operating Conditions\nTable: 5.3 Recommended Operating Conditions\nColumns: MIN | MAX | UNIT\ncolumn_1: V_{CCA} | column_2: Supply voltage, A-side bus | column_3: Supply voltage, A-side bus | MIN: 0.8 | MAX: V_{CCB} | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-aeb6feac9d23718ac80fb19c",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: SCLA | PIN: 2 | DESCRIPTION: I2C SCL line, A side. Connect to VCCA through a pull-up resistor.\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-b304bc23c3d696bbae6d17d1",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: EN | PIN: 5 | DESCRIPTION: Active-high repeater enable input. Internally connected to VCCB through a weak pull-up resistor.\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-3de7051ab41a1b875a3a2315",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\n$V _ { \\mathrm { C C B } } = 2 . 2 V$ to 5.5V, GND = 0V, $\\mathsf{T}_{\\mathsf{A}} = - 40^{\\circ}\\mathsf{C}$ to 85°C (unless otherwise noted)\nSearch aliases: 2.2 | 40 | VCCB | V_CCB | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-91c67dba40fc10fd3e75c39b",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.3 Recommended Operating Conditions",
+          "section_leaf": "5.3 Recommended Operating Conditions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.3 Recommended Operating Conditions\nOver operating free-air temperature range (unless otherwise noted)"
+        },
+        {
+          "chunk_id": "chunk-763620939fc2670991e3b69e",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\n$V _ { \\mathrm { C C B } } = 2 . 2 V$ to 5.5V, GND = 0V, $\\mathsf{T}_{\\mathsf{A}} = - 40^{\\circ}\\mathsf{C}$ to 85°C (unless otherwise noted)\nSearch aliases: 2.2 | 40 | VCCB | V_CCB | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-c7df080579570401491889cf",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.1 Absolute Maximum Ratings",
+          "section_leaf": "5.1 Absolute Maximum Ratings",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.1 Absolute Maximum Ratings\nOver operating free-air temperature range (unless otherwise noted)(1)"
+        },
+        {
+          "chunk_id": "chunk-c11fc47fb62cbae32c69f056",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: SCLB | PIN: 7 | DESCRIPTION: I2C SCL line, B side. Connect to VCCB through a pull-up resistor.\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-c3269937e73edb59adcbc878",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: SDAB | PIN: 6 | DESCRIPTION: I2C SDA line, B side. Connect to VCCB through a pull-up resistor.\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-766587579897bbda3ad9d17b",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: SDAA | PIN: 3 | DESCRIPTION: I2C SDA line, A side. Connect to VCCA through a pull-up resistor.\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-2df771285c956fa443e7aea3",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 10,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 7.1 Overview",
+          "section_leaf": "7.1 Overview",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n7.1 Overview\nAfter power up and with the EN high, the A side falling below 30% of $\\mathsf { V _ { C C A } }$ turns on the corresponding B-side driver (either SDA or SCL) and drives the B-side down momentarily to 0V before settling to approximately $\\mathsf { V _ { O L B } }$ When the A-side rises above 30% of $\\mathsf { V _ { C C A } }$ , the B-side pull-down driver is turned off and the external pull-up resistor pulls the pin high. If the B side falls first and goes below $\\mathsf { V _ { \\mathsf { L B } } }$ , the A-side driver is turned on and drives the A-side to $\\mathsf { V } _ { \\mathsf { O L A } \\cdot }$ When the B-side rises above $\\mathsf { V } _ { \\mathsf { L B } } ,$ , the A-side pull-down driver is turned off and the external pull-up resistor pulls the pin high.\nSearch aliases: 上拉 | 下拉 | VCCA | V_CCA | VOLB | V_OLB | VLB | V_LB | output low | pull-up"
+        },
+        {
+          "chunk_id": "chunk-59795e8ba5ba0ca3d1840554",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 1,
+          "bbox": null,
+          "section_title": "3 Description",
+          "section_leaf": "3 Description",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n3 Description\nThe TCA9617B buffers both the serial data (SDA) and the serial clock (SCL) signals on the I2C bus, allowing two buses of 550pF to be connected in an I2C application. This device can also be used to separate two halves of a bus for voltage and capacitance."
+        },
+        {
+          "chunk_id": "chunk-783bc6f1d59b88b799fc9735",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{OL} | PARAMETER: Low-level output voltage | PARAMETER: SDAA, SCLA | TEST CONDITIONS: I_{OL} = 30mA | V_{CCB}: 2.2V to 5.5V | TYP(1): 0.1 | MAX: 0.23 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-bee39a0ea927f7ee66521832",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 12,
+          "bbox": null,
+          "section_title": "7.3.3 High-to-Low Transition Characteristics (A to B)",
+          "section_leaf": "7.3.3 High-to-Low Transition Characteristics (A to B)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n7.3.3 High-to-Low Transition Characteristics (A to B)\nFigure 7-1. Bus A (0.8V to 5.5V Bus) and Bus B (2.2V to 5.5V Bus) Waveforms 9th Clock Pulse - Acknowledge SCLA SDAA Inverted Pedestal SCLB Pedestal SDAB VOLB of TCA9617B VOL of Target GND ![image](images/page_11_image_8.jpg)\nSearch aliases: output low"
+        },
+        {
+          "chunk_id": "chunk-9fd9a104806b0a0583bcc092",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{IL} | PARAMETER: Low-level input voltage | PARAMETER: SDAA, SCLA | V_{CCB}: 2.2V to 5.5V | MAX: 0.3 × V_{CCA} | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-718cdebf48770b3c4c8683c5",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{OL} | PARAMETER: Low-level output voltage | PARAMETER: SDAB, SCLB | TEST CONDITIONS: I_{OL} = 100μA or 30mA, V_{ILA} = 0V | V_{CCB}: 2.2V to 5.5V | MIN: 0.48 | TYP(1): 0.53 | MAX: 0.58 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-49635ea4379cf99fd87854be",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAA, SCLA | TEST CONDITIONS: V_I=V_{CCA} | V_{CCB}: 2.2V to 5.5V | column_6: -1 | MIN TYP(1) MAX: 1 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-521e13194caf04764e746af0",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAA, SCLA | TEST CONDITIONS: V_I=0.2V, EN=0 | V_{CCB}: 2.2V to 5.5V | column_6: -10 | MIN TYP(1) MAX: 10 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-5d027a4d6cfa489962bb6f53",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: I_{CCA} | PARAMETER: Quiescent supply current for V_{CCA} | PARAMETER: Quiescent supply current for V_{CCA} | TEST CONDITIONS: Both channels low, SDAA = SCLA = GND and I_{OLB} = 100μA , or SDAA = SCLA = open and SDAB = SCLB = GND | V_{CCB}: 2.2V to 5.5V | MAX: 13 | UNIT: μA\nSearch aliases: uA | microampere | 微安"
+        },
+        {
+          "chunk_id": "chunk-147146b583fe80f0951d7c98",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAA, SCLA | TEST CONDITIONS: V_I=5.5V, V_{CCA}=0V | V_{CCB}: 0V | column_6: -10 | MIN TYP(1) MAX: 10 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-3477053b917ee6f4cb276293",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAA, SCLA | TEST CONDITIONS: V_I=V_{CCA}-0.2V | V_{CCB}: 2.2V to 5.5V | column_6: -1 | MIN TYP(1) MAX: 1 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-f5485190896eefef8ff327cd",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 7,
+          "bbox": null,
+          "section_title": "5.7 Typical Characteristics",
+          "section_leaf": "5.7 Typical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.7 Typical Characteristics\nFigure 5-2. Port B $\\mathbf { v _ { o L } }$ vs $1 0 L$ | Port B IOL (mA) | Port B VOL (V) :: TA = -40 C | Port B VOL (V) :: TA = 25 C | Port B VOL (V) :: TA = 85 C | | --- | --- | --- | --- | | 0 | ~0.53 | ~0.53 | ~0.53 | | 10 | ~0.55 | ~0.55 | ~0.55 | | 15 | ~0.555 | ~0.555 | ~0.555 | | 30 | ~0.57 | ~0.565 | ~0.565 | ![image](images/page_6_chart_18.jpg)\nSearch aliases: 10 | voL | v_oL | output low"
+        },
+        {
+          "chunk_id": "chunk-a26833b5ff56644b8f37b85a",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: C_{IO} | PARAMETER: Input/output capacitance | PARAMETER: SCLA, SDAA | TEST CONDITIONS: V_I=3V or 0V | V_{CCB}: 0V | MIN TYP(1) MAX: 9 | UNIT: pF\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-837e0366465c1adcd1eadb6c",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: C_{IO} | PARAMETER: Input/output capacitance | PARAMETER: SCLA, SDAA | TEST CONDITIONS: V_I=3V or 0V | V_{CCB}: 3.3V | MIN TYP(1) MAX: 9 | UNIT: pF\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-366114a9cbe67bbff67420a6",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 16,
+          "bbox": null,
+          "section_title": "8.3 Power Supply Recommendations",
+          "section_leaf": "8.3 Power Supply Recommendations",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n8.3 Power Supply Recommendations\nFor VCCA, an 0.8V to 5.5V power supply is required. For VCCB, a 2.2V to 5.5V power supply is required."
+        },
+        {
+          "chunk_id": "chunk-a613ea887eb37d99ff9a0069",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.3 Recommended Operating Conditions",
+          "section_leaf": "5.3 Recommended Operating Conditions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.3 Recommended Operating Conditions\n5.3 Recommended Operating Conditions"
+        },
+        {
+          "chunk_id": "chunk-2318c36e63e8bf8233e40b7c",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: I_{CCB} | PARAMETER: Quiescent supply current | PARAMETER: Quiescent supply current | TEST CONDITIONS: Both channels low, SDAA = SCLA = GND, I_{OLB} = 100μA | V_{CCB}: 5.5V | TYP(1): 5.7 | MAX: 8.1 | UNIT: mA"
+        },
+        {
+          "chunk_id": "chunk-786d29dd830133c993c2fd43",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAB, SCLB | TEST CONDITIONS: V_I=0.2V, EN=0 | V_{CCB}: 2.2V to 5.5V | column_6: -10 | MIN TYP(1) MAX: 10 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-27f0ddd46f72a94ef2b172fc",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAB, SCLB | TEST CONDITIONS: V_I=V_{CCB} | V_{CCB}: 2.2V to 5.5V | column_6: -1 | MIN TYP(1) MAX: 1 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-c055562c59343ebb6cb8cc11",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: C_{IO} | PARAMETER: Input/output capacitance | PARAMETER: SCLB, SDAB | TEST CONDITIONS: V_I=3V or 0V | V_{CCB}: 3.3V | MIN TYP(1) MAX: 14 | UNIT: pF\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-ff801b366e1ab9d92fc68240",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{IL} | PARAMETER: Low-level input voltage | PARAMETER: SDAB, SCLB | V_{CCB}: 2.2V to 5.5V | MAX: 0.4 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-e85a044d3e66740891d71692",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: C_{IO} | PARAMETER: Input/output capacitance | PARAMETER: SCLB, SDAB | TEST CONDITIONS: V_I=3V or 0V | V_{CCB}: 0V | MIN TYP(1) MAX: 14 | UNIT: pF\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-a3276bd8f5137858eded5e47",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAB, SCLB | TEST CONDITIONS: V_I=V_{CCB}-0.2V | V_{CCB}: 2.2V to 5.5V | column_6: -1 | MIN TYP(1) MAX: 1 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-0aaf2772e1e60a45a8d1b297",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\nTable: 5.5 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN TYP(1) MAX | UNIT\nPARAMETER: I_I | PARAMETER: Input leakage current | PARAMETER: SDAB, SCLB | TEST CONDITIONS: V_I=5.5V, V_{CCA}=0V | V_{CCB}: 0V | column_6: -10 | MIN TYP(1) MAX: 10 | UNIT: μA\nNotes: (1) All typical values are at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}.$\nSearch aliases: uA | microampere | 微安 | 25 | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-e5b126477afb35f77f65f554",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{IH} | PARAMETER: High-level input voltage | PARAMETER: SDAB, SCLB | V_{CCB}: 2.2V to 5.5V | MIN: 0.7 × V_{CCA} | MAX: 5.5 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-7fa4ea986fb0e59d8234c7ec",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{IH} | PARAMETER: High-level input voltage | PARAMETER: SDAA, SCLA | V_{CCB}: 2.2V to 5.5V | MIN: 0.7 × V_{CCA} | MAX: 5.5 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-6a0a796e857018fdcfca6ef5",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 10,
+          "bbox": null,
+          "section_title": "7.1 Overview",
+          "section_leaf": "7.1 Overview",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n7.1 Overview\nThe TCA9617B B-side drivers operate from 2.2V to 5.5V. The output low level for this internal buffer is $\\mathsf { V _ { O L B } }$ but the input voltage must be below $\\mathsf { V _ { \\mathsf { L B } } }$ when the I/O is externally driven low. The higher-voltage output low signal $( \\mathsf { V _ { O L B } } )$ is called a buffered low, or static voltage offset. When the B-side I/O is driven low internally, the output voltage $( \\mathsf { V _ { O L B } } )$ is not recognized as a low by the input $( \\mathsf { V _ { \\mathsf { L } , \\mathsf { B } } } )$ This feature prevents a lockup condition from occurring when the input low condition is released. This type of design on the B side prevents TCA9617B from being used in series with another TCA9617B B-side or other buffers that incorporate a static or dynamic offset voltage. This is because these devices do not recognize buffered low signals as a valid low and do not propagate the signal as a buffered low again.\nSearch aliases: VOLB | V_OLB | VLB | V_LB | output low"
+        },
+        {
+          "chunk_id": "chunk-f52ba8c08bdc00c2009146bf",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 13,
+          "bbox": null,
+          "section_title": "8.1 Application Information",
+          "section_leaf": "8.1 Application Information",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n8.1 Application Information\nWhen the A side of the TCA9617B is pulled low by a driver on the $1 ^ { 2 } \\mathbb { C }$ bus, a comparator detects the falling edge when the signal level goes below 30% of $\\mathsf { V _ { C C A } }$ and cause the internal driver on the B side to turn on. The B-side is first pulled down to $0 V ,$ and then settles to $\\mathsf { V _ { O L B } }$ (Inverted Pedestal). When the B side of the TCA9617B is externally driven below $\\mathsf { V } _ { \\mathsf { I L B } } ,$ the TCA9617B detects the falling edge and enables the internal driver on the A side pulling the A-side pin down to $\\mathsf { V _ { O L A } }$\nSearch aliases: 1 | 2 | 0 | VCCA | V_CCA | VOLB | V_OLB | VILB | V_ILB | VOLA | V_OLA | input threshold low | output low"
+        },
+        {
+          "chunk_id": "chunk-7a464aa7ec1fdf026dfcd62b",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 10,
+          "bbox": null,
+          "section_title": "7.1 Overview",
+          "section_leaf": "7.1 Overview",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n7.1 Overview\nThe TCA9617B A-side drivers operate from 0.8V to $\\mathsf { V _ { C C B } }$ and do not have the buffered low feature (or the static offset voltage). This means that a low signal input on the B-side translates to a $\\mathsf { V _ { O L A } }$ on A-side. This accommodates smaller voltage swings of low-voltage logic. The output pull-down on the A-side drives to a $\\mathsf { V } _ { \\mathsf { O L A } } ,$ and the input low level is set to 30% of $\\mathsf { V _ { C C A } }$ to accommodate the need for a lower low level in systems where the low-voltage-side supply is as low as 0.8V.\nSearch aliases: 下拉 | VCCB | V_CCB | VOLA | V_OLA | VCCA | V_CCA | output low"
+        },
+        {
+          "chunk_id": "chunk-df80676356f4e6b11e2b2ece",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.3 Recommended Operating Conditions",
+          "section_leaf": "5.3 Recommended Operating Conditions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.3 Recommended Operating Conditions\nTable: 5.3 Recommended Operating Conditions\nColumns: MIN | MAX | UNIT\ncolumn_1: T_{A} | column_2: Ambient temperature | column_3: Ambient temperature | MIN: -40 | MAX: 85 | UNIT: °C"
+        },
+        {
+          "chunk_id": "chunk-cf70a5b35dbdde6acc13ff88",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 7,
+          "bbox": null,
+          "section_title": "5.6 Timing Requirements",
+          "section_leaf": "5.6 Timing Requirements",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.6 Timing Requirements\nTable: 5.6 Timing Requirements\nColumns: PARAMETER | PARAMETER | FROM(INPUT) | TO(OUTPUT) | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: t_{THL} | PARAMETER: Transition time | FROM(INPUT): A side | TO(OUTPUT): 70% | TEST CONDITIONS: 30% | MIN: 1.40 | MAX: 40 | UNIT: ns"
+        },
+        {
+          "chunk_id": "chunk-11950108c7db6caf85712795",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.3 Recommended Operating Conditions",
+          "section_leaf": "5.3 Recommended Operating Conditions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.3 Recommended Operating Conditions\nTable: 5.3 Recommended Operating Conditions\nColumns: MIN | MAX | UNIT\ncolumn_1: I_{OLA} | column_2: Low-level output current | MAX: 30 | UNIT: mA"
+        }
+      ],
+      "chunk_id_contract": {
+        "valid": true,
+        "valid_ids": [
+          "chunk-51ba2def768e5ab0f44bbd3c",
+          "chunk-29c0c298ed3b3dd942c2adf3",
+          "chunk-3de7051ab41a1b875a3a2315",
+          "chunk-aeb6feac9d23718ac80fb19c",
+          "chunk-766587579897bbda3ad9d17b",
+          "chunk-c11fc47fb62cbae32c69f056",
+          "chunk-c3269937e73edb59adcbc878",
+          "chunk-2df771285c956fa443e7aea3",
+          "chunk-783bc6f1d59b88b799fc9735",
+          "chunk-718cdebf48770b3c4c8683c5",
+          "chunk-9fd9a104806b0a0583bcc092",
+          "chunk-ff801b366e1ab9d92fc68240"
+        ],
+        "unknown_ids": [],
+        "missing_required_ids": false,
+        "requires_id": true
+      },
+      "chunk_id_mode": true,
+      "cited_evidence_ids": [
+        "chunk-51ba2def768e5ab0f44bbd3c",
+        "chunk-29c0c298ed3b3dd942c2adf3",
+        "chunk-718cdebf48770b3c4c8683c5",
+        "chunk-783bc6f1d59b88b799fc9735",
+        "chunk-3de7051ab41a1b875a3a2315",
+        "chunk-9fd9a104806b0a0583bcc092",
+        "chunk-ff801b366e1ab9d92fc68240",
+        "chunk-c11fc47fb62cbae32c69f056",
+        "chunk-c3269937e73edb59adcbc878",
+        "chunk-766587579897bbda3ad9d17b",
+        "chunk-2df771285c956fa443e7aea3",
+        "chunk-aeb6feac9d23718ac80fb19c"
+      ],
+      "retrieved_evidence_count": 49,
+      "cited_evidence_count": 12,
+      "judge_evidence_limit": 24,
+      "judge_evidence_ids": [
+        "chunk-51ba2def768e5ab0f44bbd3c",
+        "chunk-29c0c298ed3b3dd942c2adf3",
+        "chunk-718cdebf48770b3c4c8683c5",
+        "chunk-783bc6f1d59b88b799fc9735",
+        "chunk-3de7051ab41a1b875a3a2315",
+        "chunk-9fd9a104806b0a0583bcc092",
+        "chunk-ff801b366e1ab9d92fc68240",
+        "chunk-c11fc47fb62cbae32c69f056",
+        "chunk-c3269937e73edb59adcbc878",
+        "chunk-766587579897bbda3ad9d17b",
+        "chunk-2df771285c956fa443e7aea3",
+        "chunk-aeb6feac9d23718ac80fb19c"
+      ],
+      "judge_evidence_dropped": 0,
+      "judge_evidence_text_truncated": 0,
+      "ambiguous_sections": [],
+      "unmatched_evidence_ids": [
+        "chunk-cdc5355dc74abdd48584629b",
+        "chunk-6352379fd043d4e2d034cd0d",
+        "chunk-eab1d5f36dd3be53f587c554",
+        "chunk-b118f0c236bdcebe32ac569d",
+        "chunk-c5752e6df425493ec19eb6db",
+        "chunk-1226a903583ebef0e22adbf4",
+        "chunk-b304bc23c3d696bbae6d17d1",
+        "chunk-91c67dba40fc10fd3e75c39b",
+        "chunk-763620939fc2670991e3b69e",
+        "chunk-c7df080579570401491889cf",
+        "chunk-59795e8ba5ba0ca3d1840554",
+        "chunk-bee39a0ea927f7ee66521832",
+        "chunk-49635ea4379cf99fd87854be",
+        "chunk-521e13194caf04764e746af0",
+        "chunk-5d027a4d6cfa489962bb6f53",
+        "chunk-147146b583fe80f0951d7c98",
+        "chunk-3477053b917ee6f4cb276293",
+        "chunk-f5485190896eefef8ff327cd",
+        "chunk-a26833b5ff56644b8f37b85a",
+        "chunk-837e0366465c1adcd1eadb6c",
+        "chunk-366114a9cbe67bbff67420a6",
+        "chunk-a613ea887eb37d99ff9a0069",
+        "chunk-2318c36e63e8bf8233e40b7c",
+        "chunk-786d29dd830133c993c2fd43",
+        "chunk-27f0ddd46f72a94ef2b172fc",
+        "chunk-c055562c59343ebb6cb8cc11",
+        "chunk-e85a044d3e66740891d71692",
+        "chunk-a3276bd8f5137858eded5e47",
+        "chunk-0aaf2772e1e60a45a8d1b297",
+        "chunk-e5b126477afb35f77f65f554",
+        "chunk-7fa4ea986fb0e59d8234c7ec",
+        "chunk-6a0a796e857018fdcfca6ef5",
+        "chunk-f52ba8c08bdc00c2009146bf",
+        "chunk-7a464aa7ec1fdf026dfcd62b",
+        "chunk-df80676356f4e6b11e2b2ece",
+        "chunk-cf70a5b35dbdde6acc13ff88",
+        "chunk-11950108c7db6caf85712795"
+      ],
+      "judge_status": "ok",
+      "judge_seconds": 13.091,
+      "child_id": "q011-ea69a7b981ea",
+      "parent_id": "q011",
+      "reference_held": false,
+      "target_models": [
+        "TCA9617BDGKR"
+      ],
+      "mcp_port": 8008,
+      "baseline_current49_judge": {
+        "case_id": 40,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly answers both I²C sides but omits the EN input threshold included in the reference."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "All four reported values are correct, but the EN value of 0.3 × VCCB is missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "All reported voltage, current, and temperature units and scales are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Correctly identifies the reported values as maxima and distinguishes them from typical values."
+        },
+        "condition_completeness": {
+          "score": 4,
+          "reason": "Includes the supply and temperature ranges, ground reference, and both sides' output test conditions."
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "The cited table rows and header support the reported values and conditions."
+        },
+        "errors": [
+          "Missing EN VIL(max) = 0.3 × VCCB."
+        ],
+        "rationale": "The two bus-side VOL and VIL maxima are correct and well supported, but the answer does not cover the EN input threshold required by the reference.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "baseline_current49_agent_seconds": 43.9,
+      "execution_status": "completed_attempt",
+      "unrun_reason": null
+    }
+  ],
+  "documents": [
+    {
+      "child_id": "q011-ea69a7b981ea",
+      "metadata": {
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "component_code": null,
+        "source_name": "TCA9617BDGKR.pdf",
+        "source_type": "application/pdf",
+        "sha256": "bbabe99be31ce1c130574d8b62a6d343e7eb72fe7f25cd133f3f87fa79b7f115",
+        "page_count": 26,
+        "status": "ready",
+        "reused": false,
+        "is_legacy": false,
+        "artifacts": {
+          "markdown": true,
+          "result_package": true,
+          "middle_json": true,
+          "structured_content": true,
+          "images": true,
+          "chunks": true
+        },
+        "mineru_task_id": "job_4c1a3a02c0b2782f79d98281",
+        "remote_status": "completed",
+        "attempts": 1,
+        "chunk_count": 261,
+        "error": null,
+        "created_at": "2026-12-08T10:08:45.124151Z",
+        "updated_at": "2026-12-08T10:09:29.797603Z"
+      }
+    }
+  ],
+  "model": "gpt-6.2-sol",
+  "judge_model": "gpt-6.2-sol",
+  "effective_provider_temperature": 1,
+  "runtime_config": {
+    "embedding_url": "http://127.0.0.1:9997/",
+    "embedding_health_path": "/v1/models",
+    "embedding_model": "bge-m3",
+    "embedding_dimension": 1024,
+    "embedding_max_batch_size": null,
+    "embedding_max_input_tokens": 4096,
+    "embedding_batch_size": 32,
+    "rerank_url": "http://127.0.0.1:9997/",
+    "rerank_health_path": "/v1/models",
+    "rerank_model": "bge-reranker-v2-m3",
+    "rerank_max_candidates": null,
+    "rerank_max_input_tokens": null,
+    "rerank_top_n": 50,
+    "rerank_raw_rank_weight": 0.4,
+    "llm_max_tokens": 8192,
+    "judge_llm_model": "gpt-6.2-sol",
+    "judge_llm_max_tokens": 8192,
+    "judge_llm_request_timeout_seconds": 120.0,
+    "judge_llm_max_retries": 2,
+    "retrieval_bm25_top_k": 50,
+    "retrieval_vector_top_k": 50,
+    "retrieval_num_candidates": 300,
+    "retrieval_rrf_window": 60,
+    "retrieval_rrf_rank_constant": 60,
+    "retrieval_bm25_rrf_weight": 1.0,
+    "retrieval_vector_rrf_weight": 1.0,
+    "field_workflow_enabled": true,
+    "field_workflow_timeout_seconds": 300.0,
+    "field_workflow_max_tool_calls": 32,
+    "field_workflow_max_model_calls": 24,
+    "field_workflow_concurrency": 2
+  },
+  "summary": {
+    "selected": 1,
+    "completed": 1,
+    "judged": 1,
+    "verdicts": {
+      "pass": 1
+    },
+    "agent_errors": 0,
+    "judge_errors": 0,
+    "valid_id_cases": 1,
+    "field_statuses": {
+      "answered": 1
+    },
+    "not_run": 0,
+    "formal_pass_rate": null
+  },
+  "finished_at": "2026-12-09T08:25:10.784609+00:00",
+  "private_raw_sha256": "bfa19b1f25fb83b43ea76c78f6e87eed1738b4d6f198a377fa0e50dc0841d617"
+}

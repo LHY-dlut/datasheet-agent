@@ -1,0 +1,38 @@
+version: workflow-comparison-v1.1
+applies_to: workflow_comparison_24.yaml
+policy: The C02 numerical correction came from source review before reading its new answers. Formatting and scope audits used paired answers. Raw runtime results keep v1. Apply changes to both arms without rerunning the model.
+format_audit: Normalize subscript notation, hyphenated units, trademark markers and samples per second after reviewing formatting false negatives. Apply to both arms. Formatting does not supply or change numeric claims.
+cross_audit:
+  M10:
+    not_interchangeable:
+      pattern: 'not (?:interchangeable|substitutes?|compatible)|cannot.{0,35}(?:substitute|replace)|do(?:es)? not establish interface compatibility|physical-layer standard and electrical signaling must be compatible|不能.{0,12}(?:替代|互换)|不可.{0,10}(?:替代|互换)|接口不同'
+      reason: Include the direct statement that bitrate alone cannot establish physical-layer interchangeability.
+scope_audit:
+  C06:
+    omit: [common_upper]
+    reason: The prompt asks to state the two minimums and judge the 2.6 V case. It does not ask the respondent to restate the common maximum.
+    branch_check: Manually verify 2.6 V is within the recommended operating range and below the specified-performance minimum.
+corrections:
+  C02:
+    at25:
+      pattern: '0\.10?\s*(?:°\s*C|℃)'
+      reason: Accept equivalent decimal spellings of the 25 °C band limit.
+      source_page: 6
+      chunk_id: chunk-22effb14c14522af9ba49b01
+    at120:
+      pattern: '0\.250?\s*(?:°\s*C|℃)'
+      reason: The -55 °C to 125 °C row states a maximum absolute error of 0.25 °C. The initial expectation used the broader band up to 150 °C.
+      source_page: 6
+      chunk_id: chunk-40746c4b26029539ff85b9c2
+  C03:
+    unconnected:
+      pattern: 'unconnected|not connected|no connect|n\.\s*c\.|\bNC\b|未连接|空脚|悬空|不连接'
+      reason: Accept the manual notation n.c. and its direct wording.
+      source_page: 4
+      chunk_id: chunk-f4fdd3a268ecc6c5339cce11
+  C08:
+    differential:
+      pattern: '\b(?:4|four)\s*(?:pseudo|diff|pairs?)|4\s*(?:对|组|个)'
+      reason: Accept the English number word in the same capacity statement.
+      source_page: 17
+      chunk_id: chunk-15a81dbb806948dab4f58e34

@@ -1,0 +1,1082 @@
+{
+  "id": "C07",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "3cf640d06aa7b2be5c4be8b6a8637ca6002e7266",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+      "sha256": "eefff4d412ce2dcd7e659f47238edc9b2fa02e5971f2625af730502033701834",
+      "chunk_count": 716
+    }
+  ],
+  "question": "Using only the ADS1115 selectable output rate list, pick the smallest setting at least 200 SPS and the largest setting at most 100 SPS. State the device resolution as a third field.",
+  "error": null,
+  "answer": "- In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the smallest setting at least 200 SPS?：已查证。250 SPS；Smallest qualifying setting in the selectable output rate list (p. 15, §7.3.6). [chunk-14afb8f1ed0217416adde44c]\n- In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the largest setting at most 100 SPS?：已查证。64 SPS；Largest qualifying setting in the selectable output rate list (p. 15, §7.3.6). [chunk-14afb8f1ed0217416adde44c]\n- What is the ADS1115 device resolution in bits as stated in doc-eefff4d412ce2dcd7e659f47238edc9b?：已查证。16 bits (Device Comparison Table, p. 3) [chunk-8d6ada9b2a0f771750925c83]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "smallest_rate_ge_200",
+          "question": "In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the smallest setting at least 200 SPS?",
+          "evidence_group": "ads1115_selectable_output_rates",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "largest_rate_le_100",
+          "question": "In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the largest setting at most 100 SPS?",
+          "evidence_group": "ads1115_selectable_output_rates",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "device_resolution",
+          "question": "What is the ADS1115 device resolution in bits as stated in doc-eefff4d412ce2dcd7e659f47238edc9b?",
+          "evidence_group": "ads1115_resolution",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "smallest_rate_ge_200",
+        "question": "In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the smallest setting at least 200 SPS?",
+        "status": "supported",
+        "fact": "250 SPS",
+        "conclusion": "Smallest qualifying setting in the selectable output rate list (p. 15, §7.3.6).",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-14afb8f1ed0217416adde44c"
+        ]
+      },
+      {
+        "field_id": "largest_rate_le_100",
+        "question": "In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the largest setting at most 100 SPS?",
+        "status": "supported",
+        "fact": "64 SPS",
+        "conclusion": "Largest qualifying setting in the selectable output rate list (p. 15, §7.3.6).",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-14afb8f1ed0217416adde44c"
+        ]
+      },
+      {
+        "field_id": "device_resolution",
+        "question": "What is the ADS1115 device resolution in bits as stated in doc-eefff4d412ce2dcd7e659f47238edc9b?",
+        "status": "supported",
+        "fact": "16 bits (Device Comparison Table, p. 3)",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-8d6ada9b2a0f771750925c83"
+        ]
+      }
+    ],
+    "planned_fields": 3,
+    "supported_fields": 3,
+    "status": "answered",
+    "covered_fields": 3,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 4,
+      "model_calls": 7,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "device_resolution",
+        "field_ids": [
+          "device_resolution"
+        ],
+        "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+        "status": "supported",
+        "seconds": 27.639,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 13,
+        "model_limit": 8
+      },
+      {
+        "field_id": "smallest_rate_ge_200",
+        "field_ids": [
+          "smallest_rate_ge_200",
+          "largest_rate_le_100"
+        ],
+        "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+        "status": "supported",
+        "seconds": 42.262,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 4,
+        "tool_limit": 27,
+        "model_limit": 16
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"smallest_rate_ge_200\",\"question\":\"In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the smallest setting at least 200 SPS?\",\"evidence_group\":\"ads1115_selectable_output_rates\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"largest_rate_le_100\",\"question\":\"In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the largest setting at most 100 SPS?\",\"evidence_group\":\"ads1115_selectable_output_rates\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"device_resolution\",\"question\":\"What is the ADS1115 device resolution in bits as stated in doc-eefff4d412ce2dcd7e659f47238edc9b?\",\"evidence_group\":\"ads1115_resolution\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_2fa05c4c4d214c1db970531eeacfdba0",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_0bbc73e8eaeed318006b1941c6879c87d09b5f7b9e35e25594",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0bbc73e8eaeed318006b1941c5873c87d086c8bb083a213ae3",
+        "created_at": 1796817349.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0bbc73e8eaeed318006b1941c5873c87d086c8bb083a213ae3",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "smallest_rate_ge_200",
+                "question": "In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the smallest setting at least 200 SPS?",
+                "evidence_group": "ads1115_selectable_output_rates",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "largest_rate_le_100",
+                "question": "In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the largest setting at most 100 SPS?",
+                "evidence_group": "ads1115_selectable_output_rates",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "device_resolution",
+                "question": "What is the ADS1115 device resolution in bits as stated in doc-eefff4d412ce2dcd7e659f47238edc9b?",
+                "evidence_group": "ads1115_resolution",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_2fa05c4c4d214c1db970531eeacfdba0",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 859,
+        "output_tokens": 255,
+        "total_tokens": 1114,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='smallest_rate_ge_200', question='In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the smallest setting at least 200 SPS?', evidence_group='ads1115_selectable_output_rates', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='largest_rate_le_100', question='In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the largest setting at most 100 SPS?', evidence_group='ads1115_selectable_output_rates', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='device_resolution', question='What is the ADS1115 device resolution in bits as stated in doc-eefff4d412ce2dcd7e659f47238edc9b?', evidence_group='ads1115_resolution', depends_on=[], activation_condition='', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "ad64406f-f3cd-49d5-a85d-877fc1f96bd1",
+      "tool_call_id": "call_2fa05c4c4d214c1db970531eeacfdba0",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\",\"queries\":[{\"query_id\":\"ads1115_resolution\",\"query\":\"ADS1115 device resolution bits 16-bit ADC Electrical Characteristics Resolution ADS1115\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_317abc416ee14c1d98910bb0b9689143",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0b4f671c87ac7600006b1941d1188087d0a683e05ee0dacce8",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0b4f671c87ac7600006b1941d01c4487d0a8acb2d32e5ad08d",
+        "created_at": 1796817360.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0b4f671c87ac7600006b1941d01c4487d0a8acb2d32e5ad08d",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+            "queries": [
+              {
+                "query_id": "ads1115_resolution",
+                "query": "ADS1115 device resolution bits 16-bit ADC Electrical Characteristics Resolution ADS1115",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_317abc416ee14c1d98910bb0b9689143",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1936,
+        "output_tokens": 84,
+        "total_tokens": 2020,
+        "input_token_details": {
+          "cache_creation": 268,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"221e392ff4184e7080a6b2a917669e69\",\"document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\",\"revision\":null,\"artifact_version\":\"17fb16af960b3146\",\"results\":[{\"query_id\":\"ads1115_resolution\",\"evidence\":[{\"chunk_id\":\"chunk-8d6ada9b2a0f771750925c83\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\nTable of Contents\\nTable: Device Comparison Table\\nColumns: DEVICE | RESOLUTION (Bits) | MAXIMUM SAMPLE RATE (SPS) | INPUT CHANNELS Differential (Single-Ended) | PGA | INTERFACE | SPECIAL FEATURES\\nDEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator\",\"page\":3,\"section_id\":null,\"section_title\":\"Table of Contents\",\"element_type\":\"table\",\"bm25_score\":110.51439,\"vector_score\":0.8483472,\"fusion_score\":0.03177805800756621,\"rerank_score\":0.9886962175369263,\"truncated\":false},{\"chunk_id\":\"chunk-23853f47a213e80ede72b5d6\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n7.1 Overview\\nThe ADS111x devices are very small, low-power, 16-bit, delta-sigma (ΔΣ) analog-to-digital converters (ADCs). The ADS111x consist of a ΔΣ ADC core with an internal voltage reference, a clock oscillator, and an I2C interface. The ADS1114 and ADS1115 also integrate a programmable gain amplifier (PGA) and a programmable digital comparator. Figure 7-1, Figure 7-2, and Figure 7-3 show the functional block diagrams of the ADS1115, ADS1114, and ADS1113, respectively.\",\"page\":12,\"section_id\":null,\"section_title\":\"7.1 Overview\",\"element_type\":\"text\",\"bm25_score\":61.890568,\"vector_score\":null,\"fusion_score\":0.0125,\"rerank_score\":0.9684974551200867,\"truncated\":false},{\"chunk_id\":\"chunk-4bf37985ba5c0e1b45675eaa\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\nTable of Contents\\nTable: Device Comparison Table\\nColumns: DEVICE | RESOLUTION (Bits) | MAXIMUM SAMPLE RATE (SPS) | INPUT CHANNELS Differential (Single-Ended) | PGA | INTERFACE | SPECIAL FEATURES\\nDEVICE: ADS1015 | RESOLUTION (Bits): 12 | MAXIMUM SAMPLE RATE (SPS): 3300 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator\",\"page\":3,\"section_id\":null,\"section_title\":\"Table of Contents\",\"element_type\":\"table\",\"bm25_score\":71.8791,\"vector_score\":0.8438215,\"fusion_score\":0.029273504273504274,\"rerank_score\":0.9577873349189758,\"truncated\":false},{\"chunk_id\":\"chunk-52d39f64d5ca6dd81a112a18\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n5.5 Electrical Characteristics\\nTable: 5.5 Electrical Characteristics\\nTable group: SYSTEM PERFORMANCE\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Resolution (no missing codes) | TYP: 16 | UNIT: Bits\",\"page\":5,\"section_id\":null,\"section_title\":\"5.5 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":67.92218,\"vector_score\":0.8522129,\"fusion_score\":0.03009207275993712,\"rerank_score\":0.9087731838226318,\"truncated\":false},{\"chunk_id\":\"chunk-5d2228c3578206358deccde3\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\nOTHER QUALIFIED VERSIONS OF ADS1113, ADS1114, ADS1115 :\\nOTHER QUALIFIED VERSIONS OF ADS1113, ADS1114, ADS1115 :\",\"page\":44,\"section_id\":null,\"section_title\":\"OTHER QUALIFIED VERSIONS OF ADS1113, ADS1114, ADS1115 :\",\"element_type\":\"text\",\"bm25_score\":69.967896,\"vector_score\":0.84644747,\"fusion_score\":0.029437229437229435,\"rerank_score\":0.9161631464958191,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_c1fa6fef-5409-4e70-8991-a5159a02f18a"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "1c954442-336e-4473-a775-5d35389a5943",
+      "tool_call_id": "call_317abc416ee14c1d98910bb0b9689143",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "221e392ff4184e7080a6b2a917669e69",
+          "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+          "revision": null,
+          "artifact_version": "17fb16af960b3146",
+          "results": [
+            {
+              "query_id": "ads1115_resolution",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-8d6ada9b2a0f771750925c83",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\nTable of Contents\nTable: Device Comparison Table\nColumns: DEVICE | RESOLUTION (Bits) | MAXIMUM SAMPLE RATE (SPS) | INPUT CHANNELS Differential (Single-Ended) | PGA | INTERFACE | SPECIAL FEATURES\nDEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "Table of Contents",
+                  "element_type": "table",
+                  "bm25_score": 110.51439,
+                  "vector_score": 0.8483472,
+                  "fusion_score": 0.03177805800756621,
+                  "rerank_score": 0.9886962175369263,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-23853f47a213e80ede72b5d6",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n7.1 Overview\nThe ADS111x devices are very small, low-power, 16-bit, delta-sigma (ΔΣ) analog-to-digital converters (ADCs). The ADS111x consist of a ΔΣ ADC core with an internal voltage reference, a clock oscillator, and an I2C interface. The ADS1114 and ADS1115 also integrate a programmable gain amplifier (PGA) and a programmable digital comparator. Figure 7-1, Figure 7-2, and Figure 7-3 show the functional block diagrams of the ADS1115, ADS1114, and ADS1113, respectively.",
+                  "page": 12,
+                  "section_id": null,
+                  "section_title": "7.1 Overview",
+                  "element_type": "text",
+                  "bm25_score": 61.890568,
+                  "vector_score": null,
+                  "fusion_score": 0.0125,
+                  "rerank_score": 0.9684974551200867,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-4bf37985ba5c0e1b45675eaa",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\nTable of Contents\nTable: Device Comparison Table\nColumns: DEVICE | RESOLUTION (Bits) | MAXIMUM SAMPLE RATE (SPS) | INPUT CHANNELS Differential (Single-Ended) | PGA | INTERFACE | SPECIAL FEATURES\nDEVICE: ADS1015 | RESOLUTION (Bits): 12 | MAXIMUM SAMPLE RATE (SPS): 3300 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "Table of Contents",
+                  "element_type": "table",
+                  "bm25_score": 71.8791,
+                  "vector_score": 0.8438215,
+                  "fusion_score": 0.029273504273504274,
+                  "rerank_score": 0.9577873349189758,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-52d39f64d5ca6dd81a112a18",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nTable group: SYSTEM PERFORMANCE\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Resolution (no missing codes) | TYP: 16 | UNIT: Bits",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "5.5 Electrical Characteristics",
+                  "element_type": "table",
+                  "bm25_score": 67.92218,
+                  "vector_score": 0.8522129,
+                  "fusion_score": 0.03009207275993712,
+                  "rerank_score": 0.9087731838226318,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5d2228c3578206358deccde3",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\nOTHER QUALIFIED VERSIONS OF ADS1113, ADS1114, ADS1115 :\nOTHER QUALIFIED VERSIONS OF ADS1113, ADS1114, ADS1115 :",
+                  "page": 44,
+                  "section_id": null,
+                  "section_title": "OTHER QUALIFIED VERSIONS OF ADS1113, ADS1114, ADS1115 :",
+                  "element_type": "text",
+                  "bm25_score": 69.967896,
+                  "vector_score": 0.84644747,
+                  "fusion_score": 0.029437229437229435,
+                  "rerank_score": 0.9161631464958191,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-8d6ada9b2a0f771750925c83\",\"expected_document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\"}",
+          "call_id": "call_DbdOae9IUSO8Vc50vdtXo60T",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0b4f671c87ac7600006b1941da873887d0ab8725a224786ff7",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0b4f671c87ac7600006b1941d91e8c87d0997c747df2ce20e2",
+        "created_at": 1796817369.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0b4f671c87ac7600006b1941d91e8c87d0997c747df2ce20e2",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-8d6ada9b2a0f771750925c83",
+            "expected_document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b"
+          },
+          "id": "call_DbdOae9IUSO8Vc50vdtXo60T",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3248,
+        "output_tokens": 61,
+        "total_tokens": 3309,
+        "input_token_details": {
+          "cache_creation": 1312,
+          "cache_read": 1810
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"e5d03154dd5347ae80be262927982025\",\"document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\",\"revision\":null,\"artifact_version\":\"17fb16af960b3146\",\"evidence\":{\"chunk_id\":\"chunk-8d6ada9b2a0f771750925c83\",\"content\":\"DEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator\",\"conditions\":{},\"page\":3,\"bbox\":[55.08,93.45599999999999,556.9200000000001,228.09599999999998],\"section_id\":\"sec-3ec067cf5cb050ad3c9b\",\"section_title\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator > Table of Contents\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_c1bed981-17dd-4df9-a964-b5b8f7054bee"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "f9fb3aca-2a2d-4b8a-a50f-a8311c29246e",
+      "tool_call_id": "call_DbdOae9IUSO8Vc50vdtXo60T",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "e5d03154dd5347ae80be262927982025",
+          "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+          "revision": null,
+          "artifact_version": "17fb16af960b3146",
+          "evidence": {
+            "chunk_id": "chunk-8d6ada9b2a0f771750925c83",
+            "content": "DEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              55.08,
+              93.45599999999999,
+              556.9200000000001,
+              228.09599999999998
+            ],
+            "section_id": "sec-3ec067cf5cb050ad3c9b",
+            "section_title": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator > Table of Contents",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"ADS1115 device resolution\",\"status\":\"supported\",\"fact\":\"16 bits (Device Comparison Table, p. 3)\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-8d6ada9b2a0f771750925c83\"],\"field_id\":\"device_resolution\"}]}",
+          "call_id": "call_qRXl1bUAHeYmmvKfY4b3zb2I",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0b4f671c87ac7600006b1941e3f00487d0a917ba15153a955e",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0b4f671c87ac7600006b1941e27c8887d0acc806760780980e",
+        "created_at": 1796817378.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0b4f671c87ac7600006b1941e27c8887d0acc806760780980e",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "ADS1115 device resolution",
+                "status": "supported",
+                "fact": "16 bits (Device Comparison Table, p. 3)",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-8d6ada9b2a0f771750925c83"
+                ],
+                "field_id": "device_resolution"
+              }
+            ]
+          },
+          "id": "call_qRXl1bUAHeYmmvKfY4b3zb2I",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3586,
+        "output_tokens": 79,
+        "total_tokens": 3665,
+        "input_token_details": {
+          "cache_creation": 338,
+          "cache_read": 3122
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='ADS1115 device resolution', status='supported', fact='16 bits (Device Comparison Table, p. 3)', conclusion='', conditions=[], chunk_ids=['chunk-8d6ada9b2a0f771750925c83'], field_id='device_resolution')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "88d8de97-872f-44e0-b5d8-d919b314f592",
+      "tool_call_id": "call_qRXl1bUAHeYmmvKfY4b3zb2I",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\",\"queries\":[{\"query_id\":\"rates\",\"query\":\"ADS1115 selectable data rate output SPS DR data rate Config register settings list\",\"limit\":6},{\"query_id\":\"resolution\",\"query\":\"ADS1115 resolution bits ADC features ADS1115\",\"limit\":3}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_f23dbe0a773f42e7a394752691e50d8f",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0bdee8f88e44baa5006b1941d1267487d08f5102d562f31a68",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0bdee8f88e44baa5006b1941d02fe887d091406db62dadcad8",
+        "created_at": 1796817360.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0bdee8f88e44baa5006b1941d02fe887d091406db62dadcad8",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+            "queries": [
+              {
+                "query_id": "rates",
+                "query": "ADS1115 selectable data rate output SPS DR data rate Config register settings list",
+                "limit": 6
+              },
+              {
+                "query_id": "resolution",
+                "query": "ADS1115 resolution bits ADC features ADS1115",
+                "limit": 3
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_f23dbe0a773f42e7a394752691e50d8f",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2043,
+        "output_tokens": 102,
+        "total_tokens": 2145,
+        "input_token_details": {
+          "cache_creation": 375,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b826e6455e3944c991f1c53f1103d165\",\"document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\",\"revision\":null,\"artifact_version\":\"17fb16af960b3146\",\"results\":[{\"query_id\":\"rates\",\"evidence\":[{\"chunk_id\":\"chunk-0abdcb728e4ac5eb825835d5\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\\nTable: Figure 8-5. Config Register — ADS1115\\ncolumn_3: DR[2:0] | column_4: COMP_MODE | column_5: COMP_POL | column_6: COMP_LAT | column_8: COMP_QUE[1:0]\\nNotes: LEGEND: R/W = Read/Write; R = Read only; -n = value after reset\",\"page\":25,\"section_id\":null,\"section_title\":\"8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\",\"element_type\":\"table\",\"bm25_score\":80.96984,\"vector_score\":0.8163109,\"fusion_score\":0.031009615384615385,\"rerank_score\":0.9410220980644226,\"truncated\":false},{\"chunk_id\":\"chunk-14afb8f1ed0217416adde44c\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n7.3.6 Output Data Rate and Conversion Time\\nThe ADS111x offer programmable output data rates. Use the DR[2:0] bits in the Config register to select output data rates of 8SPS, 16SPS, 32SPS, 64SPS, 128SPS, 250SPS, 475SPS, or 860SPS.\",\"page\":15,\"section_id\":null,\"section_title\":\"7.3.6 Output Data Rate and Conversion Time\",\"element_type\":\"text\",\"bm25_score\":106.86471,\"vector_score\":0.8430104,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9409034848213196,\"truncated\":false},{\"chunk_id\":\"chunk-9668c145ef734a14c5a7cf40\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\\nTable: Table 8-3. Config Register Field Descriptions (continued)\\ncolumn_1: 7:5 | column_2: DR[2:0] | column_3: R/W | column_4: 100b | column_5: Data rateThese bits control the data rate setting.000b : 8SPS001b : 16SPS010b : 32SPS011b : 64SPS100b : 128SPS (default)101b : 250SPS110b : 475SPS111b : 860SPS\\nNotes: (1) This parameter expresses the full-scale range of the ADC scaling. Do not apply more than VDD + 0.3V to the analog inputs of the device.\",\"page\":26,\"section_id\":null,\"section_title\":\"8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\",\"element_type\":\"table\",\"bm25_score\":89.54061,\"vector_score\":0.8392143,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.911005437374115,\"truncated\":false},{\"chunk_id\":\"chunk-bad983a43903fa26705698f0\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\\nTable: Figure 8-5. Config Register — ADS1115\\ncolumn_1: 15 | column_2: 14 | column_3: 13 | column_4: 12 | column_5: 11 | column_6: 10 | column_7: 9 | column_8: 8\\nNotes: LEGEND: R/W = Read/Write; R = Read only; -n = value after reset\",\"page\":25,\"section_id\":null,\"section_title\":\"8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\",\"element_type\":\"table\",\"bm25_score\":59.266315,\"vector_score\":0.81634474,\"fusion_score\":0.0265113137453563,\"rerank_score\":0.9206650257110596,\"truncated\":false},{\"chunk_id\":\"chunk-e3277ab7d143f90ffe599e2f\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\\nTable: Figure 8-5. Config Register — ADS1115\\ncolumn_1: 7 | column_2: 6 | column_3: 5 | column_4: 4 | column_5: 3 | column_6: 2 | column_7: 1 | column_8: 0\\nNotes: LEGEND: R/W = Read/Write; R = Read only; -n = value after reset\",\"page\":25,\"section_id\":null,\"section_title\":\"8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\",\"element_type\":\"table\",\"bm25_score\":59.266315,\"vector_score\":0.812829,\"fusion_score\":0.025568181818181816,\"rerank_score\":0.9082282781600952,\"truncated\":false},{\"chunk_id\":\"chunk-583d5a6bb7f65636f04b050f\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\\nTable: Figure 8-3. Config Register — ADS1113\\ncolumn_3: DR[2:0] | column_4: RESERVED | column_5: RESERVED | column_6: RESERVED | column_7: RESERVED | column_8: RESERVED\",\"page\":25,\"section_id\":null,\"section_title\":\"8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\",\"element_type\":\"table\",\"bm25_score\":66.62618,\"vector_score\":0.81237555,\"fusion_score\":0.02900988017658188,\"rerank_score\":0.6594751477241516,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"resolution\",\"evidence\":[{\"chunk_id\":\"chunk-8d6ada9b2a0f771750925c83\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\nTable of Contents\\nTable: Device Comparison Table\\nColumns: DEVICE | RESOLUTION (Bits) | MAXIMUM SAMPLE RATE (SPS) | INPUT CHANNELS Differential (Single-Ended) | PGA | INTERFACE | SPECIAL FEATURES\\nDEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator\",\"page\":3,\"section_id\":null,\"section_title\":\"Table of Contents\",\"element_type\":\"table\",\"bm25_score\":82.88495,\"vector_score\":0.8342929,\"fusion_score\":0.03177805800756621,\"rerank_score\":0.990413248538971,\"truncated\":false},{\"chunk_id\":\"chunk-adacbd30da32c2e159296672\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n3 Description\\nThe ADS1113, ADS1114, and ADS1115 (ADS111x) are precision, low-power, 16-bit, I2C-compatible, analog-to-digital converters (ADCs) offered in a leadless X2QFN-10, a SOT-10 package, and a VSSOP-10 package. The ADS111x devices incorporate a low-drift voltage reference and an oscillator. The ADS1114 and ADS1115 also incorporate a programmable gain amplifier (PGA) and a digital comparator. These features, along with a wide operating supply range, are useful for power- and space-constrained, sensor measurement applications.\",\"page\":1,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"text\",\"bm25_score\":51.540382,\"vector_score\":null,\"fusion_score\":0.014492753623188406,\"rerank_score\":0.9936582446098328,\"truncated\":false},{\"chunk_id\":\"chunk-a05350d7234a1b4e2e6731d3\",\"excerpt\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\\n3 Description\\nTable: Device Information\\nColumns: PART NUMBER | INPUT CHANNELS | FEATURES(1)\\nPART NUMBER: ADS1115 | INPUT CHANNELS: 2 DE (4 SE) | FEATURES(1): PGA, comparator\",\"page\":1,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"table\",\"bm25_score\":57.44021,\"vector_score\":0.82640743,\"fusion_score\":0.027500922849760058,\"rerank_score\":0.9771472811698914,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_8b958a0a-f60d-480d-aa9c-ea8516aa11e7"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "8f018713-4461-4d35-91a9-4bb77b38c95d",
+      "tool_call_id": "call_f23dbe0a773f42e7a394752691e50d8f",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b826e6455e3944c991f1c53f1103d165",
+          "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+          "revision": null,
+          "artifact_version": "17fb16af960b3146",
+          "results": [
+            {
+              "query_id": "rates",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-0abdcb728e4ac5eb825835d5",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\nTable: Figure 8-5. Config Register — ADS1115\ncolumn_3: DR[2:0] | column_4: COMP_MODE | column_5: COMP_POL | column_6: COMP_LAT | column_8: COMP_QUE[1:0]\nNotes: LEGEND: R/W = Read/Write; R = Read only; -n = value after reset",
+                  "page": 25,
+                  "section_id": null,
+                  "section_title": "8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]",
+                  "element_type": "table",
+                  "bm25_score": 80.96984,
+                  "vector_score": 0.8163109,
+                  "fusion_score": 0.031009615384615385,
+                  "rerank_score": 0.9410220980644226,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-14afb8f1ed0217416adde44c",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n7.3.6 Output Data Rate and Conversion Time\nThe ADS111x offer programmable output data rates. Use the DR[2:0] bits in the Config register to select output data rates of 8SPS, 16SPS, 32SPS, 64SPS, 128SPS, 250SPS, 475SPS, or 860SPS.",
+                  "page": 15,
+                  "section_id": null,
+                  "section_title": "7.3.6 Output Data Rate and Conversion Time",
+                  "element_type": "text",
+                  "bm25_score": 106.86471,
+                  "vector_score": 0.8430104,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9409034848213196,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9668c145ef734a14c5a7cf40",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\nTable: Table 8-3. Config Register Field Descriptions (continued)\ncolumn_1: 7:5 | column_2: DR[2:0] | column_3: R/W | column_4: 100b | column_5: Data rateThese bits control the data rate setting.000b : 8SPS001b : 16SPS010b : 32SPS011b : 64SPS100b : 128SPS (default)101b : 250SPS110b : 475SPS111b : 860SPS\nNotes: (1) This parameter expresses the full-scale range of the ADC scaling. Do not apply more than VDD + 0.3V to the analog inputs of the device.",
+                  "page": 26,
+                  "section_id": null,
+                  "section_title": "8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]",
+                  "element_type": "table",
+                  "bm25_score": 89.54061,
+                  "vector_score": 0.8392143,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.911005437374115,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-bad983a43903fa26705698f0",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\nTable: Figure 8-5. Config Register — ADS1115\ncolumn_1: 15 | column_2: 14 | column_3: 13 | column_4: 12 | column_5: 11 | column_6: 10 | column_7: 9 | column_8: 8\nNotes: LEGEND: R/W = Read/Write; R = Read only; -n = value after reset",
+                  "page": 25,
+                  "section_id": null,
+                  "section_title": "8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]",
+                  "element_type": "table",
+                  "bm25_score": 59.266315,
+                  "vector_score": 0.81634474,
+                  "fusion_score": 0.0265113137453563,
+                  "rerank_score": 0.9206650257110596,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e3277ab7d143f90ffe599e2f",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\nTable: Figure 8-5. Config Register — ADS1115\ncolumn_1: 7 | column_2: 6 | column_3: 5 | column_4: 4 | column_5: 3 | column_6: 2 | column_7: 1 | column_8: 0\nNotes: LEGEND: R/W = Read/Write; R = Read only; -n = value after reset",
+                  "page": 25,
+                  "section_id": null,
+                  "section_title": "8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]",
+                  "element_type": "table",
+                  "bm25_score": 59.266315,
+                  "vector_score": 0.812829,
+                  "fusion_score": 0.025568181818181816,
+                  "rerank_score": 0.9082282781600952,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-583d5a6bb7f65636f04b050f",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]\nTable: Figure 8-3. Config Register — ADS1113\ncolumn_3: DR[2:0] | column_4: RESERVED | column_5: RESERVED | column_6: RESERVED | column_7: RESERVED | column_8: RESERVED",
+                  "page": 25,
+                  "section_id": null,
+                  "section_title": "8.1.3 Config Register (P[1:0] = 01b) [reset = 8583h]",
+                  "element_type": "table",
+                  "bm25_score": 66.62618,
+                  "vector_score": 0.81237555,
+                  "fusion_score": 0.02900988017658188,
+                  "rerank_score": 0.6594751477241516,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "resolution",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-8d6ada9b2a0f771750925c83",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\nTable of Contents\nTable: Device Comparison Table\nColumns: DEVICE | RESOLUTION (Bits) | MAXIMUM SAMPLE RATE (SPS) | INPUT CHANNELS Differential (Single-Ended) | PGA | INTERFACE | SPECIAL FEATURES\nDEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "Table of Contents",
+                  "element_type": "table",
+                  "bm25_score": 82.88495,
+                  "vector_score": 0.8342929,
+                  "fusion_score": 0.03177805800756621,
+                  "rerank_score": 0.990413248538971,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-adacbd30da32c2e159296672",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n3 Description\nThe ADS1113, ADS1114, and ADS1115 (ADS111x) are precision, low-power, 16-bit, I2C-compatible, analog-to-digital converters (ADCs) offered in a leadless X2QFN-10, a SOT-10 package, and a VSSOP-10 package. The ADS111x devices incorporate a low-drift voltage reference and an oscillator. The ADS1114 and ADS1115 also incorporate a programmable gain amplifier (PGA) and a digital comparator. These features, along with a wide operating supply range, are useful for power- and space-constrained, sensor measurement applications.",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "3 Description",
+                  "element_type": "text",
+                  "bm25_score": 51.540382,
+                  "vector_score": null,
+                  "fusion_score": 0.014492753623188406,
+                  "rerank_score": 0.9936582446098328,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a05350d7234a1b4e2e6731d3",
+                  "excerpt": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator\n3 Description\nTable: Device Information\nColumns: PART NUMBER | INPUT CHANNELS | FEATURES(1)\nPART NUMBER: ADS1115 | INPUT CHANNELS: 2 DE (4 SE) | FEATURES(1): PGA, comparator",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "3 Description",
+                  "element_type": "table",
+                  "bm25_score": 57.44021,
+                  "vector_score": 0.82640743,
+                  "fusion_score": 0.027500922849760058,
+                  "rerank_score": 0.9771472811698914,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-14afb8f1ed0217416adde44c\",\"expected_document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\"}",
+          "call_id": "call_1cFzXRM1CTh0WxyHzWWLfguf",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0bdee8f88e44baa5006b1941dcf94487d09e1401113a1eb32c",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0bdee8f88e44baa5006b1941db0b0887d0a029fb3edf25d1e0",
+        "created_at": 1796817371.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0bdee8f88e44baa5006b1941db0b0887d0a029fb3edf25d1e0",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-14afb8f1ed0217416adde44c",
+            "expected_document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b"
+          },
+          "id": "call_1cFzXRM1CTh0WxyHzWWLfguf",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4598,
+        "output_tokens": 58,
+        "total_tokens": 4656,
+        "input_token_details": {
+          "cache_creation": 2555,
+          "cache_read": 1917
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"595caa1ec02948ffaef78e4b7169fb32\",\"document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\",\"revision\":null,\"artifact_version\":\"17fb16af960b3146\",\"evidence\":{\"chunk_id\":\"chunk-14afb8f1ed0217416adde44c\",\"content\":\"The ADS111x offer programmable output data rates. Use the DR[2:0] bits in the Config register to select output data rates of 8SPS, 16SPS, 32SPS, 64SPS, 128SPS, 250SPS, 475SPS, or 860SPS.\",\"conditions\":{},\"page\":15,\"bbox\":[52.632,625.6800000000001,556.9200000000001,650.232],\"section_id\":\"sec-7a55ddc29217683f87fe\",\"section_title\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator > 7.3.6 Output Data Rate and Conversion Time\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_d01b5981-5596-4f8f-b54f-37bc54575194"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "72db4a17-2527-4a6f-8590-47e67845960b",
+      "tool_call_id": "call_1cFzXRM1CTh0WxyHzWWLfguf",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "595caa1ec02948ffaef78e4b7169fb32",
+          "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+          "revision": null,
+          "artifact_version": "17fb16af960b3146",
+          "evidence": {
+            "chunk_id": "chunk-14afb8f1ed0217416adde44c",
+            "content": "The ADS111x offer programmable output data rates. Use the DR[2:0] bits in the Config register to select output data rates of 8SPS, 16SPS, 32SPS, 64SPS, 128SPS, 250SPS, 475SPS, or 860SPS.",
+            "conditions": {},
+            "page": 15,
+            "bbox": [
+              52.632,
+              625.6800000000001,
+              556.9200000000001,
+              650.232
+            ],
+            "section_id": "sec-7a55ddc29217683f87fe",
+            "section_title": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator > 7.3.6 Output Data Rate and Conversion Time",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_0bdee8f88e44baa5006b1941e5702887d0a8d95cf8fb61387a",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGUHoTgDmlTBUkapWern4_T4SwkuEunFr2MmW-TfLEVHF9K_AmXSASV_A6BqJvR4XWk2FLoGRWfQfi6LkleE2kj-eBVO1w4Ws_xSz4mRLTz7UGToiiJh6FC6x1mGkbmJHcsuroc0WUD4T708XwbFAKb1NaVbffsqB0vld2dxSGHz6n4Ax7NnuJfAKzNA5SqC3sC3jl9dBjJG_MY_FmB9XAej70BXszRv2QHqQvK2cBpgsigHEarhA4838vRYv933JvB_GwANfE-bm13qdC6SSydByiM8LGYh3zL-p_JxCarosX0C-cssmW9x6XUtfSR4caVLRikL2F8YOnz1VyyMlK_Ut-at7fZA_HYGx-EDg3Gi_J8H-vEwx27mDsuBiVJjGOmyJd8Pqxtdn084wCEkQBPJSI-GY2SB9Y-saPTUxTpK-rmariHHnc5BMNad805B_WD5D5LgIreoHO2v1n6rtmI1Fcx2hGTvzTTa3nfofDEoyePIfikutGiU6H2BH8xuqXdfsUhScqn03l68kytByUqiXKzvoKXw7ocIN2Zc2HxH24GG7A31rXngpfPBvpDNynXIvr1O6o1FjDokwYB_Pt70w6jGT4o7zeSY-G1L3CnT9ZhCnO3QnJEDguzxLL1j1fqbub-CW5363KZAA18hmIbK2vDI9bIEV4KsXwrjtqW2KVnX0oPUW3Tsyutit-gK8ifLdAbe7IHBp_AmFdtaqzEoEk-6CtaXtFzQBttbyR-N4Blte7o9wxL2ZzXKUcPXITJtehgeFyekrdk4JRZL_zsTU_-CZpWvKp0ThwKdetJ-98vPAZYQfJmP7UnLUXDhX3m2s0GftwFJFy_0WrbV3nE3SnYhSlMMGvmaEBvSUG8gOlqdPIXBKMmoyJZNgHGjonDaPKEMPXyIEhXwyfDjgpVjL20vekMJOtzNLdNb1EJPspCIXlW1MBg-QER0tM7CniMfZwHft5QPyzMnZR9T85KN6TfqSFUEhrVveAqk6xAMn0pfEF_eoCdxOnyfoD_f0aJCDbVnNfvcw8FAjtsij-tLr2rs7A0xzxrVeRdY0VQhoV07h9A-WTjkc83xKx9XlBh56cavvIA_zp1N5168b5okTyGora49v-cjvIVefIUFYQbsO8oQwEvkMA-aKFUSsAGZPHCpomyXVEM1gGtyof3T9jE-M-n6woIGel3wB4jBM0yfhQaCyz-Jc_-yo4c1ujSIM_LwEfceNb208tqOQiHbPpWR9Q8TJl8exQwk3DW5CHXc5Sn_WqTaswQs3BDT4cmAKGRe2Mn91JsH9Nxg5ez-AMYidJaTdGnEzjmVDCIHKqmvJqNGr1hLUt2m3ieXlNojCrQGcX-J-qQ0U6z1Mt5ECnYdnoJMm7C2A0ciIpbxDNUAeIFrB9_zGAPB7TM6A45hSRwiZriru7_aC7vHDZtyAwxzMtb39Lld71tIAEttYjMaQ5Z7i9zW1aJbrnZjxn7-UAHwpoSiCLBtnfOAZrLz5WxIaViir9Ai8MSk7QmDrwvy7XlkPDwTkoVOA8azkAOy9w2SHYOVAFRCGrDo8cuHxKniltBiqb6vaQnjgy3Ztz-VqG6wnlta7NVjz8m9gCH6Lu9yV0ERtO3IChd72PomJfqo77_7h0ZkgUpKeeVrjjorsMD9eJyw8p6AMBjvk9Qz8rNHGFGcv3Pw8bhKBjNDx12SBM-yqIP9qGMK7xnpEqG0YcOJNwobAetQNNDVD0R86PPsXMwmt83qZhfig11b9X-DBZmhVVZNude5fMWadypiackb_E0NXz-IwMThnIS7QvxvQCLkCZSeW70ExVkNXLf9GHtEKbH1FsWstGQb1R8IBkd489h5GXiKGWfSfNoE9Fhlb2ZJJiSgPnXFMi7ABhPDWtL-67KRMTGsWZCfiE67ufZgsC008zC9NrN7uP-FQd0ypahMiFPNnmn4_wb781-Hf-vgYDkZDoKXEpPc4710pkU3QjqqdZOAsggM_bUgmSz7DlKtIwizxT6FvBmoIBAQ_ySRliP0esdQgpVrmaP1Lx9KJ3QnT35rEJlP2wZxHuCk1qFyzxxhKfjNx1Vio9xqI9fEMHkHV6s0_6bj3UJh9AK80OVaHzeF-sxqVZ-6Asy9Y_d_8OHzWsRWcxL24niDnWGC-s__NRncBRy9QSZWVQnB5l911B9YJ3UcvNoNQfe69T69gYNHWFhKgWoeRjj2JRTszYRRqFki8geWzIIxGO1lk436lqJGvUgfctXa1kYdPbuVACqLlsl72ubrnerQFPwKGuizlXQVEx71Ar2kDKPdTtzntHFGV-d1hF8jWwvWKZfAkMoYSJqSg0saXScX4EaTZ5KBOGTUJcJItGDft-nIequtVXIPZLWlROD9LZqOH1JRGAbG-3jQCSEaPS9aqc5Xq5dYquGFwm6vew1JGWGDPIqVftbxaPbTDgwtBhMsDDJ8I4cAPBbV5zy47LEIMDTEmLKrLimKHxnP1_ywk0w5fOlr0i7llmmzBZJ8mljjzsaEI2u_ezQMqqwFqqpThwkh0LIlq-ZcPm0zGO3oa3f3KxelVDBt930gGu0e7ndNpGTcFk1-J7DTigSIj6wiPrcgzlSDXNCO40qSNGJBw14V6VOf8spQ3MP4Tv8wKakd-KOmNqLNWsgl5gPfNqGhqsi1GpTVY4Jxlz97Iinw-jM6TittFa0MckgGdb2z_L1ck2HawlQBnwWW66ycOvbEArq4RgG6NZI2WnYPj9QXmWwwsUf4AIRofL383etakaxWaSCL1Kub7GDmltOc9fLVZ_t8nPKHoKpeDTioG98xNiaBlm_G8OFvkl7ufUMjDDsrJ95ks8xolxBNOIYPAiFiM_idm6qBSAJcQdJIgPfuQiuMOv-Ke_WSfnxMG2jlrzUpC6bhXPVqegdWt7n4LyhVmylchyJdTWbo8k9YOzbKpjZw03cqdPdftEkDKkduS_w_xG8QNBPZitbdJ5-JyDTanBBqmmSkKnjtchqoEGX-9-V6CDGfBJRnNCy2cKrg49KJgnZwBqaEv5Om3h9rufApHwLAN59JXkwXdaH6LU0r_F90ulD8XFkW_K53rOxnkEmhKITjG1o4EvPXR8idxnasjQPNjdOU8YmPthokxlzNMbe7bv2PkEN8yNinXaK_1UjFwDcZQ_5VDJFrRpgRXiT4NIjn4OEcYPEk-zYojdIZ9OY60vXXXUWsDSpJhFUZ33BCeUEssWQ4UPvdy_pOwYrSEalqZfUvZ7NuzFxx1JAo7mCJ-cUIULxRb4fG8LkBJWv_bW3ZHiCkPiB3AsmWObo8DGh7-L1cJMMIQGi7FKVnOBzZczH1HOt7Qe-cuqImWrbgPkAyAFO0hB8kcF3NYh1MIzXY6R56pP7sLTupNDvQmOfBaEz5z2LTtG8GJNAsa_4EHIPewEqKTjGXgUYHZ2w=="
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-8d6ada9b2a0f771750925c83\",\"expected_document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\"}",
+          "call_id": "call_X7lU5SBZcNF19uYc8TjtWhv9",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0bdee8f88e44baa5006b1941e6ec4487d0bc8d0f66696f0e67",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0bdee8f88e44baa5006b1941e4083c87d0a2fdddc181568897",
+        "created_at": 1796817380.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0bdee8f88e44baa5006b1941e4083c87d0a2fdddc181568897",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-8d6ada9b2a0f771750925c83",
+            "expected_document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b"
+          },
+          "id": "call_X7lU5SBZcNF19uYc8TjtWhv9",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4950,
+        "output_tokens": 108,
+        "total_tokens": 5058,
+        "input_token_details": {
+          "cache_creation": 352,
+          "cache_read": 4472
+        },
+        "output_token_details": {
+          "reasoning": 45
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"e5d03154dd5347ae80be262927982025\",\"document_id\":\"doc-eefff4d412ce2dcd7e659f47238edc9b\",\"revision\":null,\"artifact_version\":\"17fb16af960b3146\",\"evidence\":{\"chunk_id\":\"chunk-8d6ada9b2a0f771750925c83\",\"content\":\"DEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator\",\"conditions\":{},\"page\":3,\"bbox\":[55.08,93.45599999999999,556.9200000000001,228.09599999999998],\"section_id\":\"sec-3ec067cf5cb050ad3c9b\",\"section_title\":\"ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator > Table of Contents\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_c1bed981-17dd-4df9-a964-b5b8f7054bee"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "c2ba98ca-2e92-4b8e-b1e3-127f1abe5fff",
+      "tool_call_id": "call_X7lU5SBZcNF19uYc8TjtWhv9",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "e5d03154dd5347ae80be262927982025",
+          "document_id": "doc-eefff4d412ce2dcd7e659f47238edc9b",
+          "revision": null,
+          "artifact_version": "17fb16af960b3146",
+          "evidence": {
+            "chunk_id": "chunk-8d6ada9b2a0f771750925c83",
+            "content": "DEVICE: ADS1115 | RESOLUTION (Bits): 16 | MAXIMUM SAMPLE RATE (SPS): 860 | INPUT CHANNELS Differential (Single-Ended): 2 (4) | PGA: Yes | INTERFACE: I2C | SPECIAL FEATURES: Comparator",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              55.08,
+              93.45599999999999,
+              556.9200000000001,
+              228.09599999999998
+            ],
+            "section_id": "sec-3ec067cf5cb050ad3c9b",
+            "section_title": "ADS111x Ultra-Small, Low-Power, I<sup>2</sup>C-Compatible, 860SPS, 16-Bit ADCs with Internal Reference, Oscillator, and Programmable Comparator > Table of Contents",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Smallest selectable ADS1115 output rate ≥ 200 SPS\",\"status\":\"supported\",\"fact\":\"250 SPS\",\"conclusion\":\"Smallest qualifying setting in the selectable output rate list (p. 15, §7.3.6).\",\"conditions\":[],\"chunk_ids\":[\"chunk-14afb8f1ed0217416adde44c\"],\"field_id\":\"smallest_rate_ge_200\"},{\"question\":\"Largest selectable ADS1115 output rate ≤ 100 SPS\",\"status\":\"supported\",\"fact\":\"64 SPS\",\"conclusion\":\"Largest qualifying setting in the selectable output rate list (p. 15, §7.3.6).\",\"conditions\":[],\"chunk_ids\":[\"chunk-14afb8f1ed0217416adde44c\"],\"field_id\":\"largest_rate_le_100\"}]}",
+          "call_id": "call_fPGP9aqxYmw620r7rhCAOXta",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0bdee8f88e44baa5006b1941f0409487d09e983602be180016",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0bdee8f88e44baa5006b1941ee7d3487d0b8e6de6e8b2ef89c",
+        "created_at": 1796817390.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0bdee8f88e44baa5006b1941ee7d3487d0b8e6de6e8b2ef89c",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Smallest selectable ADS1115 output rate ≥ 200 SPS",
+                "status": "supported",
+                "fact": "250 SPS",
+                "conclusion": "Smallest qualifying setting in the selectable output rate list (p. 15, §7.3.6).",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-14afb8f1ed0217416adde44c"
+                ],
+                "field_id": "smallest_rate_ge_200"
+              },
+              {
+                "question": "Largest selectable ADS1115 output rate ≤ 100 SPS",
+                "status": "supported",
+                "fact": "64 SPS",
+                "conclusion": "Largest qualifying setting in the selectable output rate list (p. 15, §7.3.6).",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-14afb8f1ed0217416adde44c"
+                ],
+                "field_id": "largest_rate_le_100"
+              }
+            ]
+          },
+          "id": "call_fPGP9aqxYmw620r7rhCAOXta",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 5335,
+        "output_tokens": 181,
+        "total_tokens": 5516,
+        "input_token_details": {
+          "cache_creation": 385,
+          "cache_read": 4824
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Smallest selectable ADS1115 output rate ≥ 200 SPS', status='supported', fact='250 SPS', conclusion='Smallest qualifying setting in the selectable output rate list (p. 15, §7.3.6).', conditions=[], chunk_ids=['chunk-14afb8f1ed0217416adde44c'], field_id='smallest_rate_ge_200'), FieldFinding(question='Largest selectable ADS1115 output rate ≤ 100 SPS', status='supported', fact='64 SPS', conclusion='Largest qualifying setting in the selectable output rate list (p. 15, §7.3.6).', conditions=[], chunk_ids=['chunk-14afb8f1ed0217416adde44c'], field_id='largest_rate_le_100')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "b4d01e48-d000-486b-ab2d-7f96d48bae57",
+      "tool_call_id": "call_fPGP9aqxYmw620r7rhCAOXta",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the smallest setting at least 200 SPS?：已查证。250 SPS；Smallest qualifying setting in the selectable output rate list (p. 15, §7.3.6). [chunk-14afb8f1ed0217416adde44c]\n- In doc-eefff4d412ce2dcd7e659f47238edc9b, using only the ADS1115 selectable output rate list, what is the largest setting at most 100 SPS?：已查证。64 SPS；Largest qualifying setting in the selectable output rate list (p. 15, §7.3.6). [chunk-14afb8f1ed0217416adde44c]\n- What is the ADS1115 device resolution in bits as stated in doc-eefff4d412ce2dcd7e659f47238edc9b?：已查证。16 bits (Device Comparison Table, p. 3) [chunk-8d6ada9b2a0f771750925c83]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "41bc553e-09f3-47c2-9ab5-891a79a7a602",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-14afb8f1ed0217416adde44c",
+      "chunk-8d6ada9b2a0f771750925c83"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 53.481,
+  "model_calls": 8,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

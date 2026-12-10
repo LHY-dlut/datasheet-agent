@@ -169,21 +169,83 @@ async def test_invalid_synthesis_preserves_original_items_and_fallback(groups):
     )
     input_state = state()
     response = await aggregate(runtime, input_state)
-    assert response.status == "partial"
-    assert response.answer == input_state["answer"]
+    assert response.status == "answered"
+    assert "MOS-A、MOS-B" in response.answer
+    assert "1.pdf，第 1 页" in response.answer and "2.pdf，第 2 页" in response.answer
     assert response.items == input_state["items"]
     assert response.evidence == input_state["evidence"]
-    assert "合成失败" in response.warnings[0]
+    assert not response.warnings
 
 
 async def test_synthesis_timeout_preserves_facts_without_starting_model():
     runtime = ReviewRuntime(Settings(_env_file=None), None, {})
     input_state = state()
     input_state["deadline"] = monotonic() - 1
-    response = await aggregate(runtime, input_state)
+    result = await runtime.aggregate(input_state)
+    response = runtime.finalize({**input_state, **result})["response"]
+    assert response.status == "answered"
+    assert "MOS-A、MOS-B" in response.answer
+    assert result["synthesis_trace"]["reason"] == "short_deadline"
+
+
+async def test_large_results_and_failed_manual_render_without_model():
+    runtime = ReviewRuntime(Settings(_env_file=None), None, {})
+    input_state = state()
+    source = input_state["items"][0]
+    extra = [
+        source.model_copy(update={"id": f"extra-{i}", "question": f"参数{i}"}) for i in range(17)
+    ]
+    input_state["items"].extend(extra)
+    input_state["items"][1].conditions = ["ID=1 mA"]
+    input_state["items"][1].question = "SCL VIL"
+    input_state["items"][0].question = "SDA VIL"
+    input_state["items"].append(
+        Item(
+            id="d3:fail",
+            target="MOS-C",
+            document_ids=["d3"],
+            question="引脚1",
+            status="failed",
+            conclusion="查证超时",
+        )
+    )
+    input_state["warnings"] = ["未覆盖附件：D.pdf"]
+    result = await runtime.aggregate(input_state)
+    response = runtime.finalize({**input_state, **result})["response"]
     assert response.status == "partial"
-    assert response.answer == input_state["answer"]
-    assert "合成失败" in response.warnings[0]
+    assert result["synthesis_trace"]["reason"] == "large_result"
+    assert "### VIL" in response.answer and "**MOS-A · SDA VIL**" in response.answer
+    assert "**MOS-B · SCL VIL**" in response.answer
+    assert "MOS-A、MOS-B" not in response.answer
+    assert all(item.question in response.answer for item in extra)
+    assert "查证超时" in response.answer and "D.pdf" in response.answer
+    assert response.items == input_state["items"]
+    assert response.evidence == input_state["evidence"]
+
+
+async def test_model_cannot_merge_similar_values_with_different_test_conditions():
+    runtime = ReviewRuntime(
+        Settings(_env_file=None),
+        ToolCallingModel(responses=[synthesis_message(group("d1:item-1", "d2:item-1"))]),
+        {},
+    )
+    input_state = state()
+    input_state["items"][1].conditions = ["ID=1 mA"]
+    result = await runtime.aggregate(input_state)
+    assert result["synthesis_trace"]["reason"] == "ValueError"
+    assert "MOS-A、MOS-B" not in result["answer"]
+    assert "ID=250 µA" in result["answer"] and "ID=1 mA" in result["answer"]
+
+
+async def test_numbers_without_conditions_remain_separate():
+    runtime = ReviewRuntime(Settings(_env_file=None), None, {})
+    input_state = state()
+    input_state["deadline"] = monotonic() - 1
+    for item in input_state["items"]:
+        item.conditions = []
+    result = await runtime.aggregate(input_state)
+    assert "MOS-A、MOS-B" not in result["answer"]
+    assert result["answer"].count("1.5 V") == 2
 
 
 async def test_full_graph_keeps_srm_model_context_and_synthesizes():
@@ -260,7 +322,9 @@ async def test_full_graph_keeps_srm_model_context_and_synthesizes():
         StructuredTool.from_function(coroutine=fn, description=fn.__name__)
         for fn in (resolve_datasheet, ingest_datasheet, get_evidence)
     ]
-    runtime = ReviewRuntime(Settings(_env_file=None), model, {t.name: t for t in tools})
+    runtime = ReviewRuntime(
+        Settings(_env_file=None, review_planning_enabled=False), model, {t.name: t for t in tools}
+    )
     result = await runtime.graph().ainvoke(
         {
             "question": "030000000001 Vgs(th) 最大值？",

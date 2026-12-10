@@ -1,0 +1,1658 @@
+{
+  "id": "C08",
+  "arm": "before",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+      "sha256": "42f8e09ffc67d500e7f3e2928ee399a3f65fa64db84b5db7b973f05555780bba",
+      "chunk_count": 535
+    }
+  ],
+  "question": "Decide whether one MCP3008 can connect six single-ended sensors, then independently decide whether it can connect six pseudo-differential pairs. Give the documented capacity in each configuration and state the converter resolution.",
+  "error": null,
+  "answer": "- Using only document_id=doc-42f8e09ffc67d500e7f3e2928ee399a3, confirm which specifications apply to one MCP3008 (rather than another model) and note any package restriction relevant to analog input capacity or resolution.：已查证。One MCP3008 provides eight single-ended inputs or four pseudo-differential input pairs, with 10-bit ADC resolution (p. 1, Description). [chunk-cd460ef33621b83de27cf729]；The datasheet states the capacity and resolution at the model level and does not specify a package-dependent restriction on either (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]（条件：Applies to MCP3008, offered in 16-pin PDIP and SOIC packages (p. 1, Description). [chunk-eca3c23cd6b0e16fafdd56de]） [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]\n- For the MCP3008, confirm that the connections being counted are analog inputs and identify the documented single-ended and pseudo-differential input configurations.：已查证。The MCP3008 analog inputs can be configured as eight single-ended inputs or four pseudo-differential pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34] [chunk-15a81dbb806948dab4f58e34]\n- What is the documented single-ended input capacity of one MCP3008, and does that capacity allow six single-ended sensors to be connected? State both the count and the yes/no decision.：已查证。One MCP3008 supports eight single-ended analog inputs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]；Yes, one MCP3008 can connect six single-ended sensors, one per input. [chunk-15a81dbb806948dab4f58e34]（条件：MCP3008 configured for single-ended analog inputs.） [chunk-15a81dbb806948dab4f58e34]\n- What is the documented capacity of one MCP3008 in pseudo-differential input pairs, and does that capacity allow six such pairs to be connected? State both the pair count and the yes/no decision independently of the single-ended decision.：已查证。One MCP3008 supports four pseudo-differential analog input pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]；No. One MCP3008 cannot connect six pseudo-differential input pairs because six exceeds the documented capacity of four. [chunk-15a81dbb806948dab4f58e34]（条件：MCP3008 analog inputs configured in pseudo-differential mode.） [chunk-15a81dbb806948dab4f58e34]\n- What is the documented converter resolution of the MCP3008 in bits?：已查证。10 bits (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-cd460ef33621b83de27cf729]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "model_scope",
+          "question": "Using only document_id=doc-42f8e09ffc67d500e7f3e2928ee399a3, confirm which specifications apply to one MCP3008 (rather than another model) and note any package restriction relevant to analog input capacity or resolution.",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "input_modes",
+          "question": "For the MCP3008, confirm that the connections being counted are analog inputs and identify the documented single-ended and pseudo-differential input configurations.",
+          "depends_on": [
+            "model_scope"
+          ],
+          "activation_condition": "The document confirms coverage of the MCP3008.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "single_ended",
+          "question": "What is the documented single-ended input capacity of one MCP3008, and does that capacity allow six single-ended sensors to be connected? State both the count and the yes/no decision.",
+          "depends_on": [
+            "input_modes"
+          ],
+          "activation_condition": "The single-ended analog input configuration is confirmed for MCP3008.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "pseudo_differential",
+          "question": "What is the documented capacity of one MCP3008 in pseudo-differential input pairs, and does that capacity allow six such pairs to be connected? State both the pair count and the yes/no decision independently of the single-ended decision.",
+          "depends_on": [
+            "input_modes"
+          ],
+          "activation_condition": "The pseudo-differential analog input configuration is confirmed for MCP3008.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "resolution",
+          "question": "What is the documented converter resolution of the MCP3008 in bits?",
+          "depends_on": [
+            "model_scope"
+          ],
+          "activation_condition": "The document confirms coverage of the MCP3008.",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "model_scope",
+        "question": "Using only document_id=doc-42f8e09ffc67d500e7f3e2928ee399a3, confirm which specifications apply to one MCP3008 (rather than another model) and note any package restriction relevant to analog input capacity or resolution.",
+        "status": "supported",
+        "fact": "One MCP3008 provides eight single-ended inputs or four pseudo-differential input pairs, with 10-bit ADC resolution (p. 1, Description). [chunk-cd460ef33621b83de27cf729]",
+        "conclusion": "The datasheet states the capacity and resolution at the model level and does not specify a package-dependent restriction on either (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]",
+        "conditions": [
+          "Applies to MCP3008, offered in 16-pin PDIP and SOIC packages (p. 1, Description). [chunk-eca3c23cd6b0e16fafdd56de]"
+        ],
+        "chunk_ids": [
+          "chunk-cd460ef33621b83de27cf729",
+          "chunk-eca3c23cd6b0e16fafdd56de"
+        ]
+      },
+      {
+        "field_id": "input_modes",
+        "question": "For the MCP3008, confirm that the connections being counted are analog inputs and identify the documented single-ended and pseudo-differential input configurations.",
+        "status": "supported",
+        "fact": "The MCP3008 analog inputs can be configured as eight single-ended inputs or four pseudo-differential pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-15a81dbb806948dab4f58e34"
+        ]
+      },
+      {
+        "field_id": "single_ended",
+        "question": "What is the documented single-ended input capacity of one MCP3008, and does that capacity allow six single-ended sensors to be connected? State both the count and the yes/no decision.",
+        "status": "supported",
+        "fact": "One MCP3008 supports eight single-ended analog inputs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]",
+        "conclusion": "Yes, one MCP3008 can connect six single-ended sensors, one per input. [chunk-15a81dbb806948dab4f58e34]",
+        "conditions": [
+          "MCP3008 configured for single-ended analog inputs."
+        ],
+        "chunk_ids": [
+          "chunk-15a81dbb806948dab4f58e34"
+        ]
+      },
+      {
+        "field_id": "pseudo_differential",
+        "question": "What is the documented capacity of one MCP3008 in pseudo-differential input pairs, and does that capacity allow six such pairs to be connected? State both the pair count and the yes/no decision independently of the single-ended decision.",
+        "status": "supported",
+        "fact": "One MCP3008 supports four pseudo-differential analog input pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]",
+        "conclusion": "No. One MCP3008 cannot connect six pseudo-differential input pairs because six exceeds the documented capacity of four. [chunk-15a81dbb806948dab4f58e34]",
+        "conditions": [
+          "MCP3008 analog inputs configured in pseudo-differential mode."
+        ],
+        "chunk_ids": [
+          "chunk-15a81dbb806948dab4f58e34"
+        ]
+      },
+      {
+        "field_id": "resolution",
+        "question": "What is the documented converter resolution of the MCP3008 in bits?",
+        "status": "supported",
+        "fact": "10 bits (p. 1, Description). [chunk-cd460ef33621b83de27cf729]",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-cd460ef33621b83de27cf729"
+        ]
+      }
+    ],
+    "planned_fields": 5,
+    "supported_fields": 5,
+    "status": "answered",
+    "covered_fields": 5,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 9,
+      "model_calls": 13,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "model_scope",
+        "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+        "status": "supported",
+        "seconds": 31.285,
+        "reason": null,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "tool_limit": 12,
+        "model_limit": 7
+      },
+      {
+        "field_id": "input_modes",
+        "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+        "status": "supported",
+        "seconds": 39.199,
+        "reason": null,
+        "tool_calls": 3,
+        "model_calls": 4,
+        "tool_limit": 15,
+        "model_limit": 9
+      },
+      {
+        "field_id": "resolution",
+        "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+        "status": "supported",
+        "seconds": 19.829,
+        "reason": null,
+        "tool_calls": 1,
+        "model_calls": 2,
+        "tool_limit": 8,
+        "model_limit": 5
+      },
+      {
+        "field_id": "single_ended",
+        "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+        "status": "supported",
+        "seconds": 19.047,
+        "reason": null,
+        "tool_calls": 1,
+        "model_calls": 2,
+        "tool_limit": 17,
+        "model_limit": 8
+      },
+      {
+        "field_id": "pseudo_differential",
+        "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+        "status": "supported",
+        "seconds": 19.649,
+        "reason": null,
+        "tool_calls": 1,
+        "model_calls": 2,
+        "tool_limit": 16,
+        "model_limit": 7
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"model_scope\",\"question\":\"Using only document_id=doc-42f8e09ffc67d500e7f3e2928ee399a3, confirm which specifications apply to one MCP3008 (rather than another model) and note any package restriction relevant to analog input capacity or resolution.\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"input_modes\",\"question\":\"For the MCP3008, confirm that the connections being counted are analog inputs and identify the documented single-ended and pseudo-differential input configurations.\",\"depends_on\":[\"model_scope\"],\"activation_condition\":\"The document confirms coverage of the MCP3008.\",\"accept_not_found_dependency\":false},{\"id\":\"single_ended\",\"question\":\"What is the documented single-ended input capacity of one MCP3008, and does that capacity allow six single-ended sensors to be connected? State both the count and the yes/no decision.\",\"depends_on\":[\"input_modes\"],\"activation_condition\":\"The single-ended analog input configuration is confirmed for MCP3008.\",\"accept_not_found_dependency\":false},{\"id\":\"pseudo_differential\",\"question\":\"What is the documented capacity of one MCP3008 in pseudo-differential input pairs, and does that capacity allow six such pairs to be connected? State both the pair count and the yes/no decision independently of the single-ended decision.\",\"depends_on\":[\"input_modes\"],\"activation_condition\":\"The pseudo-differential analog input configuration is confirmed for MCP3008.\",\"accept_not_found_dependency\":false},{\"id\":\"resolution\",\"question\":\"What is the documented converter resolution of the MCP3008 in bits?\",\"depends_on\":[\"model_scope\"],\"activation_condition\":\"The document confirms coverage of the MCP3008.\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_67feb4f28a4648d796db189c4d9b5b71",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_0a6766d8697c5e5a006b19425f96fc87d0b8baa5fc3db84653",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0a6766d8697c5e5a006b19425f05ec87d0b22469542e6b7c65",
+        "created_at": 1796817503.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0a6766d8697c5e5a006b19425f05ec87d0b22469542e6b7c65",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "model_scope",
+                "question": "Using only document_id=doc-42f8e09ffc67d500e7f3e2928ee399a3, confirm which specifications apply to one MCP3008 (rather than another model) and note any package restriction relevant to analog input capacity or resolution.",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "input_modes",
+                "question": "For the MCP3008, confirm that the connections being counted are analog inputs and identify the documented single-ended and pseudo-differential input configurations.",
+                "depends_on": [
+                  "model_scope"
+                ],
+                "activation_condition": "The document confirms coverage of the MCP3008.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "single_ended",
+                "question": "What is the documented single-ended input capacity of one MCP3008, and does that capacity allow six single-ended sensors to be connected? State both the count and the yes/no decision.",
+                "depends_on": [
+                  "input_modes"
+                ],
+                "activation_condition": "The single-ended analog input configuration is confirmed for MCP3008.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "pseudo_differential",
+                "question": "What is the documented capacity of one MCP3008 in pseudo-differential input pairs, and does that capacity allow six such pairs to be connected? State both the pair count and the yes/no decision independently of the single-ended decision.",
+                "depends_on": [
+                  "input_modes"
+                ],
+                "activation_condition": "The pseudo-differential analog input configuration is confirmed for MCP3008.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "resolution",
+                "question": "What is the documented converter resolution of the MCP3008 in bits?",
+                "depends_on": [
+                  "model_scope"
+                ],
+                "activation_condition": "The document confirms coverage of the MCP3008.",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_67feb4f28a4648d796db189c4d9b5b71",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 672,
+        "output_tokens": 378,
+        "total_tokens": 1050,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='model_scope', question='Using only document_id=doc-42f8e09ffc67d500e7f3e2928ee399a3, confirm which specifications apply to one MCP3008 (rather than another model) and note any package restriction relevant to analog input capacity or resolution.', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='input_modes', question='For the MCP3008, confirm that the connections being counted are analog inputs and identify the documented single-ended and pseudo-differential input configurations.', depends_on=['model_scope'], activation_condition='The document confirms coverage of the MCP3008.', accept_not_found_dependency=False), QuestionField(id='single_ended', question='What is the documented single-ended input capacity of one MCP3008, and does that capacity allow six single-ended sensors to be connected? State both the count and the yes/no decision.', depends_on=['input_modes'], activation_condition='The single-ended analog input configuration is confirmed for MCP3008.', accept_not_found_dependency=False), QuestionField(id='pseudo_differential', question='What is the documented capacity of one MCP3008 in pseudo-differential input pairs, and does that capacity allow six such pairs to be connected? State both the pair count and the yes/no decision independently of the single-ended decision.', depends_on=['input_modes'], activation_condition='The pseudo-differential analog input configuration is confirmed for MCP3008.', accept_not_found_dependency=False), QuestionField(id='resolution', question='What is the documented converter resolution of the MCP3008 in bits?', depends_on=['model_scope'], activation_condition='The document confirms coverage of the MCP3008.', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "152b7227-1274-4ed5-bd3e-66a026a2d996",
+      "tool_call_id": "call_67feb4f28a4648d796db189c4d9b5b71",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"queries\":[{\"query_id\":\"scope\",\"query\":\"MCP3008 MCP3004 package types 16 pin 10-bit analog inputs single ended pseudo differential device description package restrictions\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_202664e3a008415dac9a961af345198a",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_083fef7c43b4317b006b194269df9887d091bef4e3394c6a16",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_083fef7c43b4317b006b194268933c87d0b5d3174cfcd729f0",
+        "created_at": 1796817512.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_083fef7c43b4317b006b194268933c87d0b5d3174cfcd729f0",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+            "queries": [
+              {
+                "query_id": "scope",
+                "query": "MCP3008 MCP3004 package types 16 pin 10-bit analog inputs single ended pseudo differential device description package restrictions",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_202664e3a008415dac9a961af345198a",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1932,
+        "output_tokens": 92,
+        "total_tokens": 2024,
+        "input_token_details": {
+          "cache_creation": 264,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"3274142037e146a1a8fc5d7316a4265c\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"results\":[{\"query_id\":\"scope\",\"evidence\":[{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\nDescription\\nThe Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.\\nSearch aliases: uA | microampere | 微安\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":154.87376,\"vector_score\":0.8641505,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.976470947265625,\"truncated\":false},{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\n4.1 Analog Inputs\\nThe MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\\\nabla _ { \\\\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.\\nSearch aliases: 1 | VREF | V_REF\",\"page\":17,\"section_id\":null,\"section_title\":\"4.1 Analog Inputs\",\"element_type\":\"text\",\"bm25_score\":162.35294,\"vector_score\":0.86449575,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9529598355293274,\"truncated\":false},{\"chunk_id\":\"chunk-a5594f55adde8950bc87c95e\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\n3.0 PIN DESCRIPTIONS\\nTable: TABLE 3-1: PIN FUNCTION TABLE\\nColumns: MCP3004 | MCP3008 | Symbol | Description\\nMCP3004: - | MCP3008: 5 | Symbol: CH4 | Description: Analog Input\",\"page\":15,\"section_id\":null,\"section_title\":\"3.0 PIN DESCRIPTIONS\",\"element_type\":\"table\",\"bm25_score\":130.76884,\"vector_score\":0.8534193,\"fusion_score\":0.030798389007344232,\"rerank_score\":0.7923123240470886,\"truncated\":false},{\"chunk_id\":\"chunk-eca3c23cd6b0e16fafdd56de\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\nDescription\\nThe MCP3004 is offered in 14-pin PDIP, 150 mil SOIC and TSSOP packages, while the MCP3008 is offered in 16-pin PDIP and SOIC packages.\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":112.205605,\"vector_score\":0.8600488,\"fusion_score\":0.02792120864410021,\"rerank_score\":0.9177510738372803,\"truncated\":false},{\"chunk_id\":\"chunk-1d75f2e77d7f3b637caec59d\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\n3.0 PIN DESCRIPTIONS\\nTable: TABLE 3-1: PIN FUNCTION TABLE\\nColumns: MCP3004 | MCP3008 | Symbol | Description\\nMCP3004: - | MCP3008: 6 | Symbol: CH5 | Description: Analog Input\",\"page\":15,\"section_id\":null,\"section_title\":\"3.0 PIN DESCRIPTIONS\",\"element_type\":\"table\",\"bm25_score\":130.76884,\"vector_score\":0.8552122,\"fusion_score\":0.030776515151515152,\"rerank_score\":0.7944413423538208,\"truncated\":false},{\"chunk_id\":\"chunk-cdbbf5b34af7f5f0437aa77b\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\n3.0 PIN DESCRIPTIONS\\nTable: TABLE 3-1: PIN FUNCTION TABLE\\nColumns: MCP3004 | MCP3008 | Symbol | Description\\nMCP3004: - | MCP3008: 8 | Symbol: CH7 | Description: Analog Input\",\"page\":15,\"section_id\":null,\"section_title\":\"3.0 PIN DESCRIPTIONS\",\"element_type\":\"table\",\"bm25_score\":130.76884,\"vector_score\":0.8523812,\"fusion_score\":0.02964426877470356,\"rerank_score\":0.8060478568077087,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_38ba449e-3821-43f0-8f68-83442beb9ad6"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "3896c3fb-4fa8-4bdf-b809-2a381b501870",
+      "tool_call_id": "call_202664e3a008415dac9a961af345198a",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "3274142037e146a1a8fc5d7316a4265c",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "results": [
+            {
+              "query_id": "scope",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-cd460ef33621b83de27cf729",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\nDescription\nThe Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.\nSearch aliases: uA | microampere | 微安",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 154.87376,
+                  "vector_score": 0.8641505,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.976470947265625,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\n4.1 Analog Inputs\nThe MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\nabla _ { \\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.\nSearch aliases: 1 | VREF | V_REF",
+                  "page": 17,
+                  "section_id": null,
+                  "section_title": "4.1 Analog Inputs",
+                  "element_type": "text",
+                  "bm25_score": 162.35294,
+                  "vector_score": 0.86449575,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9529598355293274,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a5594f55adde8950bc87c95e",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\n3.0 PIN DESCRIPTIONS\nTable: TABLE 3-1: PIN FUNCTION TABLE\nColumns: MCP3004 | MCP3008 | Symbol | Description\nMCP3004: - | MCP3008: 5 | Symbol: CH4 | Description: Analog Input",
+                  "page": 15,
+                  "section_id": null,
+                  "section_title": "3.0 PIN DESCRIPTIONS",
+                  "element_type": "table",
+                  "bm25_score": 130.76884,
+                  "vector_score": 0.8534193,
+                  "fusion_score": 0.030798389007344232,
+                  "rerank_score": 0.7923123240470886,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-eca3c23cd6b0e16fafdd56de",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\nDescription\nThe MCP3004 is offered in 14-pin PDIP, 150 mil SOIC and TSSOP packages, while the MCP3008 is offered in 16-pin PDIP and SOIC packages.",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 112.205605,
+                  "vector_score": 0.8600488,
+                  "fusion_score": 0.02792120864410021,
+                  "rerank_score": 0.9177510738372803,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-1d75f2e77d7f3b637caec59d",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\n3.0 PIN DESCRIPTIONS\nTable: TABLE 3-1: PIN FUNCTION TABLE\nColumns: MCP3004 | MCP3008 | Symbol | Description\nMCP3004: - | MCP3008: 6 | Symbol: CH5 | Description: Analog Input",
+                  "page": 15,
+                  "section_id": null,
+                  "section_title": "3.0 PIN DESCRIPTIONS",
+                  "element_type": "table",
+                  "bm25_score": 130.76884,
+                  "vector_score": 0.8552122,
+                  "fusion_score": 0.030776515151515152,
+                  "rerank_score": 0.7944413423538208,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-cdbbf5b34af7f5f0437aa77b",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\n3.0 PIN DESCRIPTIONS\nTable: TABLE 3-1: PIN FUNCTION TABLE\nColumns: MCP3004 | MCP3008 | Symbol | Description\nMCP3004: - | MCP3008: 8 | Symbol: CH7 | Description: Analog Input",
+                  "page": 15,
+                  "section_id": null,
+                  "section_title": "3.0 PIN DESCRIPTIONS",
+                  "element_type": "table",
+                  "bm25_score": 130.76884,
+                  "vector_score": 0.8523812,
+                  "fusion_score": 0.02964426877470356,
+                  "rerank_score": 0.8060478568077087,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"expected_document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\"}",
+          "call_id": "call_JB99romctYbys5vzLQz4JhZV",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_083fef7c43b4317b006b194275ab6c87d0860cbf9762fd9309",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-eca3c23cd6b0e16fafdd56de\",\"expected_document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\"}",
+          "call_id": "call_LAAchVM4tIqNxCn6G47OgCf5",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_083fef7c43b4317b006b194275ab8887d0b2f488715a5203dc",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_083fef7c43b4317b006b1942721bc487d090ffce3bfd800d7c",
+        "created_at": 1796817522.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_083fef7c43b4317b006b1942721bc487d090ffce3bfd800d7c",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-cd460ef33621b83de27cf729",
+            "expected_document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3"
+          },
+          "id": "call_JB99romctYbys5vzLQz4JhZV",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-eca3c23cd6b0e16fafdd56de",
+            "expected_document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3"
+          },
+          "id": "call_LAAchVM4tIqNxCn6G47OgCf5",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3494,
+        "output_tokens": 133,
+        "total_tokens": 3627,
+        "input_token_details": {
+          "cache_creation": 1562,
+          "cache_read": 1806
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c30efe4c355440319a43384bf93fb3b2\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"evidence\":{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"content\":\"The Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,195.624,550.188,383.328],\"section_id\":\"sec-183fcb2a5f3a220a2183\",\"section_title\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_c5be776d-6434-44ba-bfa6-77ed5879b6b4"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "17183025-77fa-4f67-b9b0-ce0b6e1123c7",
+      "tool_call_id": "call_JB99romctYbys5vzLQz4JhZV",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c30efe4c355440319a43384bf93fb3b2",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "evidence": {
+            "chunk_id": "chunk-cd460ef33621b83de27cf729",
+            "content": "The Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              195.624,
+              550.188,
+              383.328
+            ],
+            "section_id": "sec-183fcb2a5f3a220a2183",
+            "section_title": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"dba0127912e34035ad1c1ef0dd3b3f23\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"evidence\":{\"chunk_id\":\"chunk-eca3c23cd6b0e16fafdd56de\",\"content\":\"The MCP3004 is offered in 14-pin PDIP, 150 mil SOIC and TSSOP packages, while the MCP3008 is offered in 16-pin PDIP and SOIC packages.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,386.496,549.576,420.552],\"section_id\":\"sec-183fcb2a5f3a220a2183\",\"section_title\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_5396bc7a-7ea1-4657-8a6e-a06c218da178"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "a5a8aeae-6fa9-46e9-ad89-b1edf14b0124",
+      "tool_call_id": "call_LAAchVM4tIqNxCn6G47OgCf5",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "dba0127912e34035ad1c1ef0dd3b3f23",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "evidence": {
+            "chunk_id": "chunk-eca3c23cd6b0e16fafdd56de",
+            "content": "The MCP3004 is offered in 14-pin PDIP, 150 mil SOIC and TSSOP packages, while the MCP3008 is offered in 16-pin PDIP and SOIC packages.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              386.496,
+              549.576,
+              420.552
+            ],
+            "section_id": "sec-183fcb2a5f3a220a2183",
+            "section_title": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"MCP3008 model and package scope\",\"status\":\"supported\",\"fact\":\"One MCP3008 provides eight single-ended inputs or four pseudo-differential input pairs, with 10-bit ADC resolution (p. 1, Description). [chunk-cd460ef33621b83de27cf729]\",\"conclusion\":\"The datasheet states the capacity and resolution at the model level and does not specify a package-dependent restriction on either (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]\",\"conditions\":[\"Applies to MCP3008, offered in 16-pin PDIP and SOIC packages (p. 1, Description). [chunk-eca3c23cd6b0e16fafdd56de]\"],\"chunk_ids\":[\"chunk-cd460ef33621b83de27cf729\",\"chunk-eca3c23cd6b0e16fafdd56de\"],\"field_id\":\"model_scope\"}]}",
+          "call_id": "call_8mf4unxAhM0s8k7JK0X5jOx5",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_083fef7c43b4317b006b19427e57f487d0902d7233193d6473",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_083fef7c43b4317b006b19427cbab087d0afcd28931f22be9c",
+        "created_at": 1796817532.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_083fef7c43b4317b006b19427cbab087d0afcd28931f22be9c",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "MCP3008 model and package scope",
+                "status": "supported",
+                "fact": "One MCP3008 provides eight single-ended inputs or four pseudo-differential input pairs, with 10-bit ADC resolution (p. 1, Description). [chunk-cd460ef33621b83de27cf729]",
+                "conclusion": "The datasheet states the capacity and resolution at the model level and does not specify a package-dependent restriction on either (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]",
+                "conditions": [
+                  "Applies to MCP3008, offered in 16-pin PDIP and SOIC packages (p. 1, Description). [chunk-eca3c23cd6b0e16fafdd56de]"
+                ],
+                "chunk_ids": [
+                  "chunk-cd460ef33621b83de27cf729",
+                  "chunk-eca3c23cd6b0e16fafdd56de"
+                ],
+                "field_id": "model_scope"
+              }
+            ]
+          },
+          "id": "call_8mf4unxAhM0s8k7JK0X5jOx5",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4244,
+        "output_tokens": 239,
+        "total_tokens": 4483,
+        "input_token_details": {
+          "cache_creation": 750,
+          "cache_read": 3368
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='MCP3008 model and package scope', status='supported', fact='One MCP3008 provides eight single-ended inputs or four pseudo-differential input pairs, with 10-bit ADC resolution (p. 1, Description). [chunk-cd460ef33621b83de27cf729]', conclusion='The datasheet states the capacity and resolution at the model level and does not specify a package-dependent restriction on either (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]', conditions=['Applies to MCP3008, offered in 16-pin PDIP and SOIC packages (p. 1, Description). [chunk-eca3c23cd6b0e16fafdd56de]'], chunk_ids=['chunk-cd460ef33621b83de27cf729', 'chunk-eca3c23cd6b0e16fafdd56de'], field_id='model_scope')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "e802e634-f96e-48c4-b419-ca5225750a72",
+      "tool_call_id": "call_8mf4unxAhM0s8k7JK0X5jOx5",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"expected_document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\"}",
+          "call_id": "call_6076d49cf8454e81b3d3685c5684135b",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0d3268c07d155e4a006b19428b907887d2b36db863de80d2a2",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0d3268c07d155e4a006b19428a1d8887d28691bdcb6624cd98",
+        "created_at": 1796817546.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0d3268c07d155e4a006b19428a1d8887d28691bdcb6624cd98",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-cd460ef33621b83de27cf729",
+            "expected_document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3"
+          },
+          "id": "call_6076d49cf8454e81b3d3685c5684135b",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2197,
+        "output_tokens": 59,
+        "total_tokens": 2256,
+        "input_token_details": {
+          "cache_creation": 529,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b629a0b7e5c74e27884300ace595e73c\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"evidence\":{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"content\":\"The Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,195.624,550.188,383.328],\"section_id\":\"sec-183fcb2a5f3a220a2183\",\"section_title\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_7e276e0b-89b3-45d9-913f-060531bfcfea"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "e41c4ffc-76e5-44d6-8d6e-c8872653ad5f",
+      "tool_call_id": "call_6076d49cf8454e81b3d3685c5684135b",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b629a0b7e5c74e27884300ace595e73c",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "evidence": {
+            "chunk_id": "chunk-cd460ef33621b83de27cf729",
+            "content": "The Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              195.624,
+              550.188,
+              383.328
+            ],
+            "section_id": "sec-183fcb2a5f3a220a2183",
+            "section_title": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"queries\":[{\"query_id\":\"analog\",\"query\":\"MCP3008 analog inputs CH0 CH7 single ended pseudo differential Analog Inputs pin description\",\"limit\":4}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_T2DUQUDlBd6P9fYp5Ui0yaKd",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0d3268c07d155e4a006b194294dbc887d2b4df4f5280f94eeb",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0d3268c07d155e4a006b19429353ac87d2a6501ba0e2167585",
+        "created_at": 1796817555.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0d3268c07d155e4a006b19429353ac87d2a6501ba0e2167585",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+            "queries": [
+              {
+                "query_id": "analog",
+                "query": "MCP3008 analog inputs CH0 CH7 single ended pseudo differential Analog Inputs pin description",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_T2DUQUDlBd6P9fYp5Ui0yaKd",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2637,
+        "output_tokens": 85,
+        "total_tokens": 2722,
+        "input_token_details": {
+          "cache_creation": 440,
+          "cache_read": 2071
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"4c0d630bdf494a2f83d615095fd08899\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"results\":[{\"query_id\":\"analog\",\"evidence\":[{\"chunk_id\":\"chunk-cdbbf5b34af7f5f0437aa77b\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\n3.0 PIN DESCRIPTIONS\\nTable: TABLE 3-1: PIN FUNCTION TABLE\\nColumns: MCP3004 | MCP3008 | Symbol | Description\\nMCP3004: - | MCP3008: 8 | Symbol: CH7 | Description: Analog Input\",\"page\":15,\"section_id\":null,\"section_title\":\"3.0 PIN DESCRIPTIONS\",\"element_type\":\"table\",\"bm25_score\":101.253006,\"vector_score\":0.8594594,\"fusion_score\":0.0315136476426799,\"rerank_score\":0.9329984784126282,\"truncated\":false},{\"chunk_id\":\"chunk-7808f2f9f36946e9c642c363\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\n3.0 PIN DESCRIPTIONS\\nTable: TABLE 3-1: PIN FUNCTION TABLE\\nColumns: MCP3004 | MCP3008 | Symbol | Description\\nMCP3004: 1 | MCP3008: 1 | Symbol: CH0 | Description: Analog Input\",\"page\":15,\"section_id\":null,\"section_title\":\"3.0 PIN DESCRIPTIONS\",\"element_type\":\"table\",\"bm25_score\":92.561646,\"vector_score\":0.86126566,\"fusion_score\":0.031544957774465976,\"rerank_score\":0.9058371186256409,\"truncated\":false},{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\n4.1 Analog Inputs\\nThe MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\\\nabla _ { \\\\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.\\nSearch aliases: 1 | VREF | V_REF\",\"page\":17,\"section_id\":null,\"section_title\":\"4.1 Analog Inputs\",\"element_type\":\"text\",\"bm25_score\":154.70998,\"vector_score\":0.8515382,\"fusion_score\":0.030834914611005692,\"rerank_score\":0.8977832198143005,\"truncated\":false},{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"excerpt\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\\nDescription\\nThe Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.\\nSearch aliases: uA | microampere | 微安\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":110.2238,\"vector_score\":0.8248582,\"fusion_score\":0.029138513513513514,\"rerank_score\":0.8736540079116821,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_10a77d4e-63c0-4128-98e6-864e3344fe29"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "2d935915-42d2-4418-9ee0-687647eeda00",
+      "tool_call_id": "call_T2DUQUDlBd6P9fYp5Ui0yaKd",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "4c0d630bdf494a2f83d615095fd08899",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "results": [
+            {
+              "query_id": "analog",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-cdbbf5b34af7f5f0437aa77b",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\n3.0 PIN DESCRIPTIONS\nTable: TABLE 3-1: PIN FUNCTION TABLE\nColumns: MCP3004 | MCP3008 | Symbol | Description\nMCP3004: - | MCP3008: 8 | Symbol: CH7 | Description: Analog Input",
+                  "page": 15,
+                  "section_id": null,
+                  "section_title": "3.0 PIN DESCRIPTIONS",
+                  "element_type": "table",
+                  "bm25_score": 101.253006,
+                  "vector_score": 0.8594594,
+                  "fusion_score": 0.0315136476426799,
+                  "rerank_score": 0.9329984784126282,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-7808f2f9f36946e9c642c363",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\n3.0 PIN DESCRIPTIONS\nTable: TABLE 3-1: PIN FUNCTION TABLE\nColumns: MCP3004 | MCP3008 | Symbol | Description\nMCP3004: 1 | MCP3008: 1 | Symbol: CH0 | Description: Analog Input",
+                  "page": 15,
+                  "section_id": null,
+                  "section_title": "3.0 PIN DESCRIPTIONS",
+                  "element_type": "table",
+                  "bm25_score": 92.561646,
+                  "vector_score": 0.86126566,
+                  "fusion_score": 0.031544957774465976,
+                  "rerank_score": 0.9058371186256409,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\n4.1 Analog Inputs\nThe MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\nabla _ { \\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.\nSearch aliases: 1 | VREF | V_REF",
+                  "page": 17,
+                  "section_id": null,
+                  "section_title": "4.1 Analog Inputs",
+                  "element_type": "text",
+                  "bm25_score": 154.70998,
+                  "vector_score": 0.8515382,
+                  "fusion_score": 0.030834914611005692,
+                  "rerank_score": 0.8977832198143005,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-cd460ef33621b83de27cf729",
+                  "excerpt": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface\nDescription\nThe Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.\nSearch aliases: uA | microampere | 微安",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 110.2238,
+                  "vector_score": 0.8248582,
+                  "fusion_score": 0.029138513513513514,
+                  "rerank_score": 0.8736540079116821,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"expected_document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\"}",
+          "call_id": "call_UmOBUz6zFsB4sxNYEjVxIuzs",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0d3268c07d155e4a006b19429eb17487d286e7ccf631c7cc8f",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0d3268c07d155e4a006b19429d660087d2a5d11a6b0da9c96f",
+        "created_at": 1796817565.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0d3268c07d155e4a006b19429d660087d2a5d11a6b0da9c96f",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+            "expected_document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3"
+          },
+          "id": "call_UmOBUz6zFsB4sxNYEjVxIuzs",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3857,
+        "output_tokens": 61,
+        "total_tokens": 3918,
+        "input_token_details": {
+          "cache_creation": 1220,
+          "cache_read": 2511
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"a175f060e7884b98b916cf9e12d4ac0c\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"evidence\":{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"content\":\"The MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\\\nabla _ { \\\\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.\",\"conditions\":{},\"page\":17,\"bbox\":[77.724,273.23999999999995,298.044,461.736],\"section_id\":\"sec-695308109870213a09e5\",\"section_title\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > 4.1 Analog Inputs\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_361293b2-7569-4ea6-ad43-041c9b9aa80d"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "fab0a998-1ecb-47be-a5a4-be92cabae4f7",
+      "tool_call_id": "call_UmOBUz6zFsB4sxNYEjVxIuzs",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "a175f060e7884b98b916cf9e12d4ac0c",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "evidence": {
+            "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+            "content": "The MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\nabla _ { \\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.",
+            "conditions": {},
+            "page": 17,
+            "bbox": [
+              77.724,
+              273.23999999999995,
+              298.044,
+              461.736
+            ],
+            "section_id": "sec-695308109870213a09e5",
+            "section_title": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > 4.1 Analog Inputs",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"MCP3008 analog input configurations\",\"status\":\"supported\",\"fact\":\"The MCP3008 analog inputs can be configured as eight single-ended inputs or four pseudo-differential pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-15a81dbb806948dab4f58e34\"],\"field_id\":\"input_modes\"}]}",
+          "call_id": "call_7ncw9FfK7JVZCG1DLrW2W8fK",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0d3268c07d155e4a006b1942a80cfc87d28321cd0cc6cd13a8",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0d3268c07d155e4a006b1942a633bc87d2a5f1156484e75890",
+        "created_at": 1796817574.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0d3268c07d155e4a006b1942a633bc87d2a5f1156484e75890",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "MCP3008 analog input configurations",
+                "status": "supported",
+                "fact": "The MCP3008 analog inputs can be configured as eight single-ended inputs or four pseudo-differential pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-15a81dbb806948dab4f58e34"
+                ],
+                "field_id": "input_modes"
+              }
+            ]
+          },
+          "id": "call_7ncw9FfK7JVZCG1DLrW2W8fK",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4342,
+        "output_tokens": 116,
+        "total_tokens": 4458,
+        "input_token_details": {
+          "cache_creation": 485,
+          "cache_read": 3731
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='MCP3008 analog input configurations', status='supported', fact='The MCP3008 analog inputs can be configured as eight single-ended inputs or four pseudo-differential pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]', conclusion='', conditions=[], chunk_ids=['chunk-15a81dbb806948dab4f58e34'], field_id='input_modes')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "7608b0d5-e846-4010-9564-2a3927c5a4f1",
+      "tool_call_id": "call_7ncw9FfK7JVZCG1DLrW2W8fK",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"expected_document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\"}",
+          "call_id": "call_01d6a37adfc2480fabe7bc4518b01dbd",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0a73488d57a8208d006b19428b927c87d0a1ea270eee415bb4",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0a73488d57a8208d006b19428a2cb487d0a97ea921f63fd1af",
+        "created_at": 1796817546.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0a73488d57a8208d006b19428a2cb487d0a97ea921f63fd1af",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-cd460ef33621b83de27cf729",
+            "expected_document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3"
+          },
+          "id": "call_01d6a37adfc2480fabe7bc4518b01dbd",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2181,
+        "output_tokens": 59,
+        "total_tokens": 2240,
+        "input_token_details": {
+          "cache_creation": 513,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"15284f0622894caa9826d48f164bd4ec\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"evidence\":{\"chunk_id\":\"chunk-cd460ef33621b83de27cf729\",\"content\":\"The Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,195.624,550.188,383.328],\"section_id\":\"sec-183fcb2a5f3a220a2183\",\"section_title\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_e619fc53-3e83-48b7-a318-575bcdec69a5"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "e25b32d4-90c0-474e-b44a-ef1a82d9ece7",
+      "tool_call_id": "call_01d6a37adfc2480fabe7bc4518b01dbd",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "15284f0622894caa9826d48f164bd4ec",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "evidence": {
+            "chunk_id": "chunk-cd460ef33621b83de27cf729",
+            "content": "The Microchip Technology Inc. MCP3004/3008 devices are successive approximation 10-bit Analogto-Digital (A/D) converters with on-board sample and hold circuitry. The MCP3004 is programmable to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 is programmable to provide four pseudo-differential input pairs or eight single-ended inputs. Differential Nonlinearity (DNL) and Integral Nonlinearity (INL) are specified at ±1 LSB. Communication with the devices is accomplished using a simple serial interface compatible with the SPI protocol. The devices are capable of conversion rates of up to 200 ksps. The MCP3004/3008 devices operate over a broad voltage range (2.7V - 5.5V). Low-current design permits operation with typical standby currents of only 5 nA and typical active currents of about 300 µA.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              195.624,
+              550.188,
+              383.328
+            ],
+            "section_id": "sec-183fcb2a5f3a220a2183",
+            "section_title": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"MCP3008 converter resolution\",\"status\":\"supported\",\"fact\":\"10 bits (p. 1, Description). [chunk-cd460ef33621b83de27cf729]\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-cd460ef33621b83de27cf729\"],\"field_id\":\"resolution\"}]}",
+          "call_id": "call_yiL7SJsAabijMTPR81gma6cc",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0a73488d57a8208d006b1942947d9487d0a06bbc371ec6d0e8",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0a73488d57a8208d006b194292f12487d0976ef0da49c76be2",
+        "created_at": 1796817555.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0a73488d57a8208d006b194292f12487d0976ef0da49c76be2",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "MCP3008 converter resolution",
+                "status": "supported",
+                "fact": "10 bits (p. 1, Description). [chunk-cd460ef33621b83de27cf729]",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-cd460ef33621b83de27cf729"
+                ],
+                "field_id": "resolution"
+              }
+            ]
+          },
+          "id": "call_yiL7SJsAabijMTPR81gma6cc",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2619,
+        "output_tokens": 88,
+        "total_tokens": 2707,
+        "input_token_details": {
+          "cache_creation": 438,
+          "cache_read": 2055
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='MCP3008 converter resolution', status='supported', fact='10 bits (p. 1, Description). [chunk-cd460ef33621b83de27cf729]', conclusion='', conditions=[], chunk_ids=['chunk-cd460ef33621b83de27cf729'], field_id='resolution')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "14ecda10-3fdc-46a4-a105-d10abf99b7a4",
+      "tool_call_id": "call_yiL7SJsAabijMTPR81gma6cc",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"expected_document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\"}",
+          "call_id": "call_d6a016352b3b43619b65debf8791feea",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_00f1dd7f282da9b4006b1942b16cb487d0940a3bd339613739",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_00f1dd7f282da9b4006b1942afeec487d09a041af845632822",
+        "created_at": 1796817584.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_00f1dd7f282da9b4006b1942afeec487d09a041af845632822",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+            "expected_document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3"
+          },
+          "id": "call_d6a016352b3b43619b65debf8791feea",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2060,
+        "output_tokens": 61,
+        "total_tokens": 2121,
+        "input_token_details": {
+          "cache_creation": 392,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"f0a659806f244b2bae9739dd7055268b\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"evidence\":{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"content\":\"The MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\\\nabla _ { \\\\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.\",\"conditions\":{},\"page\":17,\"bbox\":[77.724,273.23999999999995,298.044,461.736],\"section_id\":\"sec-695308109870213a09e5\",\"section_title\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > 4.1 Analog Inputs\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_6c398214-fec8-4687-b4ff-ba35a1aa7c99"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "171d1e64-64f3-4e12-a44c-b42b988d5803",
+      "tool_call_id": "call_d6a016352b3b43619b65debf8791feea",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "f0a659806f244b2bae9739dd7055268b",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "evidence": {
+            "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+            "content": "The MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\nabla _ { \\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.",
+            "conditions": {},
+            "page": 17,
+            "bbox": [
+              77.724,
+              273.23999999999995,
+              298.044,
+              461.736
+            ],
+            "section_id": "sec-695308109870213a09e5",
+            "section_title": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > 4.1 Analog Inputs",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"MCP3008 single-ended input capacity and six-sensor decision\",\"status\":\"supported\",\"fact\":\"One MCP3008 supports eight single-ended analog inputs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]\",\"conclusion\":\"Yes, one MCP3008 can connect six single-ended sensors, one per input. [chunk-15a81dbb806948dab4f58e34]\",\"conditions\":[\"MCP3008 configured for single-ended analog inputs.\"],\"chunk_ids\":[\"chunk-15a81dbb806948dab4f58e34\"],\"field_id\":\"single_ended\"}]}",
+          "call_id": "call_72t2yIizFBkRFY7ghn95L4Wp",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_00f1dd7f282da9b4006b1942ba515487d0a125f60525ea6f64",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_00f1dd7f282da9b4006b1942b8b9c487d09e8fedef676dcad8",
+        "created_at": 1796817592.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_00f1dd7f282da9b4006b1942b8b9c487d09e8fedef676dcad8",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "MCP3008 single-ended input capacity and six-sensor decision",
+                "status": "supported",
+                "fact": "One MCP3008 supports eight single-ended analog inputs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]",
+                "conclusion": "Yes, one MCP3008 can connect six single-ended sensors, one per input. [chunk-15a81dbb806948dab4f58e34]",
+                "conditions": [
+                  "MCP3008 configured for single-ended analog inputs."
+                ],
+                "chunk_ids": [
+                  "chunk-15a81dbb806948dab4f58e34"
+                ],
+                "field_id": "single_ended"
+              }
+            ]
+          },
+          "id": "call_72t2yIizFBkRFY7ghn95L4Wp",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2542,
+        "output_tokens": 158,
+        "total_tokens": 2700,
+        "input_token_details": {
+          "cache_creation": 482,
+          "cache_read": 1934
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='MCP3008 single-ended input capacity and six-sensor decision', status='supported', fact='One MCP3008 supports eight single-ended analog inputs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]', conclusion='Yes, one MCP3008 can connect six single-ended sensors, one per input. [chunk-15a81dbb806948dab4f58e34]', conditions=['MCP3008 configured for single-ended analog inputs.'], chunk_ids=['chunk-15a81dbb806948dab4f58e34'], field_id='single_ended')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "0c15dbe3-c789-4432-beaa-11c1e3c841c2",
+      "tool_call_id": "call_72t2yIizFBkRFY7ghn95L4Wp",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"expected_document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\"}",
+          "call_id": "call_188cecf5402947bdb5b7f9fe127c3c77",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0eafb4f70cbe4a15006b1942b1832087d08c4f98847ddfe251",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0eafb4f70cbe4a15006b1942b02d2c87d08d103e59273cb23a",
+        "created_at": 1796817584.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0eafb4f70cbe4a15006b1942b02d2c87d08d103e59273cb23a",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+            "expected_document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3"
+          },
+          "id": "call_188cecf5402947bdb5b7f9fe127c3c77",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2073,
+        "output_tokens": 61,
+        "total_tokens": 2134,
+        "input_token_details": {
+          "cache_creation": 405,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"3baa8542239c4960b5fc5223a5b83ed8\",\"document_id\":\"doc-42f8e09ffc67d500e7f3e2928ee399a3\",\"revision\":null,\"artifact_version\":\"f3ef5db5e0712bcf\",\"evidence\":{\"chunk_id\":\"chunk-15a81dbb806948dab4f58e34\",\"content\":\"The MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\\\nabla _ { \\\\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.\",\"conditions\":{},\"page\":17,\"bbox\":[77.724,273.23999999999995,298.044,461.736],\"section_id\":\"sec-695308109870213a09e5\",\"section_title\":\"2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > 4.1 Analog Inputs\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_4e0948b6-3dda-4c08-bcb6-197f40a1c7a0"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "a0163205-1b81-48fe-9eaf-fd98d426fa09",
+      "tool_call_id": "call_188cecf5402947bdb5b7f9fe127c3c77",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "3baa8542239c4960b5fc5223a5b83ed8",
+          "document_id": "doc-42f8e09ffc67d500e7f3e2928ee399a3",
+          "revision": null,
+          "artifact_version": "f3ef5db5e0712bcf",
+          "evidence": {
+            "chunk_id": "chunk-15a81dbb806948dab4f58e34",
+            "content": "The MCP3004/3008 devices offer the choice of using the analog input channels configured as single-ended inputs or pseudo-differential pairs. The MCP3004 can be configured to provide two pseudo-differential input pairs or four single-ended inputs. The MCP3008 can be configured to provide four pseudo-differential input pairs or eight single-ended inputs. Configuration is done as part of the SPI serial communication command before each conversion begins. When used in the pseudo-differential mode, each channel pair (i.e., CH0 and CH1, CH2 and CH3 etc.) are programmed as the IN+ and IN- inputs as part of the command string transmitted to the device. The IN+ input can range from IN-to $( V _ { R E F } + 1 N - )$ . The IN- input is limited to ±100 mV from the $\\nabla _ { \\mathrm { S S } }$ rail. The IN- input can be used to cancel small signal common-mode noise, which is present on both the IN+ and IN- inputs.",
+            "conditions": {},
+            "page": 17,
+            "bbox": [
+              77.724,
+              273.23999999999995,
+              298.044,
+              461.736
+            ],
+            "section_id": "sec-695308109870213a09e5",
+            "section_title": "2.7V 4-Channel/8-Channel 10-Bit A/D Converters with SPI Serial Interface > 4.1 Analog Inputs",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"MCP3008 pseudo-differential pair capacity\",\"status\":\"supported\",\"fact\":\"One MCP3008 supports four pseudo-differential analog input pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]\",\"conclusion\":\"No. One MCP3008 cannot connect six pseudo-differential input pairs because six exceeds the documented capacity of four. [chunk-15a81dbb806948dab4f58e34]\",\"conditions\":[\"MCP3008 analog inputs configured in pseudo-differential mode.\"],\"chunk_ids\":[\"chunk-15a81dbb806948dab4f58e34\"],\"field_id\":\"pseudo_differential\"}]}",
+          "call_id": "call_alvldnnroJ2ggAszQv4qEHce",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0eafb4f70cbe4a15006b1942ba8c4887d0bf46f26425686cde",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0eafb4f70cbe4a15006b1942b8f40887d08d0eb012635f6f03",
+        "created_at": 1796817593.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0eafb4f70cbe4a15006b1942b8f40887d08d0eb012635f6f03",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "MCP3008 pseudo-differential pair capacity",
+                "status": "supported",
+                "fact": "One MCP3008 supports four pseudo-differential analog input pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]",
+                "conclusion": "No. One MCP3008 cannot connect six pseudo-differential input pairs because six exceeds the documented capacity of four. [chunk-15a81dbb806948dab4f58e34]",
+                "conditions": [
+                  "MCP3008 analog inputs configured in pseudo-differential mode."
+                ],
+                "chunk_ids": [
+                  "chunk-15a81dbb806948dab4f58e34"
+                ],
+                "field_id": "pseudo_differential"
+              }
+            ]
+          },
+          "id": "call_alvldnnroJ2ggAszQv4qEHce",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2557,
+        "output_tokens": 169,
+        "total_tokens": 2726,
+        "input_token_details": {
+          "cache_creation": 484,
+          "cache_read": 1947
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='MCP3008 pseudo-differential pair capacity', status='supported', fact='One MCP3008 supports four pseudo-differential analog input pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]', conclusion='No. One MCP3008 cannot connect six pseudo-differential input pairs because six exceeds the documented capacity of four. [chunk-15a81dbb806948dab4f58e34]', conditions=['MCP3008 analog inputs configured in pseudo-differential mode.'], chunk_ids=['chunk-15a81dbb806948dab4f58e34'], field_id='pseudo_differential')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "e2c1cdc9-5402-4a2e-9516-1f1ea8af6349",
+      "tool_call_id": "call_alvldnnroJ2ggAszQv4qEHce",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-42f8e09ffc67d500e7f3e2928ee399a3, confirm which specifications apply to one MCP3008 (rather than another model) and note any package restriction relevant to analog input capacity or resolution.：已查证。One MCP3008 provides eight single-ended inputs or four pseudo-differential input pairs, with 10-bit ADC resolution (p. 1, Description). [chunk-cd460ef33621b83de27cf729]；The datasheet states the capacity and resolution at the model level and does not specify a package-dependent restriction on either (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]（条件：Applies to MCP3008, offered in 16-pin PDIP and SOIC packages (p. 1, Description). [chunk-eca3c23cd6b0e16fafdd56de]） [chunk-cd460ef33621b83de27cf729] [chunk-eca3c23cd6b0e16fafdd56de]\n- For the MCP3008, confirm that the connections being counted are analog inputs and identify the documented single-ended and pseudo-differential input configurations.：已查证。The MCP3008 analog inputs can be configured as eight single-ended inputs or four pseudo-differential pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34] [chunk-15a81dbb806948dab4f58e34]\n- What is the documented single-ended input capacity of one MCP3008, and does that capacity allow six single-ended sensors to be connected? State both the count and the yes/no decision.：已查证。One MCP3008 supports eight single-ended analog inputs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]；Yes, one MCP3008 can connect six single-ended sensors, one per input. [chunk-15a81dbb806948dab4f58e34]（条件：MCP3008 configured for single-ended analog inputs.） [chunk-15a81dbb806948dab4f58e34]\n- What is the documented capacity of one MCP3008 in pseudo-differential input pairs, and does that capacity allow six such pairs to be connected? State both the pair count and the yes/no decision independently of the single-ended decision.：已查证。One MCP3008 supports four pseudo-differential analog input pairs (p. 17, §4.1). [chunk-15a81dbb806948dab4f58e34]；No. One MCP3008 cannot connect six pseudo-differential input pairs because six exceeds the documented capacity of four. [chunk-15a81dbb806948dab4f58e34]（条件：MCP3008 analog inputs configured in pseudo-differential mode.） [chunk-15a81dbb806948dab4f58e34]\n- What is the documented converter resolution of the MCP3008 in bits?：已查证。10 bits (p. 1, Description). [chunk-cd460ef33621b83de27cf729] [chunk-cd460ef33621b83de27cf729]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "5297dd19-2c38-446a-b34f-8746861e764a",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-cd460ef33621b83de27cf729",
+      "chunk-eca3c23cd6b0e16fafdd56de",
+      "chunk-15a81dbb806948dab4f58e34"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 101.715,
+  "model_calls": 14,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

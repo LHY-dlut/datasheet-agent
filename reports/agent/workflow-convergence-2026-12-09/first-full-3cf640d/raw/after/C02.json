@@ -1,0 +1,1332 @@
+{
+  "id": "C02",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "3cf640d06aa7b2be5c4be8b6a8637ca6002e7266",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "sha256": "78212e91e478035a91165397a8de8a90bfc776759dc445243c033537f0c4b789",
+      "chunk_count": 592
+    }
+  ],
+  "question": "A TMP117 board measures 25 °C and 120 °C. Identify the applicable maximum accuracy at each point, then state the temperature step size of the result register. Keep accuracy and resolution separate.",
+  "error": null,
+  "answer": "- Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 25 °C? State the error limit and its applicable temperature range and any relevant specification conditions.：已查证。±0.10 °C maximum error over −20 °C to +50 °C (p. 6, §6.5).；25 °C falls within this range; this is the tightest applicable TMP117 limit.（条件：Free-air temperature; V+ = 1.7–5.5 V at 25 °C.；8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.） [chunk-22effb14c14522af9ba49b01] [chunk-4b8277265d576b3e2729769c]\n- Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 120 °C? State the error limit and its applicable temperature range and any relevant specification conditions.：已查证。±0.25 °C maximum error over −55 °C to +125 °C (p. 6, §6.5).；120 °C falls within this range; this is the tightest applicable TMP117 limit.（条件：Free-air temperature; V+ = 1.8–5.5 V at 120 °C.；8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.） [chunk-40746c4b26029539ff85b9c2] [chunk-4b8277265d576b3e2729769c]\n- Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the TMP117 temperature result register step size in °C per LSB? Report it as resolution, separately from accuracy.：已查证。0.0078125 °C per LSB (7.8125 m°C per LSB).；This is the register resolution, not a measurement accuracy specification. [chunk-7760933b79bf44249b4740b6]\n说明：No board package or operating conditions beyond the two temperatures are specified; if the document makes accuracy conditional on such details, report the applicable limits with their conditions rather than assuming the board meets them.",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "max_accuracy_25c",
+          "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 25 °C? State the error limit and its applicable temperature range and any relevant specification conditions.",
+          "evidence_group": "temperature_accuracy",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "max_accuracy_120c",
+          "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 120 °C? State the error limit and its applicable temperature range and any relevant specification conditions.",
+          "evidence_group": "temperature_accuracy",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "result_register_step",
+          "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the TMP117 temperature result register step size in °C per LSB? Report it as resolution, separately from accuracy.",
+          "evidence_group": "temperature_result_register",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [
+        "No board package or operating conditions beyond the two temperatures are specified; if the document makes accuracy conditional on such details, report the applicable limits with their conditions rather than assuming the board meets them."
+      ],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "max_accuracy_25c",
+        "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 25 °C? State the error limit and its applicable temperature range and any relevant specification conditions.",
+        "status": "supported",
+        "fact": "±0.10 °C maximum error over −20 °C to +50 °C (p. 6, §6.5).",
+        "conclusion": "25 °C falls within this range; this is the tightest applicable TMP117 limit.",
+        "conditions": [
+          "Free-air temperature; V+ = 1.7–5.5 V at 25 °C.",
+          "8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+."
+        ],
+        "chunk_ids": [
+          "chunk-22effb14c14522af9ba49b01",
+          "chunk-4b8277265d576b3e2729769c"
+        ]
+      },
+      {
+        "field_id": "max_accuracy_120c",
+        "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 120 °C? State the error limit and its applicable temperature range and any relevant specification conditions.",
+        "status": "supported",
+        "fact": "±0.25 °C maximum error over −55 °C to +125 °C (p. 6, §6.5).",
+        "conclusion": "120 °C falls within this range; this is the tightest applicable TMP117 limit.",
+        "conditions": [
+          "Free-air temperature; V+ = 1.8–5.5 V at 120 °C.",
+          "8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+."
+        ],
+        "chunk_ids": [
+          "chunk-40746c4b26029539ff85b9c2",
+          "chunk-4b8277265d576b3e2729769c"
+        ]
+      },
+      {
+        "field_id": "result_register_step",
+        "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the TMP117 temperature result register step size in °C per LSB? Report it as resolution, separately from accuracy.",
+        "status": "supported",
+        "fact": "0.0078125 °C per LSB (7.8125 m°C per LSB).",
+        "conclusion": "This is the register resolution, not a measurement accuracy specification.",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-7760933b79bf44249b4740b6"
+        ]
+      }
+    ],
+    "planned_fields": 3,
+    "supported_fields": 3,
+    "status": "answered",
+    "covered_fields": 3,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 7,
+      "model_calls": 7,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [
+      "No board package or operating conditions beyond the two temperatures are specified; if the document makes accuracy conditional on such details, report the applicable limits with their conditions rather than assuming the board meets them."
+    ],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "result_register_step",
+        "field_ids": [
+          "result_register_step"
+        ],
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "status": "supported",
+        "seconds": 31.139,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 13,
+        "model_limit": 8
+      },
+      {
+        "field_id": "max_accuracy_25c",
+        "field_ids": [
+          "max_accuracy_25c",
+          "max_accuracy_120c"
+        ],
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "status": "supported",
+        "seconds": 43.512,
+        "reason": null,
+        "tool_calls": 5,
+        "model_calls": 4,
+        "tool_limit": 27,
+        "model_limit": 16
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"max_accuracy_25c\",\"question\":\"Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 25 °C? State the error limit and its applicable temperature range and any relevant specification conditions.\",\"evidence_group\":\"temperature_accuracy\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"max_accuracy_120c\",\"question\":\"Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 120 °C? State the error limit and its applicable temperature range and any relevant specification conditions.\",\"evidence_group\":\"temperature_accuracy\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"result_register_step\",\"question\":\"Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the TMP117 temperature result register step size in °C per LSB? Report it as resolution, separately from accuracy.\",\"evidence_group\":\"temperature_result_register\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[\"No board package or operating conditions beyond the two temperatures are specified; if the document makes accuracy conditional on such details, report the applicable limits with their conditions rather than assuming the board meets them.\"],\"omitted_requests\":[]}",
+          "call_id": "call_8b97cbdaba1842c093feb34d91973792",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_083a912a31659378006b193f44404887d0aa9e66eb4623c2fa",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_083a912a31659378006b193f43b1f887d08aa94c0745d1dfc1",
+        "created_at": 1796816707.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_083a912a31659378006b193f43b1f887d08aa94c0745d1dfc1",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "max_accuracy_25c",
+                "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 25 °C? State the error limit and its applicable temperature range and any relevant specification conditions.",
+                "evidence_group": "temperature_accuracy",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "max_accuracy_120c",
+                "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 120 °C? State the error limit and its applicable temperature range and any relevant specification conditions.",
+                "evidence_group": "temperature_accuracy",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "result_register_step",
+                "question": "Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the TMP117 temperature result register step size in °C per LSB? Report it as resolution, separately from accuracy.",
+                "evidence_group": "temperature_result_register",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [
+              "No board package or operating conditions beyond the two temperatures are specified; if the document makes accuracy conditional on such details, report the applicable limits with their conditions rather than assuming the board meets them."
+            ],
+            "omitted_requests": []
+          },
+          "id": "call_8b97cbdaba1842c093feb34d91973792",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 860,
+        "output_tokens": 320,
+        "total_tokens": 1180,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='max_accuracy_25c', question='Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 25 °C? State the error limit and its applicable temperature range and any relevant specification conditions.', evidence_group='temperature_accuracy', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='max_accuracy_120c', question='Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 120 °C? State the error limit and its applicable temperature range and any relevant specification conditions.', evidence_group='temperature_accuracy', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='result_register_step', question='Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the TMP117 temperature result register step size in °C per LSB? Report it as resolution, separately from accuracy.', evidence_group='temperature_result_register', depends_on=[], activation_condition='', accept_not_found_dependency=False)] scope_notes=['No board package or operating conditions beyond the two temperatures are specified; if the document makes accuracy conditional on such details, report the applicable limits with their conditions rather than assuming the board meets them.'] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "15f30442-bbdb-44a7-843d-3f7f6097aab8",
+      "tool_call_id": "call_8b97cbdaba1842c093feb34d91973792",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"queries\":[{\"query_id\":\"result_register_step\",\"query\":\"TMP117 temperature result register resolution LSB °C Temperature Result Register step size\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_8edbd5888a60432e8fa2167ffe204cff",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_012a351c7c797284006b193f4fbc6087d0998e3175ba92e430",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_012a351c7c797284006b193f4e6af887d0805042b0f5b87688",
+        "created_at": 1796816718.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_012a351c7c797284006b193f4e6af887d0805042b0f5b87688",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-78212e91e478035a91165397a8de8a90",
+            "queries": [
+              {
+                "query_id": "result_register_step",
+                "query": "TMP117 temperature result register resolution LSB °C Temperature Result Register step size",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_8edbd5888a60432e8fa2167ffe204cff",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1953,
+        "output_tokens": 81,
+        "total_tokens": 2034,
+        "input_token_details": {
+          "cache_creation": 285,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"6479d0950f364f7ab2b68802e35c50e7\",\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"revision\":null,\"artifact_version\":\"aae4773e9c2b4e16\",\"results\":[{\"query_id\":\"result_register_step\",\"evidence\":[{\"chunk_id\":\"chunk-8ea20ccddd75fc37795bc4cd\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n3 Description\\nThe TMP117 is a high-precision digital temperature sensor. It is designed to meet ASTM E1112 and ISO 80601 requirements for electronic patient thermometers. The TMP117 provides a 16-bit temperature result with a resolution of $0 . 0 0 7 8 ~ ^ { \\\\circ } \\\\mathsf { C }$ and an accuracy of up to $\\\\pm 0 . 1 \\\\mathrm { ~ ~ } ^ { \\\\circ } \\\\mathrm { C }$ across the temperature range $\\\\mathrm { o f } \\\\mathrm { ~ - 2 0 ~ } ^ { \\\\circ } \\\\mathrm { C }$ to $5 0 ~ ^ { \\\\circ } \\\\mathbf { C }$ with no calibration. The TMP117 has in interface that is I2C- and SMBus™-compatible, programmable alert functionality, and the device can support up to four devices on a single bus. Integrated EEPROM is included for device programming with an additional 48-bits memory available for general use.\\nSearch aliases: 0.0078 | 0.1 | 20 | 50\",\"page\":1,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"text\",\"bm25_score\":76.073456,\"vector_score\":null,\"fusion_score\":0.01020408163265306,\"rerank_score\":0.9940668344497681,\"truncated\":false},{\"chunk_id\":\"chunk-970ee5eb504672ac2a508470\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n7.3.3 Temperature Result and Limits\\nAt the end of every conversion, the device updates the temperature register with the conversion result. The data in the result register is in two's complement format, has a data width of 16 bits and a resolution of 7.8125 m°C. Table 7-1 shows multiple examples of possible binary data that can be read from the temperature result register and the corresponding hexadecimal and temperature equivalents.\",\"page\":13,\"section_id\":null,\"section_title\":\"7.3.3 Temperature Result and Limits\",\"element_type\":\"text\",\"bm25_score\":130.902,\"vector_score\":0.86830616,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9928107857704163,\"truncated\":false},{\"chunk_id\":\"chunk-d28213c5f1d7711d80e4236b\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n7.6.5 Low Limit Register (address = 03h) [Factory default reset = 8000h]\\nThis register is configured as a 16-bit, read/write register that stores the low limit for comparison with the temperature result. One LSB equals 7.8125 m°C. The range of the register is ±256 °C. Negative numbers are represented in binary two's complement format. The data format is the same as the temperature register. Following power-up or reset, the low-limit register is loaded with the stored value from the EEPROM. The factory default reset value is 8000h.\",\"page\":29,\"section_id\":null,\"section_title\":\"7.6.5 Low Limit Register (address = 03h) [Factory default reset = 8000h]\",\"element_type\":\"text\",\"bm25_score\":105.7702,\"vector_score\":0.8561101,\"fusion_score\":0.028693528693528692,\"rerank_score\":0.9936654567718506,\"truncated\":false},{\"chunk_id\":\"chunk-1abf0b5c2ef1fad3823de61a\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n7.6.9 Temperature Offset Register (address = 07h) [reset = 0000h]\\nThis 16-bit register is to be used as a user-defined temperature offset register during system calibration. The offset will be added to the temperature result after linearization. It has a same resolution of 7.8125 m°C and same range of ±256 °C as the temperature result register. The data format is the same as the temperature register. If the added result is out of boundary, then the temperature result will show as the maximum or minimum value.\",\"page\":31,\"section_id\":null,\"section_title\":\"7.6.9 Temperature Offset Register (address = 07h) [reset = 0000h]\",\"element_type\":\"text\",\"bm25_score\":132.21263,\"vector_score\":0.8531189,\"fusion_score\":0.029906956136464335,\"rerank_score\":0.9895997047424316,\"truncated\":false},{\"chunk_id\":\"chunk-7760933b79bf44249b4740b6\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n7.6.2 Temperature Register (address = 00h) [default reset = 8000h]\\nThis register is a 16-bit, read-only register that stores the output of the most recent conversion. One LSB equals 7.8125 m°C. Data are represented in binary two's complement format. Following a reset, the temperature register reads –256 °C until the first conversion, including averaging, is complete. See the Power Up section for more information.\",\"page\":26,\"section_id\":null,\"section_title\":\"7.6.2 Temperature Register (address = 00h) [default reset = 8000h]\",\"element_type\":\"text\",\"bm25_score\":83.22429,\"vector_score\":0.8668556,\"fusion_score\":0.02749266862170088,\"rerank_score\":0.992846667766571,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_33d762ac-8245-4136-845e-2f55e474f67e"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "7cd2be36-5ba1-41f4-b9c0-6e50466c4d28",
+      "tool_call_id": "call_8edbd5888a60432e8fa2167ffe204cff",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "6479d0950f364f7ab2b68802e35c50e7",
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "revision": null,
+          "artifact_version": "aae4773e9c2b4e16",
+          "results": [
+            {
+              "query_id": "result_register_step",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-8ea20ccddd75fc37795bc4cd",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n3 Description\nThe TMP117 is a high-precision digital temperature sensor. It is designed to meet ASTM E1112 and ISO 80601 requirements for electronic patient thermometers. The TMP117 provides a 16-bit temperature result with a resolution of $0 . 0 0 7 8 ~ ^ { \\circ } \\mathsf { C }$ and an accuracy of up to $\\pm 0 . 1 \\mathrm { ~ ~ } ^ { \\circ } \\mathrm { C }$ across the temperature range $\\mathrm { o f } \\mathrm { ~ - 2 0 ~ } ^ { \\circ } \\mathrm { C }$ to $5 0 ~ ^ { \\circ } \\mathbf { C }$ with no calibration. The TMP117 has in interface that is I2C- and SMBus™-compatible, programmable alert functionality, and the device can support up to four devices on a single bus. Integrated EEPROM is included for device programming with an additional 48-bits memory available for general use.\nSearch aliases: 0.0078 | 0.1 | 20 | 50",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "3 Description",
+                  "element_type": "text",
+                  "bm25_score": 76.073456,
+                  "vector_score": null,
+                  "fusion_score": 0.01020408163265306,
+                  "rerank_score": 0.9940668344497681,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-970ee5eb504672ac2a508470",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n7.3.3 Temperature Result and Limits\nAt the end of every conversion, the device updates the temperature register with the conversion result. The data in the result register is in two's complement format, has a data width of 16 bits and a resolution of 7.8125 m°C. Table 7-1 shows multiple examples of possible binary data that can be read from the temperature result register and the corresponding hexadecimal and temperature equivalents.",
+                  "page": 13,
+                  "section_id": null,
+                  "section_title": "7.3.3 Temperature Result and Limits",
+                  "element_type": "text",
+                  "bm25_score": 130.902,
+                  "vector_score": 0.86830616,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9928107857704163,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d28213c5f1d7711d80e4236b",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n7.6.5 Low Limit Register (address = 03h) [Factory default reset = 8000h]\nThis register is configured as a 16-bit, read/write register that stores the low limit for comparison with the temperature result. One LSB equals 7.8125 m°C. The range of the register is ±256 °C. Negative numbers are represented in binary two's complement format. The data format is the same as the temperature register. Following power-up or reset, the low-limit register is loaded with the stored value from the EEPROM. The factory default reset value is 8000h.",
+                  "page": 29,
+                  "section_id": null,
+                  "section_title": "7.6.5 Low Limit Register (address = 03h) [Factory default reset = 8000h]",
+                  "element_type": "text",
+                  "bm25_score": 105.7702,
+                  "vector_score": 0.8561101,
+                  "fusion_score": 0.028693528693528692,
+                  "rerank_score": 0.9936654567718506,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-1abf0b5c2ef1fad3823de61a",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n7.6.9 Temperature Offset Register (address = 07h) [reset = 0000h]\nThis 16-bit register is to be used as a user-defined temperature offset register during system calibration. The offset will be added to the temperature result after linearization. It has a same resolution of 7.8125 m°C and same range of ±256 °C as the temperature result register. The data format is the same as the temperature register. If the added result is out of boundary, then the temperature result will show as the maximum or minimum value.",
+                  "page": 31,
+                  "section_id": null,
+                  "section_title": "7.6.9 Temperature Offset Register (address = 07h) [reset = 0000h]",
+                  "element_type": "text",
+                  "bm25_score": 132.21263,
+                  "vector_score": 0.8531189,
+                  "fusion_score": 0.029906956136464335,
+                  "rerank_score": 0.9895997047424316,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-7760933b79bf44249b4740b6",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n7.6.2 Temperature Register (address = 00h) [default reset = 8000h]\nThis register is a 16-bit, read-only register that stores the output of the most recent conversion. One LSB equals 7.8125 m°C. Data are represented in binary two's complement format. Following a reset, the temperature register reads –256 °C until the first conversion, including averaging, is complete. See the Power Up section for more information.",
+                  "page": 26,
+                  "section_id": null,
+                  "section_title": "7.6.2 Temperature Register (address = 00h) [default reset = 8000h]",
+                  "element_type": "text",
+                  "bm25_score": 83.22429,
+                  "vector_score": 0.8668556,
+                  "fusion_score": 0.02749266862170088,
+                  "rerank_score": 0.992846667766571,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-7760933b79bf44249b4740b6\",\"expected_document_id\":\"doc-78212e91e478035a91165397a8de8a90\"}",
+          "call_id": "call_LsXQelvNz3cdumqV0mKWav3P",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_012a351c7c797284006b193f5b8d9087d0ab952ba1507f925b",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_012a351c7c797284006b193f59da1887d0976e02f0626131f0",
+        "created_at": 1796816730.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_012a351c7c797284006b193f59da1887d0976e02f0626131f0",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-7760933b79bf44249b4740b6",
+            "expected_document_id": "doc-78212e91e478035a91165397a8de8a90"
+          },
+          "id": "call_LsXQelvNz3cdumqV0mKWav3P",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3472,
+        "output_tokens": 58,
+        "total_tokens": 3530,
+        "input_token_details": {
+          "cache_creation": 1519,
+          "cache_read": 1827
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"4f408b29b1c2484c842f3d2f1e207010\",\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"revision\":null,\"artifact_version\":\"aae4773e9c2b4e16\",\"evidence\":{\"chunk_id\":\"chunk-7760933b79bf44249b4740b6\",\"content\":\"This register is a 16-bit, read-only register that stores the output of the most recent conversion. One LSB equals 7.8125 m°C. Data are represented in binary two's complement format. Following a reset, the temperature register reads –256 °C until the first conversion, including averaging, is complete. See the Power Up section for more information.\",\"conditions\":{},\"page\":26,\"bbox\":[53.244,116.42399999999999,556.9200000000001,163.944],\"section_id\":\"sec-3a976aefa996e4773c8e\",\"section_title\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 7.6.2 Temperature Register (address = 00h) [default reset = 8000h]\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_640562a7-16f5-41a8-a534-fa8c05492196"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "d0c48f6c-53cf-4197-9999-5783b8169fbc",
+      "tool_call_id": "call_LsXQelvNz3cdumqV0mKWav3P",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "4f408b29b1c2484c842f3d2f1e207010",
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "revision": null,
+          "artifact_version": "aae4773e9c2b4e16",
+          "evidence": {
+            "chunk_id": "chunk-7760933b79bf44249b4740b6",
+            "content": "This register is a 16-bit, read-only register that stores the output of the most recent conversion. One LSB equals 7.8125 m°C. Data are represented in binary two's complement format. Following a reset, the temperature register reads –256 °C until the first conversion, including averaging, is complete. See the Power Up section for more information.",
+            "conditions": {},
+            "page": 26,
+            "bbox": [
+              53.244,
+              116.42399999999999,
+              556.9200000000001,
+              163.944
+            ],
+            "section_id": "sec-3a976aefa996e4773c8e",
+            "section_title": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 7.6.2 Temperature Register (address = 00h) [default reset = 8000h]",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"TMP117 temperature result register resolution\",\"status\":\"supported\",\"fact\":\"0.0078125 °C per LSB (7.8125 m°C per LSB).\",\"conclusion\":\"This is the register resolution, not a measurement accuracy specification.\",\"conditions\":[],\"chunk_ids\":[\"chunk-7760933b79bf44249b4740b6\"],\"field_id\":\"result_register_step\"}]}",
+          "call_id": "call_Ij7af6oSkyi0sRizk46pFDth",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_012a351c7c797284006b193f6580c887d08394a37c2ef097a8",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_012a351c7c797284006b193f641d8c87d09dc6da79c8b00843",
+        "created_at": 1796816740.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_012a351c7c797284006b193f641d8c87d09dc6da79c8b00843",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TMP117 temperature result register resolution",
+                "status": "supported",
+                "fact": "0.0078125 °C per LSB (7.8125 m°C per LSB).",
+                "conclusion": "This is the register resolution, not a measurement accuracy specification.",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-7760933b79bf44249b4740b6"
+                ],
+                "field_id": "result_register_step"
+              }
+            ]
+          },
+          "id": "call_Ij7af6oSkyi0sRizk46pFDth",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3835,
+        "output_tokens": 100,
+        "total_tokens": 3935,
+        "input_token_details": {
+          "cache_creation": 363,
+          "cache_read": 3346
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='TMP117 temperature result register resolution', status='supported', fact='0.0078125 °C per LSB (7.8125 m°C per LSB).', conclusion='This is the register resolution, not a measurement accuracy specification.', conditions=[], chunk_ids=['chunk-7760933b79bf44249b4740b6'], field_id='result_register_step')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "d516ae54-f320-4f21-be21-678b6beb3ea8",
+      "tool_call_id": "call_Ij7af6oSkyi0sRizk46pFDth",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"queries\":[{\"query_id\":\"accuracy\",\"query\":\"TMP117 electrical characteristics temperature measurement accuracy maximum TA temperature ranges supply voltage default conditions 25 °C 120 °C\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_9dad63a4dd3746729032c84a6f7e3353",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_047fc6c0a1df211f006b193f4f8acc87d09862cfa5f5ec68aa",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_047fc6c0a1df211f006b193f4e936c87d0acd89da2d7c66876",
+        "created_at": 1796816718.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_047fc6c0a1df211f006b193f4e936c87d0acd89da2d7c66876",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-78212e91e478035a91165397a8de8a90",
+            "queries": [
+              {
+                "query_id": "accuracy",
+                "query": "TMP117 electrical characteristics temperature measurement accuracy maximum TA temperature ranges supply voltage default conditions 25 °C 120 °C",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_9dad63a4dd3746729032c84a6f7e3353",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2056,
+        "output_tokens": 87,
+        "total_tokens": 2143,
+        "input_token_details": {
+          "cache_creation": 388,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"a5572da86c7640c19647efa302fb5a24\",\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"revision\":null,\"artifact_version\":\"aae4773e9c2b4e16\",\"results\":[{\"query_id\":\"accuracy\",\"evidence\":[{\"chunk_id\":\"chunk-ff221cf9de76e5faa0b7d794\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n6.9 Typical Characteristics\\nFigure 6-2. DRV Package Temperature Error vs Temperature | Temperature \\\\(({}^{\\\\circ}C)\\\\) | Average \\\\(({}^{\\\\circ}C)\\\\) | TMP117 Min/Max \\\\(({}^{\\\\circ}C)\\\\) | | --- | --- | --- | | -55 | ~-0.05 | 0.25 | | -30 | ~-0.02 | 0.15 | | -25 | ~-0.02 | 0.15 | | -20 | ~-0.02 | 0.10 | | -15 | ~-0.01 | 0.10 | | -10 | ~-0.01 | 0.10 | | -5 | ~-0.01 | 0.10 | | 0 | ~-0.01 | 0.10 | | 5 | ~-0.02 | 0.10 | | 10 | ~-0.02 | 0.10 | | 15 | ~-0.02 | 0.10 | | 20 | ~-0.02 | 0.10 | | 25 | ~-0.02 | 0.10 | | 30 | ~-0.02 | 0.10 | | 35 | ~-0.02 | 0.10 | | 40 | ~-0.02 | 0.10 | | 45 | ~-0.01 | 0.10 | | 50 | ~-0.01 | 0.15 | | 55 | ~-0.03 | 0.15 | | 60 | ~-0.04 | 0.20 | | 65 | ~-0.04 | 0.20 | | 70 | ~-0.04 | 0.20 | | 75 | ~-0.04 | 0.20 | | 80 | ~-0.05 | 0.20 | | 85 | ~-0.06 | 0.25 | | 90 | ~-0.07 | 0.25 | | 95 | ~-0.08 | 0.25 | | 100 | ~-0.08 | 0.30 | | 105 | ~-0.09 | 0.30 | | 110 | ~-0.10 | 0.30 | | 115 | ~-0.10 | 0.30 | | 120 | ~-0.11 | 0.30 | | 125 | ~-0.11 | 0.30 | | 130 | ~-0.11 | 0.30 | | 135 | ~-0.11 | 0.30 | | 140 | ~-0.11 | 0.30 | | 145 | ~-0.11 | 0.30 | ![image](images/page\",\"page\":8,\"section_id\":null,\"section_title\":\"6.9 Typical Characteristics\",\"element_type\":\"image\",\"bm25_score\":null,\"vector_score\":0.87806845,\"fusion_score\":0.011363636363636364,\"rerank_score\":0.9905328750610352,\"truncated\":true},{\"chunk_id\":\"chunk-2977fff758110b19a4a04270\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n6.3 Recommended Operating Conditions\\nTable: 6.3 Recommended Operating Conditions\\nColumns: MIN | NOM | MAX | UNIT\\ncolumn_1: V+ | column_2: Supply voltage, TA = -55 °C to 150 °C | MIN: 1.8 | NOM: 3.3 | MAX: 5.5 | UNIT: V\",\"page\":5,\"section_id\":null,\"section_title\":\"6.3 Recommended Operating Conditions\",\"element_type\":\"table\",\"bm25_score\":89.29344,\"vector_score\":0.895802,\"fusion_score\":0.031544957774465976,\"rerank_score\":0.9681710004806519,\"truncated\":false},{\"chunk_id\":\"chunk-f18cb2fe24d6098afcc29587\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n6.5 Electrical Characteristics\\nTable: 6.5 Electrical Characteristics\\nTable group: TEMPERATURE TO DIGITAL CONVERTER\\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -40 °C to 70 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.15 | TYP: ±0.05 | MAX: 0.15 | UNIT: °C\",\"page\":6,\"section_id\":null,\"section_title\":\"6.5 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":83.17763,\"vector_score\":0.8935642,\"fusion_score\":0.02821939586645469,\"rerank_score\":0.9875432252883911,\"truncated\":false},{\"chunk_id\":\"chunk-40746c4b26029539ff85b9c2\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n6.5 Electrical Characteristics\\nTable: 6.5 Electrical Characteristics\\nTable group: TEMPERATURE TO DIGITAL CONVERTER\\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C\",\"page\":6,\"section_id\":null,\"section_title\":\"6.5 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":83.17763,\"vector_score\":0.8945017,\"fusion_score\":0.02854251012145749,\"rerank_score\":0.9871640205383301,\"truncated\":false},{\"chunk_id\":\"chunk-2f70aeaf5ea45b310485a433\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n6.3 Recommended Operating Conditions\\nTable: 6.3 Recommended Operating Conditions\\nColumns: MIN | NOM | MAX | UNIT\\ncolumn_1: V+ | column_2: Supply voltage, TA = -55 °C to 70 °C | MIN: 1.7 | MAX: 5.5 | UNIT: V\",\"page\":5,\"section_id\":null,\"section_title\":\"6.3 Recommended Operating Conditions\",\"element_type\":\"table\",\"bm25_score\":90.38294,\"vector_score\":0.89565563,\"fusion_score\":0.0315136476426799,\"rerank_score\":0.9601955413818359,\"truncated\":false},{\"chunk_id\":\"chunk-4e51fff75c75a49b606c8006\",\"excerpt\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\\n6.5 Electrical Characteristics\\nTable: 6.5 Electrical Characteristics\\nTable group: TEMPERATURE TO DIGITAL CONVERTER\\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Temperature accuracy | PARAMETER: TMP117N | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C\",\"page\":6,\"section_id\":null,\"section_title\":\"6.5 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":78.24793,\"vector_score\":0.89308643,\"fusion_score\":0.024185517143263623,\"rerank_score\":0.9861599802970886,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_2d49b585-9a24-41d8-b440-98f012cc8446"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "f25e863c-f95b-4a6c-967c-d0ca626b0d89",
+      "tool_call_id": "call_9dad63a4dd3746729032c84a6f7e3353",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "a5572da86c7640c19647efa302fb5a24",
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "revision": null,
+          "artifact_version": "aae4773e9c2b4e16",
+          "results": [
+            {
+              "query_id": "accuracy",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-ff221cf9de76e5faa0b7d794",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n6.9 Typical Characteristics\nFigure 6-2. DRV Package Temperature Error vs Temperature | Temperature \\(({}^{\\circ}C)\\) | Average \\(({}^{\\circ}C)\\) | TMP117 Min/Max \\(({}^{\\circ}C)\\) | | --- | --- | --- | | -55 | ~-0.05 | 0.25 | | -30 | ~-0.02 | 0.15 | | -25 | ~-0.02 | 0.15 | | -20 | ~-0.02 | 0.10 | | -15 | ~-0.01 | 0.10 | | -10 | ~-0.01 | 0.10 | | -5 | ~-0.01 | 0.10 | | 0 | ~-0.01 | 0.10 | | 5 | ~-0.02 | 0.10 | | 10 | ~-0.02 | 0.10 | | 15 | ~-0.02 | 0.10 | | 20 | ~-0.02 | 0.10 | | 25 | ~-0.02 | 0.10 | | 30 | ~-0.02 | 0.10 | | 35 | ~-0.02 | 0.10 | | 40 | ~-0.02 | 0.10 | | 45 | ~-0.01 | 0.10 | | 50 | ~-0.01 | 0.15 | | 55 | ~-0.03 | 0.15 | | 60 | ~-0.04 | 0.20 | | 65 | ~-0.04 | 0.20 | | 70 | ~-0.04 | 0.20 | | 75 | ~-0.04 | 0.20 | | 80 | ~-0.05 | 0.20 | | 85 | ~-0.06 | 0.25 | | 90 | ~-0.07 | 0.25 | | 95 | ~-0.08 | 0.25 | | 100 | ~-0.08 | 0.30 | | 105 | ~-0.09 | 0.30 | | 110 | ~-0.10 | 0.30 | | 115 | ~-0.10 | 0.30 | | 120 | ~-0.11 | 0.30 | | 125 | ~-0.11 | 0.30 | | 130 | ~-0.11 | 0.30 | | 135 | ~-0.11 | 0.30 | | 140 | ~-0.11 | 0.30 | | 145 | ~-0.11 | 0.30 | ![image](images/page",
+                  "page": 8,
+                  "section_id": null,
+                  "section_title": "6.9 Typical Characteristics",
+                  "element_type": "image",
+                  "bm25_score": null,
+                  "vector_score": 0.87806845,
+                  "fusion_score": 0.011363636363636364,
+                  "rerank_score": 0.9905328750610352,
+                  "truncated": true
+                },
+                {
+                  "chunk_id": "chunk-2977fff758110b19a4a04270",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n6.3 Recommended Operating Conditions\nTable: 6.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V+ | column_2: Supply voltage, TA = -55 °C to 150 °C | MIN: 1.8 | NOM: 3.3 | MAX: 5.5 | UNIT: V",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "6.3 Recommended Operating Conditions",
+                  "element_type": "table",
+                  "bm25_score": 89.29344,
+                  "vector_score": 0.895802,
+                  "fusion_score": 0.031544957774465976,
+                  "rerank_score": 0.9681710004806519,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f18cb2fe24d6098afcc29587",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n6.5 Electrical Characteristics\nTable: 6.5 Electrical Characteristics\nTable group: TEMPERATURE TO DIGITAL CONVERTER\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -40 °C to 70 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.15 | TYP: ±0.05 | MAX: 0.15 | UNIT: °C",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "6.5 Electrical Characteristics",
+                  "element_type": "table",
+                  "bm25_score": 83.17763,
+                  "vector_score": 0.8935642,
+                  "fusion_score": 0.02821939586645469,
+                  "rerank_score": 0.9875432252883911,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-40746c4b26029539ff85b9c2",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n6.5 Electrical Characteristics\nTable: 6.5 Electrical Characteristics\nTable group: TEMPERATURE TO DIGITAL CONVERTER\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "6.5 Electrical Characteristics",
+                  "element_type": "table",
+                  "bm25_score": 83.17763,
+                  "vector_score": 0.8945017,
+                  "fusion_score": 0.02854251012145749,
+                  "rerank_score": 0.9871640205383301,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-2f70aeaf5ea45b310485a433",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n6.3 Recommended Operating Conditions\nTable: 6.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V+ | column_2: Supply voltage, TA = -55 °C to 70 °C | MIN: 1.7 | MAX: 5.5 | UNIT: V",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "6.3 Recommended Operating Conditions",
+                  "element_type": "table",
+                  "bm25_score": 90.38294,
+                  "vector_score": 0.89565563,
+                  "fusion_score": 0.0315136476426799,
+                  "rerank_score": 0.9601955413818359,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-4e51fff75c75a49b606c8006",
+                  "excerpt": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface\n6.5 Electrical Characteristics\nTable: 6.5 Electrical Characteristics\nTable group: TEMPERATURE TO DIGITAL CONVERTER\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Temperature accuracy | PARAMETER: TMP117N | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "6.5 Electrical Characteristics",
+                  "element_type": "table",
+                  "bm25_score": 78.24793,
+                  "vector_score": 0.89308643,
+                  "fusion_score": 0.024185517143263623,
+                  "rerank_score": 0.9861599802970886,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-40746c4b26029539ff85b9c2\",\"expected_document_id\":\"doc-78212e91e478035a91165397a8de8a90\"}",
+          "call_id": "call_A5K0LZ3HX2WZWkTuiwbjqGGC",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_047fc6c0a1df211f006b193f5b949887d0b5ea95e9f71717bd",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_047fc6c0a1df211f006b193f59f59c87d0a0a772de7591cd68",
+        "created_at": 1796816730.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_047fc6c0a1df211f006b193f59f59c87d0a0a772de7591cd68",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-40746c4b26029539ff85b9c2",
+            "expected_document_id": "doc-78212e91e478035a91165397a8de8a90"
+          },
+          "id": "call_A5K0LZ3HX2WZWkTuiwbjqGGC",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4245,
+        "output_tokens": 59,
+        "total_tokens": 4304,
+        "input_token_details": {
+          "cache_creation": 2189,
+          "cache_read": 1930
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"3edaa52a4d024cd1b94623dc6d51f5cb\",\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"revision\":null,\"artifact_version\":\"aae4773e9c2b4e16\",\"evidence\":{\"chunk_id\":\"chunk-40746c4b26029539ff85b9c2\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C\",\"conditions\":{},\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976],\"section_id\":\"sec-2312b4910f7ca856141a\",\"section_title\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.5 Electrical Characteristics\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_43ce3aee-94a6-4d45-b33b-5c4d9cb47c2c"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "606bce92-e74f-428d-ba1c-66ad609ec2fe",
+      "tool_call_id": "call_A5K0LZ3HX2WZWkTuiwbjqGGC",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "3edaa52a4d024cd1b94623dc6d51f5cb",
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "revision": null,
+          "artifact_version": "aae4773e9c2b4e16",
+          "evidence": {
+            "chunk_id": "chunk-40746c4b26029539ff85b9c2",
+            "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C",
+            "conditions": {},
+            "page": 6,
+            "bbox": [
+              54.467999999999996,
+              110.08800000000001,
+              556.9200000000001,
+              734.976
+            ],
+            "section_id": "sec-2312b4910f7ca856141a",
+            "section_title": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.5 Electrical Characteristics",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"section_ids\":[\"sec-2312b4910f7ca856141a\"],\"limit\":10}",
+          "call_id": "call_42RilioS8AnVH4eObi5iAzfP",
+          "name": "read_document_sections",
+          "type": "function_call",
+          "id": "fc_047fc6c0a1df211f006b193f65b19487d080055b16104cb11d",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_047fc6c0a1df211f006b193f648a9887d08d45c7d7f3a0c789",
+        "created_at": 1796816740.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_047fc6c0a1df211f006b193f648a9887d08d45c7d7f3a0c789",
+      "tool_calls": [
+        {
+          "name": "read_document_sections",
+          "args": {
+            "document_id": "doc-78212e91e478035a91165397a8de8a90",
+            "section_ids": [
+              "sec-2312b4910f7ca856141a"
+            ],
+            "limit": 10
+          },
+          "id": "call_42RilioS8AnVH4eObi5iAzfP",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4630,
+        "output_tokens": 60,
+        "total_tokens": 4690,
+        "input_token_details": {
+          "cache_creation": 385,
+          "cache_read": 4119
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"ededa625c2654d16b9c962e78e2cb0f2\",\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"revision\":null,\"artifact_version\":\"aae4773e9c2b4e16\",\"blocks\":[{\"block_id\":\"chunk-4b8277265d576b3e2729769c\",\"chunk_id\":\"chunk-4b8277265d576b3e2729769c\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":78,\"element_type\":\"text\",\"content\":\"Over free-air temperature range and $V+=1.7\\\\vee \\\\mathrm{t}\\\\circ 5.5\\\\mathrm{V}$ for $\\\\mathsf{T}_{\\\\mathsf{A}} = -55\\\\;^{\\\\circ}\\\\mathsf{C}$ to ${ \\\\bf \\\\nabla } 7 0 \\\\; ^ { \\\\circ } { \\\\bf C } ,$ or $V + = 1 . 8 V$ to 5.5 V for $\\\\mathsf{T}_{\\\\mathsf{A}} = -55\\\\;^{\\\\circ}\\\\mathsf{C}$ to $1 5 0 \\\\; ^ { \\\\circ } \\\\mathbf { C }$ (unless otherwise noted); Typical specifications are at $\\\\mathsf{T}_{\\\\mathsf{A}} = 25\\\\ ^{\\\\circ}\\\\mathsf{C}$ and $V + = 3 . 3 \\\\mathrm { V }$ (unless otherwise noted)\",\"page\":6,\"bbox\":[53.855999999999995,87.912,541.008,110.08800000000001]},{\"block_id\":\"chunk-22effb14c14522af9ba49b01\",\"chunk_id\":\"chunk-22effb14c14522af9ba49b01\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":79,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -20 °C to 50 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.1 | TYP: ±0.05 | MAX: 0.1 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-f18cb2fe24d6098afcc29587\",\"chunk_id\":\"chunk-f18cb2fe24d6098afcc29587\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":80,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -40 °C to 70 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.15 | TYP: ±0.05 | MAX: 0.15 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-099490f0df626063846e99c4\",\"chunk_id\":\"chunk-099490f0df626063846e99c4\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":81,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -40 °C to 100 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.2 | TYP: ±0.1 | MAX: 0.2 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-40746c4b26029539ff85b9c2\",\"chunk_id\":\"chunk-40746c4b26029539ff85b9c2\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":82,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-70fb8953f424aaea760cf568\",\"chunk_id\":\"chunk-70fb8953f424aaea760cf568\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":83,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 150 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.3 | TYP: ±0.1 | MAX: 0.3 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-e235978606473534d8132329\",\"chunk_id\":\"chunk-e235978606473534d8132329\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":84,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117M | TEST CONDITIONS: 25 °C to 50 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.1 | TYP: ±0.05 | MAX: 0.1 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-f047a770f67cca712e417083\",\"chunk_id\":\"chunk-f047a770f67cca712e417083\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":85,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117M | TEST CONDITIONS: 0°C to 70 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.15 | TYP: ±0.05 | MAX: 0.15 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-d3e4893f401ba8f2356b45a4\",\"chunk_id\":\"chunk-d3e4893f401ba8f2356b45a4\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":86,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117M | TEST CONDITIONS: 0 °C to 85 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.2 | TYP: ±0.1 | MAX: 0.2 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]},{\"block_id\":\"chunk-f8ab4c8aeb3ae0d91c2b9c49\",\"chunk_id\":\"chunk-f8ab4c8aeb3ae0d91c2b9c49\",\"element_id\":null,\"section_id\":\"sec-2312b4910f7ca856141a\",\"sequence\":87,\"element_type\":\"table\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117N | TEST CONDITIONS: -40 °C to 100 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.2 | TYP: ±0.1 | MAX: 0.2 | UNIT: °C\",\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976]}],\"truncated\":true,\"next_cursor\":\"eyJhcnRpZmFjdF92ZXJzaW9uIjogImFhZTQ3NzNlOWMyYjRlMTYiLCAiZG9jdW1lbnRfaWQiOiAiZG9jLTc4MjEyZTkxZTQ3ODAzNWE5MTE2NTM5N2E4ZGU4YTkwIiwgInBvc2l0aW9uIjogODgsICJxdWVyeV9maW5nZXJwcmludCI6ICJkNzk2MjdiNDUyYjMiLCAidiI6IDF9\"}",
+          "id": "lc_cb7f31b2-0016-449d-a587-3fb4eb1b5fb6"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "read_document_sections",
+      "id": "cc26f758-30df-4e3a-bbca-8f48db47bbdb",
+      "tool_call_id": "call_42RilioS8AnVH4eObi5iAzfP",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "ededa625c2654d16b9c962e78e2cb0f2",
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "revision": null,
+          "artifact_version": "aae4773e9c2b4e16",
+          "blocks": [
+            {
+              "block_id": "chunk-4b8277265d576b3e2729769c",
+              "chunk_id": "chunk-4b8277265d576b3e2729769c",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 78,
+              "element_type": "text",
+              "content": "Over free-air temperature range and $V+=1.7\\vee \\mathrm{t}\\circ 5.5\\mathrm{V}$ for $\\mathsf{T}_{\\mathsf{A}} = -55\\;^{\\circ}\\mathsf{C}$ to ${ \\bf \\nabla } 7 0 \\; ^ { \\circ } { \\bf C } ,$ or $V + = 1 . 8 V$ to 5.5 V for $\\mathsf{T}_{\\mathsf{A}} = -55\\;^{\\circ}\\mathsf{C}$ to $1 5 0 \\; ^ { \\circ } \\mathbf { C }$ (unless otherwise noted); Typical specifications are at $\\mathsf{T}_{\\mathsf{A}} = 25\\ ^{\\circ}\\mathsf{C}$ and $V + = 3 . 3 \\mathrm { V }$ (unless otherwise noted)",
+              "page": 6,
+              "bbox": [
+                53.855999999999995,
+                87.912,
+                541.008,
+                110.08800000000001
+              ]
+            },
+            {
+              "block_id": "chunk-22effb14c14522af9ba49b01",
+              "chunk_id": "chunk-22effb14c14522af9ba49b01",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 79,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -20 °C to 50 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.1 | TYP: ±0.05 | MAX: 0.1 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-f18cb2fe24d6098afcc29587",
+              "chunk_id": "chunk-f18cb2fe24d6098afcc29587",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 80,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -40 °C to 70 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.15 | TYP: ±0.05 | MAX: 0.15 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-099490f0df626063846e99c4",
+              "chunk_id": "chunk-099490f0df626063846e99c4",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 81,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -40 °C to 100 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.2 | TYP: ±0.1 | MAX: 0.2 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-40746c4b26029539ff85b9c2",
+              "chunk_id": "chunk-40746c4b26029539ff85b9c2",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 82,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 125 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.25 | TYP: ±0.1 | MAX: 0.25 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-70fb8953f424aaea760cf568",
+              "chunk_id": "chunk-70fb8953f424aaea760cf568",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 83,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -55 °C to 150 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.3 | TYP: ±0.1 | MAX: 0.3 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-e235978606473534d8132329",
+              "chunk_id": "chunk-e235978606473534d8132329",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 84,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117M | TEST CONDITIONS: 25 °C to 50 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.1 | TYP: ±0.05 | MAX: 0.1 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-f047a770f67cca712e417083",
+              "chunk_id": "chunk-f047a770f67cca712e417083",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 85,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117M | TEST CONDITIONS: 0°C to 70 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.15 | TYP: ±0.05 | MAX: 0.15 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-d3e4893f401ba8f2356b45a4",
+              "chunk_id": "chunk-d3e4893f401ba8f2356b45a4",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 86,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117M | TEST CONDITIONS: 0 °C to 85 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.2 | TYP: ±0.1 | MAX: 0.2 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            },
+            {
+              "block_id": "chunk-f8ab4c8aeb3ae0d91c2b9c49",
+              "chunk_id": "chunk-f8ab4c8aeb3ae0d91c2b9c49",
+              "element_id": null,
+              "section_id": "sec-2312b4910f7ca856141a",
+              "sequence": 87,
+              "element_type": "table",
+              "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117N | TEST CONDITIONS: -40 °C to 100 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.2 | TYP: ±0.1 | MAX: 0.2 | UNIT: °C",
+              "page": 6,
+              "bbox": [
+                54.467999999999996,
+                110.08800000000001,
+                556.9200000000001,
+                734.976
+              ]
+            }
+          ],
+          "truncated": true,
+          "next_cursor": "eyJhcnRpZmFjdF92ZXJzaW9uIjogImFhZTQ3NzNlOWMyYjRlMTYiLCAiZG9jdW1lbnRfaWQiOiAiZG9jLTc4MjEyZTkxZTQ3ODAzNWE5MTE2NTM5N2E4ZGU4YTkwIiwgInBvc2l0aW9uIjogODgsICJxdWVyeV9maW5nZXJwcmludCI6ICJkNzk2MjdiNDUyYjMiLCAidiI6IDF9"
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_047fc6c0a1df211f006b193f6d91a087d0b816d4853e51f664",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGT9z_6KqdVAyiIXQLfAxB-pfW5drqMI05PDlU8FiuiTvsWuWFJo2HpT7MyRdCncrpu1qphdRir783ki-U0EtKh4i72rWaC1lGnQu-OnrnMVom-BIf1wbSOPuLQuWBSuEytBYPm4KlyNJ0Z8fgSwn3ZSyY70w9SlkBpbCzFlJKOVRT4zgSxsirN7pK24SEEUzCX9pReN9tPDD-t8c0kl8gHtqVVzlCsbreXmB2g91AfGk0fdZHJ-IHArtT48SCGmD6j19_Qg7OMLafdiI0FqI2KuKI5DnLg4uHPr1xoLFJ6bpXTtu0uEFjQhSRTwplXhCM2WK9GnuaYGu1cWJf1KNMBAgvq31qcmfBQGvhGaOcp_kJVKxp5snh9X9HtOSNqJkd2AMMsUb2hNoGS1TBqWOXQSri3-Nmbl81BhqgIqgunjK7pcDsskjw2hkXd6GUO1bgsLo_Qt-jIfBh_cppvMbpFNDF6mS9kbwpdXnkPEDPBi5m-vlSFaM4HXZ_0pM7heDM2s93xwHefJjH4o5ffS_QcR93VQvGaixMXvhVctRFBzqoBe2pGBS2O7mx3ux9DuzrFfevAj6JneUcKcZqm_K78CvlQwjW532P3JNnmN6KWGPxZtmI-sX4QWbX7To-VIULT8g3r_k0lFit6X2IxwnKrlPr4JzvWJuIxSFQOWs4LHAb9p6YwQMN2-v2TQmexxGDb9t5H5pyKoK4WHEGqOMh3LkaV46hKEfRz2rlzqxHEiR2KSYg23bHvUSA_ratUyWfe2R03df-DzHZfijaWO1XOeV6Jrw5Pw7U3hhk6hLIRFyA-RUiOiDAktbRLrkWWmIwvKfpyszSKWk_FWZ-yBbJuJpHy80lW7p1A0IHCtS2rSYbOzPPqTdGFHBUShmsb9QKZrk8jLN1HjpMIduxZW-jC4r0C54fU1oh7HAhfHfwy3YXFAQKLOQahuel66MYFn_bqafJPsiVuDw1VEUhc-0Yd_XwhupJExSvmbr9lzRPnh1NNI-6d9auCYFL7Jo3kWDC6-_ztHnosV-DGTxB639mhf6xItfFBCXlede08YrxSFZDxmu8gmCsIKHdy5gRPkr5WoXisJIRuYT_qo22S5BqbmcZNf5rADlg3N3jNvenWi4rG9DcrSf7muCsH_OytJD2FbygJKc5mtfLgT3nT6JweXNQ60o2HKMYKSdAl2bf9UXLdZJ8BH3ep81RMV3CO_Zmz7Y8A6bR25xMNMKsY0_QAz2mHEmm6MjXPzAGXvj2l2uK9alj2DtHi5vYvg57ach0Aaj_cpr6TIKEYyhJCPTcH5JZaA67DIywrW6fDBuV_PYbcq79RTqJvvPO5fyUspP0NvcbPwTJUFYCDqBWOC0MezEhJ7w89JgU1v7IIAeHaqJPRcgVDkVhH9hAo4Yt5DFjS9JecZawK5T3hoCLcvSOijzfHGFNntK9H8zXTwhd1aSdEVzEZczYLMT6sfvbYQwZNqZ4e3wB7PMsJiWL9UTy9X0zU4JX0LRJdNtCkG08uM2K1Iy7HYUFYE9lT1er--K-gE07oYr_ESD9B7oie9SxQitPgC6ifml52M8OpKNpGbhttdC41Q0Fz153InvB7tVrCPH8STMwYLLEfnG2fprJ2vG6MkVNA-uQe2IMkwtaVtkkXc9tjImhLh0v_Umdj952vQ_uQmhwhqCgQoFRlD2wAm2-4H1vgFFp9FSwrz_jECA-SXSGMUc5IOFjlGtVfakX4mMyt9QPBw2UQ92dRcMQDhWMHpu3o8FsUFzexR680516SbOWdwjtrAW4bZdLuDUVeKj30keXpUsQgtAEpqqk6XIQokgsvFHypC_SDuXjp0mpcGhxrh1ZjiTxJblXRaR_CX1fyBiILvDfjvl7HsLLqJidFVVTefcPl6f0Jm3AlsRMfP5xRo7bEG-uICFzX8xlS1EP2JvM5NHenrBhaHAA-cHaTaekR7CwVlPxs4kwCJc93Q0tGMA10ZG4NTg-prHt7NxuTJM_eMKTCeL6QDB-jnvgRvCHUNzfc_6K_YNVoJCRh4caxpiSySkCdgbpKJ6f-ndbei8LlScG2145n2VnWcPcWBc7C5YZs3qkawsnZpYEPaW-2H8UPx7BLoCxGW0o9Ekbzh27UY6yT86TNgFmVSbRDHN7VaxjBQjZe83h-A7B5E8oeGLjgMCN9RmR4fKvvRhSJRKQ0miwhRmSzGewQp5O-sDb_CeoGe2mNets9JMSvxvtE_ky88taUhBQY-QNC1raGi8Ilo4CKHL6y_cXAPDF2LIo42oher9AWZtL42jbNNgDa_uyR4F3oY3-LFJtuabsL4wk1nymIh430jlmm1V8lhR1RG1Mxyqd_ayEtx7uEMBd5UuPWbwQDugGlJWL5cRG9z_Qs3Mi88m5EVtmEyP9QpReeyv7GYacHBVvj5XlbMg5p3fuouOlvWIAfN6G5PNJVrrk13YjNQN_4eVqOX_MrvQfcQ_XBDG1F_ErXqkBEKKCYpOQRNCEijJmTn_8wbDM1h0KosCytYHw1BiRyJdJT8VY-uGSLqWpF1F2bLb4h55a69059yFDUxCYFtll-qMPgPhB045WYBhsXZ7TeXsfmiBhbuBaNNjRmSzvwFlBlxDQq50wxR3FlgjJyQF1iZ3sHP4QXPIOZFCuhpngD0qkf89uBQE5ueUffyrY5mzPV7g6O0R1oUdFLsSHrYr1L3-rsQ9XteJUHJcPtop7DW2rhEkFqSf3RBW6Pke3oqDNmcp1PO09CJHndH-9QfAN-yxR7IWXPs7_-zLKNgWN8T1JXuZ5s6kYQoZ02AgaFv8Hu6k_8cwQlWXjPVEqvSqJn1-dYGjtrS7US8Yr87u6byftKV4XwmZcEBI2ECmouhV0twQLLAmZ0avQw9ZL1zWrq1s_flF4OaisGKbLL6LSYhu_iHlnApv33mj7kI8IJATwHQaDlfgCKdQdIBiNqt-lr0FALOIGyMauXSqymZUSt_gLfmW_e1R0s3ZNPaK3l3-5ETPl7wQn2kgQqDHXwbWXxVqS5CJmWLmMToCZfJBZJjdCl22UmuavYSg0sjaWjEjnZVjuT6c2TRzncJUIcY0SPXPIz-NPPx2_iPOv7-qWjj7ZA=="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"Maximum temperature error at 25 °C\",\"status\":\"supported\",\"fact\":\"±0.10 °C maximum error over −20 °C to +50 °C (p. 6, §6.5).\",\"conclusion\":\"25 °C falls within this range; this is the tightest applicable TMP117 limit.\",\"conditions\":[\"Free-air temperature; V+ = 1.7–5.5 V at 25 °C.\",\"8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.\"],\"chunk_ids\":[\"chunk-22effb14c14522af9ba49b01\",\"chunk-4b8277265d576b3e2729769c\"],\"field_id\":\"max_accuracy_25c\"},{\"question\":\"Maximum temperature error at 120 °C\",\"status\":\"supported\",\"fact\":\"±0.25 °C maximum error over −55 °C to +125 °C (p. 6, §6.5).\",\"conclusion\":\"120 °C falls within this range; this is the tightest applicable TMP117 limit.\",\"conditions\":[\"Free-air temperature; V+ = 1.8–5.5 V at 120 °C.\",\"8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.\"],\"chunk_ids\":[\"chunk-40746c4b26029539ff85b9c2\",\"chunk-4b8277265d576b3e2729769c\"],\"field_id\":\"max_accuracy_120c\"}]}",
+          "call_id": "call_fqTZMSQh2NUG6oZDCAY5qify",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_047fc6c0a1df211f006b193f6dd78887d0867a2facf092c08b",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_047fc6c0a1df211f006b193f6c6fe887d097e655e4ae4bde33",
+        "created_at": 1796816748.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_047fc6c0a1df211f006b193f6c6fe887d097e655e4ae4bde33",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Maximum temperature error at 25 °C",
+                "status": "supported",
+                "fact": "±0.10 °C maximum error over −20 °C to +50 °C (p. 6, §6.5).",
+                "conclusion": "25 °C falls within this range; this is the tightest applicable TMP117 limit.",
+                "conditions": [
+                  "Free-air temperature; V+ = 1.7–5.5 V at 25 °C.",
+                  "8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+."
+                ],
+                "chunk_ids": [
+                  "chunk-22effb14c14522af9ba49b01",
+                  "chunk-4b8277265d576b3e2729769c"
+                ],
+                "field_id": "max_accuracy_25c"
+              },
+              {
+                "question": "Maximum temperature error at 120 °C",
+                "status": "supported",
+                "fact": "±0.25 °C maximum error over −55 °C to +125 °C (p. 6, §6.5).",
+                "conclusion": "120 °C falls within this range; this is the tightest applicable TMP117 limit.",
+                "conditions": [
+                  "Free-air temperature; V+ = 1.8–5.5 V at 120 °C.",
+                  "8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+."
+                ],
+                "chunk_ids": [
+                  "chunk-40746c4b26029539ff85b9c2",
+                  "chunk-4b8277265d576b3e2729769c"
+                ],
+                "field_id": "max_accuracy_120c"
+              }
+            ]
+          },
+          "id": "call_fqTZMSQh2NUG6oZDCAY5qify",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 7181,
+        "output_tokens": 400,
+        "total_tokens": 7581,
+        "input_token_details": {
+          "cache_creation": 2551,
+          "cache_read": 4504
+        },
+        "output_token_details": {
+          "reasoning": 9
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Maximum temperature error at 25 °C', status='supported', fact='±0.10 °C maximum error over −20 °C to +50 °C (p. 6, §6.5).', conclusion='25 °C falls within this range; this is the tightest applicable TMP117 limit.', conditions=['Free-air temperature; V+ = 1.7–5.5 V at 25 °C.', '8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.'], chunk_ids=['chunk-22effb14c14522af9ba49b01', 'chunk-4b8277265d576b3e2729769c'], field_id='max_accuracy_25c'), FieldFinding(question='Maximum temperature error at 120 °C', status='supported', fact='±0.25 °C maximum error over −55 °C to +125 °C (p. 6, §6.5).', conclusion='120 °C falls within this range; this is the tightest applicable TMP117 limit.', conditions=['Free-air temperature; V+ = 1.8–5.5 V at 120 °C.', '8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.'], chunk_ids=['chunk-40746c4b26029539ff85b9c2', 'chunk-4b8277265d576b3e2729769c'], field_id='max_accuracy_120c')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "6e1ed536-e214-4a1f-bc5b-4329b0701262",
+      "tool_call_id": "call_fqTZMSQh2NUG6oZDCAY5qify",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "0c22b007-7fd8-4951-9238-67075385b82a",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-22effb14c14522af9ba49b01",
+            "expected_document_id": "doc-78212e91e478035a91165397a8de8a90"
+          },
+          "id": "hydrate-08229ae10b0a4896bd7e101407326d55",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"4ac2c0ff846f4aafb579362c3cb7867c\",\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"revision\":null,\"artifact_version\":\"aae4773e9c2b4e16\",\"evidence\":{\"chunk_id\":\"chunk-22effb14c14522af9ba49b01\",\"content\":\"PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -20 °C to 50 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\\\leq 0.05 \\\\times V+, V_{IH} \\\\geq 0.95 \\\\times V+ | MIN: -0.1 | TYP: ±0.05 | MAX: 0.1 | UNIT: °C\",\"conditions\":{},\"page\":6,\"bbox\":[54.467999999999996,110.08800000000001,556.9200000000001,734.976],\"section_id\":\"sec-2312b4910f7ca856141a\",\"section_title\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.5 Electrical Characteristics\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_4ca890af-6844-4c54-b30e-4e35a1695ade"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "30cbf4f8-593f-4a94-821c-9a6c43fbf4b8",
+      "tool_call_id": "hydrate-08229ae10b0a4896bd7e101407326d55",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "4ac2c0ff846f4aafb579362c3cb7867c",
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "revision": null,
+          "artifact_version": "aae4773e9c2b4e16",
+          "evidence": {
+            "chunk_id": "chunk-22effb14c14522af9ba49b01",
+            "content": "PARAMETER: Temperature accuracy | PARAMETER: TMP117 | TEST CONDITIONS: -20 °C to 50 °C | TEST CONDITIONS: 8 averages1-Hz conversion cycleThermal Pad unsoldered (DRV Package)I2C Input voltages: V_{IL} \\leq 0.05 \\times V+, V_{IH} \\geq 0.95 \\times V+ | MIN: -0.1 | TYP: ±0.05 | MAX: 0.1 | UNIT: °C",
+            "conditions": {},
+            "page": 6,
+            "bbox": [
+              54.467999999999996,
+              110.08800000000001,
+              556.9200000000001,
+              734.976
+            ],
+            "section_id": "sec-2312b4910f7ca856141a",
+            "section_title": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.5 Electrical Characteristics",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": "",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "bd2301eb-1252-4325-bfdd-6adb167fbc2e",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-4b8277265d576b3e2729769c",
+            "expected_document_id": "doc-78212e91e478035a91165397a8de8a90"
+          },
+          "id": "hydrate-bc9f742932874f5fb5aa540b6e4a96c6",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"a40a1b00d86747c888285e9fd68b2285\",\"document_id\":\"doc-78212e91e478035a91165397a8de8a90\",\"revision\":null,\"artifact_version\":\"aae4773e9c2b4e16\",\"evidence\":{\"chunk_id\":\"chunk-4b8277265d576b3e2729769c\",\"content\":\"Over free-air temperature range and $V+=1.7\\\\vee \\\\mathrm{t}\\\\circ 5.5\\\\mathrm{V}$ for $\\\\mathsf{T}_{\\\\mathsf{A}} = -55\\\\;^{\\\\circ}\\\\mathsf{C}$ to ${ \\\\bf \\\\nabla } 7 0 \\\\; ^ { \\\\circ } { \\\\bf C } ,$ or $V + = 1 . 8 V$ to 5.5 V for $\\\\mathsf{T}_{\\\\mathsf{A}} = -55\\\\;^{\\\\circ}\\\\mathsf{C}$ to $1 5 0 \\\\; ^ { \\\\circ } \\\\mathbf { C }$ (unless otherwise noted); Typical specifications are at $\\\\mathsf{T}_{\\\\mathsf{A}} = 25\\\\ ^{\\\\circ}\\\\mathsf{C}$ and $V + = 3 . 3 \\\\mathrm { V }$ (unless otherwise noted)\",\"conditions\":{},\"page\":6,\"bbox\":[53.855999999999995,87.912,541.008,110.08800000000001],\"section_id\":\"sec-2312b4910f7ca856141a\",\"section_title\":\"TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.5 Electrical Characteristics\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_7bdf6112-5c37-45de-a65c-de61731d5d96"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "d2113c93-cffc-4a3f-89f3-1df9e7c66519",
+      "tool_call_id": "hydrate-bc9f742932874f5fb5aa540b6e4a96c6",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "a40a1b00d86747c888285e9fd68b2285",
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "revision": null,
+          "artifact_version": "aae4773e9c2b4e16",
+          "evidence": {
+            "chunk_id": "chunk-4b8277265d576b3e2729769c",
+            "content": "Over free-air temperature range and $V+=1.7\\vee \\mathrm{t}\\circ 5.5\\mathrm{V}$ for $\\mathsf{T}_{\\mathsf{A}} = -55\\;^{\\circ}\\mathsf{C}$ to ${ \\bf \\nabla } 7 0 \\; ^ { \\circ } { \\bf C } ,$ or $V + = 1 . 8 V$ to 5.5 V for $\\mathsf{T}_{\\mathsf{A}} = -55\\;^{\\circ}\\mathsf{C}$ to $1 5 0 \\; ^ { \\circ } \\mathbf { C }$ (unless otherwise noted); Typical specifications are at $\\mathsf{T}_{\\mathsf{A}} = 25\\ ^{\\circ}\\mathsf{C}$ and $V + = 3 . 3 \\mathrm { V }$ (unless otherwise noted)",
+            "conditions": {},
+            "page": 6,
+            "bbox": [
+              53.855999999999995,
+              87.912,
+              541.008,
+              110.08800000000001
+            ],
+            "section_id": "sec-2312b4910f7ca856141a",
+            "section_title": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.5 Electrical Characteristics",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 25 °C? State the error limit and its applicable temperature range and any relevant specification conditions.：已查证。±0.10 °C maximum error over −20 °C to +50 °C (p. 6, §6.5).；25 °C falls within this range; this is the tightest applicable TMP117 limit.（条件：Free-air temperature; V+ = 1.7–5.5 V at 25 °C.；8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.） [chunk-22effb14c14522af9ba49b01] [chunk-4b8277265d576b3e2729769c]\n- Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the applicable TMP117 maximum temperature measurement accuracy at 120 °C? State the error limit and its applicable temperature range and any relevant specification conditions.：已查证。±0.25 °C maximum error over −55 °C to +125 °C (p. 6, §6.5).；120 °C falls within this range; this is the tightest applicable TMP117 limit.（条件：Free-air temperature; V+ = 1.8–5.5 V at 120 °C.；8 averages; 1 Hz conversion cycle; thermal pad unsoldered for the DRV package; I²C input levels VIL ≤ 0.05 × V+ and VIH ≥ 0.95 × V+.） [chunk-40746c4b26029539ff85b9c2] [chunk-4b8277265d576b3e2729769c]\n- Using only document_id=doc-78212e91e478035a91165397a8de8a90, what is the TMP117 temperature result register step size in °C per LSB? Report it as resolution, separately from accuracy.：已查证。0.0078125 °C per LSB (7.8125 m°C per LSB).；This is the register resolution, not a measurement accuracy specification. [chunk-7760933b79bf44249b4740b6]\n说明：No board package or operating conditions beyond the two temperatures are specified; if the document makes accuracy conditional on such details, report the applicable limits with their conditions rather than assuming the board meets them.",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "6b37b581-6e76-483c-9cd8-637b174d939d",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-22effb14c14522af9ba49b01",
+      "chunk-4b8277265d576b3e2729769c",
+      "chunk-40746c4b26029539ff85b9c2",
+      "chunk-7760933b79bf44249b4740b6"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 55.347,
+  "model_calls": 8,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "read_document_sections",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

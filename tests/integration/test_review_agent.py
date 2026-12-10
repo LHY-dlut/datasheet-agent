@@ -30,6 +30,7 @@ def settings():
         environment="test",
         llm_url="http://model.test/v1",
         llm_model="test",
+        review_planning_enabled=False,
         ingestion_poll_interval_seconds=0.001,
     )
 

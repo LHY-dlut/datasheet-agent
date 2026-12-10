@@ -1,0 +1,171 @@
+{
+  "run_type": "deterministic_replay",
+  "case": "M12",
+  "source_result_sha256": "3aec266d13dcff88735dc7cb3266415fa7ed89d58759e105f0bdfc70588cb4ed",
+  "code_commit": "e9e0c007b579a7699b2970339e9162c00361a4ea",
+  "agent_rerun": false,
+  "new_model_calls": 0,
+  "before_status": "partial",
+  "after_response": {
+    "status": "answered",
+    "answer": "### Which model passes the regulated 2.0 V supply condition based on whether its documented operating range includes 2.0 V? Preserve any conditions that affect the result.\n- **TMP117、24LC256 · Which model passes the regulated 2.0 V supply condition based on whether its documented operating range includes 2.0 V? Preserve any conditions that affect the result.** TMP117 passes at a regulated 2.0 V across its full documented ambient temperature range. 24LC256 does not pass in either documented temperature grade because 2.0 V is below its 2.5 V minimum.；条件 TMP117: the minimum is 1.7 V from −55 °C to +70 °C and 1.8 V when the full −55 °C to +150 °C range is required; the 5.5 V maximum applies across the full range.；24LC256: the 2.5 V minimum applies to both Industrial (−40 °C to +85 °C) and Extended (−40 °C to +125 °C) grades.；1.7 V minimum for ambient temperature T_A = −55 °C to +70 °C.；1.8 V minimum when the full ambient temperature range T_A = −55 °C to +150 °C is required.；Applies across the full ambient temperature range T_A = −55 °C to +150 °C.；Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C.；来源 TMP117.pdf，第 5 页；24LC256.pdf，第 1 页；24LC256.pdf，第 3 页\n\n### What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?\n- **TMP117 · What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?** 1.7 V (Min) or 1.8 V (Min).；条件 1.7 V minimum for ambient temperature T_A = −55 °C to +70 °C.；1.8 V minimum when the full ambient temperature range T_A = −55 °C to +150 °C is required.；来源 TMP117.pdf，第 5 页\n\n### What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?\n- **TMP117 · What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?** 5.5 V (Max).；条件 Applies across the full ambient temperature range T_A = −55 °C to +150 °C.；来源 TMP117.pdf，第 5 页\n\n### What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?\n- **24LC256 · What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?** 24LC256 VCC Min: 2.5 V.；条件 Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C.；来源 24LC256.pdf，第 1 页；24LC256.pdf，第 3 页\n\n### What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?\n- **24LC256 · What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?** 24LC256 VCC Max: 5.5 V.；条件 Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C.；来源 24LC256.pdf，第 1 页；24LC256.pdf，第 3 页",
+    "items": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_min",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "1.7 V (Min) or 1.8 V (Min).",
+        "conclusion": "",
+        "conditions": [
+          "1.7 V minimum for ambient temperature T_A = −55 °C to +70 °C.",
+          "1.8 V minimum when the full ambient temperature range T_A = −55 °C to +150 °C is required."
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270"
+        ]
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_max",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "5.5 V (Max).",
+        "conclusion": "",
+        "conditions": [
+          "Applies across the full ambient temperature range T_A = −55 °C to +150 °C."
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270"
+        ]
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:lc256_supply_min",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "24LC256 VCC Min: 2.5 V.",
+        "conclusion": "",
+        "conditions": [
+          "Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C."
+        ],
+        "evidence_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-d49c927056920f7fc896cce0"
+        ]
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:lc256_supply_max",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "24LC256 VCC Max: 5.5 V.",
+        "conclusion": "",
+        "conditions": [
+          "Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C."
+        ],
+        "evidence_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-d49c927056920f7fc896cce0"
+        ]
+      },
+      {
+        "id": "derived:supply_2v_pass",
+        "target": "TMP117、24LC256",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90",
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "Which model passes the regulated 2.0 V supply condition based on whether its documented operating range includes 2.0 V? Preserve any conditions that affect the result.",
+        "status": "supported",
+        "fact": "",
+        "conclusion": "TMP117 passes at a regulated 2.0 V across its full documented ambient temperature range. 24LC256 does not pass in either documented temperature grade because 2.0 V is below its 2.5 V minimum.",
+        "conditions": [
+          "TMP117: the minimum is 1.7 V from −55 °C to +70 °C and 1.8 V when the full −55 °C to +150 °C range is required; the 5.5 V maximum applies across the full range.",
+          "24LC256: the 2.5 V minimum applies to both Industrial (−40 °C to +85 °C) and Extended (−40 °C to +125 °C) grades.",
+          "1.7 V minimum for ambient temperature T_A = −55 °C to +70 °C.",
+          "1.8 V minimum when the full ambient temperature range T_A = −55 °C to +150 °C is required.",
+          "Applies across the full ambient temperature range T_A = −55 °C to +150 °C.",
+          "Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C."
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-d49c927056920f7fc896cce0"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-2f70aeaf5ea45b310485a433",
+        "page": 5,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.3 Recommended Operating Conditions",
+        "quote": "column_1: V+ | column_2: Supply voltage, TA = -55 °C to 70 °C | MIN: 1.7 | MAX: 5.5 | UNIT: V"
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-2977fff758110b19a4a04270",
+        "page": 5,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.3 Recommended Operating Conditions",
+        "quote": "column_1: V+ | column_2: Supply voltage, TA = -55 °C to 150 °C | MIN: 1.8 | NOM: 3.3 | MAX: 5.5 | UNIT: V"
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "file_name": "24LC256.pdf",
+        "chunk_id": "chunk-75622e58972ec88f883a38cc",
+        "page": 1,
+        "section": "256-Kbit I²C Serial EEPROM",
+        "quote": "Part Number: 24LC256 | Vcc Range: 2.5V-5.5V | Maximum Clock Frequency: 400 kHz | Temperature Ranges: I, E | Available Packages: MF, MS, P, SN, SM, MNY, ST"
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-d49c927056920f7fc896cce0",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "file_name": "24LC256.pdf",
+        "chunk_id": "chunk-d49c927056920f7fc896cce0",
+        "page": 3,
+        "section": "256-Kbit I²C Serial EEPROM > Absolute Maximum Ratings $^{(\\dagger)}$",
+        "quote": "DC CHARACTERISTICS: Param. No. | DC CHARACTERISTICS: Symbol | DC CHARACTERISTICS: Characteristic | column_4: Minimum | column_5: Maximum | column_6: Units | Industrial (I): Vcc = +1.7V to 5.5V TA = -40°C to +85°C Extended (E): Vcc = +1.7V to 5.5V TA = -40°C to +125°C: Conditions"
+      }
+    ],
+    "warnings": []
+  },
+  "preserved_proposal": {
+    "task_id": "supply_2v_pass",
+    "status": "supported",
+    "operation": "qualitative",
+    "source_item_ids": [
+      "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_min",
+      "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_max",
+      "doc-555a2a8f956de2fceffb6c8022513ba7:lc256_supply_min"
+    ],
+    "conclusion": "TMP117 passes at a regulated 2.0 V across its full documented ambient temperature range. 24LC256 does not pass in either documented temperature grade because 2.0 V is below its 2.5 V minimum.",
+    "conditions": [
+      "TMP117: the minimum is 1.7 V from −55 °C to +70 °C and 1.8 V when the full −55 °C to +150 °C range is required; the 5.5 V maximum applies across the full range.",
+      "24LC256: the 2.5 V minimum applies to both Industrial (−40 °C to +85 °C) and Extended (−40 °C to +125 °C) grades."
+    ],
+    "intervals": []
+  },
+  "reason": "A below-minimum rejection need not cite the irrelevant maximum; all compared targets and allowed sources remain checked.",
+  "source_result_path": "../first-full-3cf640d/raw/after/M12.json"
+}

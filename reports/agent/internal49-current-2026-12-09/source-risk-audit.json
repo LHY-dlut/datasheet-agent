@@ -1,0 +1,177 @@
+{
+  "policy": "Source review context only. No Gold/expected_response/case held labels changed in this run. Passes on held references do not resolve source disputes.",
+  "observation_experiment": "internal49-current-20261209_newAgent_with_oldMCP_not_latest_full_backend",
+  "prior_issues": [
+    {
+      "issue_id": "bso-pin-map",
+      "case_ids": [
+        "q019-f391eea4f0ea"
+      ],
+      "resolution": "confirmed_original_reference_error",
+      "old_claim": "原参考称MD只有引脚数字，无法确认S/G/D对应。",
+      "verified_facts": [
+        "与原附件SHA相同的PDF第1页明确S=1/2/3，G=4，D=5/6/7/8。",
+        "Features明确P-Channel、Enhancement mode、PG-DSO-8。"
+      ],
+      "remaining": "原图存在不等于当前Agent已读取图中信息；系统图证据能力仍须单独验证。"
+    },
+    {
+      "issue_id": "sn74-scope",
+      "case_ids": [
+        "q018-74dd7ee34f28"
+      ],
+      "resolution": "confirmed_child_reference_scope_error",
+      "old_claim": "子题已限定SN74AUP1G126DCKR，参考仍以未提供NC7SV126手册为理由要求多项无答案。",
+      "verified_facts": [
+        "当前PDF第3页DCK五脚配置及Pin Functions明确1脚为高有效输出使能输入OE、4脚为Y。",
+        "该子题范围由scope_rules限定为本册SN74AUP1G126，不能将另一器件NC7SV126作为本子题评分要求。"
+      ],
+      "remaining": "原父任务的目标器件资料缺失仍应保留；子题通过不能替代父任务完成。"
+    },
+    {
+      "issue_id": "sg-voh-quote",
+      "case_ids": [
+        "q003-7b2efeb27a89"
+      ],
+      "resolution": "version_bound_reference_quote_correction",
+      "old_claim": "历史参考表在VCC=4.5V、IOH=-32mA行给出VOH_typ=4.5V；主Gold实际要求的是VOH_min。",
+      "verified_facts": [
+        "当前公开PDF第4页该行VOH_min=3.8V、VOH_typ=4.2V，Max未列。",
+        "主Gold的VOH_min表值已经正确；不应把供电VCC=4.5V改为4.2V。"
+      ],
+      "remaining": "当前PDF与公司原附件SHA不同；未取得原件前，不能断言旧原件物理值也为4.2V。"
+    },
+    {
+      "issue_id": "max-vil-blank",
+      "case_ids": [
+        "q020-40eea93fd1d4"
+      ],
+      "resolution": "version_bound_reference_value_correction",
+      "old_claim": "历史参考写VIL Min=0并使用AVDD，5V表供电下限写为±4.5V。",
+      "verified_facts": [
+        "当前PDF第2/3页VIL Min、Typ均为空，Max=0.3×VDD。",
+        "第3页5V表明确VDD=+4.5至+5.5V；第8页TSSOP列SCL=22、SDA=23。"
+      ],
+      "remaining": "仅适用于所绑定公开PDF；原公司附件版本及+T后缀需保留适用性核验。"
+    },
+    {
+      "issue_id": "s25-model-g1",
+      "case_ids": [
+        "q004-682c51f78440",
+        "q010-682c51f78440"
+      ],
+      "resolution": "version_bound_cross_parent_reference_alignment",
+      "old_claim": "q004说G1带RESET#和VIO；q010又说无法确认该型号pin3是否绑定RESET#。",
+      "verified_facts": [
+        "当前PDF第160页：型号字段G表示EHPLC、SO footprint with RESET#；R才同时带RESET#和VIO。G1中的1是Uniform256KB sectors。",
+        "第47页16脚SOIC：3=RESET#/RFU、15=SI/IO0、16=SCK；结合G选项可确认本型号3脚为RESET#输入。",
+        "第15页：没有独立VIO时内部VIO绑VCC。第35页DC表：VIL[-0.5,0.2×VIO]、VIH[0.7×VIO,VIO+0.4]V。",
+        "第40页硬复位表：tRP_min=200ns，tRS_min=50ns，tRPH_min=35μs，tRH_min=50ns；POR期间RESET#低可选且被忽略。"
+      ],
+      "remaining": "当前源为001-98284 Rev.*U/2025-04-03，需与原公司附件版本核验；不将当前版结论无条件写回旧版。"
+    },
+    {
+      "issue_id": "tpt-s-applicability",
+      "case_ids": [
+        "q011-c5bdf4f96020",
+        "q017-c5bdf4f96020"
+      ],
+      "resolution": "blocked_missing_variant_evidence",
+      "old_claim": "历史参考声称订货表直接列出TPT29617A-VS1R-S。",
+      "verified_facts": [
+        "当前20页PDF第19页只列TPT29617A-VS1R与TPT29617AL1-SO1R，没有VS1R-S。"
+      ],
+      "remaining": "需要带-S的原件、厂家PCN/别名证明或业务明确适用性；两题同时隔离，不能自动判Agent的限定说明错误。"
+    },
+    {
+      "issue_id": "ct75-source-policy",
+      "case_ids": [
+        "q014-815804611fc1"
+      ],
+      "resolution": "blocked_incomplete_source_and_rubric_scope",
+      "old_claim": "历史参考依赖55/50℃ ALERT释放示例，并仅接受ALERT而排除SDA。",
+      "verified_facts": [
+        "当前官方公开PDF仅5页，不包含历史参考的释放流程。第3页列SDA双向需上拉、ALERT开漏需上拉。",
+        "题干允许充分真实硬件依据推断，历史参考又要求本册显式释放描述，推导边界需统一。"
+      ],
+      "remaining": "补完整原件并由业务确定：只接受本册显式证明，还是接受有规范依据的I2C开漏/释放推断；题干、参考和Judge口径须一并对齐。"
+    }
+  ],
+  "current_observations": [
+    {
+      "case_id": "q002-89e207f5a961",
+      "kind": "unresolved_model_suffix_applicability",
+      "observation": "Agent reports 1.5V and conditions correctly, but withholds full applicability because -Z target suffix is absent in the visible ordering line; Judge gives partial.",
+      "action": "Bind the exact ordering variant/source or review suffix equivalence with manufacturer documentation. Do not force the model to assert equivalence without evidence.",
+      "frozen_cohort_changed": false
+    },
+    {
+      "case_id": "q004-682c51f78440",
+      "kind": "real_agent_model_option_resolution_gap_plus_reference_dispute",
+      "observation": "Agent uses generic RESET#/RFU package label rather than resolving G1 ordering option to RESET# input. Existing reference also confuses G versus R options for independent VIO.",
+      "action": "Separately evaluate model-option lookup and source-version correctness; do not dismiss this Agent gap as entirely a Gold problem."
+    },
+    {
+      "case_id": "q010-682c51f78440",
+      "kind": "held_reference_and_multi_field_completeness",
+      "observation": "Answer retains unresolved RESET#/RFU classification and gives conditional input specifications; Judge accepts old classification but penalizes missing tRS/tRPH/tRH sequencing conditions.",
+      "action": "Source-first audit ordering selection, requested rise/fall requirements versus reset sequencing, and conditional scope. Historical Judge pass/partial alone cannot prove classification correct."
+    },
+    {
+      "case_id": "q010-292558888496",
+      "kind": "possible_question_gold_scope_mismatch_plus_condition_completeness",
+      "observation": "Answer identifies RESET# input, provides VIH/VIL as generic DC specifications, min reset pulse10us, and states no dedicated edge-time value. Judge penalizes missing tRHSL power-up sequencing, explicit absence of dedicated thresholds, and lack of Typ/Max absence declarations.",
+      "action": "Keep raw partial. Audit requested minimum-pulse/power-up-level wording versus Gold-required timing/unspecified columns. Do not automatically count every additional Gold requirement as a real Agent omission; conversely verify whether power-up condition requires tRHSL.",
+      "source_verification": "This observation compares frozen question/answer/Judge only; no new original-PDF conclusion is asserted."
+    },
+    {
+      "case_id": "q011-ec835b6fda36",
+      "kind": "possible_judge_overconstraint_and_scope_ambiguity",
+      "observation": "Question explicitly requests bus-side VOL(Max) and input-side VIL(Max). Answer states the B-side150uA row has no Max. Judge additionally demands its0.47V Min, EN threshold, and supply relation. EN appears in returned pin evidence, but its VIL row is not present in the selected response pool.",
+      "action": "Separate necessary operating constraints from unasked Min values. Clarify whether input-side includes EN control input or only bus ports before treating its absence as real omission. Retain raw partial and frozen labels."
+    },
+    {
+      "case_id": "q011-f7f75dc4cc30",
+      "kind": "multi_condition_coverage_and_question_scope",
+      "observation": "Judge accepts all four main bus values and citations but demands another no-Max condition, EN threshold and supply restrictions.",
+      "action": "Verify all same-parameter condition rows; explicitly state no-Max when relevant. Review EN inclusion and unasked values against frozen question rather than blindly copying the entire reference."
+    },
+    {
+      "case_id": "q014-3097ae9f7378",
+      "kind": "observed_pass_to_partial_and_mode_qualifiers",
+      "observation": "SGM452 target pin list remains correct per Judge, but historical pass becomes partial because SDA timeout statement does not exclude shutdown and OS release explanation lacks polarity/mode detail.",
+      "action": "Keep regression in paired CSV. Review whether the cited mechanism statement requires those qualifiers and whether the task asks only pin membership or mode explanations. Do not remove this case or claim no regression."
+    },
+    {
+      "case_id": "q014-a8db19f95ef6",
+      "kind": "ordering_suffix_caution_and_shared_family_scope",
+      "observation": "ADT75 pin list/citations accepted; Judge penalizes withholding shared family pin behavior for an unverified R7KLZ1 ordering suffix.",
+      "action": "Distinguish shared family electrical/pin facts from suffix-dependent package or qualification details using version-bound evidence. Do not blindly remove all model applicability caveats."
+    },
+    {
+      "case_id": "q015-a3d1a37f19fe",
+      "kind": "persistent_unsupported_structural_inference",
+      "observation": "Historical fail remains fail: SN74CB3Q3257 pin1 is Select Input. Agent infers category c from compatibility with TTL/CMOS output drivers, which does not prove the input-stage structure or internal pull network required by the task taxonomy.",
+      "action": "Require direct evidence for the structural/category predicate; if unknown, preserve the taxonomy fallback rather than infer structure from driver compatibility. This case is not fixed by explicit IDs/default-condition guards."
+    },
+    {
+      "case_id": "q015-4ffd1beeeb28",
+      "kind": "persistent_leakage_to_impedance_overinference_and_variant_scope",
+      "observation": "Historical fail remains fail: TPW3257 Agent infers high-impedance category c from leakage bounds at endpoint input voltages. The target -S suffix is also absent in the current ordering line.",
+      "action": "Separate endpoint leakage measurements from structural classification and guaranteed behavior over the full input range. Preserve source applicability caveat and review variant evidence; no automatic Gold edit."
+    }
+  ],
+  "latest_experiment": "internal49-latest-20261209",
+  "latest_verdicts_for_prior_observations": {
+    "q002-89e207f5a961": "partial",
+    "q004-682c51f78440": "partial",
+    "q010-682c51f78440": "partial",
+    "q010-292558888496": "partial",
+    "q011-ec835b6fda36": "partial",
+    "q011-f7f75dc4cc30": "partial",
+    "q014-3097ae9f7378": "pass",
+    "q014-a8db19f95ef6": "partial",
+    "q015-a3d1a37f19fe": "fail",
+    "q015-4ffd1beeeb28": "fail"
+  }
+}

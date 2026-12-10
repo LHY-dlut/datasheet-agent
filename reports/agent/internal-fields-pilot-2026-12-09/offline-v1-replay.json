@@ -1,0 +1,589 @@
+{
+  "run_type": "offline_transform",
+  "raw_v1_unchanged": true,
+  "policy_effect_not_tested_by_replay": true,
+  "reuse_valid_completed_items_as_in_real_repair": true,
+  "cases": [
+    {
+      "child_id": "q002-780fdf2e82f5",
+      "original_judge_retained": "pass",
+      "before_nonempty_facts": 2,
+      "after_nonempty_facts": 2,
+      "before_statuses": {
+        "model_applicability": "supported",
+        "vgs_th_max": "supported"
+      },
+      "after_results": [
+        {
+          "field_id": "model_applicability",
+          "question": "仅在指定手册中核实目标型号 LSI1012DW1T1G 的适用性，并确认用于该型号的电气特性表或条目。",
+          "status": "supported",
+          "fact": "第 1 页订购信息列出 LSI1012DW1T1G；第 2 页第 6 节电气特性表列有 Gate Threshold Voltage（VGS(th)）条目。",
+          "conclusion": "该电气特性表条目适用于目标型号。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-9875961e86ff478f8b3b0a09",
+            "chunk-fc7fcd2ae88323363d71f403"
+          ]
+        },
+        {
+          "field_id": "vgs_th_max",
+          "question": "目标型号 LSI1012DW1T1G 的栅源阈值电压 Vgs(th) 的最大值 Vgs(th)max 是多少？提取本册标注的 Max 值、单位及对应测试条件（如有）。",
+          "status": "supported",
+          "fact": "VGS(th) Max = 1 V（第 2 页，第 6 节电气特性表）。",
+          "conclusion": "",
+          "conditions": [
+            "Ta = 25 °C（表头）",
+            "VDS = VGS",
+            "IDS = 250 μA"
+          ],
+          "chunk_ids": [
+            "chunk-fc7fcd2ae88323363d71f403"
+          ]
+        }
+      ],
+      "after_answer_without_new_judge": "- 仅在指定手册中核实目标型号 LSI1012DW1T1G 的适用性，并确认用于该型号的电气特性表或条目。：已查证。第 1 页订购信息列出 LSI1012DW1T1G；第 2 页第 6 节电气特性表列有 Gate Threshold Voltage（VGS(th)）条目。；该电气特性表条目适用于目标型号。 [chunk-9875961e86ff478f8b3b0a09] [chunk-fc7fcd2ae88323363d71f403]\n- 目标型号 LSI1012DW1T1G 的栅源阈值电压 Vgs(th) 的最大值 Vgs(th)max 是多少？提取本册标注的 Max 值、单位及对应测试条件（如有）。：已查证。VGS(th) Max = 1 V（第 2 页，第 6 节电气特性表）。（条件：Ta = 25 °C（表头）；VDS = VGS；IDS = 250 μA） [chunk-fc7fcd2ae88323363d71f403]",
+      "model_calls": 0,
+      "judge_calls": 0
+    },
+    {
+      "child_id": "q010-db423e9011bc",
+      "original_judge_retained": "fail",
+      "before_nonempty_facts": 0,
+      "after_nonempty_facts": 2,
+      "before_statuses": {
+        "applicability": "not_found",
+        "pin_direction": "not_found",
+        "input_vih": "not_found",
+        "input_vil": "not_found",
+        "input_pulse_min": "not_found",
+        "input_rise": "not_found",
+        "input_fall": "not_found",
+        "power_on_reset_level": "not_found",
+        "output_voh": "not_found",
+        "output_vol": "not_found",
+        "output_pulse": "not_found",
+        "output_tr": "not_found",
+        "output_tf": "not_found",
+        "output_pull_up": "not_found",
+        "output_pull_down": "not_found"
+      },
+      "after_results": [
+        {
+          "field_id": "applicability",
+          "question": "指定手册中哪些型号、封装及引脚表适用于 DS25Q4CB-16IA2？确认该型号适用的 pin 3 是否标为 RESET_N|RFU，以及手册是否给出 RESET_N 与 RFU 各自的适用条件。",
+          "status": "not_found",
+          "fact": "第 7 页 16-pin SOP 300-mil 的 Table 1a 将 pin 3 标为 /RESET。第 96 页订购信息仅取得图题及图片路径。",
+          "conclusion": "本轮未找到足够证据，不代表手册中不存在该信息。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-237f25acdac8cb383b5fa492",
+            "chunk-126b574e9f13cc5032e853cc"
+          ]
+        },
+        {
+          "field_id": "pin_direction",
+          "question": "根据适用的引脚定义，判定 DS25Q4CB-16IA2 的 pin 3（RESET_N|RFU）是输入管脚还是输出管脚；如手册在不同条件下给出不同定义，按条件分别判定，不将 RFU 标注直接归为输入或输出。",
+          "status": "ambiguous",
+          "fact": "第 7 页 16-pin SOP 300-mil 的 Table 1a 将 pin 3 定义为 /RESET，I/O 栏为 I，功能为 Reset Input。",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-237f25acdac8cb383b5fa492"
+          ]
+        },
+        {
+          "field_id": "input_vih",
+          "question": "查询 pin 3 作为复位输入时的高电平阈值 VIH，记录手册给出的限值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "input_vil",
+          "question": "查询 pin 3 作为复位输入时的低电平阈值 VIL，记录手册给出的限值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "input_pulse_min",
+          "question": "查询 pin 3 的复位输入最小脉冲宽度要求，记录最小值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "input_rise",
+          "question": "查询 pin 3 的复位输入上升时间要求，记录手册给出的限值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "input_fall",
+          "question": "查询 pin 3 的复位输入下降时间要求，记录手册给出的限值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "power_on_reset_level",
+          "question": "查询 pin 3 在上电复位时的输入电平要求，判定是高电平有效还是低电平有效，并记录适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "output_voh",
+          "question": "查询 pin 3 作为复位输出时的高电平阈值 VOH，记录手册给出的限值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "output_vol",
+          "question": "查询 pin 3 作为复位输出时的低电平阈值 VOL，记录手册给出的限值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "output_pulse",
+          "question": "查询 pin 3 的复位输出脉冲宽度，记录手册给出的数值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "output_tr",
+          "question": "查询 pin 3 的复位输出上升时间 tr，记录手册给出的数值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "output_tf",
+          "question": "查询 pin 3 的复位输出下降时间 tf，记录手册给出的数值、单位和适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "output_pull_up",
+          "question": "查询 pin 3 作为复位输出时是否有内部上拉电阻，并记录手册给出的适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "output_pull_down",
+          "question": "查询 pin 3 作为复位输出时是否有内部下拉电阻，并记录手册给出的适用条件。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        }
+      ],
+      "after_answer_without_new_judge": "- 指定手册中哪些型号、封装及引脚表适用于 DS25Q4CB-16IA2？确认该型号适用的 pin 3 是否标为 RESET_N|RFU，以及手册是否给出 RESET_N 与 RFU 各自的适用条件。：未找到足够证据。相关来源事实（对目标的适用性待确认）：第 7 页 16-pin SOP 300-mil 的 Table 1a 将 pin 3 标为 /RESET。第 96 页订购信息仅取得图题及图片路径。；本轮未找到足够证据，不代表手册中不存在该信息。 [chunk-237f25acdac8cb383b5fa492] [chunk-126b574e9f13cc5032e853cc]\n- 根据适用的引脚定义，判定 DS25Q4CB-16IA2 的 pin 3（RESET_N|RFU）是输入管脚还是输出管脚；如手册在不同条件下给出不同定义，按条件分别判定，不将 RFU 标注直接归为输入或输出。：待确认。相关来源事实（对目标的适用性待确认）：第 7 页 16-pin SOP 300-mil 的 Table 1a 将 pin 3 定义为 /RESET，I/O 栏为 I，功能为 Reset Input。；前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。 [chunk-237f25acdac8cb383b5fa492]\n- 查询 pin 3 作为复位输入时的高电平阈值 VIH，记录手册给出的限值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 作为复位输入时的低电平阈值 VIL，记录手册给出的限值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 的复位输入最小脉冲宽度要求，记录最小值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 的复位输入上升时间要求，记录手册给出的限值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 的复位输入下降时间要求，记录手册给出的限值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 在上电复位时的输入电平要求，判定是高电平有效还是低电平有效，并记录适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 作为复位输出时的高电平阈值 VOH，记录手册给出的限值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 作为复位输出时的低电平阈值 VOL，记录手册给出的限值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 的复位输出脉冲宽度，记录手册给出的数值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 的复位输出上升时间 tr，记录手册给出的数值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 的复位输出下降时间 tf，记录手册给出的数值、单位和适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 作为复位输出时是否有内部上拉电阻，并记录手册给出的适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 查询 pin 3 作为复位输出时是否有内部下拉电阻，并记录手册给出的适用条件。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+      "model_calls": 0,
+      "judge_calls": 0
+    },
+    {
+      "child_id": "q011-ea69a7b981ea",
+      "original_judge_retained": "pass",
+      "before_nonempty_facts": 6,
+      "after_nonempty_facts": 6,
+      "before_statuses": {
+        "applicability": "supported",
+        "pin_roles": "supported",
+        "vol_side1_max": "supported",
+        "vol_side1_typ_only": "not_applicable",
+        "vol_side2_max": "supported",
+        "vol_side2_typ_only": "not_applicable",
+        "vil_side1_max": "supported",
+        "vil_side2_max": "supported"
+      },
+      "after_results": [
+        {
+          "field_id": "applicability",
+          "question": "指定手册 document_id=doc-bbabe99be31ce1c130574d8b62a6d343 是否覆盖完整目标型号 TCA9617BDGKR 及其对应封装？本题应采用该手册中的哪些适用规格？",
+          "status": "supported",
+          "fact": "第 11 节（第 20 页）列出完整订货型号 TCA9617BDGKR，封装为 8 引脚 VSSOP（DGK）。",
+          "conclusion": "本题采用 TCA9617B 的表 4-1 引脚定义和第 5.5 节电气特性。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-51ba2def768e5ab0f44bbd3c",
+            "chunk-aeb6feac9d23718ac80fb19c",
+            "chunk-3de7051ab41a1b875a3a2315"
+          ]
+        },
+        {
+          "field_id": "pin_roles",
+          "question": "对目标型号，手册如何将 SCL1/SDA1 和 SCL2/SDA2 对应到 Side-1 和 Side-2？分别确认这些信号管脚的输入、输出或双向属性，以及各侧适用 VOL 和 VIL 的方向。",
+          "status": "supported",
+          "fact": "表 4-1（第 3 页）把 SCLA（2 脚）、SDAA（3 脚）列为 A 侧，把 SCLB（7 脚）、SDAB（6 脚）列为 B 侧。第 7.1 节（第 10 页）说明两侧的 SCL、SDA 均为双向开漏 I/O。",
+          "conclusion": "手册使用 A/B 侧命名；答复按 A 侧为题称 Side-1、B 侧为题称 Side-2 列示。各侧由器件拉低输出时用本侧 VOL，接收外部低电平时用本侧 VIL。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-aeb6feac9d23718ac80fb19c",
+            "chunk-766587579897bbda3ad9d17b",
+            "chunk-c11fc47fb62cbae32c69f056",
+            "chunk-c3269937e73edb59adcbc878",
+            "chunk-005f39e22649813d605ac9b8",
+            "chunk-2df771285c956fa443e7aea3"
+          ]
+        },
+        {
+          "field_id": "vol_side1_max",
+          "question": "SCL1/SDA1（Side-1）在适用的最坏工况下，手册是否明确给出输出低电平电压 VOL 的 Max？如有，提取确切数值、单位及决定该最大值的适用条件；若两管脚规格不同则分别列出。",
+          "status": "supported",
+          "fact": "SCLA、SDAA 的 VOL Max 均为 0.23 V（第 5.5 节，第 5 页）。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 30 mA",
+            "VCCB = 2.2 V 至 5.5 V",
+            "GND = 0 V",
+            "TA = −40 °C 至 +85 °C"
+          ],
+          "chunk_ids": [
+            "chunk-783bc6f1d59b88b799fc9735",
+            "chunk-3de7051ab41a1b875a3a2315"
+          ]
+        },
+        {
+          "field_id": "vol_side1_typ_only",
+          "question": "核实 SCL1/SDA1（Side-1）的 VOL 是否只有 Typ 而未给出 Max；若是，明确说明只有典型值、没有最大值，不将 Typ 当作 Max。",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "已列出适用的 Max，未触发仅有 Typ 的分支（第 5.5 节，第 5 页）。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-783bc6f1d59b88b799fc9735"
+          ]
+        },
+        {
+          "field_id": "vol_side2_max",
+          "question": "SCL2/SDA2（Side-2）在适用的最坏工况下，手册是否明确给出输出低电平电压 VOL 的 Max？如有，提取确切数值、单位及决定该最大值的适用条件；若两管脚规格不同则分别列出。",
+          "status": "supported",
+          "fact": "SCLB、SDAB 的 VOL Max 均为 0.58 V（第 5.5 节，第 5 页）。",
+          "conclusion": "",
+          "conditions": [
+            "IOL = 100 μA 或 30 mA",
+            "VILA = 0 V",
+            "VCCB = 2.2 V 至 5.5 V",
+            "GND = 0 V",
+            "TA = −40 °C 至 +85 °C"
+          ],
+          "chunk_ids": [
+            "chunk-718cdebf48770b3c4c8683c5",
+            "chunk-3de7051ab41a1b875a3a2315"
+          ]
+        },
+        {
+          "field_id": "vol_side2_typ_only",
+          "question": "核实 SCL2/SDA2（Side-2）的 VOL 是否只有 Typ 而未给出 Max；若是，明确说明只有典型值、没有最大值，不将 Typ 当作 Max。",
+          "status": "not_applicable",
+          "fact": "",
+          "conclusion": "已列出适用的 Max，未触发仅有 Typ 的分支（第 5.5 节，第 5 页）。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-718cdebf48770b3c4c8683c5"
+          ]
+        },
+        {
+          "field_id": "vil_side1_max",
+          "question": "SCL1/SDA1（Side-1）作为输入时，手册给出的 VIL(max) 是多少？保留手册原有的单位或表达式及适用条件；若两管脚或不同条件下的规格不同则分别列出。",
+          "status": "supported",
+          "fact": "SCLA、SDAA 的 VIL Max 均为 0.3 × VCCA（单位 V；第 5.5 节，第 5 页）。",
+          "conclusion": "",
+          "conditions": [
+            "VCCB = 2.2 V 至 5.5 V",
+            "GND = 0 V",
+            "TA = −40 °C 至 +85 °C"
+          ],
+          "chunk_ids": [
+            "chunk-9fd9a104806b0a0583bcc092",
+            "chunk-3de7051ab41a1b875a3a2315"
+          ]
+        },
+        {
+          "field_id": "vil_side2_max",
+          "question": "SCL2/SDA2（Side-2）作为输入时，手册给出的 VIL(max) 是多少？保留手册原有的单位或表达式及适用条件；若两管脚或不同条件下的规格不同则分别列出。",
+          "status": "supported",
+          "fact": "SCLB、SDAB 的 VIL Max 均为 0.4 V（第 5.5 节，第 5 页）。",
+          "conclusion": "",
+          "conditions": [
+            "VCCB = 2.2 V 至 5.5 V",
+            "GND = 0 V",
+            "TA = −40 °C 至 +85 °C"
+          ],
+          "chunk_ids": [
+            "chunk-ff801b366e1ab9d92fc68240",
+            "chunk-3de7051ab41a1b875a3a2315"
+          ]
+        }
+      ],
+      "after_answer_without_new_judge": "- 指定手册 document_id=doc-bbabe99be31ce1c130574d8b62a6d343 是否覆盖完整目标型号 TCA9617BDGKR 及其对应封装？本题应采用该手册中的哪些适用规格？：已查证。第 11 节（第 20 页）列出完整订货型号 TCA9617BDGKR，封装为 8 引脚 VSSOP（DGK）。；本题采用 TCA9617B 的表 4-1 引脚定义和第 5.5 节电气特性。 [chunk-51ba2def768e5ab0f44bbd3c] [chunk-aeb6feac9d23718ac80fb19c] [chunk-3de7051ab41a1b875a3a2315]\n- 对目标型号，手册如何将 SCL1/SDA1 和 SCL2/SDA2 对应到 Side-1 和 Side-2？分别确认这些信号管脚的输入、输出或双向属性，以及各侧适用 VOL 和 VIL 的方向。：已查证。表 4-1（第 3 页）把 SCLA（2 脚）、SDAA（3 脚）列为 A 侧，把 SCLB（7 脚）、SDAB（6 脚）列为 B 侧。第 7.1 节（第 10 页）说明两侧的 SCL、SDA 均为双向开漏 I/O。；手册使用 A/B 侧命名；答复按 A 侧为题称 Side-1、B 侧为题称 Side-2 列示。各侧由器件拉低输出时用本侧 VOL，接收外部低电平时用本侧 VIL。 [chunk-aeb6feac9d23718ac80fb19c] [chunk-766587579897bbda3ad9d17b] [chunk-c11fc47fb62cbae32c69f056] [chunk-c3269937e73edb59adcbc878] [chunk-005f39e22649813d605ac9b8] [chunk-2df771285c956fa443e7aea3]\n- SCL1/SDA1（Side-1）在适用的最坏工况下，手册是否明确给出输出低电平电压 VOL 的 Max？如有，提取确切数值、单位及决定该最大值的适用条件；若两管脚规格不同则分别列出。：已查证。SCLA、SDAA 的 VOL Max 均为 0.23 V（第 5.5 节，第 5 页）。（条件：IOL = 30 mA；VCCB = 2.2 V 至 5.5 V；GND = 0 V；TA = −40 °C 至 +85 °C） [chunk-783bc6f1d59b88b799fc9735] [chunk-3de7051ab41a1b875a3a2315]\n- 核实 SCL1/SDA1（Side-1）的 VOL 是否只有 Typ 而未给出 Max；若是，明确说明只有典型值、没有最大值，不将 Typ 当作 Max。：不适用。已列出适用的 Max，未触发仅有 Typ 的分支（第 5.5 节，第 5 页）。 [chunk-783bc6f1d59b88b799fc9735]\n- SCL2/SDA2（Side-2）在适用的最坏工况下，手册是否明确给出输出低电平电压 VOL 的 Max？如有，提取确切数值、单位及决定该最大值的适用条件；若两管脚规格不同则分别列出。：已查证。SCLB、SDAB 的 VOL Max 均为 0.58 V（第 5.5 节，第 5 页）。（条件：IOL = 100 μA 或 30 mA；VILA = 0 V；VCCB = 2.2 V 至 5.5 V；GND = 0 V；TA = −40 °C 至 +85 °C） [chunk-718cdebf48770b3c4c8683c5] [chunk-3de7051ab41a1b875a3a2315]\n- 核实 SCL2/SDA2（Side-2）的 VOL 是否只有 Typ 而未给出 Max；若是，明确说明只有典型值、没有最大值，不将 Typ 当作 Max。：不适用。已列出适用的 Max，未触发仅有 Typ 的分支（第 5.5 节，第 5 页）。 [chunk-718cdebf48770b3c4c8683c5]\n- SCL1/SDA1（Side-1）作为输入时，手册给出的 VIL(max) 是多少？保留手册原有的单位或表达式及适用条件；若两管脚或不同条件下的规格不同则分别列出。：已查证。SCLA、SDAA 的 VIL Max 均为 0.3 × VCCA（单位 V；第 5.5 节，第 5 页）。（条件：VCCB = 2.2 V 至 5.5 V；GND = 0 V；TA = −40 °C 至 +85 °C） [chunk-9fd9a104806b0a0583bcc092] [chunk-3de7051ab41a1b875a3a2315]\n- SCL2/SDA2（Side-2）作为输入时，手册给出的 VIL(max) 是多少？保留手册原有的单位或表达式及适用条件；若两管脚或不同条件下的规格不同则分别列出。：已查证。SCLB、SDAB 的 VIL Max 均为 0.4 V（第 5.5 节，第 5 页）。（条件：VCCB = 2.2 V 至 5.5 V；GND = 0 V；TA = −40 °C 至 +85 °C） [chunk-ff801b366e1ab9d92fc68240] [chunk-3de7051ab41a1b875a3a2315]",
+      "model_calls": 0,
+      "judge_calls": 0
+    },
+    {
+      "child_id": "q015-a3d1a37f19fe",
+      "original_judge_retained": "fail",
+      "before_nonempty_facts": 2,
+      "after_nonempty_facts": 3,
+      "before_statuses": {
+        "applicability": "supported",
+        "pin1_direction": "supported",
+        "output_class": "failed",
+        "input_pull_low": "not_found",
+        "input_no_pull_low": "not_found",
+        "input_transistor_other": "not_found",
+        "pin1_conclusion": "failed"
+      },
+      "after_results": [
+        {
+          "field_id": "applicability",
+          "question": "指定手册是否涵盖目标订购型号 SN74CB3Q3257DBQR，该型号对应哪一封装及哪一份引脚编号表或引脚图？",
+          "status": "supported",
+          "fact": "SN74CB3Q3257DBQR 列于第 16 页订购表，为 16 引脚 SSOP（DBQ）；第 3 页图 4-1 的图注明确包含 DBQ，同页表 4-1 为引脚功能表。",
+          "conclusion": "",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-92d3c63c17635ff35c1f40ec",
+            "chunk-015de437c6731537e16b85a1",
+            "chunk-5979f48d949b3785727208da"
+          ]
+        },
+        {
+          "field_id": "pin1_direction",
+          "question": "在已确认适用于目标型号及封装的引脚资料中，引脚1的名称、功能和方向是什么？手册将其定义为输入、输出，还是其他角色？",
+          "status": "supported",
+          "fact": "引脚 1 是 S，功能为选择（Select Pin），类型为 I（输入）；见第 3 页表 4-1。",
+          "conclusion": "",
+          "conditions": [
+            "16 引脚 SSOP（DBQ）"
+          ],
+          "chunk_ids": [
+            "chunk-5979f48d949b3785727208da"
+          ]
+        },
+        {
+          "field_id": "output_class",
+          "question": "若引脚1为输出，手册是否明确其为 OC（Open-Collector）/OD（Open-Drain）输出（a），或有证据表明其为其他输出（f）？依据是什么？",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "input_pull_low",
+          "question": "若引脚1为输入，手册是否有证据支持其属于会拉低信号的输入（b）：基极接信号的 NPN BJT 输入、栅极无上拉的 PMOS 输入、Input 结构为 OD/OC，或有内部下拉电阻的输入？",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "本轮未找到足够证据，不代表手册中不存在该信息。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "input_no_pull_low",
+          "question": "若引脚1为输入，手册是否有证据支持其属于不会拉低信号的输入（c）：CMOS/TTL 标准输入、有内部上拉电阻的输入，或仅高阻输入？",
+          "status": "not_found",
+          "fact": "第 11 页 §7.3 说明控制输入可由 TTL 或 5 V / 3.3 V CMOS 输出驱动。",
+          "conclusion": "本轮未找到足够证据，不代表手册中不存在该信息。",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-9da7468b5ec2df03ce14cb38"
+          ]
+        },
+        {
+          "field_id": "input_transistor_other",
+          "question": "若引脚1为输入，手册是否有证据支持其为三极管的输入管脚（d）或其他输入管脚（e）？若 d 与 b 的标准同时满足，标明重叠，不擅设优先级。",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "本轮未找到足够证据，不代表手册中不存在该信息。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "pin1_conclusion",
+          "question": "综合已确认的引脚1方向、适用分支的判断标准及本册证据，引脚1属于 a–f 中哪一类？若角色不适用这些类别、证据不足或类别重叠而不能唯一判定，说明限制，不强行归类。",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+          "conditions": [],
+          "chunk_ids": []
+        }
+      ],
+      "after_answer_without_new_judge": "- 指定手册是否涵盖目标订购型号 SN74CB3Q3257DBQR，该型号对应哪一封装及哪一份引脚编号表或引脚图？：已查证。SN74CB3Q3257DBQR 列于第 16 页订购表，为 16 引脚 SSOP（DBQ）；第 3 页图 4-1 的图注明确包含 DBQ，同页表 4-1 为引脚功能表。 [chunk-92d3c63c17635ff35c1f40ec] [chunk-015de437c6731537e16b85a1] [chunk-5979f48d949b3785727208da]\n- 在已确认适用于目标型号及封装的引脚资料中，引脚1的名称、功能和方向是什么？手册将其定义为输入、输出，还是其他角色？：已查证。引脚 1 是 S，功能为选择（Select Pin），类型为 I（输入）；见第 3 页表 4-1。（条件：16 引脚 SSOP（DBQ）） [chunk-5979f48d949b3785727208da]\n- 若引脚1为输出，手册是否明确其为 OC（Open-Collector）/OD（Open-Drain）输出（a），或有证据表明其为其他输出（f）？依据是什么？：未完成。模型未返回唯一的计划查询项，尚未完成查证。\n- 若引脚1为输入，手册是否有证据支持其属于会拉低信号的输入（b）：基极接信号的 NPN BJT 输入、栅极无上拉的 PMOS 输入、Input 结构为 OD/OC，或有内部下拉电阻的输入？：未找到足够证据。本轮未找到足够证据，不代表手册中不存在该信息。\n- 若引脚1为输入，手册是否有证据支持其属于不会拉低信号的输入（c）：CMOS/TTL 标准输入、有内部上拉电阻的输入，或仅高阻输入？：未找到足够证据。相关来源事实（对目标的适用性待确认）：第 11 页 §7.3 说明控制输入可由 TTL 或 5 V / 3.3 V CMOS 输出驱动。；本轮未找到足够证据，不代表手册中不存在该信息。 [chunk-9da7468b5ec2df03ce14cb38]\n- 若引脚1为输入，手册是否有证据支持其为三极管的输入管脚（d）或其他输入管脚（e）？若 d 与 b 的标准同时满足，标明重叠，不擅设优先级。：未找到足够证据。本轮未找到足够证据，不代表手册中不存在该信息。\n- 综合已确认的引脚1方向、适用分支的判断标准及本册证据，引脚1属于 a–f 中哪一类？若角色不适用这些类别、证据不足或类别重叠而不能唯一判定，说明限制，不强行归类。：未完成。模型未返回唯一的计划查询项，尚未完成查证。",
+      "model_calls": 0,
+      "judge_calls": 0
+    },
+    {
+      "child_id": "q015-4ffd1beeeb28",
+      "original_judge_retained": "fail",
+      "before_nonempty_facts": 0,
+      "after_nonempty_facts": 2,
+      "before_statuses": {
+        "applicability": "not_found",
+        "pin1_direction": "not_found",
+        "pin1_output": "ambiguous",
+        "pin1_input": "ambiguous",
+        "pin1_classification": "not_found"
+      },
+      "after_results": [
+        {
+          "field_id": "applicability",
+          "question": "在指定手册中，TPW3257-SS3R-S 对应哪个封装，哪份引脚图或引脚表适用于该完整型号？",
+          "status": "not_found",
+          "fact": "第18页订购表和第14页均将 TPW3257-SS3R 列为 QSOP16 [chunk-76e1cfbf9009afdc42aa22fe] [chunk-96be5195a2403c04ca23ab95]。第4页引脚配置涵盖 QSOP16 [chunk-69d387caacec7214bfcbefe4]。",
+          "conclusion": "本轮未找到足够证据，不代表手册中不存在该信息。",
+          "conditions": [
+            "仅限指定手册"
+          ],
+          "chunk_ids": [
+            "chunk-76e1cfbf9009afdc42aa22fe",
+            "chunk-96be5195a2403c04ca23ab95",
+            "chunk-69d387caacec7214bfcbefe4"
+          ]
+        },
+        {
+          "field_id": "pin1_direction",
+          "question": "在适用于 TPW3257-SS3R-S 的封装中，引脚1的名称、功能和信号方向是什么？手册将其标为输入、输出、双向，还是其他类型？",
+          "status": "ambiguous",
+          "fact": "第4页表1将 TPW3257 的引脚1标为 S，功能为选择，I/O 栏为 I（输入）[chunk-a656068a9db1b6a9d52ce555]。",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [
+            "仅适用于手册第4页表1所覆盖的器件"
+          ],
+          "chunk_ids": [
+            "chunk-a656068a9db1b6a9d52ce555"
+          ]
+        },
+        {
+          "field_id": "pin1_output",
+          "question": "若引脚1为输出或具有输出功能，本册是否明确其为 OC（Open-Collector）/OD（Open-Drain）输出（a），或有证据表明它是其他输出（f）？列出支持判断的本册证据。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "pin1_input",
+          "question": "若引脚1为输入或具有输入功能，本册对其输入结构或偏置提供了什么证据？按题定标准判断：b 为会拉低信号的输入（NPN BJT 输入且基极接信号、PMOS 输入且栅极无上拉、输入结构为 OD/OC、有内部下拉电阻）；c 为不会拉低的输入（CMOS/TTL 标准输入、有内部上拉电阻、仅高阻输入）；d 为三极管的输入；e 为其他输入。标明本册证据支持哪些类别。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "pin1_classification",
+          "question": "仅根据本册对该型号引脚1的方向、功能及结构所提供的证据，给出题定 a–f 中支持的类别及对应判断标准；若类别重叠、引脚不在该分类范围内或证据不足，说明限制，不强行归类。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+          "conditions": [],
+          "chunk_ids": []
+        }
+      ],
+      "after_answer_without_new_judge": "- 在指定手册中，TPW3257-SS3R-S 对应哪个封装，哪份引脚图或引脚表适用于该完整型号？：未找到足够证据。相关来源事实（对目标的适用性待确认）：第18页订购表和第14页均将 TPW3257-SS3R 列为 QSOP16 [chunk-76e1cfbf9009afdc42aa22fe] [chunk-96be5195a2403c04ca23ab95]。第4页引脚配置涵盖 QSOP16 [chunk-69d387caacec7214bfcbefe4]。；本轮未找到足够证据，不代表手册中不存在该信息。（条件：仅限指定手册） [chunk-76e1cfbf9009afdc42aa22fe] [chunk-96be5195a2403c04ca23ab95] [chunk-69d387caacec7214bfcbefe4]\n- 在适用于 TPW3257-SS3R-S 的封装中，引脚1的名称、功能和信号方向是什么？手册将其标为输入、输出、双向，还是其他类型？：待确认。相关来源事实（对目标的适用性待确认）：第4页表1将 TPW3257 的引脚1标为 S，功能为选择，I/O 栏为 I（输入）[chunk-a656068a9db1b6a9d52ce555]。；前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。（条件：仅适用于手册第4页表1所覆盖的器件） [chunk-a656068a9db1b6a9d52ce555]\n- 若引脚1为输出或具有输出功能，本册是否明确其为 OC（Open-Collector）/OD（Open-Drain）输出（a），或有证据表明它是其他输出（f）？列出支持判断的本册证据。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 若引脚1为输入或具有输入功能，本册对其输入结构或偏置提供了什么证据？按题定标准判断：b 为会拉低信号的输入（NPN BJT 输入且基极接信号、PMOS 输入且栅极无上拉、输入结构为 OD/OC、有内部下拉电阻）；c 为不会拉低的输入（CMOS/TTL 标准输入、有内部上拉电阻、仅高阻输入）；d 为三极管的输入；e 为其他输入。标明本册证据支持哪些类别。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。\n- 仅根据本册对该型号引脚1的方向、功能及结构所提供的证据，给出题定 a–f 中支持的类别及对应判断标准；若类别重叠、引脚不在该分类范围内或证据不足，说明限制，不强行归类。：待确认。前置条件未确认，本分支尚未完成对目标对象的查证，不等于手册未提供参数。",
+      "model_calls": 0,
+      "judge_calls": 0
+    },
+    {
+      "child_id": "q019-f391eea4f0ea",
+      "original_judge_retained": "partial",
+      "before_nonempty_facts": 3,
+      "after_nonempty_facts": 3,
+      "before_statuses": {
+        "applicability": "supported",
+        "pinout": "not_found",
+        "mosfet_type": "supported",
+        "vgs_th_max": "supported"
+      },
+      "after_results": [
+        {
+          "field_id": "applicability",
+          "question": "在指定手册中确认目标型号 BSO301SP H 的适用性及其对应封装，明确哪些引脚图和参数表适用于该型号。",
+          "status": "supported",
+          "fact": "第 1 页型号表列明 BSO301SP H 对应 PG-DSO-8 封装。[chunk-68bd85b30ac5be2d6f2069e0]",
+          "conclusion": "第 2 页 Electrical characteristics 下的 Static characteristics 表适用于该型号。[chunk-68bd85b30ac5be2d6f2069e0] [chunk-b7eee9cd0e1a01318d4a2404] [chunk-458cabe1a3ba3925bc3c157b]",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-68bd85b30ac5be2d6f2069e0",
+            "chunk-b7eee9cd0e1a01318d4a2404",
+            "chunk-458cabe1a3ba3925bc3c157b"
+          ]
+        },
+        {
+          "field_id": "pinout",
+          "question": "按适用封装的手册引脚图逐一列出 BSO301SP H 的全部引脚编号及对应端子定义；注明手册给出的视图方向（如有）。",
+          "status": "not_found",
+          "fact": "",
+          "conclusion": "本轮未找到足够证据，不代表手册中不存在该信息。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "mosfet_type",
+          "question": "确认 BSO301SP H 的 MOSFET 类型，并明确回答它是否为 P 沟道器件。",
+          "status": "supported",
+          "fact": "是 P 沟道增强型 MOSFET（第 1 页 Features）。[chunk-cabddab8db88de671b935f92]",
+          "conclusion": "",
+          "conditions": [],
+          "chunk_ids": [
+            "chunk-cabddab8db88de671b935f92"
+          ]
+        },
+        {
+          "field_id": "vgs_th_max",
+          "question": "提取 BSO301SP H 的栅源阈值电压 Vgs(th) 的 Max 栏具体数值，保留手册原始正负号和单位，并注明对应测试条件。",
+          "status": "supported",
+          "fact": "第 2 页 Static characteristics 表中，VGS(th) 的 Max 栏为 −2 V。[chunk-458cabe1a3ba3925bc3c157b] [chunk-0c39e0cb9f626d0e30073710]",
+          "conclusion": "",
+          "conditions": [
+            "VDS = VGS，ID = −250 μA。[chunk-458cabe1a3ba3925bc3c157b]",
+            "表头默认结温 Tj = 25 °C。[chunk-b7eee9cd0e1a01318d4a2404]"
+          ],
+          "chunk_ids": [
+            "chunk-458cabe1a3ba3925bc3c157b",
+            "chunk-0c39e0cb9f626d0e30073710",
+            "chunk-b7eee9cd0e1a01318d4a2404"
+          ]
+        }
+      ],
+      "after_answer_without_new_judge": "- 在指定手册中确认目标型号 BSO301SP H 的适用性及其对应封装，明确哪些引脚图和参数表适用于该型号。：已查证。第 1 页型号表列明 BSO301SP H 对应 PG-DSO-8 封装。[chunk-68bd85b30ac5be2d6f2069e0]；第 2 页 Electrical characteristics 下的 Static characteristics 表适用于该型号。[chunk-68bd85b30ac5be2d6f2069e0] [chunk-b7eee9cd0e1a01318d4a2404] [chunk-458cabe1a3ba3925bc3c157b] [chunk-68bd85b30ac5be2d6f2069e0] [chunk-b7eee9cd0e1a01318d4a2404] [chunk-458cabe1a3ba3925bc3c157b]\n- 按适用封装的手册引脚图逐一列出 BSO301SP H 的全部引脚编号及对应端子定义；注明手册给出的视图方向（如有）。：未找到足够证据。本轮未找到足够证据，不代表手册中不存在该信息。\n- 确认 BSO301SP H 的 MOSFET 类型，并明确回答它是否为 P 沟道器件。：已查证。是 P 沟道增强型 MOSFET（第 1 页 Features）。[chunk-cabddab8db88de671b935f92] [chunk-cabddab8db88de671b935f92]\n- 提取 BSO301SP H 的栅源阈值电压 Vgs(th) 的 Max 栏具体数值，保留手册原始正负号和单位，并注明对应测试条件。：已查证。第 2 页 Static characteristics 表中，VGS(th) 的 Max 栏为 −2 V。[chunk-458cabe1a3ba3925bc3c157b] [chunk-0c39e0cb9f626d0e30073710]（条件：VDS = VGS，ID = −250 μA。[chunk-458cabe1a3ba3925bc3c157b]；表头默认结温 Tj = 25 °C。[chunk-b7eee9cd0e1a01318d4a2404]） [chunk-458cabe1a3ba3925bc3c157b] [chunk-0c39e0cb9f626d0e30073710] [chunk-b7eee9cd0e1a01318d4a2404]",
+      "model_calls": 0,
+      "judge_calls": 0
+    }
+  ]
+}

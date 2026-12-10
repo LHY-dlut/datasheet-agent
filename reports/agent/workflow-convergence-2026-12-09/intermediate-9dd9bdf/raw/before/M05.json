@@ -1,0 +1,359 @@
+{
+  "id": "M05",
+  "arm": "before",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+      "sha256": "2eec90879908cf711b84d4f0c5d534c3cd12c576d25254b7019247435af4ab0f",
+      "chunk_count": 580
+    },
+    {
+      "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+      "sha256": "d117773bb7370fd79377bc70ce987eec3469ea5979547a09df52fca5f95b2e69",
+      "chunk_count": 415
+    }
+  ],
+  "question": "Compare LM2596 and TPS63020 for load planning. State each converter topology, then give documented output current capability with mode labels. Keep TPS63020 boost and buck separate and distinguish “up to” figures from guarantees.",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "LM2596：Nonsynchronous buck (step-down) DC/DC converter.（来源：LM2596.pdf，第 11 页；LM2596.pdf，第 1 页）\nTPS63020：Single-inductor, synchronous, non-inverting buck-boost converter.（来源：TPS63020.pdf，第 1 页；TPS63020.pdf，第 13 页）\nLM2596：Buck mode: up to 3 A DC load current. The electrical limits at 3 A apply only under the input-voltage and junction-temperature conditions specified for the output-voltage version; 3 A is not an unconditional guarantee.（来源：LM2596.pdf，第 11 页；LM2596.pdf，第 6 页）\nTPS63020：Boost mode: up to 2 A at VOUT = 3.3 V and 2.5 V < VIN < VOUT. This is not a guaranteed minimum across boost operating conditions.（来源：TPS63020.pdf，第 13 页；TPS63020.pdf，第 10 页；TPS63020.pdf，第 1 页；TPS63020.pdf，第 7 页）\nTPS63020：Buck mode: up to 4 A when VIN > VOUT, not a guaranteed minimum across buck operating conditions. The separate 4 A typical average switch-current limit is not an output-current rating.（来源：TPS63020.pdf，第 13 页；TPS63020.pdf，第 10 页；TPS63020.pdf，第 7 页；TPS63020.pdf，第 6 页）\n\n### 尚未核实或不适用\n- **LM2596 · TPS63020 topology** 未找到足够证据；Not documented in the supplied LM2596 datasheet.\n- **LM2596 · TPS63020 boost-mode output current** 未找到足够证据；Neither an “up to” figure nor a guaranteed output current is documented for TPS63020 boost mode in the supplied datasheet.\n- **LM2596 · TPS63020 buck-mode output current** 未找到足够证据；Neither an “up to” figure nor a guaranteed output current is documented for TPS63020 buck mode in the supplied datasheet.\n- **TPS63020 · LM2596 topology** 未找到足够证据；The supplied TPS63020 datasheet does not document the LM2596.\n- **TPS63020 · LM2596 output current** 未找到足够证据；The supplied datasheet does not verify an LM2596 output-current rating.",
+    "items": [
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:item-1",
+        "target": "LM2596",
+        "document_ids": [
+          "doc-2eec90879908cf711b84d4f0c5d534c3"
+        ],
+        "question": "LM2596 topology",
+        "status": "supported",
+        "fact": "Nonsynchronous buck (step-down) DC/DC converter.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-5064068a3b21dc4c23353542",
+          "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-fd9d3ccd59ac64e208baf126"
+        ]
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:item-2",
+        "target": "LM2596",
+        "document_ids": [
+          "doc-2eec90879908cf711b84d4f0c5d534c3"
+        ],
+        "question": "LM2596 buck-mode output current",
+        "status": "supported",
+        "fact": "Up to 3 A DC load current in buck mode.",
+        "conclusion": "The electrical characteristics include 3 A as a load condition; this is not an unconditional current guarantee.",
+        "conditions": [
+          "The electrical limits at 3 A apply under the input-voltage and junction-temperature conditions specified for the output-voltage version."
+        ],
+        "evidence_ids": [
+          "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-5064068a3b21dc4c23353542",
+          "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-03b3327e098c36097043fa7b",
+          "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-76ea0119e382458241d99358",
+          "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-9e3361d42670c714e1fcb15d",
+          "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-ac2ddaa2f0a7e434c7b9b41c"
+        ]
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:item-3",
+        "target": "LM2596",
+        "document_ids": [
+          "doc-2eec90879908cf711b84d4f0c5d534c3"
+        ],
+        "question": "TPS63020 topology",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied LM2596 datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:item-4",
+        "target": "LM2596",
+        "document_ids": [
+          "doc-2eec90879908cf711b84d4f0c5d534c3"
+        ],
+        "question": "TPS63020 boost-mode output current",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Neither an “up to” figure nor a guaranteed output current is documented for TPS63020 boost mode in the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:item-5",
+        "target": "LM2596",
+        "document_ids": [
+          "doc-2eec90879908cf711b84d4f0c5d534c3"
+        ],
+        "question": "TPS63020 buck-mode output current",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Neither an “up to” figure nor a guaranteed output current is documented for TPS63020 buck mode in the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:item-1",
+        "target": "TPS63020",
+        "document_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec"
+        ],
+        "question": "LM2596 topology",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied TPS63020 datasheet does not document the LM2596.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:item-2",
+        "target": "TPS63020",
+        "document_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec"
+        ],
+        "question": "LM2596 output current",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied datasheet does not verify an LM2596 output-current rating.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:item-3",
+        "target": "TPS63020",
+        "document_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec"
+        ],
+        "question": "TPS63020 topology",
+        "status": "supported",
+        "fact": "Single-inductor, synchronous, non-inverting buck-boost converter.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-7c00d81cf50e616962aba054",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-6847c05e66e2446c75be5639",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-ba076e3452d90d75e5222728"
+        ]
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:item-4",
+        "target": "TPS63020",
+        "document_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec"
+        ],
+        "question": "TPS63020 boost output current",
+        "status": "supported",
+        "fact": "Up to 2 A in boost mode, as stated in the application information.",
+        "conclusion": "This is not a guaranteed minimum available load current across boost operating conditions.",
+        "conditions": [
+          "Boost: VIN < VOUT.",
+          "The 2 A feature is listed for VIN > 2.5 V and VOUT = 3.3 V."
+        ],
+        "evidence_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-ba076e3452d90d75e5222728",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-a441b9cfa262e3a4afd56df4",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-a19dae3e448c74ba876baacd",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-c306c808cada2cefedafc22d"
+        ]
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:item-5",
+        "target": "TPS63020",
+        "document_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec"
+        ],
+        "question": "TPS63020 buck output current",
+        "status": "supported",
+        "fact": "Up to 4 A in buck mode, as stated in the application information.",
+        "conclusion": "This is not a guaranteed minimum available load current across buck operating conditions. The separate 4 A typical average switch-current limit is not an output-current rating.",
+        "conditions": [
+          "Buck: VIN > VOUT."
+        ],
+        "evidence_ids": [
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-ba076e3452d90d75e5222728",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-a441b9cfa262e3a4afd56df4",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-c306c808cada2cefedafc22d",
+          "doc-d117773bb7370fd79377bc70ce987eec:chunk-41fe1bb5313804f79ecb1956"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-ac2ddaa2f0a7e434c7b9b41c",
+        "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+        "file_name": "LM2596.pdf",
+        "chunk_id": "chunk-ac2ddaa2f0a7e434c7b9b41c",
+        "page": 6,
+        "section": "LM2596 SIMPLE SWITCHER® Power Converter 150-kHz 3-A Step-Down Voltage Regulator > 7.8 Electrical Characteristics – Adjustable Voltage Version",
+        "quote": "PARAMETER: V_{FB} | PARAMETER: Feedback voltage | TEST CONDITIONS: 4.5 V ≤ V_{IN} ≤ 40 V, 0.2 A ≤ I_{LOAD} ≤ 3 A | MAX(1): 1.23 | UNIT: V"
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-5064068a3b21dc4c23353542",
+        "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+        "file_name": "LM2596.pdf",
+        "chunk_id": "chunk-5064068a3b21dc4c23353542",
+        "page": 11,
+        "section": "LM2596 SIMPLE SWITCHER® Power Converter 150-kHz 3-A Step-Down Voltage Regulator > 8.1 Overview",
+        "quote": "The LM2596 SIMPLE SWITCHER® power converter regulator is an easy-to-use, nonsynchronous, step-down DC-DC converter with a wide input voltage range up to 40 V. The regulator is capable of delivering up to 3-A DC load current with excellent line and load regulation. These devices are available in fixed output voltages of 3.3-V, 5-V, 12-V, and an adjustable output version. The family requires few external components, and the pin arrangement was designed for simple, optimum PCB layout."
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-fd9d3ccd59ac64e208baf126",
+        "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+        "file_name": "LM2596.pdf",
+        "chunk_id": "chunk-fd9d3ccd59ac64e208baf126",
+        "page": 1,
+        "section": "LM2596 SIMPLE SWITCHER® Power Converter 150-kHz 3-A Step-Down Voltage Regulator > 3 Description",
+        "quote": "The LM2596 series of regulators are monolithic integrated circuits that provide all the active functions for a step-down (buck) switching regulator, capable of driving a 3-A load with excellent line and load regulation. These devices are available in fixed output voltages of 3.3 V, 5 V, 12 V, and an adjustable output version."
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-03b3327e098c36097043fa7b",
+        "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+        "file_name": "LM2596.pdf",
+        "chunk_id": "chunk-03b3327e098c36097043fa7b",
+        "page": 6,
+        "section": "LM2596 SIMPLE SWITCHER® Power Converter 150-kHz 3-A Step-Down Voltage Regulator > 7.5 Electrical Characteristics – 3.3-V Version",
+        "quote": "PARAMETER: VOUT | PARAMETER: Output voltage | TEST CONDITIONS: 4.75 V ≤ VIN ≤ 40 V,0.2 A ≤ ILOAD ≤ 3 A | TEST CONDITIONS: -40°C ≤ TJ ≤ 125°C | MIN(1): 3.135 | MAX(1): 3.465 | UNIT: V"
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-76ea0119e382458241d99358",
+        "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+        "file_name": "LM2596.pdf",
+        "chunk_id": "chunk-76ea0119e382458241d99358",
+        "page": 6,
+        "section": "LM2596 SIMPLE SWITCHER® Power Converter 150-kHz 3-A Step-Down Voltage Regulator > 7.6 Electrical Characteristics – 5-V Version",
+        "quote": "PARAMETER: VOUT | PARAMETER: Output voltage | TEST CONDITIONS: 7 V ≤ VIN ≤ 40 V,0.2 A ≤ ILOAD ≤ 3 A | TEST CONDITIONS: TJ=25°C | MIN(1): 4.8 | TYP(2): 5 | MAX(1): 5.2 | UNIT: V"
+      },
+      {
+        "id": "doc-2eec90879908cf711b84d4f0c5d534c3:chunk-9e3361d42670c714e1fcb15d",
+        "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+        "file_name": "LM2596.pdf",
+        "chunk_id": "chunk-9e3361d42670c714e1fcb15d",
+        "page": 6,
+        "section": "LM2596 SIMPLE SWITCHER® Power Converter 150-kHz 3-A Step-Down Voltage Regulator > 7.7 Electrical Characteristics – 12-V Version",
+        "quote": "PARAMETER: VOUT | PARAMETER: Output voltage | TEST CONDITIONS: 15 V ≤ VIN ≤ 40 V,0.2 A ≤ ILOAD ≤ 3 A | TEST CONDITIONS: TJ=25°C | MIN(1): 11.52 | TYP(2): 12 | MAX(1): 12.48 | UNIT: V"
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:chunk-7c00d81cf50e616962aba054",
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "file_name": "TPS63020.pdf",
+        "chunk_id": "chunk-7c00d81cf50e616962aba054",
+        "page": 1,
+        "section": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 3 Description",
+        "quote": "PART NUMBER: TPS63020 | OUTPUT VOLTAGE: Adjustable | PACKAGE: VSON (14)"
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:chunk-6847c05e66e2446c75be5639",
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "file_name": "TPS63020.pdf",
+        "chunk_id": "chunk-6847c05e66e2446c75be5639",
+        "page": 1,
+        "section": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 3 Description",
+        "quote": "The TPS6302x devices provide a power supply solution for products powered by either a two-cell or three-cell alkaline, NiCd or NiMH battery, a one-cell Li-ion or Li-polymer battery, supercapacitors or other supply rails. Output currents up to 3 A are supported. When using batteries, they can be discharged down to below 2 V. The buck-boost converter is based on a fixed frequency, pulse width modulation (PWM) controller using synchronous rectification to obtain maximum efficiency. At low load currents, the converter enters power save mode to maintain high efficiency over a wide load current range. The power save mode can be disabled, forcing the converter to operate at a fixed switching frequency. The maximum average current in the switches is limited to a typical value of 4 A. The output voltage is programmable using an external resistor divider, or is fixed internally on the chip. The converter can be disabled to minimize battery drain. During shutdown, the load is disconnected from the battery."
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:chunk-ba076e3452d90d75e5222728",
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "file_name": "TPS63020.pdf",
+        "chunk_id": "chunk-ba076e3452d90d75e5222728",
+        "page": 13,
+        "section": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 8.1 Application Information",
+        "quote": "The TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A."
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:chunk-a441b9cfa262e3a4afd56df4",
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "file_name": "TPS63020.pdf",
+        "chunk_id": "chunk-a441b9cfa262e3a4afd56df4",
+        "page": 10,
+        "section": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 7.4.2 Buck-Boost Operation",
+        "quote": "To regulate the output voltage at all possible input voltage conditions, the device automatically switches from step-down operation to boost operation and back as required by the configuration. It always uses one active switch, one rectifying switch, one switch permanently on, and one switch permanently off. Therefore, it operates as a step-down converter (buck) when the input voltage is higher than the output voltage, and as a boost converter when the input voltage is lower than the output voltage. There is no mode of operation in which all four switches are permanently switching. Controlling the switches this way allows the converter to maintain high efficiency at the most important point of operation when input voltage is close to the output voltage. The RMS current through the switches and the inductor is kept at a minimum to minimize switching and conduction losses. For the remaining two switches, one is kept permanently on and the other is kept permanently off, thus causing no switching losses."
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:chunk-a19dae3e448c74ba876baacd",
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "file_name": "TPS63020.pdf",
+        "chunk_id": "chunk-a19dae3e448c74ba876baacd",
+        "page": 1,
+        "section": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 1 Features",
+        "quote": "• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\mathsf { I N } } > 2 . 5 \\; \\mathsf { V } , V _ { \\mathsf { O U T } } = 3 . 3 \\; \\mathsf { V } : 2 \\; \\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection"
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:chunk-c306c808cada2cefedafc22d",
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "file_name": "TPS63020.pdf",
+        "chunk_id": "chunk-c306c808cada2cefedafc22d",
+        "page": 7,
+        "section": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 6.6 Typical Characteristics",
+        "quote": "Figure 1. Maximum Output Current Versus Input Voltage, TPS63020, VOUT = 2.5 V/4.5 V | Input Voltage (V) | Maximum Output Current (A)::VOUT = 2.5V | Maximum Output Current (A)::VOUT = 4.5V | | --- | --- | --- | | 1.8 | ~0.7 | ~0.55 | | 2.0 | ~1.3 | ~0.9 | | 2.2 | ~1.5 | ~1.4 | | 2.4 | ~2.0 | ~1.6 | | 2.6 | ~2.6 | ~1.7 | | 2.8 | ~3.0 | ~1.8 | | 3.0 | ~3.1 | ~1.9 | | 3.2 | ~3.4 | ~2.0 | | 3.4 | ~3.6 | ~2.1 | | 3.6 | ~3.7 | ~2.2 | | 3.8 | ~3.8 | ~2.4 | | 4.0 | ~3.85 | ~2.3 | | 4.2 | ~3.9 | ~2.3 | | 4.4 | ~3.95 | ~2.6 | | 4.6 | ~3.9 | ~3.1 | | 4.8 | ~3.8 | ~3.4 | | 5.0 | ~3.7 | ~3.6 | | 5.2 | ~3.8 | ~3.8 | | 5.4 | ~3.85 | ~4.0 | ![image](images/page_6_chart_7.jpg)"
+      },
+      {
+        "id": "doc-d117773bb7370fd79377bc70ce987eec:chunk-41fe1bb5313804f79ecb1956",
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "file_name": "TPS63020.pdf",
+        "chunk_id": "chunk-41fe1bb5313804f79ecb1956",
+        "page": 6,
+        "section": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 6.5 Electrical Characteristics",
+        "quote": "PARAMETER: I_{SW} | PARAMETER: Average switch current limit | PARAMETER: Average switch current limit | TEST CONDITIONS: V_{IN}=V_{INA}=3.6 V, T_A=25°C | MIN: 3500 | TYP: 4000 | MAX: 4500 | UNIT: mA"
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-2eec90879908cf711b84d4f0c5d534c3",
+      "seconds": 73.305,
+      "error": null,
+      "item_statuses": {
+        "supported": 2,
+        "not_found": 3
+      }
+    },
+    {
+      "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+      "seconds": 43.888,
+      "error": null,
+      "item_statuses": {
+        "not_found": 2,
+        "supported": 3
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "model",
+    "input_items": 10,
+    "supported_items": 5,
+    "input_evidence": 13,
+    "seconds": 16.396
+  },
+  "review_plan": null,
+  "seconds": 91.22,
+  "model_calls": 7,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

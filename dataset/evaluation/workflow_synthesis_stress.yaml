@@ -1,0 +1,12 @@
+version: workflow-synthesis-stress-v1
+policy: Compose pre-existing findings from the listed completed M cases. Both synthesis arms get the same supported and unresolved findings. Stress scenarios do not add a retrieval or answer-accuracy sample to the 24-case comparison.
+scenarios:
+  - id: S01
+    from_cases: [M01, M02, M08, M11]
+    question: Summarize the monitoring system's converter, sensor and memory candidates. Compare resolution and rate where applicable, digital/analog interfaces and the independent overtemperature output. Identify EEPROM and keep memory-capacity units distinct. Organize by component family and retain every named part, condition and source.
+  - id: S02
+    from_cases: [M03, M04, M05, M09, M12]
+    question: Produce a schematic-review comparison of the supplied regulators, amplifiers, sensor and EEPROM. Summarize recommended supply endpoints, slew rate versus gain bandwidth, offset maxima, and load capability separately by mode. Where the same field is comparable, distinguish common values, model differences and operating conditions.
+  - id: S03
+    from_cases: [M06, M07, M08, M10]
+    question: Create a multi-manual design-review summary with MCU clock, operating mode and SRAM, converter and standalone EEPROM facts, then transceiver bus type and data rate. Preserve model and source attribution. Do not group different bus standards or memory types into a common specification.

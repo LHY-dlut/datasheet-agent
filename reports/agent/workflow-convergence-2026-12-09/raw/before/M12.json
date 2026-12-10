@@ -1,0 +1,173 @@
+{
+  "id": "M12",
+  "arm": "before",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "sha256": "78212e91e478035a91165397a8de8a90bfc776759dc445243c033537f0c4b789",
+      "chunk_count": 592
+    },
+    {
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "sha256": "555a2a8f956de2fceffb6c8022513ba7e61511e8fa7a7bf1015458e30fa8c225",
+      "chunk_count": 844
+    }
+  ],
+  "question": "Compare TMP117 and 24LC256 rated supply ranges and determine which documented range contains a regulated 2.0 V supply. Give per-model endpoints and show which part passes this stated supply condition.",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "TMP117：TMP117: 1.7–5.5 V at −55 °C to +70 °C ambient; passes at 2.0 V.（来源：TMP117.pdf，第 5 页）\nTMP117：TMP117: 1.8–5.5 V at −55 °C to +150 °C ambient; passes at 2.0 V.（来源：TMP117.pdf，第 5 页）\n24LC256：24LC256: 2.5–5.5 V; fails at 2.0 V because it is below the 2.5 V minimum.（来源：24LC256.pdf，第 1 页）\n\n### 尚未核实或不适用\n- **TMP117 · 24LC256 operating supply range and 2.0 V check** 未找到足够证据；The supplied TMP117 datasheet does not document the 24LC256 supply endpoints, so pass/fail at 2.0 V cannot be verified.\n- **24LC256 · TMP117 operating supply range at 2.0 V** 未找到足够证据；The supplied manual does not document the TMP117 supply range; its endpoints and 2.0 V pass/fail status cannot be verified.",
+    "items": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:item-1",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "TMP117 operating supply range (−55 °C to +70 °C)",
+        "status": "supported",
+        "fact": "TMP117: 1.7 V Min, 5.5 V Max.",
+        "conclusion": "Passes at 2.0 V.",
+        "conditions": [
+          "Ambient temperature: −55 °C to +70 °C."
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433"
+        ]
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:item-2",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "TMP117 operating supply range (−55 °C to +150 °C)",
+        "status": "supported",
+        "fact": "TMP117: 1.8 V Min, 5.5 V Max.",
+        "conclusion": "Passes at 2.0 V.",
+        "conditions": [
+          "Ambient temperature: −55 °C to +150 °C."
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270"
+        ]
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:item-3",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "24LC256 operating supply range and 2.0 V check",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied TMP117 datasheet does not document the 24LC256 supply endpoints, so pass/fail at 2.0 V cannot be verified.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-1",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "24LC256 operating supply range at 2.0 V",
+        "status": "supported",
+        "fact": "24LC256 VCC: 2.5 V Min, 5.5 V Max.",
+        "conclusion": "Fails the 2.0 V supply condition: 2.0 V is below the minimum.",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc"
+        ]
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-2",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "TMP117 operating supply range at 2.0 V",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied manual does not document the TMP117 supply range; its endpoints and 2.0 V pass/fail status cannot be verified.",
+        "conditions": [],
+        "evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-2f70aeaf5ea45b310485a433",
+        "page": 5,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.3 Recommended Operating Conditions",
+        "quote": "column_1: V+ | column_2: Supply voltage, TA = -55 °C to 70 °C | MIN: 1.7 | MAX: 5.5 | UNIT: V"
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-2977fff758110b19a4a04270",
+        "page": 5,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.3 Recommended Operating Conditions",
+        "quote": "column_1: V+ | column_2: Supply voltage, TA = -55 °C to 150 °C | MIN: 1.8 | NOM: 3.3 | MAX: 5.5 | UNIT: V"
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "file_name": "24LC256.pdf",
+        "chunk_id": "chunk-75622e58972ec88f883a38cc",
+        "page": 1,
+        "section": "256-Kbit I²C Serial EEPROM",
+        "quote": "Part Number: 24LC256 | Vcc Range: 2.5V-5.5V | Maximum Clock Frequency: 400 kHz | Temperature Ranges: I, E | Available Packages: MF, MS, P, SN, SM, MNY, ST"
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "seconds": 24.714,
+      "error": null,
+      "item_statuses": {
+        "supported": 2,
+        "not_found": 1
+      }
+    },
+    {
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "seconds": 21.365,
+      "error": null,
+      "item_statuses": {
+        "supported": 1,
+        "not_found": 1
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "model",
+    "input_items": 5,
+    "supported_items": 3,
+    "input_evidence": 3,
+    "seconds": 8.004
+  },
+  "review_plan": null,
+  "seconds": 34.145,
+  "model_calls": 5,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

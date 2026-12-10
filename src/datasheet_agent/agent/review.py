@@ -24,11 +24,19 @@ from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 
+from datasheet_agent.agent.field_models import FieldResult, QuestionPlan
 from datasheet_agent.agent.review_budget import (
     REVIEW_GRAPH_RECURSION_LIMIT,
+    DocumentScope,
     ReviewBudget,
     ReviewBudgetMiddleware,
     ReviewFinalizationError,
+)
+from datasheet_agent.agent.review_derivation import (
+    DERIVATION_PROMPT,
+    DerivedAssessment,
+    derived_item,
+    direct_intersection,
 )
 from datasheet_agent.agent.review_models import (
     DocumentAssessment,
@@ -37,6 +45,14 @@ from datasheet_agent.agent.review_models import (
     ItemStatus,
     ReviewResponse,
     ReviewSynthesis,
+)
+from datasheet_agent.agent.review_planning import REVIEW_PLAN_PROMPT, ReviewPlan
+from datasheet_agent.agent.review_synthesis import (
+    can_merge,
+    comparison_scope,
+    fact_identity,
+    reference_locations,
+    render_comparison,
 )
 from datasheet_agent.agent.tool_input import (
     ToolInputRecoveryExhaustedError,
@@ -52,6 +68,8 @@ INVESTIGATION_TOOLS = (
     "get_document_outline",
     "read_document_sections",
 )
+SYNTHESIS_MAX_ITEMS = 16
+SYNTHESIS_MAX_SECONDS = 18
 
 SYSTEM_PROMPT = (
     "你是原理图评审的器件手册查证助手。系统已为目标手册完成入库，"
@@ -80,9 +98,12 @@ SYSTEM_PROMPT = (
     "测试条件集中写入 conditions，不在 fact、conclusion 中重复。来源由 chunk_ids 关联，"
     "不在事实和结论中重复文件名、页码或章节。"
     "证据冲突或信息不足时明确说明，不要强行下结论。"
-    "分类题不得把手册未描述当作不具备；输入级结构或内部上拉/下拉未文档化时，"
-    "不要归入 b/c 等具体类别，应按题目分类口径归入兜底类别（如 e/其他输入）或 ambiguous，"
-    "并说明未文档化。数值项必须严格按表格列头绑定 Min/Typ/Max；DIR 等条件分支必须逐条件提交，"
+    "分类题不得把手册未描述当作不具备。若确认目标引脚是输入而结构或上下拉未知，"
+    "按题设其他输入（如e类）兜底并注明结构未知。型号、封装或方向未确认时标为ambiguous。"
+    "可由TTL/CMOS输出驱动只说明兼容性，不能证明输入级结构或内部上下拉。"
+    "只在特定输入电压下测得的漏电上限不能证明全工作范围的输入结构或仅高阻行为。"
+    "仅能确认选择输入而缺少上述结构证据时，不能据此归c类或声称没有上下拉。"
+    "数值项必须严格按表格列头绑定 Min/Typ/Max；DIR 等条件分支必须逐条件提交，"
     "不得交换或合并。穷举题必须逐型号、逐管脚、逐条件覆盖，未找到标 not_found，"
     "不能只提交已找到项。"
     "最终使用 DocumentAssessment 工具逐项提交结果，覆盖用户要求的每个引脚、参数及条件分支，"
@@ -140,6 +161,21 @@ class State(TypedDict, total=False):
     evidence: list[Evidence]
     answer: str
     response: ReviewResponse
+    document_trace: list[dict[str, Any]]
+    synthesis_trace: dict[str, Any]
+    review_plan: ReviewPlan
+    planning_trace: dict[str, Any]
+
+
+class DocumentTaskState(TypedDict, total=False):
+    document: ReviewDocument
+    question: str
+    deadline: float
+    items: list[Item]
+    evidence: list[Evidence]
+    warnings: list[str]
+    trace: dict[str, Any]
+    plan: QuestionPlan
 
 
 def decode_tool_result(result: Any) -> dict[str, Any]:
@@ -181,6 +217,12 @@ class ReviewRuntime:
         self.model = model
         self.tools = tools
         self.agent: Any = None
+        self.planner: Any = None
+        document_graph = StateGraph(DocumentTaskState)
+        document_graph.add_node("check_document", self.check_document)
+        document_graph.add_edge(START, "check_document")
+        document_graph.add_edge("check_document", END)
+        self.document_graph = document_graph.compile()
 
     def build_agent(self) -> Any:
         tools = [self.tools[name] for name in INVESTIGATION_TOOLS if name in self.tools]
@@ -194,6 +236,7 @@ class ReviewRuntime:
                 ToolInputRecoveryMiddleware(
                     tools, max_corrections=self.settings.tool_input_max_corrections
                 ),
+                DocumentScope(),
                 ReviewBudgetMiddleware(),
             ],
         )
@@ -272,35 +315,269 @@ class ReviewRuntime:
             "preparation_failed": failed,
         }
 
+    async def check_document(self, state: DocumentTaskState) -> DocumentTaskState:
+        if "plan" in state:
+            return await self.check_planned_document(state)
+        document = state["document"]
+        question = state["question"]
+        started = monotonic()
+        reason: str | None = None
+        try:
+            remaining = state["deadline"] - started
+            if remaining <= 0:
+                raise TimeoutError("本册尚未启动，请求预算已耗尽")
+            # 旧查证器内部预留5秒。这里由子图独立约束真正的本册截止时间。
+            items, registry, warnings = await asyncio.wait_for(
+                self.investigate_document(
+                    document,
+                    {
+                        "question": question,
+                        "deadline": state["deadline"] + 5,
+                    },
+                ),
+                timeout=remaining,
+            )
+        except Exception as exc:
+            reason = "查证失败"
+            if isinstance(exc, TimeoutError):
+                reason = "查证超时"
+            elif isinstance(exc, GraphRecursionError):
+                reason = "查证循环达到图安全上限"
+            elif isinstance(exc, (ReviewFinalizationError, ToolInputRecoveryExhaustedError)):
+                reason = str(exc)
+            logger.warning(
+                "Review investigation failed for %s", document["document_id"], exc_info=True
+            )
+            item = self.item(document, question, status="failed")
+            item.conclusion = reason
+            items, registry = [item], {}
+            warnings = [f"{document['file_name']}：{reason}"]
+        return {
+            "items": items,
+            "evidence": list(registry.values()),
+            "warnings": warnings,
+            "trace": {
+                "document_id": document["document_id"],
+                "seconds": round(monotonic() - started, 3),
+                "error": reason,
+                "item_statuses": dict(Counter(item.status for item in items)),
+            },
+        }
+
+    async def check_planned_document(self, state: DocumentTaskState) -> DocumentTaskState:
+        # 延迟导入以复用字段查证器：其MCP解码器来自本模块，不另造第二套读取链路。
+        from datasheet_agent.agent.field_workflow import make_field_runtime
+
+        document, plan = state["document"], state["plan"]
+        started = monotonic()
+        progress: dict[str, Any] = {}
+        error: str | None = None
+        settings = self.settings.model_copy(update={"field_workflow_concurrency": 1})
+        worker = make_field_runtime(
+            settings,
+            self.model,
+            list(self.tools.values()),
+            SYSTEM_PROMPT.replace("DocumentAssessment", "FieldAssessment"),
+        )
+        budget = ReviewBudget(
+            max_tool_calls=self.settings.review_max_tool_calls,
+            max_model_calls=self.settings.review_max_model_calls,
+            document_id=document["document_id"],
+        )
+        from dataclasses import asdict
+
+        # 本册只看已分派字段及原题判断规则，不再将其他型号的任务当成本册缺项。
+        question = json.dumps(
+            {
+                "target": document_target(document),
+                "source_mapping": document.get("sources", []),
+                "requests": [field.question for field in plan.fields],
+                "scope_notes": plan.scope_notes,
+            },
+            ensure_ascii=False,
+        )
+        try:
+            result = await asyncio.wait_for(
+                worker.investigate_fields(
+                    {
+                        "document_id": document["document_id"],
+                        "question": question,
+                        "deadline": state["deadline"] - 0.2,
+                        "field_plan": plan,
+                        "field_budget": asdict(budget),
+                        "warnings": [],
+                        "progress": progress,
+                        "coalesce_ready": True,
+                    }
+                ),
+                timeout=max(0.001, state["deadline"] - started),
+            )
+            progress.update(result)
+        except Exception as exc:
+            error = f"查证未完整结束：{type(exc).__name__}"
+            logger.warning("Grouped document investigation stopped", exc_info=True)
+        registry: dict[str, Evidence] = {}
+        for message in progress.get("messages", []):
+            if not isinstance(message, ToolMessage) or message.name != "get_evidence":
+                continue
+            try:
+                payload = decode_tool_result(message)
+                if payload.get("document_id") == document["document_id"]:
+                    self.register_evidence(payload, document, registry)
+            except (TypeError, ValueError):
+                continue
+        completed = {r.field_id: r for r in progress.get("field_results", [])}
+        items = []
+        for field in plan.fields:
+            finding = completed.get(field.id) or FieldResult(
+                field_id=field.id,
+                question=field.question,
+                status="failed",
+                conclusion=error or "本字段尚未完成查证。",
+            )
+            refs = [f"{document['document_id']}:{key}" for key in finding.chunk_ids]
+            invalid = set(refs) - registry.keys()
+            items.append(
+                Item(
+                    id=f"{document['document_id']}:{field.id}",
+                    target=document_target(document),
+                    document_ids=[document["document_id"]],
+                    question=field.question,
+                    status="failed" if invalid else finding.status,
+                    fact="" if invalid else finding.fact,
+                    conclusion="结果缺少可回溯原文" if invalid else finding.conclusion,
+                    conditions=[] if invalid else finding.conditions,
+                    evidence_ids=[] if invalid else refs,
+                )
+            )
+        used = {key for item in items for key in item.evidence_ids}
+        warnings = [f"{document['file_name']}：计划未覆盖请求：{q}" for q in plan.omitted_requests]
+        if error:
+            warnings.append(f"{document['file_name']}：{error}，已保留完成项")
+        return {
+            "items": items,
+            "evidence": [registry[key] for key in registry if key in used],
+            "warnings": warnings,
+            "trace": {
+                "document_id": document["document_id"],
+                "seconds": round(monotonic() - started, 3),
+                "error": error,
+                "item_statuses": dict(Counter(i.status for i in items)),
+                "groups": progress.get("task_trace", []),
+                "plan": plan.model_dump(),
+                "budget": progress.get("field_budget", asdict(budget)),
+                "execution_mode": "dependency_frontiers",
+            },
+        }
+
     async def investigate(self, state: State) -> dict[str, Any]:
         items: list[Item] = []
         evidence: list[Evidence] = []
         warnings = list(state.get("warnings", []))
         answers: list[tuple[str, str]] = []
-        for document in state["documents"]:
+        traces: list[dict[str, Any]] = []
+        documents = state["documents"]
+        plan = state.get("review_plan")
+        planning_trace: dict[str, Any] = {
+            "mode": "provided" if plan else "not_required",
+            "seconds": 0.0,
+        }
+        if plan is None and len(documents) > 1 and self.settings.review_planning_enabled:
+            plan_started = monotonic()
+            plan_budget = max(0, min(45, (state["deadline"] - plan_started) / 4))
+            planning_trace.update(mode="model", budget_seconds=round(plan_budget, 3))
             try:
-                document_items, registry, item_warnings = await self.investigate_document(
-                    document, state
+                if plan_budget <= 0:
+                    raise TimeoutError("请求预算已耗尽，未派发规划")
+                if self.planner is None:
+                    self.planner = create_agent(
+                        model=self.model,
+                        tools=[],
+                        system_prompt=REVIEW_PLAN_PROMPT,
+                        response_format=ToolStrategy(ReviewPlan, handle_errors=False),
+                    )
+                result = await asyncio.wait_for(
+                    self.planner.ainvoke(
+                        {
+                            "messages": [
+                                HumanMessage(
+                                    content=json.dumps(
+                                        {
+                                            "question": state["question"],
+                                            "documents": documents,
+                                        },
+                                        ensure_ascii=False,
+                                    )
+                                )
+                            ]
+                        },
+                        {"recursion_limit": 4},
+                    ),
+                    timeout=plan_budget,
                 )
+                plan = ReviewPlan.model_validate(result.get("structured_response"))
+                if {d.document_id for d in plan.documents} != {d["document_id"] for d in documents}:
+                    raise ValueError("计划未覆盖指定手册或包含范围外手册")
             except Exception as exc:
-                logger.warning("Review investigation failed", exc_info=True)
-                reason = "查证失败"
-                if isinstance(exc, TimeoutError):
-                    reason = "查证超时"
-                elif isinstance(exc, GraphRecursionError):
-                    reason = "查证循环达到图安全上限"
-                elif isinstance(exc, (ReviewFinalizationError, ToolInputRecoveryExhaustedError)):
-                    reason = str(exc)
-                warnings.append(f"{document['file_name']}：{reason}")
-                items.append(self.item(document, state["question"], status="failed"))
-                continue
+                planning_trace.update(
+                    seconds=round(monotonic() - plan_started, 3),
+                    error=type(exc).__name__,
+                )
+                logger.warning("Review planning failed", exc_info=True)
+                items = [self.item(d, state["question"], status="failed") for d in documents]
+                for item in items:
+                    item.conclusion = "按册任务规划未完成，尚未开始查证。"
+                return {
+                    "items": items,
+                    "evidence": [],
+                    "document_trace": [],
+                    "planning_trace": planning_trace,
+                    "warnings": [*warnings, f"任务规划失败：{type(exc).__name__}"],
+                    "answer": self.render_items(items),
+                }
+            planning_trace.update(
+                seconds=round(monotonic() - plan_started, 3),
+                shared_template=plan.shared_plan is not None,
+                shared_fields=len(plan.shared_plan.fields) if plan.shared_plan else 0,
+                expanded_fields=sum(len(doc.resolved_plan.fields) for doc in plan.documents),
+            )
+            logger.info("Review planning completed: %s", planning_trace)
+        plans = {entry.document_id: entry.resolved_plan for entry in plan.documents} if plan else {}
+        if plan:
+            warnings.extend(f"计划未覆盖请求：{q}" for q in plan.omitted_requests)
+        concurrency = self.settings.review_document_concurrency
+        investigation_end = state["deadline"] - 5
+        if len(documents) > 1:
+            investigation_end -= min(30, max(0, investigation_end - monotonic()) / 4)
+        slots = asyncio.Semaphore(concurrency)
+
+        async def run_document(index: int, document: ReviewDocument) -> Any:
+            async with slots:
+                started = monotonic()
+                # 将剩余时间按并发批次分配，防止前几册独占预算，给合成预留时间。
+                waves = (len(documents) - 1) // concurrency - index // concurrency + 1
+                deadline = started + max(0, investigation_end - started) / waves
+                task: DocumentTaskState = {
+                    "document": document,
+                    "question": state["question"],
+                    "deadline": deadline,
+                }
+                if document["document_id"] in plans:
+                    task["plan"] = plans[document["document_id"]]
+                return await self.document_graph.ainvoke(task)
+
+        results = await asyncio.gather(*(run_document(i, doc) for i, doc in enumerate(documents)))
+        for document, result in zip(documents, results, strict=True):
+            document_items = result["items"]
             label = document_target(document)
             if label != document["file_name"]:
                 label += f"（{document['file_name']}）"
-            answers.append((label, self.render_items(document_items)))
+            if len(documents) > 1 or result["trace"]["error"] is None:
+                answers.append((label, self.render_items(document_items)))
             items.extend(document_items)
-            evidence.extend(registry.values())
-            warnings.extend(item_warnings)
+            evidence.extend(result["evidence"])
+            warnings.extend(result["warnings"])
+            traces.append(result["trace"])
         if len(answers) == 1:
             answer = answers[0][1]
             if any(document_target(d) != d["file_name"] for d in state["documents"]):
@@ -314,18 +591,41 @@ class ReviewRuntime:
             "evidence": evidence,
             "warnings": warnings,
             "answer": answer,
+            "document_trace": traces,
+            "planning_trace": planning_trace,
+            **({"review_plan": plan} if plan else {}),
         }
 
     async def aggregate(self, state: State) -> dict[str, Any]:
+        if state.get("review_plan"):
+            return await self.aggregate_planned(state)
         items = state.get("items", [])
         supported = [item for item in items if item.status == "supported"]
-        if len(state["documents"]) < 2 or not supported:
+        if len(state["documents"]) < 2 or not items:
             return {}
         warnings = list(state.get("warnings", []))
+        evidence = state.get("evidence", [])
+        started = monotonic()
+        answer = render_comparison(items, evidence, warnings)
+        remaining = state["deadline"] - 5 - monotonic()
+        trace = {
+            "mode": "comparison",
+            "input_items": len(items),
+            "supported_items": len(supported),
+            "input_evidence": len(evidence),
+        }
+        # 先生成可交付的比较。只有小结果集且仍有时间时才交给模型压缩表述。
+        if len(supported) > SYNTHESIS_MAX_ITEMS or remaining < 5 or not supported:
+            reason = "large_result" if len(supported) > SYNTHESIS_MAX_ITEMS else "short_deadline"
+            return {
+                "answer": answer,
+                "synthesis_trace": {
+                    **trace,
+                    "reason": reason if supported else "no_supported_items",
+                    "seconds": round(monotonic() - started, 3),
+                },
+            }
         try:
-            remaining = state["deadline"] - 5 - monotonic()
-            if remaining <= 0:
-                raise TimeoutError("答案合成预算耗尽")
             agent = create_agent(
                 model=self.model,
                 tools=[],
@@ -350,21 +650,131 @@ class ReviewRuntime:
                     },
                     config={"recursion_limit": 4},
                 ),
-                timeout=min(remaining, self.settings.llm_request_timeout_seconds),
+                timeout=min(
+                    remaining, self.settings.llm_request_timeout_seconds, SYNTHESIS_MAX_SECONDS
+                ),
             )
             synthesis = ReviewSynthesis.model_validate(result.get("structured_response"))
-            answer, conflicts = self.render_synthesis(
-                synthesis, supported, state.get("evidence", [])
+            compact, conflicts = self.render_synthesis(synthesis, supported, evidence)
+            trailing = render_comparison(
+                [item for item in items if item.status != "supported"], evidence, warnings
             )
+            answer = "\n\n".join(part for part in (compact, trailing) if part)
             warnings.extend(conflicts)
-        except Exception:
-            logger.warning("Review answer synthesis failed", exc_info=True)
-            warnings.append("多手册答案合成失败，已保留各手册查证结果")
-            return {"warnings": warnings}
-        for item in items:
-            if item.status != "supported":
-                answer += f"\n{item.target}：{self.render_items([item])}"
-        return {"answer": answer, "warnings": warnings}
+            trace["mode"] = "model"
+        except Exception as exc:
+            logger.warning("Review model synthesis fell back to comparison", exc_info=True)
+            trace["reason"] = type(exc).__name__
+        return {
+            "answer": answer,
+            "warnings": warnings,
+            "synthesis_trace": {**trace, "seconds": round(monotonic() - started, 3)},
+        }
+
+    async def aggregate_planned(self, state: State) -> dict[str, Any]:
+        plan = state["review_plan"]
+        items = list(state.get("items", []))
+        evidence = state.get("evidence", [])
+        warnings = list(state.get("warnings", []))
+        started = monotonic()
+        ids = {
+            f.id: f"{doc.document_id}:{f.id}"
+            for doc in plan.documents
+            for f in doc.resolved_plan.fields
+        }
+        by_id = {item.id: item for item in items}
+        findings = {}
+        for task in plan.comparisons:
+            direct = direct_intersection(task, [by_id[ids[key]] for key in task.field_ids])
+            if direct is not None:
+                findings[task.id] = direct
+        direct_ids = set(findings)
+        tasks = [
+            {
+                "task_id": task.id,
+                "question": task.question,
+                "allowed_item_ids": [ids[key] for key in task.field_ids],
+            }
+            for task in plan.comparisons
+            if task.id not in direct_ids
+        ]
+        assessment = None
+        reason = None
+        if tasks:
+            try:
+                agent = create_agent(
+                    model=self.model,
+                    tools=[],
+                    system_prompt=DERIVATION_PROMPT,
+                    response_format=ToolStrategy(DerivedAssessment, handle_errors=False),
+                )
+                needed = {key for task in tasks for key in task["allowed_item_ids"]}
+                result = await asyncio.wait_for(
+                    agent.ainvoke(
+                        {
+                            "messages": [
+                                HumanMessage(
+                                    content=json.dumps(
+                                        {
+                                            "tasks": tasks,
+                                            "facts": [
+                                                by_id[key].model_dump()
+                                                for key in by_id
+                                                if key in needed
+                                            ],
+                                        },
+                                        ensure_ascii=False,
+                                    )
+                                )
+                            ]
+                        },
+                        {"recursion_limit": 4},
+                    ),
+                    timeout=max(0.001, min(18, state["deadline"] - monotonic() - 2)),
+                )
+                assessment = DerivedAssessment.model_validate(result.get("structured_response"))
+                if Counter(i.task_id for i in assessment.items) != Counter(
+                    t["task_id"] for t in tasks
+                ):
+                    raise ValueError("跨册推导漏项、重复或增加未知任务")
+            except Exception as exc:
+                assessment = None
+                reason = type(exc).__name__
+                logger.warning("Cross-document derivation stopped", exc_info=True)
+        if assessment:
+            findings.update({i.task_id: i for i in assessment.items})
+        derived = [
+            derived_item(task, [by_id[ids[key]] for key in task.field_ids], findings.get(task.id))
+            for task in plan.comparisons
+        ]
+        # 派生结论与手册事实分开呈现，其引用由实际前提传递，不伪装成某册原话。
+        answer = "\n\n".join(
+            filter(
+                None,
+                [
+                    "跨册结论：\n" + render_comparison(derived, evidence, []) if derived else "",
+                    render_comparison(items, evidence, warnings),
+                ],
+            )
+        )
+        return {
+            "items": [*items, *derived],
+            "answer": answer,
+            "warnings": warnings,
+            "synthesis_trace": {
+                "mode": "planned_comparison",
+                "reason": reason,
+                "input_items": len(items),
+                "input_evidence": len(evidence),
+                "derivations": [i.model_dump() for i in derived],
+                "derivation_methods": {
+                    task.id: "program" if task.id in direct_ids else "model"
+                    for task in plan.comparisons
+                },
+                "derivation_assessments": [finding.model_dump() for finding in findings.values()],
+                "seconds": round(monotonic() - started, 3),
+            },
+        }
 
     @staticmethod
     def render_synthesis(
@@ -379,17 +789,16 @@ class ReviewRuntime:
         warnings: list[str] = []
         for group in synthesis.groups:
             sources = [by_id[ref] for ref in group.item_ids]
+            if group.conflict:
+                if len({item.target for item in sources}) != 1 or (
+                    len({comparison_scope(item) for item in sources}) != 1
+                    or len({fact_identity(item) for item in sources}) < 2
+                ):
+                    raise ValueError("不同型号或工况的记录不能归为同一来源冲突")
+            elif len(sources) > 1 and not can_merge(sources):
+                raise ValueError("不同字段、工况或结论必须分别保留")
             targets = "、".join(dict.fromkeys(item.target for item in sources))
-            locations = []
-            for ref in dict.fromkeys(ref for item in sources for ref in item.evidence_ids):
-                entry = by_evidence[ref]
-                location = entry.file_name
-                if entry.page is not None:
-                    location += f"，第 {entry.page} 页"
-                elif entry.section:
-                    location += f"，{entry.section}"
-                if location not in locations:
-                    locations.append(location)
+            locations = reference_locations(sources, by_evidence)
             lines.append(f"{targets}：{group.text}（来源：{'；'.join(locations)}）")
             if group.conflict:
                 warnings.append(f"{targets}：多手册证据存在冲突，结论未统一")
@@ -450,6 +859,10 @@ class ReviewRuntime:
         budget = ReviewBudget(
             max_tool_calls=self.settings.review_max_tool_calls,
             max_model_calls=self.settings.review_max_model_calls,
+            document_id=document["document_id"],
+            # 合成预留属于主图。本册另留一段时间给结构化提交和引用回填。
+            investigation_deadline=state["deadline"] - 5 - min(25, remaining / 3),
+            finalization_deadline=state["deadline"] - 5,
         )
         try:
             result = await asyncio.wait_for(

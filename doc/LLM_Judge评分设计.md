@@ -55,6 +55,10 @@ Judge 同时返回 `pass|partial|fail`、具体错误项、简短理由和置信
 调用参数固定为 temperature 0 和 JSON object 输出。报告记录模型名和 rubric 版本。模型或
 rubric 变化后必须产生新基线，不能与旧报告直接纵向比较。
 
+2026-12-09评测补充：上句是原兼容接口的请求设置。当前官方GPT调试环境通过Responses兼容适配，
+实际采用服务默认温度1，报告另存`effective_provider_temperature=1`及传输类型。
+不能将请求中写过temperature 0当作实际温度，也不能与公司历史GLM结果作纯代码因果比较。
+
 正式验收前，从 easy/medium/hard、回答/拒答及各题型分层抽样，执行双人评分并与 Judge
 比较。重点检查假阳性（事实错误却判 pass）和假阴性（等价单位或等价表述被判错）；如需
 调整，只修改 rubric 版本并重新跑完整 test 集，禁止根据 test 单题临时改判。

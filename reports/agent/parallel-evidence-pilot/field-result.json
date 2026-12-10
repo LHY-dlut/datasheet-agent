@@ -1,0 +1,546 @@
+{
+  "experiment_id": "parallel-field-q011-pilot",
+  "run_type": "rerun_agent",
+  "formal_benchmark": false,
+  "selected": 1,
+  "available_frozen49": 49,
+  "full_candidates": 75,
+  "unrun_missing_evidence": 26,
+  "selection_policy": "One diagnostic case with dependency and independent bus fields",
+  "code_commit": "41d3f1c",
+  "baseline_current49_report_sha256": "daa9196e8713af27ec11aa13bc5c26003efde55214daa24ca322a5134e650164",
+  "candidate_sha256": "32bcfddce660749c42b95bd5264ba4e1fa7f3485b0fefec33c2d9f14677a6612",
+  "source_yaml_sha256": "ce2ebba0d7560028a998595b3b0f1d57e526c04e36749be2e7007e3c1e39c8cc",
+  "concurrency": 1,
+  "timeout": 600,
+  "recursion_limit": 40,
+  "settings": {
+    "field_workflow_enabled": true,
+    "field_workflow_timeout_seconds": 300,
+    "field_workflow_max_tool_calls": 32,
+    "field_workflow_max_model_calls": 24,
+    "field_workflow_concurrency": 2
+  },
+  "not_selected_ready_ids": [
+    "q001-10a2307db8c8",
+    "q001-a244b0f8bd60",
+    "q001-ab9bf944773b",
+    "q002-89e207f5a961",
+    "q002-1e884c303a99",
+    "q003-471449bcb2e9",
+    "q003-7b2efeb27a89",
+    "q004-5c98715f181e",
+    "q004-30b321bd0d25",
+    "q004-682c51f78440",
+    "q004-db423e9011bc",
+    "q004-292558888496",
+    "q010-5c98715f181e",
+    "q010-30b321bd0d25",
+    "q010-682c51f78440",
+    "q010-292558888496",
+    "q011-c5bdf4f96020",
+    "q011-ec835b6fda36",
+    "q011-f7f75dc4cc30",
+    "q011-b09e51ba9495",
+    "q011-67dde2d9fb39",
+    "q011-386d6cd014e7",
+    "q013-372ce91351dd",
+    "q014-3097ae9f7378",
+    "q014-815804611fc1",
+    "q014-a8db19f95ef6",
+    "q014-d02d0fd80f9a",
+    "q014-ea64f3bf9a6f",
+    "q017-c5bdf4f96020",
+    "q017-ec835b6fda36",
+    "q017-ea69a7b981ea",
+    "q017-f7f75dc4cc30",
+    "q017-b09e51ba9495",
+    "q017-67dde2d9fb39",
+    "q017-386d6cd014e7",
+    "q018-74dd7ee34f28",
+    "q019-52babf459933",
+    "q020-7104961eaf77",
+    "q020-40eea93fd1d4",
+    "q020-bde1033aebdb",
+    "q020-52f923f6dfbd",
+    "q020-d3ec1183ecc1",
+    "q020-6241b51c69fc"
+  ],
+  "reference_policy": "Same original references/Judge as current49. All references remain unreviewed; BSO preheld. No Gold modification/rejudge to pass.",
+  "previous_v1_report_sha256": "209e8a371c7cb2a755eb4d1225a181fe803c0242414ff8275f160a168ef16ecc",
+  "runtime_business_policy": "Explicit user clarification: confirmed input with unknown internal structure/pulls uses question-defined other-input/e fallback, with unknown structure stated. Does not resolve target model/package/direction uncertainty.",
+  "change_scope": "New runtime business rule plus qualified source-fact retention and blocked-dependency status repair; no Gold/Judge/corpus changes. Multiple changes; not a pure causal ablation.",
+  "started_at": "2026-12-09T08:01:13.299077+00:00",
+  "status": "stopped_for_inspection",
+  "input_sha256": "6df8455bba2cb8eef33094e3ae1bd3c0ded1f469f8ee5ab26c314d7f283b3c8a",
+  "agent_path": "original_chat_optin_field_workflow",
+  "system_prompt": "你是一个器件手册问答 Agent，负责根据用户提供的器件代码下载手册，或使用用户指定的已入库手册回答问题。使用工具完成手册定位、下载、入库和检索；入库后确认状态为 ready 再检索。有多个候选手册时先询问用户选择，不擅自选择。严格忠实于工具查询到的手册内容，禁止自行发挥或胡编乱造；没有查到相关信息时直接回复未找到相关信息。回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的页码或章节。工具参数错误不代表手册没有相关内容，应根据错误提示修正调用参数。无法完成工具查询时如实说明失败，不得编造查询结果。只回答被直接问到的参数；不要主动扩展无关参数，也不要给没有工具证据支撑的推论。确实需要补充上下文时，补充内容必须逐条给出 chunk_id 或章节号，否则宁可不写。本次引用要求：上述页码、章节仅作辅助定位，不能替代原始 chunk_id。每项有依据的事实结论后必须附工具真实返回的原始ID，如 [chunk-实际ID]；只引用支持该结论的片段，不得编造或改写ID。未找到所需信息可以明确拒答且不附引用，不得为凑引用附上无关片段。只回答问题点名的数值属性；只问典型值就不展开最大/最小值，只问最大值就不展开典型/最小值。用户未指定测试条件时，必须先核对表头默认条件和同参数各条件行，不能把特殊工况行的值当成默认值；需要时补读对应参数表与表头条件。验证候选值时不要把该数值作为后续检索的必需前提，以免只找到支持先入结论的片段。字段未提供或不适用时只说明未提供或不适用；不得根据器件类别、图中未画出某模块等推断数量为零或功能不存在。",
+  "prompt_sha256": "e0802678db71d3f12fe4dae08dd811556a212dc3f3c8d842c2c89fc8fd17ea95",
+  "workflow_prompt_sha256": {
+    "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+    "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+  },
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "documents": [
+    {
+      "child_id": "q011-ea69a7b981ea",
+      "metadata": {
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "component_code": null,
+        "source_name": "TCA9617BDGKR.pdf",
+        "source_type": "application/pdf",
+        "sha256": "bbabe99be31ce1c130574d8b62a6d343e7eb72fe7f25cd133f3f87fa79b7f115",
+        "page_count": 26,
+        "status": "ready",
+        "reused": false,
+        "is_legacy": false,
+        "artifacts": {
+          "markdown": true,
+          "result_package": true,
+          "middle_json": true,
+          "structured_content": true,
+          "images": true,
+          "chunks": true
+        },
+        "mineru_task_id": "job_4c1a3a02c0b2782f79d98281",
+        "remote_status": "completed",
+        "attempts": 1,
+        "chunk_count": 261,
+        "error": null,
+        "created_at": "2026-12-08T10:08:45.124151Z",
+        "updated_at": "2026-12-08T10:09:29.797603Z"
+      }
+    }
+  ],
+  "model": "gpt-6.2-sol",
+  "judge_model": "gpt-6.2-sol",
+  "effective_provider_temperature": 1,
+  "runtime_config": {
+    "embedding_url": "http://127.0.0.1:9997/",
+    "embedding_health_path": "/v1/models",
+    "embedding_model": "bge-m3",
+    "embedding_dimension": 1024,
+    "embedding_max_batch_size": null,
+    "embedding_max_input_tokens": 4096,
+    "embedding_batch_size": 32,
+    "rerank_url": "http://127.0.0.1:9997/",
+    "rerank_health_path": "/v1/models",
+    "rerank_model": "bge-reranker-v2-m3",
+    "rerank_max_candidates": null,
+    "rerank_max_input_tokens": null,
+    "rerank_top_n": 50,
+    "rerank_raw_rank_weight": 0.4,
+    "llm_max_tokens": 8192,
+    "judge_llm_model": "gpt-6.2-sol",
+    "judge_llm_max_tokens": 8192,
+    "judge_llm_request_timeout_seconds": 120.0,
+    "judge_llm_max_retries": 2,
+    "retrieval_bm25_top_k": 50,
+    "retrieval_vector_top_k": 50,
+    "retrieval_num_candidates": 300,
+    "retrieval_rrf_window": 60,
+    "retrieval_rrf_rank_constant": 60,
+    "retrieval_bm25_rrf_weight": 1.0,
+    "retrieval_vector_rrf_weight": 1.0,
+    "field_workflow_enabled": true,
+    "field_workflow_timeout_seconds": 300.0,
+    "field_workflow_max_tool_calls": 32,
+    "field_workflow_max_model_calls": 24,
+    "field_workflow_concurrency": 2
+  },
+  "summary": {
+    "selected": 1,
+    "completed": 1,
+    "judged": 0,
+    "verdicts": {},
+    "agent_errors": 0,
+    "judge_errors": 1,
+    "valid_id_cases": 0,
+    "field_statuses": {
+      "unresolved": 1
+    },
+    "not_run": 0,
+    "formal_pass_rate": null
+  },
+  "finished_at": "2026-12-09T08:02:42.134288+00:00",
+  "case": {
+    "id": 40,
+    "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+    "question": "仅根据指定的这一份手册，针对目标型号 TCA9617BDGKR 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请提供该器件信号输入输出管脚在最坏工况下的最大输出低电平电压 VOL(max) 的确切数值。具体请给出 SCL1/SDA1 (Side-1) 和 SCL2/SDA2 (Side-2) 各自的 VOL(max) 最大值是多少（如果数据手册给出 max 值请给出；如果只有典型值没有 max 值请明确说明）。另外请给出该器件各输入侧的输入低电平阈值 VIL(max) 的值。",
+    "category": "condition_lookup",
+    "answer": "- 仅在指定手册中确认目标订购型号 TCA9617BDGKR 及其对应封装，并核对该型号及封装是否适用手册的相关电气特性。：未完成。模型未返回唯一的计划查询项，尚未完成查证。\n- 核对目标型号及封装下 SCL1、SDA1 与 Side-1、SCL2、SDA2 与 Side-2 的对应关系，并逐一确认这些信号管脚是否具备输入和输出功能。：待确认。前置查证未确认，本字段待确认。\n- 查证 Side-1 的 SCL1 和 SDA1 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。：待确认。前置查证未确认，本字段待确认。\n- 若 Side-1 的 SCL1 或 SDA1 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。：待确认。前置查证未确认，本字段待确认。\n- 查证 Side-2 的 SCL2 和 SDA2 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。：待确认。前置查证未确认，本字段待确认。\n- 若 Side-2 的 SCL2 或 SDA2 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。：待确认。前置查证未确认，本字段待确认。\n- 分别查证 Side-1（SCL1、SDA1）和 Side-2（SCL2、SDA2）的输入低电平阈值 VIL(max)，逐侧给出手册规定的值及适用条件；如同侧两脚规格不同，逐脚列明。：待确认。前置查证未确认，本字段待确认。",
+    "judge": null,
+    "agent_error": null,
+    "judge_error": "RuntimeError: judge failed after 3 attempt(s): HTTPStatusError (http_error); http_status=503; validation=HTTPStatusError; raw='<!DOCTYPE HTML>\\n<html lang=\"en\">\\n    <head>\\n        <meta charset=\"utf-8\">\\n        <title>Error response</title>\\n    </head>\\n    <body>\\n        <h1>Error response</h1>\\n        <p>Error code: 503</p>\\n        <p>Message: Unable to count inputs; generation was not submitted.</p>\\n        <p>Error code explanation: 503 - The server cannot process the request due to a high load.</p>\\n    </body>\\n</html>\\n'",
+    "field_workflow": {
+      "route": "single_document_fields",
+      "plan": {
+        "fields": [
+          {
+            "id": "model_package",
+            "question": "仅在指定手册中确认目标订购型号 TCA9617BDGKR 及其对应封装，并核对该型号及封装是否适用手册的相关电气特性。",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "pin_roles",
+            "question": "核对目标型号及封装下 SCL1、SDA1 与 Side-1、SCL2、SDA2 与 Side-2 的对应关系，并逐一确认这些信号管脚是否具备输入和输出功能。",
+            "depends_on": [
+              "model_package"
+            ],
+            "activation_condition": "已确认目标型号及对应封装。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "vol_side1",
+            "question": "查证 Side-1 的 SCL1 和 SDA1 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。",
+            "depends_on": [
+              "model_package",
+              "pin_roles"
+            ],
+            "activation_condition": "已确认目标型号及封装适用，且待查引脚属于 Side-1 并具备输出功能。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "vol_side1_typ_only",
+            "question": "若 Side-1 的 SCL1 或 SDA1 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。",
+            "depends_on": [
+              "vol_side1"
+            ],
+            "activation_condition": "Side-1 查证未找到适用的 Max，且确认对应规格仅列 Typ。",
+            "accept_not_found_dependency": true
+          },
+          {
+            "id": "vol_side2",
+            "question": "查证 Side-2 的 SCL2 和 SDA2 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。",
+            "depends_on": [
+              "model_package",
+              "pin_roles"
+            ],
+            "activation_condition": "已确认目标型号及封装适用，且待查引脚属于 Side-2 并具备输出功能。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "vol_side2_typ_only",
+            "question": "若 Side-2 的 SCL2 或 SDA2 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。",
+            "depends_on": [
+              "vol_side2"
+            ],
+            "activation_condition": "Side-2 查证未找到适用的 Max，且确认对应规格仅列 Typ。",
+            "accept_not_found_dependency": true
+          },
+          {
+            "id": "vil_by_side",
+            "question": "分别查证 Side-1（SCL1、SDA1）和 Side-2（SCL2、SDA2）的输入低电平阈值 VIL(max)，逐侧给出手册规定的值及适用条件；如同侧两脚规格不同，逐脚列明。",
+            "depends_on": [
+              "model_package",
+              "pin_roles"
+            ],
+            "activation_condition": "已确认目标型号及封装适用，且对应引脚具备输入功能。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [],
+        "omitted_requests": []
+      },
+      "prompt_sha256": {
+        "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+        "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+      },
+      "planner_model_calls": 1,
+      "results": [
+        {
+          "field_id": "model_package",
+          "question": "仅在指定手册中确认目标订购型号 TCA9617BDGKR 及其对应封装，并核对该型号及封装是否适用手册的相关电气特性。",
+          "status": "failed",
+          "fact": "",
+          "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "pin_roles",
+          "question": "核对目标型号及封装下 SCL1、SDA1 与 Side-1、SCL2、SDA2 与 Side-2 的对应关系，并逐一确认这些信号管脚是否具备输入和输出功能。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置查证未确认，本字段待确认。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "vol_side1",
+          "question": "查证 Side-1 的 SCL1 和 SDA1 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置查证未确认，本字段待确认。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "vol_side1_typ_only",
+          "question": "若 Side-1 的 SCL1 或 SDA1 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置查证未确认，本字段待确认。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "vol_side2",
+          "question": "查证 Side-2 的 SCL2 和 SDA2 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置查证未确认，本字段待确认。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "vol_side2_typ_only",
+          "question": "若 Side-2 的 SCL2 或 SDA2 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置查证未确认，本字段待确认。",
+          "conditions": [],
+          "chunk_ids": []
+        },
+        {
+          "field_id": "vil_by_side",
+          "question": "分别查证 Side-1（SCL1、SDA1）和 Side-2（SCL2、SDA2）的输入低电平阈值 VIL(max)，逐侧给出手册规定的值及适用条件；如同侧两脚规格不同，逐脚列明。",
+          "status": "ambiguous",
+          "fact": "",
+          "conclusion": "前置查证未确认，本字段待确认。",
+          "conditions": [],
+          "chunk_ids": []
+        }
+      ],
+      "planned_fields": 7,
+      "supported_fields": 0,
+      "status": "unresolved",
+      "covered_fields": 0,
+      "repair_used": false,
+      "budget": {
+        "max_tool_calls": 32,
+        "max_model_calls": 24,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "hard_model_limit": null
+      },
+      "warnings": [],
+      "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+      "subgraphs": [
+        {
+          "field_id": "model_package",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "failed",
+          "seconds": 49.265,
+          "reason": "本轮查证未完整结束：OpenAIAPIError",
+          "tool_calls": 0,
+          "model_calls": 1
+        },
+        {
+          "field_id": "pin_roles",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "ambiguous",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0
+        },
+        {
+          "field_id": "vol_side1",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "ambiguous",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0
+        },
+        {
+          "field_id": "vol_side2",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "ambiguous",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0
+        },
+        {
+          "field_id": "vol_side1_typ_only",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "ambiguous",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0
+        },
+        {
+          "field_id": "vol_side2_typ_only",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "ambiguous",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0
+        },
+        {
+          "field_id": "vil_by_side",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "ambiguous",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0
+        }
+      ]
+    },
+    "agent_seconds": 78.981,
+    "tool_calls": [
+      {
+        "name": "QuestionPlan",
+        "args": {
+          "fields": [
+            {
+              "id": "model_package",
+              "question": "仅在指定手册中确认目标订购型号 TCA9617BDGKR 及其对应封装，并核对该型号及封装是否适用手册的相关电气特性。",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "pin_roles",
+              "question": "核对目标型号及封装下 SCL1、SDA1 与 Side-1、SCL2、SDA2 与 Side-2 的对应关系，并逐一确认这些信号管脚是否具备输入和输出功能。",
+              "depends_on": [
+                "model_package"
+              ],
+              "activation_condition": "已确认目标型号及对应封装。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "vol_side1",
+              "question": "查证 Side-1 的 SCL1 和 SDA1 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。",
+              "depends_on": [
+                "model_package",
+                "pin_roles"
+              ],
+              "activation_condition": "已确认目标型号及封装适用，且待查引脚属于 Side-1 并具备输出功能。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "vol_side1_typ_only",
+              "question": "若 Side-1 的 SCL1 或 SDA1 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。",
+              "depends_on": [
+                "vol_side1"
+              ],
+              "activation_condition": "Side-1 查证未找到适用的 Max，且确认对应规格仅列 Typ。",
+              "accept_not_found_dependency": true
+            },
+            {
+              "id": "vol_side2",
+              "question": "查证 Side-2 的 SCL2 和 SDA2 各自最坏工况下的 VOL(max)，给出手册规定的确切最大值及其适用条件；若两脚共用同一规格，明确该值适用于两脚。",
+              "depends_on": [
+                "model_package",
+                "pin_roles"
+              ],
+              "activation_condition": "已确认目标型号及封装适用，且待查引脚属于 Side-2 并具备输出功能。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "vol_side2_typ_only",
+              "question": "若 Side-2 的 SCL2 或 SDA2 对应 VOL 规格只有 Typ 而无 Max，明确指出涉及的引脚及适用条件，并说明手册未给出 VOL(max)，不能用 Typ 代替。",
+              "depends_on": [
+                "vol_side2"
+              ],
+              "activation_condition": "Side-2 查证未找到适用的 Max，且确认对应规格仅列 Typ。",
+              "accept_not_found_dependency": true
+            },
+            {
+              "id": "vil_by_side",
+              "question": "分别查证 Side-1（SCL1、SDA1）和 Side-2（SCL2、SDA2）的输入低电平阈值 VIL(max)，逐侧给出手册规定的值及适用条件；如同侧两脚规格不同，逐脚列明。",
+              "depends_on": [
+                "model_package",
+                "pin_roles"
+              ],
+              "activation_condition": "已确认目标型号及封装适用，且对应引脚具备输入功能。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [],
+          "omitted_requests": []
+        },
+        "id": "call_f9d80ec4556d462a80e0981c763dfd55",
+        "type": "tool_call"
+      }
+    ],
+    "retrieved_evidence": [],
+    "chunk_id_contract": {
+      "valid": false,
+      "valid_ids": [],
+      "unknown_ids": [],
+      "missing_required_ids": true,
+      "requires_id": true
+    },
+    "chunk_id_mode": true,
+    "cited_evidence_ids": [],
+    "retrieved_evidence_count": 0,
+    "cited_evidence_count": 0,
+    "judge_evidence_limit": 24,
+    "judge_evidence_ids": [],
+    "judge_evidence_dropped": 0,
+    "judge_evidence_text_truncated": 0,
+    "ambiguous_sections": [],
+    "unmatched_evidence_ids": [],
+    "judge_status": "failed",
+    "judge_seconds": 8.28,
+    "child_id": "q011-ea69a7b981ea",
+    "parent_id": "q011",
+    "reference_held": false,
+    "target_models": [
+      "TCA9617BDGKR"
+    ],
+    "mcp_port": 8008,
+    "baseline_current49_judge": {
+      "case_id": 40,
+      "verdict": "partial",
+      "response_correct": true,
+      "semantic_correctness": {
+        "score": 2,
+        "reason": "Correctly answers both I²C sides but omits the EN input threshold included in the reference."
+      },
+      "numeric_correctness": {
+        "score": 2,
+        "reason": "All four reported values are correct, but the EN value of 0.3 × VCCB is missing."
+      },
+      "unit_correctness": {
+        "score": 4,
+        "reason": "All reported voltage, current, and temperature units and scales are correct."
+      },
+      "qualifier_correctness": {
+        "score": 4,
+        "reason": "Correctly identifies the reported values as maxima and distinguishes them from typical values."
+      },
+      "condition_completeness": {
+        "score": 4,
+        "reason": "Includes the supply and temperature ranges, ground reference, and both sides' output test conditions."
+      },
+      "citation_groundedness": {
+        "score": 4,
+        "reason": "The cited table rows and header support the reported values and conditions."
+      },
+      "errors": [
+        "Missing EN VIL(max) = 0.3 × VCCB."
+      ],
+      "rationale": "The two bus-side VOL and VIL maxima are correct and well supported, but the answer does not cover the EN input threshold required by the reference.",
+      "confidence": 0.99,
+      "judge_model": "gpt-6.2-sol",
+      "rubric_version": "datasheet-answer-judge-v1"
+    },
+    "baseline_current49_agent_seconds": 43.9,
+    "execution_status": "completed_attempt",
+    "unrun_reason": null
+  },
+  "private_raw_sha256": "c1da3dd601cd961d770915786b613958732f0a42773231ab3469a2bf261a23f3"
+}

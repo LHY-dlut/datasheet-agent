@@ -1,0 +1,116 @@
+{
+  "run_type": "fixed_findings_render_comparison_only",
+  "agent_generation_calls": 0,
+  "source_report_sha256": "c48a90e63831c1045cfb774d501e5b32484931cbea9060e8e73ddb6a10ca22c0",
+  "gold_sha256": "54a85f9ba372b5f9f0b1d7ec1fa22293ce3cbedc05dac95d0d47f85365f0d376",
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "visible_chunk_ids": [
+    "chunk-5eb58509d09a5f5a1f98f14e",
+    "chunk-3b1e7a24042522d2c9162326",
+    "chunk-227923ff6f92ae1b223f4ea2",
+    "chunk-9f73f97b662bfb2dd1557f69",
+    "chunk-16e54e586b72d5da2f3cfe46",
+    "chunk-6a2dc468c92447580ea74ef0",
+    "chunk-2b54b6e9bc159854a7f01ff0",
+    "chunk-ff8b8e190edd3fe6f15f70ae",
+    "chunk-645c721a93f6c65a38b53be3",
+    "chunk-bdd7a834d608eabd00c51858",
+    "chunk-ace3f6deddc75ac637554585",
+    "chunk-2b4287477efd489e93908a98",
+    "chunk-97f8afd92b3b685800c6609d",
+    "chunk-1ce20f0309ec72eb6315be78",
+    "chunk-dee37bd51adc65ebc110ab1d",
+    "chunk-6f4a4ce41a59c2b36b2f4a48",
+    "chunk-52ed5b89fee6431fea6c8790",
+    "chunk-8dc0018ee192611e80ef267b",
+    "chunk-1f82a0ba4609e604fea4addc",
+    "chunk-ed6a61f5d9735ee31f038851",
+    "chunk-ec82fcc2936ae57b50eca0f3",
+    "chunk-15f3327454092eed3a8816d4",
+    "chunk-7a8838b335611ae9f0344ed5",
+    "chunk-bb9960a9af9ba94a65d86a6d"
+  ],
+  "visible_sources": {
+    "doc-d52c828950b2f9fb4d0fb8552dede7ab": 6,
+    "doc-7c5708befef9d79bb72d1e2662892cba": 6,
+    "doc-4ce0877e9e6e63dcfe1762d50d55bad4": 6,
+    "doc-386d6cd014e7d3bea45de7752ab48ed6": 6
+  },
+  "old_answer_balanced_judge": {
+    "case_id": 14,
+    "verdict": "partial",
+    "response_correct": true,
+    "semantic_correctness": {
+      "score": 2,
+      "reason": "Answers all four questions for four variants, but omits the NXP and TI results and leaves two covered designations unresolved."
+    },
+    "numeric_correctness": {
+      "score": 2,
+      "reason": "Reported pin numbers and voltage values match the reference, but several required variant-specific specifications are missing, including TI’s B-side VIH and VOL."
+    },
+    "unit_correctness": {
+      "score": 4,
+      "reason": "Reported voltage, current, and temperature units and scales are correct."
+    },
+    "qualifier_correctness": {
+      "score": 4,
+      "reason": "Reported values preserve min, typ, and max distinctions and do not invent a VOH specification."
+    },
+    "condition_completeness": {
+      "score": 2,
+      "reason": "Most load conditions are stated for the covered variants, but operating and typical-value conditions are incomplete, and the EN internal pull-up is omitted."
+    },
+    "citation_groundedness": {
+      "score": 2,
+      "reason": "The cited excerpts support several key claims, but do not establish many stated thresholds, pin assignments, or direction-control details. A single ordering excerpt does not establish that a designation is unsupported."
+    },
+    "errors": [
+      "PCA9617ADP and TCA9617BDGKR are left unanswered despite supplied pinout and electrical evidence.",
+      "TPT29617A-VS1R-S is treated as unverified despite its explicit ordering entry, and the PCN designation is left unresolved instead of being covered with PI6ULS5V9617AUEX as in the reference.",
+      "The Diodes and Nexperia/NCA electrical test conditions are incomplete."
+    ],
+    "rationale": "The answer correctly identifies the shared bidirectional open-drain behavior for the variants it covers, but the missing variants and electrical specifications make it materially incomplete.",
+    "confidence": 0.98,
+    "judge_model": "gpt-6.2-sol",
+    "rubric_version": "datasheet-answer-judge-v1"
+  },
+  "new_answer_sha256": "db368ddc56c43ac6d1359d550cb78d33a0adc4b8e602307798466f4a83d96361",
+  "new_judge": {
+    "case_id": 14,
+    "verdict": "partial",
+    "response_correct": true,
+    "semantic_correctness": {
+      "score": 2,
+      "reason": "Correctly answers all four parts for several variants, but leaves the NXP and TI parts unanswered and two other applicable entries unconfirmed."
+    },
+    "numeric_correctness": {
+      "score": 2,
+      "reason": "Reported pin numbers and voltage values are correct for the confirmed variants, but NXP and TI limits are missing, including TI’s B-side VIH minimum of 0.7 × VCCA."
+    },
+    "unit_correctness": {
+      "score": 4,
+      "reason": "Reported voltage, current, and temperature units and scale factors are correct."
+    },
+    "qualifier_correctness": {
+      "score": 4,
+      "reason": "Reported minima, typical values, and maxima are correctly distinguished, and no numeric VOH is invented."
+    },
+    "condition_completeness": {
+      "score": 2,
+      "reason": "Most reported VOL values include the relevant load and bias conditions, but variant coverage and several supply, temperature, and typical-value conditions are incomplete."
+    },
+    "citation_groundedness": {
+      "score": 3,
+      "reason": "The cited material supports the main claims for confirmed variants, but the cited ordering tables do not settle applicability to entries they do not list."
+    },
+    "errors": [
+      "PCA9617ADP and TCA9617BDGKR are left unanswered despite supplied evidence for their function, pinout, electrical limits, open-drain operation, and direction control.",
+      "TPT29617A-VS1R-S and the PCN-PI6ULS5V9617AUEX record are left unconfirmed, although the supplied reference covers both.",
+      "The answer does not state across all applicable variants that no numeric VOH is specified or that EN is internally pulled up and does not select direction."
+    ],
+    "rationale": "The answer gives accurate, useful pin and voltage data for the variants it confirms, but omits complete answers for two documented parts and fails to resolve two other applicable entries.",
+    "confidence": 0.98,
+    "judge_model": "gpt-6.2-sol",
+    "rubric_version": "datasheet-answer-judge-v1"
+  }
+}

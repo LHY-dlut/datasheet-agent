@@ -1,0 +1,408 @@
+{
+  "id": "M12",
+  "arm": "after",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "3cf640d06aa7b2be5c4be8b6a8637ca6002e7266",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "sha256": "78212e91e478035a91165397a8de8a90bfc776759dc445243c033537f0c4b789",
+      "chunk_count": 592
+    },
+    {
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "sha256": "555a2a8f956de2fceffb6c8022513ba7e61511e8fa7a7bf1015458e30fa8c225",
+      "chunk_count": 844
+    }
+  ],
+  "question": "Compare TMP117 and 24LC256 rated supply ranges and determine which documented range contains a regulated 2.0 V supply. Give per-model endpoints and show which part passes this stated supply condition.",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "跨册结论：\n### 尚未核实或不适用\n- **TMP117、24LC256 · Which model passes the regulated 2.0 V supply condition based on whether its documented operating range includes 2.0 V? Preserve any conditions that affect the result.** 查证失败；跨册结论未完整绑定指定的前提任务\n\n### What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?\n- **TMP117 · What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?** 1.7 V (Min) or 1.8 V (Min).；条件 1.7 V minimum for ambient temperature T_A = −55 °C to +70 °C.；1.8 V minimum when the full ambient temperature range T_A = −55 °C to +150 °C is required.；来源 TMP117.pdf，第 5 页\n\n### What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?\n- **TMP117 · What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?** 5.5 V (Max).；条件 Applies across the full ambient temperature range T_A = −55 °C to +150 °C.；来源 TMP117.pdf，第 5 页\n\n### What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?\n- **24LC256 · What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?** 24LC256 VCC Min: 2.5 V.；条件 Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C.；来源 24LC256.pdf，第 1 页；24LC256.pdf，第 3 页\n\n### What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?\n- **24LC256 · What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?** 24LC256 VCC Max: 5.5 V.；条件 Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C.；来源 24LC256.pdf，第 1 页；24LC256.pdf，第 3 页",
+    "items": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_min",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "1.7 V (Min) or 1.8 V (Min).",
+        "conclusion": "",
+        "conditions": [
+          "1.7 V minimum for ambient temperature T_A = −55 °C to +70 °C.",
+          "1.8 V minimum when the full ambient temperature range T_A = −55 °C to +150 °C is required."
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270"
+        ]
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_max",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "5.5 V (Max).",
+        "conclusion": "",
+        "conditions": [
+          "Applies across the full ambient temperature range T_A = −55 °C to +150 °C."
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270"
+        ]
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:lc256_supply_min",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "24LC256 VCC Min: 2.5 V.",
+        "conclusion": "",
+        "conditions": [
+          "Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C."
+        ],
+        "evidence_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-d49c927056920f7fc896cce0"
+        ]
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:lc256_supply_max",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+        "status": "supported",
+        "fact": "24LC256 VCC Max: 5.5 V.",
+        "conclusion": "",
+        "conditions": [
+          "Same limit for Industrial (I), TA = −40 °C to +85 °C, and Extended (E), TA = −40 °C to +125 °C."
+        ],
+        "evidence_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-d49c927056920f7fc896cce0"
+        ]
+      },
+      {
+        "id": "derived:supply_2v_pass",
+        "target": "TMP117、24LC256",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90",
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "Which model passes the regulated 2.0 V supply condition based on whether its documented operating range includes 2.0 V? Preserve any conditions that affect the result.",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "跨册结论未完整绑定指定的前提任务。",
+        "conditions": [],
+        "evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-2f70aeaf5ea45b310485a433",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-2f70aeaf5ea45b310485a433",
+        "page": 5,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.3 Recommended Operating Conditions",
+        "quote": "column_1: V+ | column_2: Supply voltage, TA = -55 °C to 70 °C | MIN: 1.7 | MAX: 5.5 | UNIT: V"
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-2977fff758110b19a4a04270",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-2977fff758110b19a4a04270",
+        "page": 5,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 6.3 Recommended Operating Conditions",
+        "quote": "column_1: V+ | column_2: Supply voltage, TA = -55 °C to 150 °C | MIN: 1.8 | NOM: 3.3 | MAX: 5.5 | UNIT: V"
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-75622e58972ec88f883a38cc",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "file_name": "24LC256.pdf",
+        "chunk_id": "chunk-75622e58972ec88f883a38cc",
+        "page": 1,
+        "section": "256-Kbit I²C Serial EEPROM",
+        "quote": "Part Number: 24LC256 | Vcc Range: 2.5V-5.5V | Maximum Clock Frequency: 400 kHz | Temperature Ranges: I, E | Available Packages: MF, MS, P, SN, SM, MNY, ST"
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-d49c927056920f7fc896cce0",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "file_name": "24LC256.pdf",
+        "chunk_id": "chunk-d49c927056920f7fc896cce0",
+        "page": 3,
+        "section": "256-Kbit I²C Serial EEPROM > Absolute Maximum Ratings $^{(\\dagger)}$",
+        "quote": "DC CHARACTERISTICS: Param. No. | DC CHARACTERISTICS: Symbol | DC CHARACTERISTICS: Characteristic | column_4: Minimum | column_5: Maximum | column_6: Units | Industrial (I): Vcc = +1.7V to 5.5V TA = -40°C to +85°C Extended (E): Vcc = +1.7V to 5.5V TA = -40°C to +125°C: Conditions"
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "seconds": 27.722,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "tmp117_supply_min",
+          "field_ids": [
+            "tmp117_supply_min",
+            "tmp117_supply_max"
+          ],
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "status": "supported",
+          "seconds": 27.664,
+          "reason": null,
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "tmp117_supply_min",
+            "question": "What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+            "evidence_group": "tmp117_operating_supply",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "tmp117_supply_max",
+            "question": "What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+            "evidence_group": "tmp117_operating_supply",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "Use rated operating limits, not absolute maximum ratings."
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "seconds": 31.034,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "lc256_supply_min",
+          "field_ids": [
+            "lc256_supply_min",
+            "lc256_supply_max"
+          ],
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "status": "supported",
+          "seconds": 31.008,
+          "reason": null,
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "lc256_supply_min",
+            "question": "What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+            "evidence_group": "lc256_operating_supply",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "lc256_supply_max",
+            "question": "What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+            "evidence_group": "lc256_operating_supply",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "Use the rated operating limits for 24LC256 specifically, not limits for other variants or absolute maximum ratings."
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "planned_comparison",
+    "reason": null,
+    "input_items": 4,
+    "input_evidence": 4,
+    "derivations": [
+      {
+        "id": "derived:supply_2v_pass",
+        "target": "TMP117、24LC256",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90",
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "Which model passes the regulated 2.0 V supply condition based on whether its documented operating range includes 2.0 V? Preserve any conditions that affect the result.",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "跨册结论未完整绑定指定的前提任务。",
+        "conditions": [],
+        "evidence_ids": []
+      }
+    ],
+    "derivation_methods": {
+      "supply_2v_pass": "model"
+    },
+    "derivation_assessments": [
+      {
+        "task_id": "supply_2v_pass",
+        "status": "supported",
+        "operation": "qualitative",
+        "source_item_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_min",
+          "doc-78212e91e478035a91165397a8de8a90:tmp117_supply_max",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:lc256_supply_min"
+        ],
+        "conclusion": "TMP117 passes at a regulated 2.0 V across its full documented ambient temperature range. 24LC256 does not pass in either documented temperature grade because 2.0 V is below its 2.5 V minimum.",
+        "conditions": [
+          "TMP117: the minimum is 1.7 V from −55 °C to +70 °C and 1.8 V when the full −55 °C to +150 °C range is required; the 5.5 V maximum applies across the full range.",
+          "24LC256: the 2.5 V minimum applies to both Industrial (−40 °C to +85 °C) and Extended (−40 °C to +125 °C) grades."
+        ],
+        "intervals": []
+      }
+    ],
+    "seconds": 11.041
+  },
+  "review_plan": {
+    "documents": [
+      {
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "plan": {
+          "fields": [
+            {
+              "id": "tmp117_supply_min",
+              "question": "What is the lower endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+              "evidence_group": "tmp117_operating_supply",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "tmp117_supply_max",
+              "question": "What is the upper endpoint of the TMP117 rated operating supply-voltage range, including any conditions that change it?",
+              "evidence_group": "tmp117_operating_supply",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "Use rated operating limits, not absolute maximum ratings."
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "plan": {
+          "fields": [
+            {
+              "id": "lc256_supply_min",
+              "question": "What is the lower endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+              "evidence_group": "lc256_operating_supply",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "lc256_supply_max",
+              "question": "What is the upper endpoint of the 24LC256 rated operating supply-voltage range, including any conditions that change it?",
+              "evidence_group": "lc256_operating_supply",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "Use the rated operating limits for 24LC256 specifically, not limits for other variants or absolute maximum ratings."
+          ],
+          "omitted_requests": []
+        }
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "supply_2v_pass",
+        "question": "Which model passes the regulated 2.0 V supply condition based on whether its documented operating range includes 2.0 V? Preserve any conditions that affect the result.",
+        "field_ids": [
+          "tmp117_supply_min",
+          "tmp117_supply_max",
+          "lc256_supply_min",
+          "lc256_supply_max"
+        ]
+      }
+    ],
+    "omitted_requests": []
+  },
+  "seconds": 56.968,
+  "model_calls": 8,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

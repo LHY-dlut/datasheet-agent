@@ -14,6 +14,7 @@ from datasheet_agent.adapters.zte_sso import LocalUDSSSOClient
 from datasheet_agent.api.ask import router as ask_router
 from datasheet_agent.api.documents import router as documents_router
 from datasheet_agent.api.health import router as health_router
+from datasheet_agent.api.parameters import router as parameters_router
 from datasheet_agent.api.reading import router as reading_router
 from datasheet_agent.api.retrieval import router as retrieval_router
 from datasheet_agent.api.sch_review_ask import router as review_agent_router
@@ -21,6 +22,11 @@ from datasheet_agent.api.srm import router as srm_router
 from datasheet_agent.config import Settings, get_settings
 from datasheet_agent.database import Database
 from datasheet_agent.errors import register_error_handlers
+from datasheet_agent.extraction import (
+    ExtractionRepository,
+    ExtractionService,
+    OpenAICompatibleExtractionClient,
+)
 from datasheet_agent.indexing import DocumentPipeline
 from datasheet_agent.ingestion import DocumentRepository, DocumentStorage, IngestionService
 from datasheet_agent.observability import configure_logging, register_request_logging
@@ -134,9 +140,28 @@ def create_app(settings: Settings | None = None, *, mount_mcp: bool = True) -> F
                     mineru,
                     downstream=pipeline,
                 )
+            if service is not None:
                 app.state.ingestion_service = service
                 stack.push_async_callback(service.close)
                 await service.start()
+
+            extraction_repository = ExtractionRepository(database)
+            await asyncio.to_thread(extraction_repository.initialize)
+            extraction_llm = (
+                OpenAICompatibleExtractionClient.from_settings(resolved_settings)
+                if resolved_settings.llm_url and resolved_settings.llm_model
+                else None
+            )
+            extraction_service = ExtractionService(
+                settings=resolved_settings,
+                document_repository=repository,
+                reading_service=app.state.reading_service,
+                extraction_repository=extraction_repository,
+                retrieval_service=app.state.retrieval_service,
+                llm_client=extraction_llm,
+            )
+            app.state.extraction_service = extraction_service
+            stack.push_async_callback(extraction_service.close)
 
             if mcp_app is not None:
                 await stack.enter_async_context(mcp_app.lifespan(mcp_app))
@@ -149,6 +174,7 @@ def create_app(settings: Settings | None = None, *, mount_mcp: bool = True) -> F
     )
     app.state.settings = resolved_settings
     app.state.retrieval_service = None
+    app.state.extraction_service = None
     app.state.agent_graph = None
     app.state.agent_lock = asyncio.Lock()
     app.state.review_agent_graph = None
@@ -162,6 +188,7 @@ def create_app(settings: Settings | None = None, *, mount_mcp: bool = True) -> F
     app.include_router(review_agent_router)
     app.include_router(srm_router)
     app.include_router(reading_router)
+    app.include_router(parameters_router)
     mcp_app = None
     if mount_mcp:
         from datasheet_agent.mcp.server import create_mcp_server

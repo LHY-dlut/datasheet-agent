@@ -1,0 +1,447 @@
+{
+  "id": "M10",
+  "arm": "before",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-e98fc0c59168c035d7958111924dae7e",
+      "sha256": "e98fc0c59168c035d7958111924dae7e21e46ab45bdfd6400aef048299d6d716",
+      "chunk_count": 460
+    },
+    {
+      "document_id": "doc-263cf5aca183ab5e5b7f76de431271df",
+      "sha256": "263cf5aca183ab5e5b7f76de431271df8bd214a366e2235de9d37aa7ac1c1097",
+      "chunk_count": 606
+    },
+    {
+      "document_id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38",
+      "sha256": "941eb2ec6bc5ff64a9d6376339ea4a3853b00de6d5197a800158b3b5be17f2fb",
+      "chunk_count": 370
+    }
+  ],
+  "question": "Compare SN65HVD230, THVD1450 and SN75176B by bus type. For SN65HVD230 and THVD1450 also provide the maximum stated data rate, then explain whether the bitrate alone makes them interface substitutes.",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "### SN65HVD230 bus type\n- **SN65HVD230 · SN65HVD230 bus type** High-speed CAN (ISO 11898-2 physical layer).；来源 SN65HVD230.pdf，第 1 页\n\n### SN65HVD230 maximum stated data rate\n- **SN65HVD230 · SN65HVD230 maximum stated data rate** 1 Mbps (maximum stated design data rate).；来源 SN65HVD230.pdf，第 1 页\n\n### Interface substitution based on bitrate\n- **SN65HVD230 · Interface substitution based on bitrate** No. A matching bitrate alone does not establish interface compatibility.；A substitute must support the required physical-layer signaling. The SN65HVD230 implements ISO 11898-2 CAN; the supplied manual does not establish THVD1450 compatibility with that interface.；来源 SN65HVD230.pdf，第 1 页；SN65HVD230.pdf，第 19 页\n- **THVD1450 · Interface substitution based on bitrate** No. A matching or higher bitrate does not establish compatibility with the THVD1450’s RS-485 electrical interface.；The target datasheet does not establish whether the SN65HVD230 can substitute for the THVD1450.；来源 THVD1450.pdf，第 18 页；THVD1450.pdf，第 24 页\n\n### THVD1450 bus type\n- **THVD1450 · THVD1450 bus type** THVD1450 is a half-duplex RS-485 transceiver in the RS-485/RS-422 family.；来源 THVD1450.pdf，第 18 页；THVD1450.pdf，第 1 页\n\n### THVD1450 maximum signaling rate\n- **THVD1450 · THVD1450 maximum signaling rate** THVD1450: 50 Mbps (Max).；条件 Over the recommended operating free-air temperature range.；At 50 Mbps, the interconnect must be short enough or have suitably low attenuation at the signal frequencies.；来源 THVD1450.pdf，第 9 页；THVD1450.pdf，第 23 页\n\n### SN75176B bus type\n- **SN75176B · SN75176B bus type** RS-485 / RS-422 differential bus transceiver (TIA/EIA-485-A and TIA/EIA-422-B).；来源 SN75176B.pdf，第 1 页；SN75176B.pdf，第 14 页\n\n### Substitutability based on bitrate\n- **SN75176B · Substitutability based on bitrate** No. Matching bitrates alone do not establish interface compatibility; the transceiver must also meet the bus’s physical-layer signaling requirements.；来源 SN75176B.pdf，第 14 页；SN75176B.pdf，第 12 页\n\n### 尚未核实或不适用\n- **SN65HVD230 · THVD1450 bus type** 未找到足够证据；Not documented in the supplied manual.\n- **SN65HVD230 · SN75176B bus type** 未找到足够证据；Not documented in the supplied manual.\n- **SN65HVD230 · THVD1450 maximum stated data rate** 未找到足够证据；Not documented in the supplied manual.\n- **THVD1450 · SN65HVD230 bus type** 未找到足够证据；The target datasheet does not specify the SN65HVD230 bus type.\n- **THVD1450 · SN65HVD230 maximum data rate** 未找到足够证据；The target datasheet does not specify an SN65HVD230 maximum data rate.\n- **THVD1450 · SN75176B bus type** 未找到足够证据；The target datasheet does not specify the SN75176B bus type.\n- **SN75176B · SN65HVD230 bus type** 未找到足够证据；SN65HVD230 is not covered by the target datasheet.\n- **SN75176B · SN65HVD230 maximum data rate** 未找到足够证据；No maximum data rate for SN65HVD230 is stated in the target datasheet.\n- **SN75176B · THVD1450 bus type** 未找到足够证据；THVD1450 is not covered by the target datasheet.\n- **SN75176B · THVD1450 maximum data rate** 未找到足够证据；No maximum data rate for THVD1450 is stated in the target datasheet.",
+    "items": [
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:item-1",
+        "target": "SN65HVD230",
+        "document_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e"
+        ],
+        "question": "SN65HVD230 bus type",
+        "status": "supported",
+        "fact": "High-speed CAN (ISO 11898-2 physical layer).",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e:chunk-94a9a402bb3864538d7ff556"
+        ]
+      },
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:item-2",
+        "target": "SN65HVD230",
+        "document_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e"
+        ],
+        "question": "THVD1450 bus type",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied manual.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:item-3",
+        "target": "SN65HVD230",
+        "document_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e"
+        ],
+        "question": "SN75176B bus type",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied manual.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:item-4",
+        "target": "SN65HVD230",
+        "document_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e"
+        ],
+        "question": "SN65HVD230 maximum stated data rate",
+        "status": "supported",
+        "fact": "1 Mbps (maximum stated design data rate).",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e:chunk-94a9a402bb3864538d7ff556"
+        ]
+      },
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:item-5",
+        "target": "SN65HVD230",
+        "document_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e"
+        ],
+        "question": "THVD1450 maximum stated data rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied manual.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:item-6",
+        "target": "SN65HVD230",
+        "document_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e"
+        ],
+        "question": "Interface substitution based on bitrate",
+        "status": "supported",
+        "fact": "No. A matching bitrate alone does not establish interface compatibility.",
+        "conclusion": "A substitute must support the required physical-layer signaling. The SN65HVD230 implements ISO 11898-2 CAN; the supplied manual does not establish THVD1450 compatibility with that interface.",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-e98fc0c59168c035d7958111924dae7e:chunk-94a9a402bb3864538d7ff556",
+          "doc-e98fc0c59168c035d7958111924dae7e:chunk-696a8ed11f12407923968558"
+        ]
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:item-1",
+        "target": "THVD1450",
+        "document_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df"
+        ],
+        "question": "SN65HVD230 bus type",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The target datasheet does not specify the SN65HVD230 bus type.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:item-2",
+        "target": "THVD1450",
+        "document_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df"
+        ],
+        "question": "SN65HVD230 maximum data rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The target datasheet does not specify an SN65HVD230 maximum data rate.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:item-3",
+        "target": "THVD1450",
+        "document_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df"
+        ],
+        "question": "THVD1450 bus type",
+        "status": "supported",
+        "fact": "THVD1450 is a half-duplex RS-485 transceiver in the RS-485/RS-422 family.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df:chunk-5b329f156246ef9a3bd071e8",
+          "doc-263cf5aca183ab5e5b7f76de431271df:chunk-5b9ac1e02831499feae03079"
+        ]
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:item-4",
+        "target": "THVD1450",
+        "document_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df"
+        ],
+        "question": "THVD1450 maximum signaling rate",
+        "status": "supported",
+        "fact": "THVD1450: 50 Mbps (Max).",
+        "conclusion": "",
+        "conditions": [
+          "Over the recommended operating free-air temperature range.",
+          "At 50 Mbps, the interconnect must be short enough or have suitably low attenuation at the signal frequencies."
+        ],
+        "evidence_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df:chunk-9f8b054ef309c0bb1512bbd2",
+          "doc-263cf5aca183ab5e5b7f76de431271df:chunk-119ab17cab9264482fd3bf03"
+        ]
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:item-5",
+        "target": "THVD1450",
+        "document_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df"
+        ],
+        "question": "SN75176B bus type",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The target datasheet does not specify the SN75176B bus type.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:item-6",
+        "target": "THVD1450",
+        "document_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df"
+        ],
+        "question": "Interface substitution based on bitrate",
+        "status": "supported",
+        "fact": "No. A matching or higher bitrate does not establish compatibility with the THVD1450’s RS-485 electrical interface.",
+        "conclusion": "The target datasheet does not establish whether the SN65HVD230 can substitute for the THVD1450.",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-263cf5aca183ab5e5b7f76de431271df:chunk-5b329f156246ef9a3bd071e8",
+          "doc-263cf5aca183ab5e5b7f76de431271df:chunk-d0025d604a96022ecfd1f8f6"
+        ]
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:item-1",
+        "target": "SN75176B",
+        "document_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38"
+        ],
+        "question": "SN65HVD230 bus type",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "SN65HVD230 is not covered by the target datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:item-2",
+        "target": "SN75176B",
+        "document_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38"
+        ],
+        "question": "SN65HVD230 maximum data rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "No maximum data rate for SN65HVD230 is stated in the target datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:item-3",
+        "target": "SN75176B",
+        "document_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38"
+        ],
+        "question": "THVD1450 bus type",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "THVD1450 is not covered by the target datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:item-4",
+        "target": "SN75176B",
+        "document_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38"
+        ],
+        "question": "THVD1450 maximum data rate",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "No maximum data rate for THVD1450 is stated in the target datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:item-5",
+        "target": "SN75176B",
+        "document_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38"
+        ],
+        "question": "SN75176B bus type",
+        "status": "supported",
+        "fact": "RS-485 / RS-422 differential bus transceiver (TIA/EIA-485-A and TIA/EIA-422-B).",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38:chunk-7577b435920a3e9f39b9631e",
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38:chunk-f34212fc961927a018e09681"
+        ]
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:item-6",
+        "target": "SN75176B",
+        "document_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38"
+        ],
+        "question": "Substitutability based on bitrate",
+        "status": "supported",
+        "fact": "",
+        "conclusion": "No. Matching bitrates alone do not establish interface compatibility; the transceiver must also meet the bus’s physical-layer signaling requirements.",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38:chunk-f34212fc961927a018e09681",
+          "doc-941eb2ec6bc5ff64a9d6376339ea4a38:chunk-92db55b7af28339cdbfe5e60"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:chunk-94a9a402bb3864538d7ff556",
+        "document_id": "doc-e98fc0c59168c035d7958111924dae7e",
+        "file_name": "SN65HVD230.pdf",
+        "chunk_id": "chunk-94a9a402bb3864538d7ff556",
+        "page": 1,
+        "section": "3 Description",
+        "quote": "The SN65HVD230, SN65HVD231, and SN65HVD232 controller area network (CAN) transceivers are compatible to the specifications of the ISO 11898-2 High Speed CAN Physical Layer standard (transceiver). These devices are designed for data rates up to 1 megabit per second (Mbps), and include many protection features providing device and CAN network robustness. The SN65HVD23x transceivers are designed for use with the Texas Instruments 3.3 V µPs, MCUs and DSPs with CAN controllers, or with equivalent protocol controller devices. The devices are intended for use in applications employing the CAN serial communication physical layer in accordance with the ISO 11898 standard."
+      },
+      {
+        "id": "doc-e98fc0c59168c035d7958111924dae7e:chunk-696a8ed11f12407923968558",
+        "document_id": "doc-e98fc0c59168c035d7958111924dae7e",
+        "file_name": "SN65HVD230.pdf",
+        "chunk_id": "chunk-696a8ed11f12407923968558",
+        "page": 19,
+        "section": "10.1 Overview",
+        "quote": "ISO 11898 family of standards are the international standard for high speed serial communication using the controller area network (CAN) bus protocol and physical layers (transceivers). It supports multimaster operation, real time control, programmable data rates up to 1 Mbps, and powerful redundant error checking procedures that provide reliable data transmission. It is suited for networking intelligent devices as well as sensors and actuators within the rugged electrical environment of a machine chassis or factory floor. The SN65HVD23x family of 3.3 V CAN transceivers implement the lowest layers of the ISO/OSI reference model, the ISO11898-2 standard. This is the interface with the physical signaling output of the CAN controller of the Texas Instruments µPs, MCUs and DSPs, such as TMS320Lx240x 3.3 V DSPs, as illustrated in Figure 28."
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:chunk-5b329f156246ef9a3bd071e8",
+        "document_id": "doc-263cf5aca183ab5e5b7f76de431271df",
+        "file_name": "THVD1450.pdf",
+        "chunk_id": "chunk-5b329f156246ef9a3bd071e8",
+        "page": 18,
+        "section": "THVD14xx 3.3-V to 5-V RS-485 Transceivers with ±18-kV IEC ESD Protection > 9.1 Overview",
+        "quote": "THVD1410 and THVD1450 are low-power, half duplex RS-485 transceivers available in two speed grades suitable for data transmission up to 500 kbps and 50 Mbps respectively."
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:chunk-5b9ac1e02831499feae03079",
+        "document_id": "doc-263cf5aca183ab5e5b7f76de431271df",
+        "file_name": "THVD1450.pdf",
+        "chunk_id": "chunk-5b9ac1e02831499feae03079",
+        "page": 1,
+        "section": "THVD14xx 3.3-V to 5-V RS-485 Transceivers with ±18-kV IEC ESD Protection > 3 Description",
+        "quote": "THVD14xx is a family of noise-immune RS-485/RS-422 transceivers designed to operate in rugged industrial environments. The bus pins of these devices are robust to high levels of IEC electrical fast transients (EFT) and IEC electrostatic discharge (ESD) events, eliminating the need for additional system level protection components."
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:chunk-9f8b054ef309c0bb1512bbd2",
+        "document_id": "doc-263cf5aca183ab5e5b7f76de431271df",
+        "file_name": "THVD1450.pdf",
+        "chunk_id": "chunk-9f8b054ef309c0bb1512bbd2",
+        "page": 9,
+        "section": "THVD14xx 3.3-V to 5-V RS-485 Transceivers with ±18-kV IEC ESD Protection > 7.4 Recommended Operating Conditions",
+        "quote": "column_1: 1/t_{UI} | column_2: Signaling rate: THVD1450, THVD1451, THVD1452 | MAX: 50 | UNIT: Mbps"
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:chunk-119ab17cab9264482fd3bf03",
+        "document_id": "doc-263cf5aca183ab5e5b7f76de431271df",
+        "file_name": "THVD1450.pdf",
+        "chunk_id": "chunk-119ab17cab9264482fd3bf03",
+        "page": 23,
+        "section": "THVD14xx 3.3-V to 5-V RS-485 Transceivers with ±18-kV IEC ESD Protection > 10.2.1.1 Data Rate and Bus Length",
+        "quote": "Even higher data rates are achievable (that is, 50 Mbps for the THVD1450, THVD1451 and THVD1452) in cases where the interconnect is short enough (or has suitably low attenuation at signal frequencies) to not degrade the data."
+      },
+      {
+        "id": "doc-263cf5aca183ab5e5b7f76de431271df:chunk-d0025d604a96022ecfd1f8f6",
+        "document_id": "doc-263cf5aca183ab5e5b7f76de431271df",
+        "file_name": "THVD1450.pdf",
+        "chunk_id": "chunk-d0025d604a96022ecfd1f8f6",
+        "page": 24,
+        "section": "THVD14xx 3.3-V to 5-V RS-485 Transceivers with ±18-kV IEC ESD Protection > 10.2.1.4 Receiver Failsafe",
+        "quote": "Receiver failsafe is accomplished by offsetting the receiver thresholds such that the input indeterminate range does not include zero volts differential. In order to comply with the RS-422 and RS-485 standards, the receiver output must output a high when the differential input $\\nabla _ { \\mathbb { D } } ^ { \\cdot }$ is more positive than 200 mV, and must output a Low when $\\nabla _ { \\mathrm { { l D } } }$ is more negative than –200 mV. The receiver parameters which determine the failsafe performance are $\\mathsf { V } _ { \\mathsf { T H + } } , \\mathsf { V } _ { \\mathsf { T H - } }$ and $\\overline { { \\mathsf { V } _ { \\mathsf { H Y S } } } }$ (the separation between $\\mathsf { V } _ { \\mathsf { T H } + }$ and $\\mathsf { V } _ { \\mathsf { T H } - } )$ . As shown in the table, differential signals more negative than –200 mV will always cause a low receiver output, and differential signals more positive than 200 mV will always cause a high receiver output."
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:chunk-7577b435920a3e9f39b9631e",
+        "document_id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38",
+        "file_name": "SN75176B.pdf",
+        "chunk_id": "chunk-7577b435920a3e9f39b9631e",
+        "page": 1,
+        "section": "3 Description",
+        "quote": "The SN65176B and SN75176B differential bus transceivers are designed for bidirectional data communication on multipoint bus transmission lines. The SN65176B and SN75176B are designed for balanced transmission lines and meet ANSI Standards TIA/EIA-422-B and TIA/EIA-485-A and ITU Recommendations V.11 and X.27."
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:chunk-f34212fc961927a018e09681",
+        "document_id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38",
+        "file_name": "SN75176B.pdf",
+        "chunk_id": "chunk-f34212fc961927a018e09681",
+        "page": 14,
+        "section": "7.1 Application Information",
+        "quote": "Use SN65176B and SN75176B in RS-485 and RS-422 physical layer communications."
+      },
+      {
+        "id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38:chunk-92db55b7af28339cdbfe5e60",
+        "document_id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38",
+        "file_name": "SN75176B.pdf",
+        "chunk_id": "chunk-92db55b7af28339cdbfe5e60",
+        "page": 12,
+        "section": "6.3.1 Driver",
+        "quote": "The driver converts a TTL logic signal level to RS-422 and RS-485 compliant differential output. Use the TTL logic input, the DE pin, to turn the driver on and off."
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-e98fc0c59168c035d7958111924dae7e",
+      "seconds": 44.489,
+      "error": null,
+      "item_statuses": {
+        "supported": 3,
+        "not_found": 3
+      }
+    },
+    {
+      "document_id": "doc-263cf5aca183ab5e5b7f76de431271df",
+      "seconds": 41.694,
+      "error": null,
+      "item_statuses": {
+        "not_found": 3,
+        "supported": 3
+      }
+    },
+    {
+      "document_id": "doc-941eb2ec6bc5ff64a9d6376339ea4a38",
+      "seconds": 38.484,
+      "error": null,
+      "item_statuses": {
+        "not_found": 4,
+        "supported": 2
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "comparison",
+    "input_items": 18,
+    "supported_items": 8,
+    "input_evidence": 10,
+    "reason": "ValueError",
+    "seconds": 11.499
+  },
+  "review_plan": null,
+  "seconds": 57.299,
+  "model_calls": 11,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

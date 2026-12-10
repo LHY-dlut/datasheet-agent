@@ -186,6 +186,21 @@ def cites_evidence(answer: str, evidence: Evidence) -> bool:
     return False
 
 
+def audit_chunk_ids(answer: str, evidence: list[Evidence], *, requires_id: bool) -> dict[str, Any]:
+    """引用ID必须完整存在于本册工具证据池；拒答不强制配无关引用。"""
+    mentioned = list(dict.fromkeys(re.findall(r"(?<![\w-])chunk-[A-Za-z0-9_-]+", answer)))
+    known = {item.chunk_id for item in evidence}
+    valid = [identity for identity in mentioned if identity in known]
+    unknown = [identity for identity in mentioned if identity not in known]
+    return {
+        "valid": not unknown and (bool(valid) or not requires_id),
+        "valid_ids": valid,
+        "unknown_ids": unknown,
+        "missing_required_ids": requires_id and not valid,
+        "requires_id": requires_id,
+    }
+
+
 async def evaluate_case(
     graph: Any, judge: Any, case: GoldenCase, *, timeout: float, recursion_limit: int
 ) -> dict[str, Any]:
@@ -220,6 +235,8 @@ async def evaluate_case(
             for state in update.values():
                 if isinstance(state, dict):
                     messages.extend(state.get("messages", []))
+                    if state.get("field_trace") is not None:
+                        row["field_workflow"] = state["field_trace"]
 
     try:
         await asyncio.wait_for(collect(), timeout=timeout)
@@ -238,16 +255,29 @@ async def evaluate_case(
     row["retrieved_evidence"] = [e.model_dump(mode="json") for e in available]
     if row["answer"]:
         # Cite only source IDs or chapter names explicitly present in the final answer.
-        cited = [e for e in available if cites_evidence(row["answer"], e)]
+        id_mode = os.getenv("DATASHEET_REQUIRE_CHUNK_IDS", "0") == "1"
+        audit = audit_chunk_ids(
+            row["answer"], available, requires_id=case.expected_response.value == "answer"
+        )
+        row["chunk_id_contract"] = audit
+        row["chunk_id_mode"] = id_mode
+        # 显式启用时只按已存在的ID绑定，不再用标题替缺失/错误ID兜底；旧模式不变。
+        cited = (
+            [e for e in available if e.chunk_id in audit["valid_ids"]]
+            if id_mode
+            else [e for e in available if cites_evidence(row["answer"], e)]
+        )
         cited.sort(key=lambda e: evidence_relevance(row["answer"], e), reverse=True)
         # 报告里分开记录"取到的证据"和"真正送进裁判的证据"，便于审计漏送。
         row["cited_evidence_ids"] = [e.chunk_id for e in cited]
         row["retrieved_evidence_count"] = len(available)
         row["cited_evidence_count"] = len(cited)
-        # 裁判实际只收到前 20 条、每条正文最多 3000 字符；把截断情况一并记录。
-        row["judge_evidence_ids"] = [e.chunk_id for e in cited[:20]]
-        row["judge_evidence_dropped"] = max(0, len(cited) - 20)
-        row["judge_evidence_text_truncated"] = sum(1 for e in cited[:20] if len(e.text) > 3000)
+        # 审计和真正构造 Judge 请求使用同一配置，防止默认值或覆盖值变化后漏记引用。
+        limit = _evidence_limit()
+        row["judge_evidence_limit"] = limit
+        row["judge_evidence_ids"] = [e.chunk_id for e in cited[:limit]]
+        row["judge_evidence_dropped"] = max(0, len(cited) - limit)
+        row["judge_evidence_text_truncated"] = sum(1 for e in cited[:limit] if len(e.text) > 3000)
         cited_ids = {e.chunk_id for e in cited}
         row["ambiguous_sections"] = ambiguous_sections(cited)
         row["unmatched_evidence_ids"] = [
@@ -409,6 +439,8 @@ async def run_evaluation(args: argparse.Namespace) -> None:
         ),
         "code_fingerprint": _code_fingerprint(),
         "strict_answer": os.getenv("DATASHEET_STRICT_ANSWER", "1") != "0",
+        "chunk_id_mode": os.getenv("DATASHEET_REQUIRE_CHUNK_IDS", "0") == "1",
+        "field_workflow_enabled": settings.field_workflow_enabled,
         "judge_evidence_limit": _evidence_limit(),
         "judge_code_sha": _sha256_file(Path("src/datasheet_agent/evaluation/judge.py")),
         "split": args.split,
@@ -426,6 +458,7 @@ async def run_evaluation(args: argparse.Namespace) -> None:
                     "llm_max",
                     "llm_request",
                     "judge_llm_",
+                    "field_workflow_",
                 )
             )
             and "key" not in name

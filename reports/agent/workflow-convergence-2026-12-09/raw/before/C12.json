@@ -1,0 +1,2638 @@
+{
+  "id": "C12",
+  "arm": "before",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+      "sha256": "5de55d687185d23349e83e09e3008a8893e2e5603b775131615bf4b4f6affd85",
+      "chunk_count": 2373
+    }
+  ],
+  "question": "For STM32C5A3ZG, give the total SRAM and the SRAM subset protected by ECC, then state the fraction of SRAM represented by that subset. Separately report both total flash and flash bank count so memory types are not mixed.",
+  "error": null,
+  "answer": "- 仅用 document_id=doc-5de55d687185d23349e83e09e3008a88 确认该文档是否涵盖 STM32C5A3ZG，以及后续应采用哪个型号或容量对应项。：已查证。手册涵盖 STM32C5A3xxx 系列（第 3 页，第 1 节）[chunk-90d4577adcbe13294fc79136]；表 1 列有 STM32C5A3ZxT，其 Flash 容量对应项为 1 Mbyte（第 4 页）[chunk-e4a113d784d7e08df591e55b]。；后续对 STM32C5A3ZG 采用表 1 的 STM32C5A3ZxT（1 Mbyte）对应项 [chunk-e4a113d784d7e08df591e55b]。这是按表中通配型号匹配，不是对完整订货号的确认。 [chunk-90d4577adcbe13294fc79136] [chunk-e4a113d784d7e08df591e55b]\n- STM32C5A3ZG 的 SRAM 总容量是多少？保留文档单位，不计入 Flash。：已查证。256 Kbytes（第 4 页，表 1 的 SRAM 行，不含 Flash）[chunk-5f97ce156d30ccecba38ad86]。（条件：按已确认的型号对应关系，采用 STM32C5A3ZxT 列。） [chunk-5f97ce156d30ccecba38ad86]\n- STM32C5A3ZG 的 SRAM 中有多少容量受 ECC 保护？保留文档单位。：已查证。SRAM2 的 128 Kbytes 支持可选 ECC（第 9 页，第 3.4.2 节）[chunk-b741624ccd4858a3dbea5973]。（条件：仅在启用 ECC 时受保护。） [chunk-b741624ccd4858a3dbea5973]\n- 受 ECC 保护的 SRAM 容量占 SRAM 总容量的几分之几？统一单位后，以已查证的 ECC SRAM 容量为分子、SRAM 总容量为分母。：已查证。SRAM2 为 128 Kbytes，支持可选 ECC（第 9 页，§3.4.2）[chunk-b741624ccd4858a3dbea5973]；SRAM 总容量为 256 Kbytes（第 4 页，表 1）[chunk-5f97ce156d30ccecba38ad86]。；启用 ECC 时，受保护的 SRAM 占总 SRAM 的 1/2（128 Kbytes ÷ 256 Kbytes）[chunk-b741624ccd4858a3dbea5973][chunk-5f97ce156d30ccecba38ad86]。（条件：对 STM32C5A3ZG 采用 STM32C5A3ZxT 列。；仅在启用 ECC 时，SRAM2 的这部分容量受保护。） [chunk-b741624ccd4858a3dbea5973] [chunk-5f97ce156d30ccecba38ad86]\n- STM32C5A3ZG 的 Flash 总容量是多少？保留文档单位，与 SRAM 容量分开报告。：已查证。1 Mbyte（第 4 页，表 1）[chunk-e4a113d784d7e08df591e55b]。（条件：STM32C5A3ZG 按表 1 的通配型号 STM32C5A3ZxT 对应项查取 [chunk-e4a113d784d7e08df591e55b]。） [chunk-e4a113d784d7e08df591e55b]\n- STM32C5A3ZG 的 Flash 有多少个 bank？将 bank 数与 Flash 总容量分开报告。：未完成。模型未返回唯一的计划查询项，尚未完成查证。",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "model_scope",
+          "question": "仅用 document_id=doc-5de55d687185d23349e83e09e3008a88 确认该文档是否涵盖 STM32C5A3ZG，以及后续应采用哪个型号或容量对应项。",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "sram_total",
+          "question": "STM32C5A3ZG 的 SRAM 总容量是多少？保留文档单位，不计入 Flash。",
+          "depends_on": [
+            "model_scope"
+          ],
+          "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "sram_ecc",
+          "question": "STM32C5A3ZG 的 SRAM 中有多少容量受 ECC 保护？保留文档单位。",
+          "depends_on": [
+            "model_scope"
+          ],
+          "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "sram_fraction",
+          "question": "受 ECC 保护的 SRAM 容量占 SRAM 总容量的几分之几？统一单位后，以已查证的 ECC SRAM 容量为分子、SRAM 总容量为分母。",
+          "depends_on": [
+            "sram_total",
+            "sram_ecc"
+          ],
+          "activation_condition": "SRAM 总容量与受 ECC 保护的 SRAM 容量均已查证。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "flash_total",
+          "question": "STM32C5A3ZG 的 Flash 总容量是多少？保留文档单位，与 SRAM 容量分开报告。",
+          "depends_on": [
+            "model_scope"
+          ],
+          "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "flash_banks",
+          "question": "STM32C5A3ZG 的 Flash 有多少个 bank？将 bank 数与 Flash 总容量分开报告。",
+          "depends_on": [
+            "model_scope"
+          ],
+          "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "model_scope",
+        "question": "仅用 document_id=doc-5de55d687185d23349e83e09e3008a88 确认该文档是否涵盖 STM32C5A3ZG，以及后续应采用哪个型号或容量对应项。",
+        "status": "supported",
+        "fact": "手册涵盖 STM32C5A3xxx 系列（第 3 页，第 1 节）[chunk-90d4577adcbe13294fc79136]；表 1 列有 STM32C5A3ZxT，其 Flash 容量对应项为 1 Mbyte（第 4 页）[chunk-e4a113d784d7e08df591e55b]。",
+        "conclusion": "后续对 STM32C5A3ZG 采用表 1 的 STM32C5A3ZxT（1 Mbyte）对应项 [chunk-e4a113d784d7e08df591e55b]。这是按表中通配型号匹配，不是对完整订货号的确认。",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-90d4577adcbe13294fc79136",
+          "chunk-e4a113d784d7e08df591e55b"
+        ]
+      },
+      {
+        "field_id": "sram_total",
+        "question": "STM32C5A3ZG 的 SRAM 总容量是多少？保留文档单位，不计入 Flash。",
+        "status": "supported",
+        "fact": "256 Kbytes（第 4 页，表 1 的 SRAM 行，不含 Flash）[chunk-5f97ce156d30ccecba38ad86]。",
+        "conclusion": "",
+        "conditions": [
+          "按已确认的型号对应关系，采用 STM32C5A3ZxT 列。"
+        ],
+        "chunk_ids": [
+          "chunk-5f97ce156d30ccecba38ad86"
+        ]
+      },
+      {
+        "field_id": "sram_ecc",
+        "question": "STM32C5A3ZG 的 SRAM 中有多少容量受 ECC 保护？保留文档单位。",
+        "status": "supported",
+        "fact": "SRAM2 的 128 Kbytes 支持可选 ECC（第 9 页，第 3.4.2 节）[chunk-b741624ccd4858a3dbea5973]。",
+        "conclusion": "",
+        "conditions": [
+          "仅在启用 ECC 时受保护。"
+        ],
+        "chunk_ids": [
+          "chunk-b741624ccd4858a3dbea5973"
+        ]
+      },
+      {
+        "field_id": "sram_fraction",
+        "question": "受 ECC 保护的 SRAM 容量占 SRAM 总容量的几分之几？统一单位后，以已查证的 ECC SRAM 容量为分子、SRAM 总容量为分母。",
+        "status": "supported",
+        "fact": "SRAM2 为 128 Kbytes，支持可选 ECC（第 9 页，§3.4.2）[chunk-b741624ccd4858a3dbea5973]；SRAM 总容量为 256 Kbytes（第 4 页，表 1）[chunk-5f97ce156d30ccecba38ad86]。",
+        "conclusion": "启用 ECC 时，受保护的 SRAM 占总 SRAM 的 1/2（128 Kbytes ÷ 256 Kbytes）[chunk-b741624ccd4858a3dbea5973][chunk-5f97ce156d30ccecba38ad86]。",
+        "conditions": [
+          "对 STM32C5A3ZG 采用 STM32C5A3ZxT 列。",
+          "仅在启用 ECC 时，SRAM2 的这部分容量受保护。"
+        ],
+        "chunk_ids": [
+          "chunk-b741624ccd4858a3dbea5973",
+          "chunk-5f97ce156d30ccecba38ad86"
+        ]
+      },
+      {
+        "field_id": "flash_total",
+        "question": "STM32C5A3ZG 的 Flash 总容量是多少？保留文档单位，与 SRAM 容量分开报告。",
+        "status": "supported",
+        "fact": "1 Mbyte（第 4 页，表 1）[chunk-e4a113d784d7e08df591e55b]。",
+        "conclusion": "",
+        "conditions": [
+          "STM32C5A3ZG 按表 1 的通配型号 STM32C5A3ZxT 对应项查取 [chunk-e4a113d784d7e08df591e55b]。"
+        ],
+        "chunk_ids": [
+          "chunk-e4a113d784d7e08df591e55b"
+        ]
+      },
+      {
+        "field_id": "flash_banks",
+        "question": "STM32C5A3ZG 的 Flash 有多少个 bank？将 bank 数与 Flash 总容量分开报告。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "chunk_ids": []
+      }
+    ],
+    "planned_fields": 6,
+    "supported_fields": 5,
+    "status": "partial",
+    "covered_fields": 5,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 14,
+      "model_calls": 16,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "model_scope",
+        "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+        "status": "supported",
+        "seconds": 44.291,
+        "reason": null,
+        "tool_calls": 6,
+        "model_calls": 4,
+        "tool_limit": 9,
+        "model_limit": 6
+      },
+      {
+        "field_id": "sram_total",
+        "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+        "status": "supported",
+        "seconds": 25.506,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 10,
+        "model_limit": 6
+      },
+      {
+        "field_id": "sram_ecc",
+        "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+        "status": "supported",
+        "seconds": 45.113,
+        "reason": null,
+        "tool_calls": 3,
+        "model_calls": 4,
+        "tool_limit": 10,
+        "model_limit": 6
+      },
+      {
+        "field_id": "sram_fraction",
+        "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+        "status": "supported",
+        "seconds": 44.289,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 2,
+        "tool_limit": 10,
+        "model_limit": 5
+      },
+      {
+        "field_id": "flash_total",
+        "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+        "status": "supported",
+        "seconds": 16.326,
+        "reason": null,
+        "tool_calls": 1,
+        "model_calls": 2,
+        "tool_limit": 10,
+        "model_limit": 5
+      },
+      {
+        "field_id": "flash_banks",
+        "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+        "status": "failed",
+        "seconds": 0.307,
+        "reason": "本轮查证未完整结束：TimeoutError",
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 26,
+        "model_limit": 9
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"model_scope\",\"question\":\"仅用 document_id=doc-5de55d687185d23349e83e09e3008a88 确认该文档是否涵盖 STM32C5A3ZG，以及后续应采用哪个型号或容量对应项。\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"sram_total\",\"question\":\"STM32C5A3ZG 的 SRAM 总容量是多少？保留文档单位，不计入 Flash。\",\"depends_on\":[\"model_scope\"],\"activation_condition\":\"确认文档中适用于 STM32C5A3ZG 的对应项后。\",\"accept_not_found_dependency\":false},{\"id\":\"sram_ecc\",\"question\":\"STM32C5A3ZG 的 SRAM 中有多少容量受 ECC 保护？保留文档单位。\",\"depends_on\":[\"model_scope\"],\"activation_condition\":\"确认文档中适用于 STM32C5A3ZG 的对应项后。\",\"accept_not_found_dependency\":false},{\"id\":\"sram_fraction\",\"question\":\"受 ECC 保护的 SRAM 容量占 SRAM 总容量的几分之几？统一单位后，以已查证的 ECC SRAM 容量为分子、SRAM 总容量为分母。\",\"depends_on\":[\"sram_total\",\"sram_ecc\"],\"activation_condition\":\"SRAM 总容量与受 ECC 保护的 SRAM 容量均已查证。\",\"accept_not_found_dependency\":false},{\"id\":\"flash_total\",\"question\":\"STM32C5A3ZG 的 Flash 总容量是多少？保留文档单位，与 SRAM 容量分开报告。\",\"depends_on\":[\"model_scope\"],\"activation_condition\":\"确认文档中适用于 STM32C5A3ZG 的对应项后。\",\"accept_not_found_dependency\":false},{\"id\":\"flash_banks\",\"question\":\"STM32C5A3ZG 的 Flash 有多少个 bank？将 bank 数与 Flash 总容量分开报告。\",\"depends_on\":[\"model_scope\"],\"activation_condition\":\"确认文档中适用于 STM32C5A3ZG 的对应项后。\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_f337f17b353640859926bf1b51a79d0e",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_0575bacff88a501b006b194fa0d65087d0a2a169fa387890c7",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0575bacff88a501b006b194fa0527c87d0aa8aa7dc61ee6be6",
+        "created_at": 1796820896.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0575bacff88a501b006b194fa0527c87d0aa8aa7dc61ee6be6",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "model_scope",
+                "question": "仅用 document_id=doc-5de55d687185d23349e83e09e3008a88 确认该文档是否涵盖 STM32C5A3ZG，以及后续应采用哪个型号或容量对应项。",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "sram_total",
+                "question": "STM32C5A3ZG 的 SRAM 总容量是多少？保留文档单位，不计入 Flash。",
+                "depends_on": [
+                  "model_scope"
+                ],
+                "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "sram_ecc",
+                "question": "STM32C5A3ZG 的 SRAM 中有多少容量受 ECC 保护？保留文档单位。",
+                "depends_on": [
+                  "model_scope"
+                ],
+                "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "sram_fraction",
+                "question": "受 ECC 保护的 SRAM 容量占 SRAM 总容量的几分之几？统一单位后，以已查证的 ECC SRAM 容量为分子、SRAM 总容量为分母。",
+                "depends_on": [
+                  "sram_total",
+                  "sram_ecc"
+                ],
+                "activation_condition": "SRAM 总容量与受 ECC 保护的 SRAM 容量均已查证。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "flash_total",
+                "question": "STM32C5A3ZG 的 Flash 总容量是多少？保留文档单位，与 SRAM 容量分开报告。",
+                "depends_on": [
+                  "model_scope"
+                ],
+                "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "flash_banks",
+                "question": "STM32C5A3ZG 的 Flash 有多少个 bank？将 bank 数与 Flash 总容量分开报告。",
+                "depends_on": [
+                  "model_scope"
+                ],
+                "activation_condition": "确认文档中适用于 STM32C5A3ZG 的对应项后。",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_f337f17b353640859926bf1b51a79d0e",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 679,
+        "output_tokens": 478,
+        "total_tokens": 1157,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='model_scope', question='仅用 document_id=doc-5de55d687185d23349e83e09e3008a88 确认该文档是否涵盖 STM32C5A3ZG，以及后续应采用哪个型号或容量对应项。', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='sram_total', question='STM32C5A3ZG 的 SRAM 总容量是多少？保留文档单位，不计入 Flash。', depends_on=['model_scope'], activation_condition='确认文档中适用于 STM32C5A3ZG 的对应项后。', accept_not_found_dependency=False), QuestionField(id='sram_ecc', question='STM32C5A3ZG 的 SRAM 中有多少容量受 ECC 保护？保留文档单位。', depends_on=['model_scope'], activation_condition='确认文档中适用于 STM32C5A3ZG 的对应项后。', accept_not_found_dependency=False), QuestionField(id='sram_fraction', question='受 ECC 保护的 SRAM 容量占 SRAM 总容量的几分之几？统一单位后，以已查证的 ECC SRAM 容量为分子、SRAM 总容量为分母。', depends_on=['sram_total', 'sram_ecc'], activation_condition='SRAM 总容量与受 ECC 保护的 SRAM 容量均已查证。', accept_not_found_dependency=False), QuestionField(id='flash_total', question='STM32C5A3ZG 的 Flash 总容量是多少？保留文档单位，与 SRAM 容量分开报告。', depends_on=['model_scope'], activation_condition='确认文档中适用于 STM32C5A3ZG 的对应项后。', accept_not_found_dependency=False), QuestionField(id='flash_banks', question='STM32C5A3ZG 的 Flash 有多少个 bank？将 bank 数与 Flash 总容量分开报告。', depends_on=['model_scope'], activation_condition='确认文档中适用于 STM32C5A3ZG 的对应项后。', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "adba83c0-e950-49ef-88c8-689134b12ef4",
+      "tool_call_id": "call_f337f17b353640859926bf1b51a79d0e",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"queries\":[{\"query_id\":\"model\",\"query\":\"STM32C5A3ZG STM32C5A3xG device summary ordering information flash memory density Z G\",\"limit\":7}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_deee438173f14b5d8c5f56ad6a315cd3",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0c885f5007603829006b194fab446887d1b4fb6fbc9cadc564",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0c885f5007603829006b194faa240c87d1ab24db2602191c8b",
+        "created_at": 1796820906.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0c885f5007603829006b194faa240c87d1ab24db2602191c8b",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+            "queries": [
+              {
+                "query_id": "model",
+                "query": "STM32C5A3ZG STM32C5A3xG device summary ordering information flash memory density Z G",
+                "limit": 7
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_deee438173f14b5d8c5f56ad6a315cd3",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1936,
+        "output_tokens": 89,
+        "total_tokens": 2025,
+        "input_token_details": {
+          "cache_creation": 268,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"d6c0df9333594f54890bb92e4118302f\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"results\":[{\"query_id\":\"model\",\"evidence\":[{\"chunk_id\":\"chunk-ddacd278950c245da0343793\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: Data flash memory (Kbytes) | STM32C5A3ZxT: 64\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":24.68238,\"vector_score\":0.7979927,\"fusion_score\":0.023403679653679656,\"rerank_score\":0.7574418783187866,\"truncated\":false},{\"chunk_id\":\"chunk-90d4577adcbe13294fc79136\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n1 Introduction\\nThis document provides information on STM32C5A3xxx devices, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging and ordering information.\",\"page\":3,\"section_id\":null,\"section_title\":\"1 Introduction\",\"element_type\":\"text\",\"bm25_score\":36.770573,\"vector_score\":0.8279128,\"fusion_score\":0.031099324975891997,\"rerank_score\":0.7201979756355286,\"truncated\":false},{\"chunk_id\":\"chunk-e4a113d784d7e08df591e55b\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":24.942081,\"vector_score\":0.79633045,\"fusion_score\":0.023333333333333334,\"rerank_score\":0.7179428339004517,\"truncated\":false},{\"chunk_id\":\"chunk-099fffd83474f1966a66614d\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nPin description\\nTable: Table 13. STM32C5A3xxx pin/ball definition\\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\\nPin Number: 2 | Pin Number: 2 | Pin Number: 3 | Pin Number: 3 | Pin Number: 3 | Pin Number: 4 | Pin Number: 8 | Pin Number: 8 | Pin name (function after reset): PC14-OSC32_IN(OSC32_IN) | Pin type: I/O | I/O structure: FT | Notes: (1) | Alternate functions: TIM12_CH1, FDCAN1_RX, EVENTOUT | Additional functions: OSC32_IN\",\"page\":45,\"section_id\":null,\"section_title\":\"Pin description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8070493,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.34653791785240173,\"truncated\":false},{\"chunk_id\":\"chunk-d57743db26a44ede398204ab\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.2 Embedded SRAMs\\nTwo SRAMs are embedded in the STM32C5A3xxx devices.\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.80447817,\"fusion_score\":0.013333333333333334,\"rerank_score\":0.3808690905570984,\"truncated\":false},{\"chunk_id\":\"chunk-d2f53e13b29a8ef8abe9088a\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n7 Ordering information\\n7 Ordering information\",\"page\":138,\"section_id\":null,\"section_title\":\"7 Ordering information\",\"element_type\":\"text\",\"bm25_score\":45.665035,\"vector_score\":null,\"fusion_score\":0.01639344262295082,\"rerank_score\":0.05090135335922241,\"truncated\":false},{\"chunk_id\":\"chunk-008380a87354d9a84e0025a7\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nPin description\\nTable: Table 13. STM32C5A3xxx pin/ball definition\\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\\nPin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: 4 | Pin Number: 4 | Pin name (function after reset): PE5 | Pin type: I/O | I/O structure: FT | Notes: - | Alternate functions: TRACED2, TIM15_CH1, SPI3_MISO/I2S3_SDI, USART1_CK, ETH1_MII_RXD1/ETH1_RMII_RXD1, EVENTOUT\",\"page\":45,\"section_id\":null,\"section_title\":\"Pin description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8037925,\"fusion_score\":0.0125,\"rerank_score\":0.3253771960735321,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_5373eacb-6642-424f-ba7c-72574ab7efbc"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "53244d0f-6fe2-4637-b78f-30b5c66cb068",
+      "tool_call_id": "call_deee438173f14b5d8c5f56ad6a315cd3",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "d6c0df9333594f54890bb92e4118302f",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "results": [
+            {
+              "query_id": "model",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-ddacd278950c245da0343793",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: Data flash memory (Kbytes) | STM32C5A3ZxT: 64",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 24.68238,
+                  "vector_score": 0.7979927,
+                  "fusion_score": 0.023403679653679656,
+                  "rerank_score": 0.7574418783187866,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-90d4577adcbe13294fc79136",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n1 Introduction\nThis document provides information on STM32C5A3xxx devices, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging and ordering information.",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "1 Introduction",
+                  "element_type": "text",
+                  "bm25_score": 36.770573,
+                  "vector_score": 0.8279128,
+                  "fusion_score": 0.031099324975891997,
+                  "rerank_score": 0.7201979756355286,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e4a113d784d7e08df591e55b",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 24.942081,
+                  "vector_score": 0.79633045,
+                  "fusion_score": 0.023333333333333334,
+                  "rerank_score": 0.7179428339004517,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-099fffd83474f1966a66614d",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nPin description\nTable: Table 13. STM32C5A3xxx pin/ball definition\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\nPin Number: 2 | Pin Number: 2 | Pin Number: 3 | Pin Number: 3 | Pin Number: 3 | Pin Number: 4 | Pin Number: 8 | Pin Number: 8 | Pin name (function after reset): PC14-OSC32_IN(OSC32_IN) | Pin type: I/O | I/O structure: FT | Notes: (1) | Alternate functions: TIM12_CH1, FDCAN1_RX, EVENTOUT | Additional functions: OSC32_IN",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "Pin description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8070493,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.34653791785240173,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d57743db26a44ede398204ab",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.2 Embedded SRAMs\nTwo SRAMs are embedded in the STM32C5A3xxx devices.",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.2 Embedded SRAMs",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.80447817,
+                  "fusion_score": 0.013333333333333334,
+                  "rerank_score": 0.3808690905570984,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d2f53e13b29a8ef8abe9088a",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n7 Ordering information\n7 Ordering information",
+                  "page": 138,
+                  "section_id": null,
+                  "section_title": "7 Ordering information",
+                  "element_type": "text",
+                  "bm25_score": 45.665035,
+                  "vector_score": null,
+                  "fusion_score": 0.01639344262295082,
+                  "rerank_score": 0.05090135335922241,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-008380a87354d9a84e0025a7",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nPin description\nTable: Table 13. STM32C5A3xxx pin/ball definition\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\nPin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: 4 | Pin Number: 4 | Pin name (function after reset): PE5 | Pin type: I/O | I/O structure: FT | Notes: - | Alternate functions: TRACED2, TIM15_CH1, SPI3_MISO/I2S3_SDI, USART1_CK, ETH1_MII_RXD1/ETH1_RMII_RXD1, EVENTOUT",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "Pin description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8037925,
+                  "fusion_score": 0.0125,
+                  "rerank_score": 0.3253771960735321,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"queries\":[{\"query_id\":\"ordering\",\"query\":\"ordering information device nomenclature Table example pin count Z 144 flash memory size G STM32 C5A3 Z G\",\"limit\":14}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_XkvCHz2XsNLofnKtp2NkQEq3",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0c885f5007603829006b194fb4484c87d1abf50242795eee5b",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0c885f5007603829006b194fb2b3b087d1bdc6ece92eaa11e1",
+        "created_at": 1796820914.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0c885f5007603829006b194fb2b3b087d1bdc6ece92eaa11e1",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+            "queries": [
+              {
+                "query_id": "ordering",
+                "query": "ordering information device nomenclature Table example pin count Z 144 flash memory size G STM32 C5A3 Z G",
+                "limit": 14
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_XkvCHz2XsNLofnKtp2NkQEq3",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3720,
+        "output_tokens": 89,
+        "total_tokens": 3809,
+        "input_token_details": {
+          "cache_creation": 1784,
+          "cache_read": 1810
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"8cfe18c973c8419e97307a4534deeaae\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"results\":[{\"query_id\":\"ordering\",\"evidence\":[{\"chunk_id\":\"chunk-eb1197e898e59a1757fbc37d\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nOrdering information . . . . . 138\\nOrdering information . . . . . 138\",\"page\":144,\"section_id\":null,\"section_title\":\"Ordering information . . . . . 138\",\"element_type\":\"text\",\"bm25_score\":56.333504,\"vector_score\":null,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.5299453139305115,\"truncated\":false},{\"chunk_id\":\"chunk-c3c4e9081457374e09f6eb29\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nOrdering information . . . . . 138\\nList of tables . . . . . . . . . . . . . . 145\",\"page\":144,\"section_id\":null,\"section_title\":\"Ordering information . . . . . 138\",\"element_type\":\"text\",\"bm25_score\":49.41559,\"vector_score\":0.8114133,\"fusion_score\":0.028991596638655463,\"rerank_score\":0.3984185755252838,\"truncated\":false},{\"chunk_id\":\"chunk-90d4577adcbe13294fc79136\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n1 Introduction\\nThis document provides information on STM32C5A3xxx devices, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging and ordering information.\",\"page\":3,\"section_id\":null,\"section_title\":\"1 Introduction\",\"element_type\":\"text\",\"bm25_score\":52.306934,\"vector_score\":null,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.48364171385765076,\"truncated\":false},{\"chunk_id\":\"chunk-d2f53e13b29a8ef8abe9088a\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n7 Ordering information\\n7 Ordering information\",\"page\":138,\"section_id\":null,\"section_title\":\"7 Ordering information\",\"element_type\":\"text\",\"bm25_score\":56.333504,\"vector_score\":null,\"fusion_score\":0.01639344262295082,\"rerank_score\":0.4318225085735321,\"truncated\":false},{\"chunk_id\":\"chunk-bd35d0c462247176261d8297\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nOrdering information . . . . . 138\\nList of figures. . . . . . . . . . . . . . . . . . 147\",\"page\":144,\"section_id\":null,\"section_title\":\"Ordering information . . . . . 138\",\"element_type\":\"text\",\"bm25_score\":49.41559,\"vector_score\":0.80679846,\"fusion_score\":0.026120660599932594,\"rerank_score\":0.3373951017856598,\"truncated\":false},{\"chunk_id\":\"chunk-59587698d20db150dbaf435d\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n6.1 Device marking\\nRefer to technical note \\\"Reference device marking schematics for STM32 microcontrollers and microprocessors\\\" (TN1433) available on [www.st.com](http://www.st.com/), for the location of pin 1 / ball A1 as well as the location and orientation of the marking areas versus pin 1 / ball A1.\\nSearch aliases: pin 1 | 引脚1 | P1 | ball A1 | BGA A1 | 球A1\",\"page\":113,\"section_id\":null,\"section_title\":\"6.1 Device marking\",\"element_type\":\"text\",\"bm25_score\":48.203506,\"vector_score\":0.8104434,\"fusion_score\":0.027984344422700584,\"rerank_score\":0.06641571968793869,\"truncated\":false},{\"chunk_id\":\"chunk-3fab1cb706e63ff5fc2b5c02\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nOrdering information . . . . . 138\\nRevision history . . . . . . . . . . 140\",\"page\":144,\"section_id\":null,\"section_title\":\"Ordering information . . . . . 138\",\"element_type\":\"text\",\"bm25_score\":49.799545,\"vector_score\":null,\"fusion_score\":0.015151515151515152,\"rerank_score\":0.3398875892162323,\"truncated\":false},{\"chunk_id\":\"chunk-db8651b4e27c251db26d318a\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n7 Ordering information\\nNote: For a list of available options (such as speed and package) or for further information on any aspect of this device, contact your nearest ST sales office. ![image](images/page_137_image_4.jpg)\",\"page\":138,\"section_id\":null,\"section_title\":\"7 Ordering information\",\"element_type\":\"image\",\"bm25_score\":50.841698,\"vector_score\":null,\"fusion_score\":0.015625,\"rerank_score\":0.16214121878147125,\"truncated\":false},{\"chunk_id\":\"chunk-eb0f118b2d0bbda8f2f934e7\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nOrdering information . . . . . 138\\nImportant security notice . . 139\",\"page\":144,\"section_id\":null,\"section_title\":\"Ordering information . . . . . 138\",\"element_type\":\"text\",\"bm25_score\":49.41559,\"vector_score\":null,\"fusion_score\":0.014925373134328358,\"rerank_score\":0.2998462915420532,\"truncated\":false},{\"chunk_id\":\"chunk-fd351b16028f0a62e804103e\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nPin description\\nTable: Table 12. Legend/abbreviations used in the pinout table\\nColumns: Name | Name | Abbreviation | Definition\\nName: Pin type | Name: Pin type | Abbreviation: S | Definition: Supply pin\\nNotes: 1. The related I/O structures in the table below are a concatenation of various options. Examples: FT, TT\\\\_a.\",\"page\":44,\"section_id\":null,\"section_title\":\"Pin description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8233614,\"fusion_score\":0.01639344262295082,\"rerank_score\":0.09276363253593445,\"truncated\":false},{\"chunk_id\":\"chunk-213923c6f4751059a4633ca5\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nPin description\\nTable: Table 12. Legend/abbreviations used in the pinout table\\nColumns: Name | Name | Abbreviation | Definition\\nName: Pin type | Name: Pin type | Abbreviation: I/O | Definition: Input/output pin\\nNotes: 1. The related I/O structures in the table below are a concatenation of various options. Examples: FT, TT\\\\_a.\",\"page\":44,\"section_id\":null,\"section_title\":\"Pin description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8194399,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.0897667407989502,\"truncated\":false},{\"chunk_id\":\"chunk-ec6d05397442ce1ffd63b480\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nPin description\\nTable: Table 13. STM32C5A3xxx pin/ball definition\\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\\nPin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: 5 | Pin Number: 5 | Pin name (function after reset): PE6 | Pin type: I/O | I/O structure: FT | Notes: - | Alternate functions: TRACED3, TIM1_BKIN2, TIM15_CH2, SPI3_MOSI/I2S3_SDO, USART1_CTS/USART1_NSS, EVENTOUT | Additional functions: WKUP3\",\"page\":45,\"section_id\":null,\"section_title\":\"Pin description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.80657196,\"fusion_score\":0.011235955056179775,\"rerank_score\":0.12073594331741333,\"truncated\":false},{\"chunk_id\":\"chunk-53e425114e2088e9c77beef5\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nPin description\\nTable: Table 13. STM32C5A3xxx pin/ball definition\\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\\nPin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: 3 | Pin Number: 3 | Pin name (function after reset): PE4 | Pin type: I/O | I/O structure: FT | Notes: - | Alternate functions: TRACED1, TIM15_CH1N, SPI3_NSS/I2S3_WS, USART1_TX, ETH1_MII_RXD0/ETH1_RMII_RXD0, EVENTOUT\",\"page\":45,\"section_id\":null,\"section_title\":\"Pin description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8063288,\"fusion_score\":0.01098901098901099,\"rerank_score\":0.11513455957174301,\"truncated\":false},{\"chunk_id\":\"chunk-099fffd83474f1966a66614d\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nPin description\\nTable: Table 13. STM32C5A3xxx pin/ball definition\\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\\nPin Number: 2 | Pin Number: 2 | Pin Number: 3 | Pin Number: 3 | Pin Number: 3 | Pin Number: 4 | Pin Number: 8 | Pin Number: 8 | Pin name (function after reset): PC14-OSC32_IN(OSC32_IN) | Pin type: I/O | I/O structure: FT | Notes: (1) | Alternate functions: TIM12_CH1, FDCAN1_RX, EVENTOUT | Additional functions: OSC32_IN\",\"page\":45,\"section_id\":null,\"section_title\":\"Pin description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8106408,\"fusion_score\":0.014084507042253521,\"rerank_score\":0.10848734527826309,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_17368237-f52e-4664-a3e5-51c69df0009a"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "64fdf463-28e1-4c7c-8213-9a92027e44be",
+      "tool_call_id": "call_XkvCHz2XsNLofnKtp2NkQEq3",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "8cfe18c973c8419e97307a4534deeaae",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "results": [
+            {
+              "query_id": "ordering",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-eb1197e898e59a1757fbc37d",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nOrdering information . . . . . 138\nOrdering information . . . . . 138",
+                  "page": 144,
+                  "section_id": null,
+                  "section_title": "Ordering information . . . . . 138",
+                  "element_type": "text",
+                  "bm25_score": 56.333504,
+                  "vector_score": null,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.5299453139305115,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-c3c4e9081457374e09f6eb29",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nOrdering information . . . . . 138\nList of tables . . . . . . . . . . . . . . 145",
+                  "page": 144,
+                  "section_id": null,
+                  "section_title": "Ordering information . . . . . 138",
+                  "element_type": "text",
+                  "bm25_score": 49.41559,
+                  "vector_score": 0.8114133,
+                  "fusion_score": 0.028991596638655463,
+                  "rerank_score": 0.3984185755252838,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-90d4577adcbe13294fc79136",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n1 Introduction\nThis document provides information on STM32C5A3xxx devices, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging and ordering information.",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "1 Introduction",
+                  "element_type": "text",
+                  "bm25_score": 52.306934,
+                  "vector_score": null,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.48364171385765076,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d2f53e13b29a8ef8abe9088a",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n7 Ordering information\n7 Ordering information",
+                  "page": 138,
+                  "section_id": null,
+                  "section_title": "7 Ordering information",
+                  "element_type": "text",
+                  "bm25_score": 56.333504,
+                  "vector_score": null,
+                  "fusion_score": 0.01639344262295082,
+                  "rerank_score": 0.4318225085735321,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-bd35d0c462247176261d8297",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nOrdering information . . . . . 138\nList of figures. . . . . . . . . . . . . . . . . . 147",
+                  "page": 144,
+                  "section_id": null,
+                  "section_title": "Ordering information . . . . . 138",
+                  "element_type": "text",
+                  "bm25_score": 49.41559,
+                  "vector_score": 0.80679846,
+                  "fusion_score": 0.026120660599932594,
+                  "rerank_score": 0.3373951017856598,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-59587698d20db150dbaf435d",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n6.1 Device marking\nRefer to technical note \"Reference device marking schematics for STM32 microcontrollers and microprocessors\" (TN1433) available on [www.st.com](http://www.st.com/), for the location of pin 1 / ball A1 as well as the location and orientation of the marking areas versus pin 1 / ball A1.\nSearch aliases: pin 1 | 引脚1 | P1 | ball A1 | BGA A1 | 球A1",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "6.1 Device marking",
+                  "element_type": "text",
+                  "bm25_score": 48.203506,
+                  "vector_score": 0.8104434,
+                  "fusion_score": 0.027984344422700584,
+                  "rerank_score": 0.06641571968793869,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-3fab1cb706e63ff5fc2b5c02",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nOrdering information . . . . . 138\nRevision history . . . . . . . . . . 140",
+                  "page": 144,
+                  "section_id": null,
+                  "section_title": "Ordering information . . . . . 138",
+                  "element_type": "text",
+                  "bm25_score": 49.799545,
+                  "vector_score": null,
+                  "fusion_score": 0.015151515151515152,
+                  "rerank_score": 0.3398875892162323,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-db8651b4e27c251db26d318a",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n7 Ordering information\nNote: For a list of available options (such as speed and package) or for further information on any aspect of this device, contact your nearest ST sales office. ![image](images/page_137_image_4.jpg)",
+                  "page": 138,
+                  "section_id": null,
+                  "section_title": "7 Ordering information",
+                  "element_type": "image",
+                  "bm25_score": 50.841698,
+                  "vector_score": null,
+                  "fusion_score": 0.015625,
+                  "rerank_score": 0.16214121878147125,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-eb0f118b2d0bbda8f2f934e7",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nOrdering information . . . . . 138\nImportant security notice . . 139",
+                  "page": 144,
+                  "section_id": null,
+                  "section_title": "Ordering information . . . . . 138",
+                  "element_type": "text",
+                  "bm25_score": 49.41559,
+                  "vector_score": null,
+                  "fusion_score": 0.014925373134328358,
+                  "rerank_score": 0.2998462915420532,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-fd351b16028f0a62e804103e",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nPin description\nTable: Table 12. Legend/abbreviations used in the pinout table\nColumns: Name | Name | Abbreviation | Definition\nName: Pin type | Name: Pin type | Abbreviation: S | Definition: Supply pin\nNotes: 1. The related I/O structures in the table below are a concatenation of various options. Examples: FT, TT\\_a.",
+                  "page": 44,
+                  "section_id": null,
+                  "section_title": "Pin description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8233614,
+                  "fusion_score": 0.01639344262295082,
+                  "rerank_score": 0.09276363253593445,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-213923c6f4751059a4633ca5",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nPin description\nTable: Table 12. Legend/abbreviations used in the pinout table\nColumns: Name | Name | Abbreviation | Definition\nName: Pin type | Name: Pin type | Abbreviation: I/O | Definition: Input/output pin\nNotes: 1. The related I/O structures in the table below are a concatenation of various options. Examples: FT, TT\\_a.",
+                  "page": 44,
+                  "section_id": null,
+                  "section_title": "Pin description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8194399,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.0897667407989502,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ec6d05397442ce1ffd63b480",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nPin description\nTable: Table 13. STM32C5A3xxx pin/ball definition\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\nPin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: 5 | Pin Number: 5 | Pin name (function after reset): PE6 | Pin type: I/O | I/O structure: FT | Notes: - | Alternate functions: TRACED3, TIM1_BKIN2, TIM15_CH2, SPI3_MOSI/I2S3_SDO, USART1_CTS/USART1_NSS, EVENTOUT | Additional functions: WKUP3",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "Pin description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.80657196,
+                  "fusion_score": 0.011235955056179775,
+                  "rerank_score": 0.12073594331741333,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-53e425114e2088e9c77beef5",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nPin description\nTable: Table 13. STM32C5A3xxx pin/ball definition\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\nPin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: - | Pin Number: 3 | Pin Number: 3 | Pin name (function after reset): PE4 | Pin type: I/O | I/O structure: FT | Notes: - | Alternate functions: TRACED1, TIM15_CH1N, SPI3_NSS/I2S3_WS, USART1_TX, ETH1_MII_RXD0/ETH1_RMII_RXD0, EVENTOUT",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "Pin description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8063288,
+                  "fusion_score": 0.01098901098901099,
+                  "rerank_score": 0.11513455957174301,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-099fffd83474f1966a66614d",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nPin description\nTable: Table 13. STM32C5A3xxx pin/ball definition\nColumns: Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin Number | Pin name (function after reset) | Pin type | I/O structure | Notes | Alternate functions | Additional functions\nPin Number: 2 | Pin Number: 2 | Pin Number: 3 | Pin Number: 3 | Pin Number: 3 | Pin Number: 4 | Pin Number: 8 | Pin Number: 8 | Pin name (function after reset): PC14-OSC32_IN(OSC32_IN) | Pin type: I/O | I/O structure: FT | Notes: (1) | Alternate functions: TIM12_CH1, FDCAN1_RX, EVENTOUT | Additional functions: OSC32_IN",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "Pin description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8106408,
+                  "fusion_score": 0.014084507042253521,
+                  "rerank_score": 0.10848734527826309,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-e4a113d784d7e08df591e55b\",\"expected_document_id\":\"doc-5de55d687185d23349e83e09e3008a88\"}",
+          "call_id": "call_guFWVYM2MdVGnSFoxJJZKTVK",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0c885f5007603829006b194fc2d1d487d1a8de7a0ead47c91f",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-db8651b4e27c251db26d318a\",\"expected_document_id\":\"doc-5de55d687185d23349e83e09e3008a88\"}",
+          "call_id": "call_3sU5PFthHvuoiAPN0n1d4Kol",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0c885f5007603829006b194fc2d1e487d1971eed2f150daaee",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"queries\":[{\"query_id\":\"exact\",\"query\":\"STM32C5A3ZG STM32C5A3ZGT6 STM32C5A3ZGT7\",\"limit\":8}],\"mode\":\"bm25\",\"rerank\":false}",
+          "call_id": "call_KWfZGFkCHsYIAn0O4ZpZS9yk",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0c885f5007603829006b194fc2d1f087d1b48445beb1ba7b52",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0c885f5007603829006b194fbc393c87d18ec3bfc7f741c008",
+        "created_at": 1796820924.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0c885f5007603829006b194fbc393c87d18ec3bfc7f741c008",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-e4a113d784d7e08df591e55b",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "call_guFWVYM2MdVGnSFoxJJZKTVK",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-db8651b4e27c251db26d318a",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "call_3sU5PFthHvuoiAPN0n1d4Kol",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+            "queries": [
+              {
+                "query_id": "exact",
+                "query": "STM32C5A3ZG STM32C5A3ZGT6 STM32C5A3ZGT7",
+                "limit": 8
+              }
+            ],
+            "mode": "bm25",
+            "rerank": false
+          },
+          "id": "call_KWfZGFkCHsYIAn0O4ZpZS9yk",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6831,
+        "output_tokens": 217,
+        "total_tokens": 7048,
+        "input_token_details": {
+          "cache_creation": 3111,
+          "cache_read": 3594
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"1b5346f4d7ac432e8c9a1d50566b8012\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-db8651b4e27c251db26d318a\",\"content\":\"Note: For a list of available options (such as speed and package) or for further information on any aspect of this device, contact your nearest ST sales office. ![image](images/page_137_image_4.jpg)\",\"conditions\":{},\"page\":138,\"bbox\":[97.6252041015625,133.8604735107422,538.7244494628907,559.8566973876954],\"section_id\":\"sec-e1f6ec02db3abf9b05d2\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 7 Ordering information\",\"element_type\":\"image\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_2b4bbeb1-20d8-47a9-9c41-03bfd9a18b2f"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "bde5521f-b2f2-4c00-af36-a551b4b227bc",
+      "tool_call_id": "call_3sU5PFthHvuoiAPN0n1d4Kol",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "1b5346f4d7ac432e8c9a1d50566b8012",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-db8651b4e27c251db26d318a",
+            "content": "Note: For a list of available options (such as speed and package) or for further information on any aspect of this device, contact your nearest ST sales office. ![image](images/page_137_image_4.jpg)",
+            "conditions": {},
+            "page": 138,
+            "bbox": [
+              97.6252041015625,
+              133.8604735107422,
+              538.7244494628907,
+              559.8566973876954
+            ],
+            "section_id": "sec-e1f6ec02db3abf9b05d2",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 7 Ordering information",
+            "element_type": "image",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"251778e197624e599d10a06f9f9ae738\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"results\":[{\"query_id\":\"exact\",\"evidence\":[],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_fd48f8eb-8046-499a-9944-52101ec3e58c"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "f90f935c-4dc5-4ea5-8dab-80f380282227",
+      "tool_call_id": "call_KWfZGFkCHsYIAn0O4ZpZS9yk",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "251778e197624e599d10a06f9f9ae738",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "results": [
+            {
+              "query_id": "exact",
+              "evidence": [],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b6c05ebc21d44688b230b1066e70ff18\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-e4a113d784d7e08df591e55b\",\"content\":\"Peripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1\",\"conditions\":{},\"page\":4,\"bbox\":[41.07401879882813,597.7417370605468,554.7968916015625,781.2737070312501],\"section_id\":\"sec-854be60ce66f6d0da6cd\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_83ecb9fa-e214-47fa-b5b1-f4edcff4a480"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "e1b9cf60-e32d-48d3-91c7-accfec0f0780",
+      "tool_call_id": "call_guFWVYM2MdVGnSFoxJJZKTVK",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b6c05ebc21d44688b230b1066e70ff18",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-e4a113d784d7e08df591e55b",
+            "content": "Peripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              41.07401879882813,
+              597.7417370605468,
+              554.7968916015625,
+              781.2737070312501
+            ],
+            "section_id": "sec-854be60ce66f6d0da6cd",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_0c885f5007603829006b194fcae7e487d1b68762c00d13eced",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGU_S46IHi2ZH4iMT6BZwgIGKJV1yo2TjycXexuCSr1MQ53H3CjaQqFJpiLqT1i4qmNy7KmrBfrvTYL6u9b48mBJtQ7enLrbkvbIw9GX6NbARYZO3kyrDKalwMnNf396jidZy-Ep115uY7msTpi48XXkxKfjkQDgRgLCq-CQNqtovK8yq01SzU5iG5rBkav2BUWe-NoQ2dlPww1Z8uiKbf3OT2JgZguzf-AvvumXQmxuX5JuVdTXal61iNF7D5JyuiMBWoiweSdaJXZaBWN17sZ01-QWRJKjZzllnL4j6WpUboOUnYMHYJLMvip2ukm7tsM36HPxtO_DVnjgstg2vgDsawXJiVHX82HejsqZ0qHR4WSqqWoE87ji-exE6b4GvZWcFp9z7PX0XiSL4yC2JinWAQiocV1HuzBIIoK_rIcyo0wZiB4HcWDsgJvMGfjpz-mS0lo9PpbtKNT-kZ1CFnbMKIPJocqzAlODXYSbNmOKvcT3KDFSKAATmsV19jmzeZz6ymxrdKs9iKV_P9Kj7Whlz91EE7yQInMpGrxm-myvq4exkCv63Z3-6bOt4jItrjiKkEyWUbDxZnm4nFrbHYjMjE0-jv0ZRRmYhNrUzZjCQ4PKh3LD4CrUw7lNimudxs66I6SJsDfV0ucBeGgg1e3dYmpjqeZFOdxMIqgiSIX8YyjyTfzq_fc1uusvmYw16cT-XTEBHMnXMHu_NBENoVxOZzR6hDfuScMgLLo52znlW1rrOWtKvFEx3lpURkIw7THmy1S2X3e8yA3l8sPyhUq0zECkI59M-M3mQ6QWQH6kAk6oq1A_snHeK2GpCpMDfUPvUwxfwZh6Cm1byGAehTN90UEqvkAf0Ulj5nj5Px2vsQy5ScN9UavoZ57DOdAV4DZveLoXgCPxn7BIVEiiQVHxcJZxYiH091vh2Rh81imZJsC2vCZXbVNA8x1uPqPz_LNZIhiMzO9Y5Tm5LSs195IrQIcYQRbh-ZOhJQ0TBteOx6NTbq2RRrdLE-QGH-BxLvbLF3V1rPemnER8Yz5xhF1mHr_l84agasV6TWKe7yNj8cf0bQTRv9Vh9KON5pd2yKkBGoQoJOGJSjc_fIsU5citiQq7hGlaAB0--CT7hTT8w92dhWZdyVKPmZOy0O19RCix_sfxxhgc315302UCQfXfxKxwcHJIgSJ3L-JbRjcQ2iRpyQ9qLlZSwnHoutqgYqlKPSX7-EQ8-4cjB-i-d5zc0OUrJZ2pLa36a96PtRaBipCd_4zMxLKE533c5I6xBaQ975vGQxznv1qgKvbQqHDNN53InkwlhP-VIZsORBE7wKQuRFozGoAKyQWtQaxAS7BXA-rmwAAztH_FmtDGnB4xAo_DHmiezX5bl3pqp3eSyNXJb_0WjZE8Au7-hyG6fMAW1LDv8q2NEJhoXae9XazkkUnDj53tLFgB7oW0QsgPffk7dADpPqs8tBgqxprFgoVSCdNspdFD9a66xPlh9Jjd-cbqopUBB4XNhNWK6jicexFkhsdaTzkjs6cN1RFbNjjdUOBEyRQzw2frQk7uRx2SGXD8zeediXnxTFLDbFyh3OkxOw3Xlai_fo81ExxRZG9kF8fb0dNeQDhHz3IMnX7Bv8M7b2xderD2q6lqC1Yuh7RbhyQ_ui6AARBn5csWKb4oEJ8bK2vIXe78S_Xn_20fXscVR4Nooy-nhdnGv_d-OAyDhRdrY4rldUPNZrL2cfqSKafNZyvhY3OTXyTBtFDJfjjIEgODZGAgkjmqpCneaEu30W3kJMpILdQEmvcLXJ75-Kx57EsWgyvlx5FBCCEWG8R3HF6p_cCsRTlXjKx2xhuYP9Mfar9xGqVM6N5JH9tvmgSxTJhh7OuszlgoW0ReAXXfNh98d2faecIJOeNg_ULi2AwdwshuzHRCNTTk96tbm9YjRUgz9KcBYmVFG2uvCJGt206dIbVD-tRMOcTZt4jzPhWBvtwkLdqLCO5VNlULsZFfoyZO_gCrVf6iB5VVhVDpRyFYGE_X67dN1VuEzPhHdS0qXF68iDs2fcsLxW5T6zQknUUJF6hys_P1uVqHiM8AguMtmllNUJzXCDmS6ZPE8VQTbH1Gjl9__uvp4-UOokKGu6zETbPtdTagEd-Z0mP7zzfdi-cSa7KwUAF_wfavGvhWtwCemj6V6s23r4c5fNXsygT1aZ7cf6Ze-WL4mYQEtRvw9rDakSnlVptFg1W8HvxYVefgXc3ig6JKbl-U6_RbnOKIhCND47zMJ9qa2ZvV9kY03Zge2fi-pHMlmyBSorkW6VTso-nzAE4FUQkEDreNaY-r4bS7aqb5MucDJnFnASpMLta9COktfJN6xeYHdFBYjDUwQ0vNvDC_MgH2H8R3JYS8SAqMEZJasV4t2E-e_dzso3gzTu2Esnig55IfUentMseIdpe31p6wciAXWQUypytx5_2xquYkwO119t0_Dde24-BNKTWAcV9Z8C-BSnSlRPRlW8jrNSzPvBN2WfnlMu-Gd6NsvYWEOPxv9EeaVi7m0DhLTyyUYbnabLQgeCJxJcuOGbShVLqIX7W6RZ9Ojumizn66Nld20YxPXphea6y-z2n5fgN32BNsK0KTJjwQ11bXkqWv_hryOUlfI7SnhRNCc4fyAYWGwgI4-Ast1Z7rCxcHnxPslOhWHR3tHz8vgqVPZTySde6Y7i06-HKqZhtVF0qZrhflzfzKvbZSogHZvClablH7xh0QbfcsdeDixy8SjuzbyDAhaAOefvs0627av-uke9iXIHy1pr9ufFFA5GoUMsjjB1F3Drea5dEnilPwFuh7wj4mEQQ-Or8xnBKhIpw5tpkcrR-4hUimaBgsVghYkFEcPoZ3hwG2Wamb-qfqrYIL_Z4ynxme3tHHJkMiiyGF5hoP9scPLLGbmRgrC5F9smpCIgf63bGHCHMwGhUZd4DPm4lwk-F6tgtYYeCdZ2iCCDy24jWemWEkSdxac_GTI8FJYevhfJt8CisweFN--1arV8xmgJTgOKnZSFsat9D1LmIEWumGQaZjPLG-7ST3lJHdIGiU9UrmdZwvI8dlUBPwlOCcjTeyg0hQTsdlZtw10D3VLKGFxyQpJ0zyMWL9CRFfQeLi0kE2L5-LyEwopQhmfw2fj9sk74KhDIWvZqM6vEdwDlkbutuE-G4tzBQW5gDKnTsYiB5m8A9yP3FFKLjnG653VYe0IC4Y5lANdyxRHVL0BtwINmCWnwSaUkl7OgpvzNLdHCMMSNayl1QrWlSG_PN30wmfl0vD03cuasywDTSF7j5fxsXExUfzTB2NsOupfZsNSlhE4Xovy7NFuFgjP_NFcsUK0OABpDAekXMYgM9SErwzS9MANOIk6lTZ-ISQqtaYW8P4adCPHXe5oOwfjLxyqoMAmgZmwF47PQitnDsg7MEJ6xe8bFmbrPup0SJMXzJdSBc4cMPVBJfJ3jEVkNbZAGdz2TyxRYwreGtKq9B1HgyAy_y3fNZGWAMMELgdG1TPlaJQ="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"手册适用型号与容量对应项\",\"status\":\"supported\",\"fact\":\"手册涵盖 STM32C5A3xxx 系列（第 3 页，第 1 节）[chunk-90d4577adcbe13294fc79136]；表 1 列有 STM32C5A3ZxT，其 Flash 容量对应项为 1 Mbyte（第 4 页）[chunk-e4a113d784d7e08df591e55b]。\",\"conclusion\":\"后续对 STM32C5A3ZG 采用表 1 的 STM32C5A3ZxT（1 Mbyte）对应项 [chunk-e4a113d784d7e08df591e55b]。这是按表中通配型号匹配，不是对完整订货号的确认。\",\"conditions\":[],\"chunk_ids\":[\"chunk-90d4577adcbe13294fc79136\",\"chunk-e4a113d784d7e08df591e55b\"],\"field_id\":\"model_scope\"}]}",
+          "call_id": "call_M5TjMBT5bdux03BfKCfk2sLS",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0c885f5007603829006b194fcc059487d180652d8bcb289bd5",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0c885f5007603829006b194fc9959087d1b8c0d639e1303e65",
+        "created_at": 1796820937.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0c885f5007603829006b194fc9959087d1b8c0d639e1303e65",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "手册适用型号与容量对应项",
+                "status": "supported",
+                "fact": "手册涵盖 STM32C5A3xxx 系列（第 3 页，第 1 节）[chunk-90d4577adcbe13294fc79136]；表 1 列有 STM32C5A3ZxT，其 Flash 容量对应项为 1 Mbyte（第 4 页）[chunk-e4a113d784d7e08df591e55b]。",
+                "conclusion": "后续对 STM32C5A3ZG 采用表 1 的 STM32C5A3ZxT（1 Mbyte）对应项 [chunk-e4a113d784d7e08df591e55b]。这是按表中通配型号匹配，不是对完整订货号的确认。",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-90d4577adcbe13294fc79136",
+                  "chunk-e4a113d784d7e08df591e55b"
+                ],
+                "field_id": "model_scope"
+              }
+            ]
+          },
+          "id": "call_M5TjMBT5bdux03BfKCfk2sLS",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 7677,
+        "output_tokens": 267,
+        "total_tokens": 7944,
+        "input_token_details": {
+          "cache_creation": 846,
+          "cache_read": 6705
+        },
+        "output_token_details": {
+          "reasoning": 18
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='手册适用型号与容量对应项', status='supported', fact='手册涵盖 STM32C5A3xxx 系列（第 3 页，第 1 节）[chunk-90d4577adcbe13294fc79136]；表 1 列有 STM32C5A3ZxT，其 Flash 容量对应项为 1 Mbyte（第 4 页）[chunk-e4a113d784d7e08df591e55b]。', conclusion='后续对 STM32C5A3ZG 采用表 1 的 STM32C5A3ZxT（1 Mbyte）对应项 [chunk-e4a113d784d7e08df591e55b]。这是按表中通配型号匹配，不是对完整订货号的确认。', conditions=[], chunk_ids=['chunk-90d4577adcbe13294fc79136', 'chunk-e4a113d784d7e08df591e55b'], field_id='model_scope')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "3114c55b-0782-4a8f-a539-5831f4720a2b",
+      "tool_call_id": "call_M5TjMBT5bdux03BfKCfk2sLS",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "4bb42766-215d-4706-a2bd-021a4f326a8f",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-90d4577adcbe13294fc79136",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "hydrate-d0c33ad82cfa46cc935ed6e6d0f737fc",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"0e2e9ba6c4634614a8d6d0f3ff03f674\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-90d4577adcbe13294fc79136\",\"content\":\"This document provides information on STM32C5A3xxx devices, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging and ordering information.\",\"conditions\":{},\"page\":3,\"bbox\":[95.2441015625,133.8604735107422,536.9386225585938,156.59149731445314],\"section_id\":\"sec-fd927ba8b6c6fc876214\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 1 Introduction\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_25f365ae-f0c7-45bd-b0f1-a16c2767a021"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "3e7b73ae-aeeb-4015-881c-8296cf90f7cf",
+      "tool_call_id": "hydrate-d0c33ad82cfa46cc935ed6e6d0f737fc",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "0e2e9ba6c4634614a8d6d0f3ff03f674",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-90d4577adcbe13294fc79136",
+            "content": "This document provides information on STM32C5A3xxx devices, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging and ordering information.",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              95.2441015625,
+              133.8604735107422,
+              536.9386225585938,
+              156.59149731445314
+            ],
+            "section_id": "sec-fd927ba8b6c6fc876214",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 1 Introduction",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"queries\":[{\"query_id\":\"sram_total\",\"query\":\"Table 1 STM32C5A3ZxT 1 Mbyte SRAM total embedded SRAM capacity STM32C5A3xxx SRAM Kbytes RAM\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_fd3670b49c5940179d07d994fe95ab3c",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_05aec16cb0f919cc006b194fd8563487d1a335b9444a44e6b3",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_05aec16cb0f919cc006b194fd706a487d1a6e76471dbfbe367",
+        "created_at": 1796820951.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_05aec16cb0f919cc006b194fd706a487d1a6e76471dbfbe367",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+            "queries": [
+              {
+                "query_id": "sram_total",
+                "query": "Table 1 STM32C5A3ZxT 1 Mbyte SRAM total embedded SRAM capacity STM32C5A3xxx SRAM Kbytes RAM",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_fd3670b49c5940179d07d994fe95ab3c",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2215,
+        "output_tokens": 99,
+        "total_tokens": 2314,
+        "input_token_details": {
+          "cache_creation": 547,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"39860ebb33e247129c87e1cb5602ea4d\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"results\":[{\"query_id\":\"sram_total\",\"evidence\":[{\"chunk_id\":\"chunk-5f97ce156d30ccecba38ad86\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":98.73571,\"vector_score\":0.8305831,\"fusion_score\":0.029726775956284153,\"rerank_score\":0.9576923251152039,\"truncated\":false},{\"chunk_id\":\"chunk-d57743db26a44ede398204ab\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.2 Embedded SRAMs\\nTwo SRAMs are embedded in the STM32C5A3xxx devices.\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"bm25_score\":66.75153,\"vector_score\":0.85552645,\"fusion_score\":0.03177805800756621,\"rerank_score\":0.8027985095977783,\"truncated\":false},{\"chunk_id\":\"chunk-ddacd278950c245da0343793\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: Data flash memory (Kbytes) | STM32C5A3ZxT: 64\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":75.59235,\"vector_score\":0.82927513,\"fusion_score\":0.029030910609857977,\"rerank_score\":0.9411682486534119,\"truncated\":false},{\"chunk_id\":\"chunk-6b9e6c9006c754491bf78eaf\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: One-time-programmable (Kbytes) | STM32C5A3ZxT: 4.5\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":75.59235,\"vector_score\":0.83357525,\"fusion_score\":0.029910714285714284,\"rerank_score\":0.8992639183998108,\"truncated\":false},{\"chunk_id\":\"chunk-e4a113d784d7e08df591e55b\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":55.84306,\"vector_score\":0.8277788,\"fusion_score\":0.027364110201042444,\"rerank_score\":0.9048871397972107,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_142caa12-a628-429a-b411-6e38ac2bbe90"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "683be7f6-cd55-4203-a327-66d83d99ab02",
+      "tool_call_id": "call_fd3670b49c5940179d07d994fe95ab3c",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "39860ebb33e247129c87e1cb5602ea4d",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "results": [
+            {
+              "query_id": "sram_total",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-5f97ce156d30ccecba38ad86",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 98.73571,
+                  "vector_score": 0.8305831,
+                  "fusion_score": 0.029726775956284153,
+                  "rerank_score": 0.9576923251152039,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d57743db26a44ede398204ab",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.2 Embedded SRAMs\nTwo SRAMs are embedded in the STM32C5A3xxx devices.",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.2 Embedded SRAMs",
+                  "element_type": "text",
+                  "bm25_score": 66.75153,
+                  "vector_score": 0.85552645,
+                  "fusion_score": 0.03177805800756621,
+                  "rerank_score": 0.8027985095977783,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ddacd278950c245da0343793",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: Data flash memory (Kbytes) | STM32C5A3ZxT: 64",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 75.59235,
+                  "vector_score": 0.82927513,
+                  "fusion_score": 0.029030910609857977,
+                  "rerank_score": 0.9411682486534119,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-6b9e6c9006c754491bf78eaf",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: One-time-programmable (Kbytes) | STM32C5A3ZxT: 4.5",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 75.59235,
+                  "vector_score": 0.83357525,
+                  "fusion_score": 0.029910714285714284,
+                  "rerank_score": 0.8992639183998108,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e4a113d784d7e08df591e55b",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 55.84306,
+                  "vector_score": 0.8277788,
+                  "fusion_score": 0.027364110201042444,
+                  "rerank_score": 0.9048871397972107,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-5f97ce156d30ccecba38ad86\",\"expected_document_id\":\"doc-5de55d687185d23349e83e09e3008a88\"}",
+          "call_id": "call_YPokfSfFVkcCFnxlwRqawrW1",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_05aec16cb0f919cc006b194fe1c48087d184e59fcfa95e47da",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_05aec16cb0f919cc006b194fe057b887d1a4171721377e48b4",
+        "created_at": 1796820960.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_05aec16cb0f919cc006b194fe057b887d1a4171721377e48b4",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-5f97ce156d30ccecba38ad86",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "call_YPokfSfFVkcCFnxlwRqawrW1",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3589,
+        "output_tokens": 59,
+        "total_tokens": 3648,
+        "input_token_details": {
+          "cache_creation": 1374,
+          "cache_read": 2089
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"7be4b71685a540e9bbb49125eb86dd00\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-5f97ce156d30ccecba38ad86\",\"content\":\"Peripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256\",\"conditions\":{},\"page\":4,\"bbox\":[41.07401879882813,597.7417370605468,554.7968916015625,781.2737070312501],\"section_id\":\"sec-854be60ce66f6d0da6cd\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_5299f56d-70ee-41eb-9afb-2a4666f23e6a"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "21210b7a-6ba3-4488-bfba-09381bddcc9a",
+      "tool_call_id": "call_YPokfSfFVkcCFnxlwRqawrW1",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "7be4b71685a540e9bbb49125eb86dd00",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-5f97ce156d30ccecba38ad86",
+            "content": "Peripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              41.07401879882813,
+              597.7417370605468,
+              554.7968916015625,
+              781.2737070312501
+            ],
+            "section_id": "sec-854be60ce66f6d0da6cd",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"SRAM 总容量\",\"status\":\"supported\",\"fact\":\"256 Kbytes（第 4 页，表 1 的 SRAM 行，不含 Flash）[chunk-5f97ce156d30ccecba38ad86]。\",\"conclusion\":\"\",\"conditions\":[\"按已确认的型号对应关系，采用 STM32C5A3ZxT 列。\"],\"chunk_ids\":[\"chunk-5f97ce156d30ccecba38ad86\"],\"field_id\":\"sram_total\"}]}",
+          "call_id": "call_v5FvFMczVijfVAkwp9dLXeKe",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_05aec16cb0f919cc006b194fe8f20887d1beb7c2c23bdfe51f",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_05aec16cb0f919cc006b194fe73b5487d1b1b44776b27001d0",
+        "created_at": 1796820967.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_05aec16cb0f919cc006b194fe73b5487d1b1b44776b27001d0",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "SRAM 总容量",
+                "status": "supported",
+                "fact": "256 Kbytes（第 4 页，表 1 的 SRAM 行，不含 Flash）[chunk-5f97ce156d30ccecba38ad86]。",
+                "conclusion": "",
+                "conditions": [
+                  "按已确认的型号对应关系，采用 STM32C5A3ZxT 列。"
+                ],
+                "chunk_ids": [
+                  "chunk-5f97ce156d30ccecba38ad86"
+                ],
+                "field_id": "sram_total"
+              }
+            ]
+          },
+          "id": "call_v5FvFMczVijfVAkwp9dLXeKe",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3897,
+        "output_tokens": 124,
+        "total_tokens": 4021,
+        "input_token_details": {
+          "cache_creation": 308,
+          "cache_read": 3463
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='SRAM 总容量', status='supported', fact='256 Kbytes（第 4 页，表 1 的 SRAM 行，不含 Flash）[chunk-5f97ce156d30ccecba38ad86]。', conclusion='', conditions=['按已确认的型号对应关系，采用 STM32C5A3ZxT 列。'], chunk_ids=['chunk-5f97ce156d30ccecba38ad86'], field_id='sram_total')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "7a6c8926-cdfd-4ca6-8e31-60dc35a4dc68",
+      "tool_call_id": "call_v5FvFMczVijfVAkwp9dLXeKe",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"queries\":[{\"query_id\":\"sram_ecc\",\"query\":\"SRAM with ECC protected ECC SRAM memory STM32C5A3ZxT Table 1\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_850fc45ecaed4b1481af54ddd87a69bc",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_048a216087b5dbd8006b194fd8553487d29f8160f5e36879cf",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_048a216087b5dbd8006b194fd7091c87d2bf4149c018e0c40e",
+        "created_at": 1796820951.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_048a216087b5dbd8006b194fd7091c87d2bf4149c018e0c40e",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+            "queries": [
+              {
+                "query_id": "sram_ecc",
+                "query": "SRAM with ECC protected ECC SRAM memory STM32C5A3ZxT Table 1",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_850fc45ecaed4b1481af54ddd87a69bc",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2217,
+        "output_tokens": 88,
+        "total_tokens": 2305,
+        "input_token_details": {
+          "cache_creation": 549,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c0b9d140750142b6892d393bbac2210c\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"results\":[{\"query_id\":\"sram_ecc\",\"evidence\":[{\"chunk_id\":\"chunk-5f97ce156d30ccecba38ad86\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":63.71375,\"vector_score\":null,\"fusion_score\":0.015151515151515152,\"rerank_score\":0.8614374399185181,\"truncated\":false},{\"chunk_id\":\"chunk-44f374d267fa347da8aab253\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.1 Embedded flash memory\\nThe whole nonvolatile memory embeds the error correction code (ECC) feature supporting:\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.1 Embedded flash memory\",\"element_type\":\"text\",\"bm25_score\":70.988785,\"vector_score\":0.7882848,\"fusion_score\":0.025934278350515462,\"rerank_score\":0.20647433400154114,\"truncated\":false},{\"chunk_id\":\"chunk-ddacd278950c245da0343793\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: Data flash memory (Kbytes) | STM32C5A3ZxT: 64\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":50.984207,\"vector_score\":null,\"fusion_score\":0.014084507042253521,\"rerank_score\":0.7507612705230713,\"truncated\":false},{\"chunk_id\":\"chunk-6b9e6c9006c754491bf78eaf\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: One-time-programmable (Kbytes) | STM32C5A3ZxT: 4.5\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":48.357975,\"vector_score\":0.78724957,\"fusion_score\":0.02312889812889813,\"rerank_score\":0.7442960143089294,\"truncated\":false},{\"chunk_id\":\"chunk-42a49c91b232c48126a476fb\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nColumns: Peripherals | Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: Timers | Peripherals: SysTick | STM32C5A3ZxT: 1\",\"page\":5,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":47.602436,\"vector_score\":0.7880273,\"fusion_score\":0.023361976369495163,\"rerank_score\":0.2677834630012512,\"truncated\":false},{\"chunk_id\":\"chunk-e4a113d784d7e08df591e55b\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":51.84272,\"vector_score\":null,\"fusion_score\":0.014285714285714285,\"rerank_score\":0.7463188767433167,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_6e91896e-ed0b-4dc2-b99a-e1afdb9aa13d"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "9255a74b-60de-4879-bd6b-e3370e70772c",
+      "tool_call_id": "call_850fc45ecaed4b1481af54ddd87a69bc",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c0b9d140750142b6892d393bbac2210c",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "results": [
+            {
+              "query_id": "sram_ecc",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-5f97ce156d30ccecba38ad86",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 63.71375,
+                  "vector_score": null,
+                  "fusion_score": 0.015151515151515152,
+                  "rerank_score": 0.8614374399185181,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-44f374d267fa347da8aab253",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.1 Embedded flash memory\nThe whole nonvolatile memory embeds the error correction code (ECC) feature supporting:",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.1 Embedded flash memory",
+                  "element_type": "text",
+                  "bm25_score": 70.988785,
+                  "vector_score": 0.7882848,
+                  "fusion_score": 0.025934278350515462,
+                  "rerank_score": 0.20647433400154114,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ddacd278950c245da0343793",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: Data flash memory (Kbytes) | STM32C5A3ZxT: 64",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 50.984207,
+                  "vector_score": null,
+                  "fusion_score": 0.014084507042253521,
+                  "rerank_score": 0.7507612705230713,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-6b9e6c9006c754491bf78eaf",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: One-time-programmable (Kbytes) | STM32C5A3ZxT: 4.5",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 48.357975,
+                  "vector_score": 0.78724957,
+                  "fusion_score": 0.02312889812889813,
+                  "rerank_score": 0.7442960143089294,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-42a49c91b232c48126a476fb",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nColumns: Peripherals | Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: Timers | Peripherals: SysTick | STM32C5A3ZxT: 1",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 47.602436,
+                  "vector_score": 0.7880273,
+                  "fusion_score": 0.023361976369495163,
+                  "rerank_score": 0.2677834630012512,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e4a113d784d7e08df591e55b",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 51.84272,
+                  "vector_score": null,
+                  "fusion_score": 0.014285714285714285,
+                  "rerank_score": 0.7463188767433167,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"queries\":[{\"query_id\":\"ram\",\"query\":\"Embedded SRAM SRAM1 SRAM2 SRAM3 ECC RAM with parity 3.4.2\",\"limit\":10},{\"query_id\":\"features\",\"query\":\"Kbytes with ECC SRAM Kbyte with ECC error correction SRAM features\",\"limit\":10}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_RGUSXrNNO5PiBVyJSnJpNVhT",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_048a216087b5dbd8006b194fe3c55087d28431f1ead26b26a3",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_048a216087b5dbd8006b194fe094f087d29154bac12e0e8aa6",
+        "created_at": 1796820960.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_048a216087b5dbd8006b194fe094f087d29154bac12e0e8aa6",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+            "queries": [
+              {
+                "query_id": "ram",
+                "query": "Embedded SRAM SRAM1 SRAM2 SRAM3 ECC RAM with parity 3.4.2",
+                "limit": 10
+              },
+              {
+                "query_id": "features",
+                "query": "Kbytes with ECC SRAM Kbyte with ECC error correction SRAM features",
+                "limit": 10
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_RGUSXrNNO5PiBVyJSnJpNVhT",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3818,
+        "output_tokens": 108,
+        "total_tokens": 3926,
+        "input_token_details": {
+          "cache_creation": 1601,
+          "cache_read": 2091
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"add664cea4f9485b9fea44a944200ffa\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"results\":[{\"query_id\":\"ram\",\"evidence\":[{\"chunk_id\":\"chunk-b741624ccd4858a3dbea5973\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.2 Embedded SRAMs\\nSRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"bm25_score\":133.44745,\"vector_score\":0.82395124,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.8643168210983276,\"truncated\":false},{\"chunk_id\":\"chunk-a6bef7307d7c890d77877d09\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.2 Embedded SRAMs\\n3.4.2 Embedded SRAMs\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"bm25_score\":73.862045,\"vector_score\":0.81492376,\"fusion_score\":0.0315136476426799,\"rerank_score\":0.8011912107467651,\"truncated\":false},{\"chunk_id\":\"chunk-a11612da69d7131931bf721a\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.2 Embedded SRAMs\\nThese SRAMs are made of several blocks that can be powered down in Stop mode to reduce consumption:\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"bm25_score\":54.63547,\"vector_score\":0.8279228,\"fusion_score\":0.031544957774465976,\"rerank_score\":0.2702469825744629,\"truncated\":false},{\"chunk_id\":\"chunk-d57743db26a44ede398204ab\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.2 Embedded SRAMs\\nTwo SRAMs are embedded in the STM32C5A3xxx devices.\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"bm25_score\":62.726067,\"vector_score\":0.8193641,\"fusion_score\":0.03149801587301587,\"rerank_score\":0.4662449359893799,\"truncated\":false},{\"chunk_id\":\"chunk-939c685529f72a44213fbb0d\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nContents\\n**3.4.1** Embedded flash memory . 8 **3.4.2** Embedded SRAMs 9\",\"page\":141,\"section_id\":null,\"section_title\":\"Contents\",\"element_type\":\"text\",\"bm25_score\":63.148926,\"vector_score\":0.80423546,\"fusion_score\":0.029957522915269395,\"rerank_score\":0.3428403437137604,\"truncated\":false},{\"chunk_id\":\"chunk-44f374d267fa347da8aab253\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.1 Embedded flash memory\\nThe whole nonvolatile memory embeds the error correction code (ECC) feature supporting:\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.1 Embedded flash memory\",\"element_type\":\"text\",\"bm25_score\":50.8457,\"vector_score\":0.81909513,\"fusion_score\":0.030330882352941176,\"rerank_score\":0.05733352154493332,\"truncated\":false},{\"chunk_id\":\"chunk-a287987d9c91840844f9e12c\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.1 Embedded flash memory\\nDouble-error detection ECC fail address report\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.1 Embedded flash memory\",\"element_type\":\"text\",\"bm25_score\":52.36689,\"vector_score\":0.80354357,\"fusion_score\":0.02862400327131466,\"rerank_score\":0.03479403629899025,\"truncated\":false},{\"chunk_id\":\"chunk-6031e9dc9320dd6bc885bed9\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nThe devices feature several protection mechanisms for embedded flash memory and SRAM: readout protection, write protection, and hide protection areas.\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"text\",\"bm25_score\":31.72125,\"vector_score\":0.8041768,\"fusion_score\":0.027402402402402402,\"rerank_score\":0.030362237244844437,\"truncated\":false},{\"chunk_id\":\"chunk-d54c62b9d881af9821ad60fd\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.6.1 Power supply schemes\\nThe STM32C5A3xxx devices embed a LDO regulator to provide the VCORE supply for digital peripherals, SRAM1, SRAM2, and embedded flash memory. The LDO generates this voltage on VCAP pin connected to an external capacitor of 2.2 μF typical.\\nSearch aliases: uF | microfarad | 微法\",\"page\":10,\"section_id\":null,\"section_title\":\"3.6.1 Power supply schemes\",\"element_type\":\"text\",\"bm25_score\":58.109997,\"vector_score\":null,\"fusion_score\":0.015384615384615385,\"rerank_score\":0.04158281162381172,\"truncated\":false},{\"chunk_id\":\"chunk-07da0970d8f866a38b8dd3c8\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nMemories\\n1‑Mbyte flash memory with ECC, 2 banks read-while-write 256-Kbyte SRAM including 128-Kbyte with ECC 64-Kbyte user data flash memory, 2 banks 4.5-Kbyte OTP (one-time programmable) One Octo-SPI memory interface and support for serial PSRAM/NAND/NOR, hyper RAM/Flash\",\"page\":1,\"section_id\":null,\"section_title\":\"Memories\",\"element_type\":\"text\",\"bm25_score\":48.83481,\"vector_score\":0.8044658,\"fusion_score\":0.02877846790890269,\"rerank_score\":0.011681807227432728,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"features\",\"evidence\":[{\"chunk_id\":\"chunk-b741624ccd4858a3dbea5973\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.2 Embedded SRAMs\\nSRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"bm25_score\":105.073204,\"vector_score\":0.7680402,\"fusion_score\":0.029827662395050816,\"rerank_score\":0.6854804158210754,\"truncated\":false},{\"chunk_id\":\"chunk-44f374d267fa347da8aab253\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.4.1 Embedded flash memory\\nThe whole nonvolatile memory embeds the error correction code (ECC) feature supporting:\",\"page\":9,\"section_id\":null,\"section_title\":\"3.4.1 Embedded flash memory\",\"element_type\":\"text\",\"bm25_score\":109.8794,\"vector_score\":0.8019662,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.3974681794643402,\"truncated\":false},{\"chunk_id\":\"chunk-5f97ce156d30ccecba38ad86\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":66.30303,\"vector_score\":null,\"fusion_score\":0.015151515151515152,\"rerank_score\":0.413959264755249,\"truncated\":false},{\"chunk_id\":\"chunk-07da0970d8f866a38b8dd3c8\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nMemories\\n1‑Mbyte flash memory with ECC, 2 banks read-while-write 256-Kbyte SRAM including 128-Kbyte with ECC 64-Kbyte user data flash memory, 2 banks 4.5-Kbyte OTP (one-time programmable) One Octo-SPI memory interface and support for serial PSRAM/NAND/NOR, hyper RAM/Flash\",\"page\":1,\"section_id\":null,\"section_title\":\"Memories\",\"element_type\":\"text\",\"bm25_score\":97.41592,\"vector_score\":0.7661643,\"fusion_score\":0.02886002886002886,\"rerank_score\":0.19838687777519226,\"truncated\":false},{\"chunk_id\":\"chunk-6031e9dc9320dd6bc885bed9\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nThe devices feature several protection mechanisms for embedded flash memory and SRAM: readout protection, write protection, and hide protection areas.\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.76740503,\"fusion_score\":0.013333333333333334,\"rerank_score\":0.23845764994621277,\"truncated\":false},{\"chunk_id\":\"chunk-da98d3444736bf118e270a21\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.25 Public key accelerator (PKA)\\nMore specifically: RSA modular exponentiation, RSA Chinese remainder theorem (CRT) exponentiation ECC scalar multiplication, point on curve check, complete addition, double base ladder, projective to affine ECDSA signature generation and verification Capability to handle operands up to 4160 bits for RSA/DH and 640 bits for ECC When manipulating secrets: protection against side-channel attacks (SCA), including differential power analysis (DPA), certified SESIP, and PSA security assurance level 3 Applicable to modular exponentiation, ECC scalar multiplication, and ECDSA signature generation Arithmetic and modular operations such as addition, subtraction, multiplication, modular reduction, modular inversion, comparison, and Montgomery multiplication Built-in Montgomery domain inward and outward transformations AMBA AHB slave peripheral, accessible through 32-bit word single accesses only (otherwise an AHB bus error is generated, and write accesses are ignored) Support for CCB chaining operations required to protect the private key us\",\"page\":23,\"section_id\":null,\"section_title\":\"3.25 Public key accelerator (PKA)\",\"element_type\":\"text\",\"bm25_score\":65.84541,\"vector_score\":0.7686796,\"fusion_score\":0.029211087420042643,\"rerank_score\":0.011845973320305347,\"truncated\":true},{\"chunk_id\":\"chunk-45997323386ac606e5ffc988\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nSecure AES coprocessor (SAES)\\nTable: Table 6. AES versus SAES features\\nColumns: Modes or features(1) | AES | SAES\\nModes or features(1): ECB, CBC chaining | AES: X | SAES: X\\nNotes: 1. X = supported.\",\"page\":22,\"section_id\":null,\"section_title\":\"Secure AES coprocessor (SAES)\",\"element_type\":\"table\",\"bm25_score\":34.91058,\"vector_score\":0.7747545,\"fusion_score\":0.024963924963924963,\"rerank_score\":0.01237144973129034,\"truncated\":false},{\"chunk_id\":\"chunk-98d1cee170eca4785d53f90e\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\nThe USART main features are:\\nA common programmable transmit and receive baud rate Dual-clock domain with dedicated kernel clock for peripherals independent from PCLK Auto baud rate detection Programmable data word length (7, 8, or 9 bits) Programmable data order with MSB-first or LSB-first shifting Configurable stop bits (one or two stop bits) Synchronous controller/target mode and clock output/input for synchronous communications SPI controller transmission underrun error flag Single-wire half-duplex communications Continuous communications using DMA Received/transmitted bytes are buffered in reserved SRAM using centralized DMA Separate enable bits for transmitter and receiver Separate signal polarity control for transmission and reception Swappable Tx/Rx pin configuration Hardware flow control for modem and RS-485 transceiver Communication control/error detection flags Parity control: Transmits parity bit Checks parity of received data byte Interrupt sources with flags Multiprocessor communications: wake-up from Mute mode by idle line detection or address mark d\",\"page\":33,\"section_id\":null,\"section_title\":\"The USART main features are:\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.76338196,\"fusion_score\":0.011764705882352941,\"rerank_score\":0.0909230038523674,\"truncated\":true},{\"chunk_id\":\"chunk-6b9e6c9006c754491bf78eaf\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n2 Description\\nTable: Table 1. Device features and peripheral counts\\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\\nPeripherals: One-time-programmable (Kbytes) | STM32C5A3ZxT: 4.5\",\"page\":4,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":50.74984,\"vector_score\":null,\"fusion_score\":0.0136986301369863,\"rerank_score\":0.08062963932752609,\"truncated\":false},{\"chunk_id\":\"chunk-25d454b985e19a50a379164d\",\"excerpt\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\\n3.22 AES hardware accelerator (AES)\\nTable: Table 5. AES features\\nColumns: Modes or features(1) | AES | SAES\\nModes or features(1): ECB, CBC chaining | AES: X | SAES: X\\nNotes: 1. X = Supported.\",\"page\":21,\"section_id\":null,\"section_title\":\"3.22 AES hardware accelerator (AES)\",\"element_type\":\"table\",\"bm25_score\":34.91058,\"vector_score\":0.7712836,\"fusion_score\":0.024585477415666093,\"rerank_score\":0.015424045734107494,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_eabac355-24b5-4615-bcaf-08482855274b"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "abee37de-4cac-4ad9-bd05-545c92cb82e7",
+      "tool_call_id": "call_RGUSXrNNO5PiBVyJSnJpNVhT",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "add664cea4f9485b9fea44a944200ffa",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "results": [
+            {
+              "query_id": "ram",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-b741624ccd4858a3dbea5973",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.2 Embedded SRAMs\nSRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.2 Embedded SRAMs",
+                  "element_type": "text",
+                  "bm25_score": 133.44745,
+                  "vector_score": 0.82395124,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.8643168210983276,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a6bef7307d7c890d77877d09",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.2 Embedded SRAMs\n3.4.2 Embedded SRAMs",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.2 Embedded SRAMs",
+                  "element_type": "text",
+                  "bm25_score": 73.862045,
+                  "vector_score": 0.81492376,
+                  "fusion_score": 0.0315136476426799,
+                  "rerank_score": 0.8011912107467651,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a11612da69d7131931bf721a",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.2 Embedded SRAMs\nThese SRAMs are made of several blocks that can be powered down in Stop mode to reduce consumption:",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.2 Embedded SRAMs",
+                  "element_type": "text",
+                  "bm25_score": 54.63547,
+                  "vector_score": 0.8279228,
+                  "fusion_score": 0.031544957774465976,
+                  "rerank_score": 0.2702469825744629,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d57743db26a44ede398204ab",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.2 Embedded SRAMs\nTwo SRAMs are embedded in the STM32C5A3xxx devices.",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.2 Embedded SRAMs",
+                  "element_type": "text",
+                  "bm25_score": 62.726067,
+                  "vector_score": 0.8193641,
+                  "fusion_score": 0.03149801587301587,
+                  "rerank_score": 0.4662449359893799,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-939c685529f72a44213fbb0d",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nContents\n**3.4.1** Embedded flash memory . 8 **3.4.2** Embedded SRAMs 9",
+                  "page": 141,
+                  "section_id": null,
+                  "section_title": "Contents",
+                  "element_type": "text",
+                  "bm25_score": 63.148926,
+                  "vector_score": 0.80423546,
+                  "fusion_score": 0.029957522915269395,
+                  "rerank_score": 0.3428403437137604,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-44f374d267fa347da8aab253",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.1 Embedded flash memory\nThe whole nonvolatile memory embeds the error correction code (ECC) feature supporting:",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.1 Embedded flash memory",
+                  "element_type": "text",
+                  "bm25_score": 50.8457,
+                  "vector_score": 0.81909513,
+                  "fusion_score": 0.030330882352941176,
+                  "rerank_score": 0.05733352154493332,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a287987d9c91840844f9e12c",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.1 Embedded flash memory\nDouble-error detection ECC fail address report",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.1 Embedded flash memory",
+                  "element_type": "text",
+                  "bm25_score": 52.36689,
+                  "vector_score": 0.80354357,
+                  "fusion_score": 0.02862400327131466,
+                  "rerank_score": 0.03479403629899025,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-6031e9dc9320dd6bc885bed9",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nThe devices feature several protection mechanisms for embedded flash memory and SRAM: readout protection, write protection, and hide protection areas.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "text",
+                  "bm25_score": 31.72125,
+                  "vector_score": 0.8041768,
+                  "fusion_score": 0.027402402402402402,
+                  "rerank_score": 0.030362237244844437,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d54c62b9d881af9821ad60fd",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.6.1 Power supply schemes\nThe STM32C5A3xxx devices embed a LDO regulator to provide the VCORE supply for digital peripherals, SRAM1, SRAM2, and embedded flash memory. The LDO generates this voltage on VCAP pin connected to an external capacitor of 2.2 μF typical.\nSearch aliases: uF | microfarad | 微法",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "3.6.1 Power supply schemes",
+                  "element_type": "text",
+                  "bm25_score": 58.109997,
+                  "vector_score": null,
+                  "fusion_score": 0.015384615384615385,
+                  "rerank_score": 0.04158281162381172,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-07da0970d8f866a38b8dd3c8",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nMemories\n1‑Mbyte flash memory with ECC, 2 banks read-while-write 256-Kbyte SRAM including 128-Kbyte with ECC 64-Kbyte user data flash memory, 2 banks 4.5-Kbyte OTP (one-time programmable) One Octo-SPI memory interface and support for serial PSRAM/NAND/NOR, hyper RAM/Flash",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Memories",
+                  "element_type": "text",
+                  "bm25_score": 48.83481,
+                  "vector_score": 0.8044658,
+                  "fusion_score": 0.02877846790890269,
+                  "rerank_score": 0.011681807227432728,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "features",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-b741624ccd4858a3dbea5973",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.2 Embedded SRAMs\nSRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.2 Embedded SRAMs",
+                  "element_type": "text",
+                  "bm25_score": 105.073204,
+                  "vector_score": 0.7680402,
+                  "fusion_score": 0.029827662395050816,
+                  "rerank_score": 0.6854804158210754,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-44f374d267fa347da8aab253",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.4.1 Embedded flash memory\nThe whole nonvolatile memory embeds the error correction code (ECC) feature supporting:",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.4.1 Embedded flash memory",
+                  "element_type": "text",
+                  "bm25_score": 109.8794,
+                  "vector_score": 0.8019662,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.3974681794643402,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5f97ce156d30ccecba38ad86",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 66.30303,
+                  "vector_score": null,
+                  "fusion_score": 0.015151515151515152,
+                  "rerank_score": 0.413959264755249,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-07da0970d8f866a38b8dd3c8",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nMemories\n1‑Mbyte flash memory with ECC, 2 banks read-while-write 256-Kbyte SRAM including 128-Kbyte with ECC 64-Kbyte user data flash memory, 2 banks 4.5-Kbyte OTP (one-time programmable) One Octo-SPI memory interface and support for serial PSRAM/NAND/NOR, hyper RAM/Flash",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Memories",
+                  "element_type": "text",
+                  "bm25_score": 97.41592,
+                  "vector_score": 0.7661643,
+                  "fusion_score": 0.02886002886002886,
+                  "rerank_score": 0.19838687777519226,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-6031e9dc9320dd6bc885bed9",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nThe devices feature several protection mechanisms for embedded flash memory and SRAM: readout protection, write protection, and hide protection areas.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.76740503,
+                  "fusion_score": 0.013333333333333334,
+                  "rerank_score": 0.23845764994621277,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-da98d3444736bf118e270a21",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.25 Public key accelerator (PKA)\nMore specifically: RSA modular exponentiation, RSA Chinese remainder theorem (CRT) exponentiation ECC scalar multiplication, point on curve check, complete addition, double base ladder, projective to affine ECDSA signature generation and verification Capability to handle operands up to 4160 bits for RSA/DH and 640 bits for ECC When manipulating secrets: protection against side-channel attacks (SCA), including differential power analysis (DPA), certified SESIP, and PSA security assurance level 3 Applicable to modular exponentiation, ECC scalar multiplication, and ECDSA signature generation Arithmetic and modular operations such as addition, subtraction, multiplication, modular reduction, modular inversion, comparison, and Montgomery multiplication Built-in Montgomery domain inward and outward transformations AMBA AHB slave peripheral, accessible through 32-bit word single accesses only (otherwise an AHB bus error is generated, and write accesses are ignored) Support for CCB chaining operations required to protect the private key us",
+                  "page": 23,
+                  "section_id": null,
+                  "section_title": "3.25 Public key accelerator (PKA)",
+                  "element_type": "text",
+                  "bm25_score": 65.84541,
+                  "vector_score": 0.7686796,
+                  "fusion_score": 0.029211087420042643,
+                  "rerank_score": 0.011845973320305347,
+                  "truncated": true
+                },
+                {
+                  "chunk_id": "chunk-45997323386ac606e5ffc988",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nSecure AES coprocessor (SAES)\nTable: Table 6. AES versus SAES features\nColumns: Modes or features(1) | AES | SAES\nModes or features(1): ECB, CBC chaining | AES: X | SAES: X\nNotes: 1. X = supported.",
+                  "page": 22,
+                  "section_id": null,
+                  "section_title": "Secure AES coprocessor (SAES)",
+                  "element_type": "table",
+                  "bm25_score": 34.91058,
+                  "vector_score": 0.7747545,
+                  "fusion_score": 0.024963924963924963,
+                  "rerank_score": 0.01237144973129034,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-98d1cee170eca4785d53f90e",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\nThe USART main features are:\nA common programmable transmit and receive baud rate Dual-clock domain with dedicated kernel clock for peripherals independent from PCLK Auto baud rate detection Programmable data word length (7, 8, or 9 bits) Programmable data order with MSB-first or LSB-first shifting Configurable stop bits (one or two stop bits) Synchronous controller/target mode and clock output/input for synchronous communications SPI controller transmission underrun error flag Single-wire half-duplex communications Continuous communications using DMA Received/transmitted bytes are buffered in reserved SRAM using centralized DMA Separate enable bits for transmitter and receiver Separate signal polarity control for transmission and reception Swappable Tx/Rx pin configuration Hardware flow control for modem and RS-485 transceiver Communication control/error detection flags Parity control: Transmits parity bit Checks parity of received data byte Interrupt sources with flags Multiprocessor communications: wake-up from Mute mode by idle line detection or address mark d",
+                  "page": 33,
+                  "section_id": null,
+                  "section_title": "The USART main features are:",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.76338196,
+                  "fusion_score": 0.011764705882352941,
+                  "rerank_score": 0.0909230038523674,
+                  "truncated": true
+                },
+                {
+                  "chunk_id": "chunk-6b9e6c9006c754491bf78eaf",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n2 Description\nTable: Table 1. Device features and peripheral counts\nColumns: Peripherals | STM32C5A3KxT | STM32C5A3KxU | STM32C5A3CxT STM32C5A3CxU | STM32C5A3RxT | STM32C5A3MxT | STM32C5A3VxT | STM32C5A3ZxT\nPeripherals: One-time-programmable (Kbytes) | STM32C5A3ZxT: 4.5",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 50.74984,
+                  "vector_score": null,
+                  "fusion_score": 0.0136986301369863,
+                  "rerank_score": 0.08062963932752609,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-25d454b985e19a50a379164d",
+                  "excerpt": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography\n3.22 AES hardware accelerator (AES)\nTable: Table 5. AES features\nColumns: Modes or features(1) | AES | SAES\nModes or features(1): ECB, CBC chaining | AES: X | SAES: X\nNotes: 1. X = Supported.",
+                  "page": 21,
+                  "section_id": null,
+                  "section_title": "3.22 AES hardware accelerator (AES)",
+                  "element_type": "table",
+                  "bm25_score": 34.91058,
+                  "vector_score": 0.7712836,
+                  "fusion_score": 0.024585477415666093,
+                  "rerank_score": 0.015424045734107494,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-b741624ccd4858a3dbea5973\",\"expected_document_id\":\"doc-5de55d687185d23349e83e09e3008a88\"}",
+          "call_id": "call_fbpokWYibWRsY98SVhPqLJf3",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_048a216087b5dbd8006b194ff42d9887d2bc27727da30c48e4",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_048a216087b5dbd8006b194ff26a2c87d29cd01601739891ba",
+        "created_at": 1796820978.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_048a216087b5dbd8006b194ff26a2c87d29cd01601739891ba",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-b741624ccd4858a3dbea5973",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "call_fbpokWYibWRsY98SVhPqLJf3",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 8052,
+        "output_tokens": 57,
+        "total_tokens": 8109,
+        "input_token_details": {
+          "cache_creation": 4234,
+          "cache_read": 3692
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"0fbb5f04265b4388b827d5ca27431b97\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-b741624ccd4858a3dbea5973\",\"content\":\"SRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC\",\"conditions\":{},\"page\":9,\"bbox\":[96.43465283203125,362.8544910888672,281.5653752441406,387.26929443359376],\"section_id\":\"sec-a7c58d88d4efc724682d\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_e7e7eb57-6eb0-4628-bd2c-b9fea98f2600"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "ee30f433-8bc2-4376-98d5-c6e988c3369f",
+      "tool_call_id": "call_fbpokWYibWRsY98SVhPqLJf3",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "0fbb5f04265b4388b827d5ca27431b97",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-b741624ccd4858a3dbea5973",
+            "content": "SRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC",
+            "conditions": {},
+            "page": 9,
+            "bbox": [
+              96.43465283203125,
+              362.8544910888672,
+              281.5653752441406,
+              387.26929443359376
+            ],
+            "section_id": "sec-a7c58d88d4efc724682d",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 3.4.2 Embedded SRAMs",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"支持 ECC 的 SRAM 容量\",\"status\":\"supported\",\"fact\":\"SRAM2 的 128 Kbytes 支持可选 ECC（第 9 页，第 3.4.2 节）[chunk-b741624ccd4858a3dbea5973]。\",\"conclusion\":\"\",\"conditions\":[\"仅在启用 ECC 时受保护。\"],\"chunk_ids\":[\"chunk-b741624ccd4858a3dbea5973\"],\"field_id\":\"sram_ecc\"}]}",
+          "call_id": "call_PLlIE3AejbXlDY1QFyPDWNaA",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_048a216087b5dbd8006b194ffcfd5487d284dbf98c9ad0d053",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_048a216087b5dbd8006b194ffb1af487d29c919ec8bb2472a4",
+        "created_at": 1796820987.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_048a216087b5dbd8006b194ffb1af487d29c919ec8bb2472a4",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "支持 ECC 的 SRAM 容量",
+                "status": "supported",
+                "fact": "SRAM2 的 128 Kbytes 支持可选 ECC（第 9 页，第 3.4.2 节）[chunk-b741624ccd4858a3dbea5973]。",
+                "conclusion": "",
+                "conditions": [
+                  "仅在启用 ECC 时受保护。"
+                ],
+                "chunk_ids": [
+                  "chunk-b741624ccd4858a3dbea5973"
+                ],
+                "field_id": "sram_ecc"
+              }
+            ]
+          },
+          "id": "call_PLlIE3AejbXlDY1QFyPDWNaA",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 8361,
+        "output_tokens": 121,
+        "total_tokens": 8482,
+        "input_token_details": {
+          "cache_creation": 309,
+          "cache_read": 7926
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='支持 ECC 的 SRAM 容量', status='supported', fact='SRAM2 的 128 Kbytes 支持可选 ECC（第 9 页，第 3.4.2 节）[chunk-b741624ccd4858a3dbea5973]。', conclusion='', conditions=['仅在启用 ECC 时受保护。'], chunk_ids=['chunk-b741624ccd4858a3dbea5973'], field_id='sram_ecc')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "d6d21177-2e66-4344-8698-00607e79ebef",
+      "tool_call_id": "call_PLlIE3AejbXlDY1QFyPDWNaA",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\": \"chunk-5f97ce156d30ccecba38ad86\", \"expected_document_id\": \"doc-5de55d687185d23349e83e09e3008a88\"}",
+          "call_id": "call_96d922fb343841b6bec8f9537aaf2707",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0a7d99a709e7feff006b1950058b7887d09235e3a1a88a8441",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\": \"chunk-b741624ccd4858a3dbea5973\", \"expected_document_id\": \"doc-5de55d687185d23349e83e09e3008a88\"}",
+          "call_id": "call_33a864ee8ab1423193b7fc435b84ef8a",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0a7d99a709e7feff006b195007a8e087d0aa7ef68ea5fee0c7",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0a7d99a709e7feff006b195003fef487d0bbe106e817591917",
+        "created_at": 1796820996.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0a7d99a709e7feff006b195003fef487d0bbe106e817591917",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-5f97ce156d30ccecba38ad86",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "call_96d922fb343841b6bec8f9537aaf2707",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-b741624ccd4858a3dbea5973",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "call_33a864ee8ab1423193b7fc435b84ef8a",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2227,
+        "output_tokens": 128,
+        "total_tokens": 2355,
+        "input_token_details": {
+          "cache_creation": 559,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"968fa6c93ff54f51817cae1b171b4e2c\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-b741624ccd4858a3dbea5973\",\"content\":\"SRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC\",\"conditions\":{},\"page\":9,\"bbox\":[96.43465283203125,362.8544910888672,281.5653752441406,387.26929443359376],\"section_id\":\"sec-a7c58d88d4efc724682d\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 3.4.2 Embedded SRAMs\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_598a22fb-cee6-4079-b891-160e438a8a26"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "0c754fb5-a23b-41c0-b45c-b3dba87fc5a9",
+      "tool_call_id": "call_33a864ee8ab1423193b7fc435b84ef8a",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "968fa6c93ff54f51817cae1b171b4e2c",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-b741624ccd4858a3dbea5973",
+            "content": "SRAM1: 128 Kbytes SRAM2: 128 Kbytes with optional ECC",
+            "conditions": {},
+            "page": 9,
+            "bbox": [
+              96.43465283203125,
+              362.8544910888672,
+              281.5653752441406,
+              387.26929443359376
+            ],
+            "section_id": "sec-a7c58d88d4efc724682d",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 3.4.2 Embedded SRAMs",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"702c957aeb514931a2d81668f1f32ff6\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-5f97ce156d30ccecba38ad86\",\"content\":\"Peripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256\",\"conditions\":{},\"page\":4,\"bbox\":[41.07401879882813,597.7417370605468,554.7968916015625,781.2737070312501],\"section_id\":\"sec-854be60ce66f6d0da6cd\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_ca6b7b5c-0bb0-4474-94ef-a09379c35a20"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "a4b66a40-0b35-4fcd-8b15-6667b8c2bf5b",
+      "tool_call_id": "call_96d922fb343841b6bec8f9537aaf2707",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "702c957aeb514931a2d81668f1f32ff6",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-5f97ce156d30ccecba38ad86",
+            "content": "Peripherals: SRAM (Kbytes) | STM32C5A3ZxT: 256",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              41.07401879882813,
+              597.7417370605468,
+              554.7968916015625,
+              781.2737070312501
+            ],
+            "section_id": "sec-854be60ce66f6d0da6cd",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"ECC SRAM 占总 SRAM 的比例\",\"status\":\"supported\",\"fact\":\"SRAM2 为 128 Kbytes，支持可选 ECC（第 9 页，§3.4.2）[chunk-b741624ccd4858a3dbea5973]；SRAM 总容量为 256 Kbytes（第 4 页，表 1）[chunk-5f97ce156d30ccecba38ad86]。\",\"conclusion\":\"启用 ECC 时，受保护的 SRAM 占总 SRAM 的 1/2（128 Kbytes ÷ 256 Kbytes）[chunk-b741624ccd4858a3dbea5973][chunk-5f97ce156d30ccecba38ad86]。\",\"conditions\":[\"对 STM32C5A3ZG 采用 STM32C5A3ZxT 列。\",\"仅在启用 ECC 时，SRAM2 的这部分容量受保护。\"],\"chunk_ids\":[\"chunk-b741624ccd4858a3dbea5973\",\"chunk-5f97ce156d30ccecba38ad86\"],\"field_id\":\"sram_fraction\"}]}",
+          "call_id": "call_fZoDtEn0IOmxqkxmkUnfrRuu",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0a7d99a709e7feff006b19501b33b487d0870dcfeecb8da573",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0a7d99a709e7feff006b19500cb27887d08193359be17bbe2d",
+        "created_at": 1796821004.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0a7d99a709e7feff006b19500cb27887d08193359be17bbe2d",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "ECC SRAM 占总 SRAM 的比例",
+                "status": "supported",
+                "fact": "SRAM2 为 128 Kbytes，支持可选 ECC（第 9 页，§3.4.2）[chunk-b741624ccd4858a3dbea5973]；SRAM 总容量为 256 Kbytes（第 4 页，表 1）[chunk-5f97ce156d30ccecba38ad86]。",
+                "conclusion": "启用 ECC 时，受保护的 SRAM 占总 SRAM 的 1/2（128 Kbytes ÷ 256 Kbytes）[chunk-b741624ccd4858a3dbea5973][chunk-5f97ce156d30ccecba38ad86]。",
+                "conditions": [
+                  "对 STM32C5A3ZG 采用 STM32C5A3ZxT 列。",
+                  "仅在启用 ECC 时，SRAM2 的这部分容量受保护。"
+                ],
+                "chunk_ids": [
+                  "chunk-b741624ccd4858a3dbea5973",
+                  "chunk-5f97ce156d30ccecba38ad86"
+                ],
+                "field_id": "sram_fraction"
+              }
+            ]
+          },
+          "id": "call_fZoDtEn0IOmxqkxmkUnfrRuu",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2856,
+        "output_tokens": 265,
+        "total_tokens": 3121,
+        "input_token_details": {
+          "cache_creation": 629,
+          "cache_read": 2101
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='ECC SRAM 占总 SRAM 的比例', status='supported', fact='SRAM2 为 128 Kbytes，支持可选 ECC（第 9 页，§3.4.2）[chunk-b741624ccd4858a3dbea5973]；SRAM 总容量为 256 Kbytes（第 4 页，表 1）[chunk-5f97ce156d30ccecba38ad86]。', conclusion='启用 ECC 时，受保护的 SRAM 占总 SRAM 的 1/2（128 Kbytes ÷ 256 Kbytes）[chunk-b741624ccd4858a3dbea5973][chunk-5f97ce156d30ccecba38ad86]。', conditions=['对 STM32C5A3ZG 采用 STM32C5A3ZxT 列。', '仅在启用 ECC 时，SRAM2 的这部分容量受保护。'], chunk_ids=['chunk-b741624ccd4858a3dbea5973', 'chunk-5f97ce156d30ccecba38ad86'], field_id='sram_fraction')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "2caea10d-1659-4816-b61c-1586a7c2c3a2",
+      "tool_call_id": "call_fZoDtEn0IOmxqkxmkUnfrRuu",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-e4a113d784d7e08df591e55b\",\"expected_document_id\":\"doc-5de55d687185d23349e83e09e3008a88\"}",
+          "call_id": "call_eb7c890fc3d04583bdbff4e06f832b4a",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_01bfeca05177a0ad006b195005aca887d088b3114273b66e27",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01bfeca05177a0ad006b19500448b087d0869816a7f86a9048",
+        "created_at": 1796820996.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01bfeca05177a0ad006b19500448b087d0869816a7f86a9048",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-e4a113d784d7e08df591e55b",
+            "expected_document_id": "doc-5de55d687185d23349e83e09e3008a88"
+          },
+          "id": "call_eb7c890fc3d04583bdbff4e06f832b4a",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2218,
+        "output_tokens": 60,
+        "total_tokens": 2278,
+        "input_token_details": {
+          "cache_creation": 550,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"0579e7dda35241eca7b545c5860c007d\",\"document_id\":\"doc-5de55d687185d23349e83e09e3008a88\",\"revision\":null,\"artifact_version\":\"ad485cca2a2c20fb\",\"evidence\":{\"chunk_id\":\"chunk-e4a113d784d7e08df591e55b\",\"content\":\"Peripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1\",\"conditions\":{},\"page\":4,\"bbox\":[41.07401879882813,597.7417370605468,554.7968916015625,781.2737070312501],\"section_id\":\"sec-854be60ce66f6d0da6cd\",\"section_title\":\"Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_8dcb5a0f-0fc8-40a5-9053-55cca733a194"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "05d649bb-10c5-4151-ad39-723a58f6acab",
+      "tool_call_id": "call_eb7c890fc3d04583bdbff4e06f832b4a",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "0579e7dda35241eca7b545c5860c007d",
+          "document_id": "doc-5de55d687185d23349e83e09e3008a88",
+          "revision": null,
+          "artifact_version": "ad485cca2a2c20fb",
+          "evidence": {
+            "chunk_id": "chunk-e4a113d784d7e08df591e55b",
+            "content": "Peripherals: Flash memory (Mbytes) | STM32C5A3ZxT: 1",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              41.07401879882813,
+              597.7417370605468,
+              554.7968916015625,
+              781.2737070312501
+            ],
+            "section_id": "sec-854be60ce66f6d0da6cd",
+            "section_title": "Arm® Cortex®-M33 32-bit MCU with FPU, at 144 MHz, 593 CoreMark®, 1 Mbyte flash memory, 256-Kbyte RAM, I3C, cryptography > 2 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Flash 总容量\",\"status\":\"supported\",\"fact\":\"1 Mbyte（第 4 页，表 1）[chunk-e4a113d784d7e08df591e55b]。\",\"conclusion\":\"\",\"conditions\":[\"STM32C5A3ZG 按表 1 的通配型号 STM32C5A3ZxT 对应项查取 [chunk-e4a113d784d7e08df591e55b]。\"],\"chunk_ids\":[\"chunk-e4a113d784d7e08df591e55b\"],\"field_id\":\"flash_total\"}]}",
+          "call_id": "call_u38mzaMbS2VKnH3wGTvI6llF",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_01bfeca05177a0ad006b19500c742087d09c6cfa1ea8a376dc",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01bfeca05177a0ad006b19500b20c887d0a5041939c6a5d42b",
+        "created_at": 1796821003.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01bfeca05177a0ad006b19500b20c887d0a5041939c6a5d42b",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Flash 总容量",
+                "status": "supported",
+                "fact": "1 Mbyte（第 4 页，表 1）[chunk-e4a113d784d7e08df591e55b]。",
+                "conclusion": "",
+                "conditions": [
+                  "STM32C5A3ZG 按表 1 的通配型号 STM32C5A3ZxT 对应项查取 [chunk-e4a113d784d7e08df591e55b]。"
+                ],
+                "chunk_ids": [
+                  "chunk-e4a113d784d7e08df591e55b"
+                ],
+                "field_id": "flash_total"
+              }
+            ]
+          },
+          "id": "call_u38mzaMbS2VKnH3wGTvI6llF",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2529,
+        "output_tokens": 146,
+        "total_tokens": 2675,
+        "input_token_details": {
+          "cache_creation": 311,
+          "cache_read": 2092
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Flash 总容量', status='supported', fact='1 Mbyte（第 4 页，表 1）[chunk-e4a113d784d7e08df591e55b]。', conclusion='', conditions=['STM32C5A3ZG 按表 1 的通配型号 STM32C5A3ZxT 对应项查取 [chunk-e4a113d784d7e08df591e55b]。'], chunk_ids=['chunk-e4a113d784d7e08df591e55b'], field_id='flash_total')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "026a6c99-85ed-476b-ae45-eb2b3ccd3d3b",
+      "tool_call_id": "call_u38mzaMbS2VKnH3wGTvI6llF",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- 仅用 document_id=doc-5de55d687185d23349e83e09e3008a88 确认该文档是否涵盖 STM32C5A3ZG，以及后续应采用哪个型号或容量对应项。：已查证。手册涵盖 STM32C5A3xxx 系列（第 3 页，第 1 节）[chunk-90d4577adcbe13294fc79136]；表 1 列有 STM32C5A3ZxT，其 Flash 容量对应项为 1 Mbyte（第 4 页）[chunk-e4a113d784d7e08df591e55b]。；后续对 STM32C5A3ZG 采用表 1 的 STM32C5A3ZxT（1 Mbyte）对应项 [chunk-e4a113d784d7e08df591e55b]。这是按表中通配型号匹配，不是对完整订货号的确认。 [chunk-90d4577adcbe13294fc79136] [chunk-e4a113d784d7e08df591e55b]\n- STM32C5A3ZG 的 SRAM 总容量是多少？保留文档单位，不计入 Flash。：已查证。256 Kbytes（第 4 页，表 1 的 SRAM 行，不含 Flash）[chunk-5f97ce156d30ccecba38ad86]。（条件：按已确认的型号对应关系，采用 STM32C5A3ZxT 列。） [chunk-5f97ce156d30ccecba38ad86]\n- STM32C5A3ZG 的 SRAM 中有多少容量受 ECC 保护？保留文档单位。：已查证。SRAM2 的 128 Kbytes 支持可选 ECC（第 9 页，第 3.4.2 节）[chunk-b741624ccd4858a3dbea5973]。（条件：仅在启用 ECC 时受保护。） [chunk-b741624ccd4858a3dbea5973]\n- 受 ECC 保护的 SRAM 容量占 SRAM 总容量的几分之几？统一单位后，以已查证的 ECC SRAM 容量为分子、SRAM 总容量为分母。：已查证。SRAM2 为 128 Kbytes，支持可选 ECC（第 9 页，§3.4.2）[chunk-b741624ccd4858a3dbea5973]；SRAM 总容量为 256 Kbytes（第 4 页，表 1）[chunk-5f97ce156d30ccecba38ad86]。；启用 ECC 时，受保护的 SRAM 占总 SRAM 的 1/2（128 Kbytes ÷ 256 Kbytes）[chunk-b741624ccd4858a3dbea5973][chunk-5f97ce156d30ccecba38ad86]。（条件：对 STM32C5A3ZG 采用 STM32C5A3ZxT 列。；仅在启用 ECC 时，SRAM2 的这部分容量受保护。） [chunk-b741624ccd4858a3dbea5973] [chunk-5f97ce156d30ccecba38ad86]\n- STM32C5A3ZG 的 Flash 总容量是多少？保留文档单位，与 SRAM 容量分开报告。：已查证。1 Mbyte（第 4 页，表 1）[chunk-e4a113d784d7e08df591e55b]。（条件：STM32C5A3ZG 按表 1 的通配型号 STM32C5A3ZxT 对应项查取 [chunk-e4a113d784d7e08df591e55b]。） [chunk-e4a113d784d7e08df591e55b]\n- STM32C5A3ZG 的 Flash 有多少个 bank？将 bank 数与 Flash 总容量分开报告。：未完成。模型未返回唯一的计划查询项，尚未完成查证。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "4ea96eb9-d2b0-4526-82eb-4941491f00e7",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-90d4577adcbe13294fc79136",
+      "chunk-e4a113d784d7e08df591e55b",
+      "chunk-5f97ce156d30ccecba38ad86",
+      "chunk-b741624ccd4858a3dbea5973"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 145.594,
+  "model_calls": 17,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

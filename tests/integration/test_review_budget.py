@@ -9,6 +9,7 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage
 from pydantic import Field
 
+from datasheet_agent.agent import review_budget
 from datasheet_agent.agent.review import ReviewRuntime
 from datasheet_agent.config import Settings
 
@@ -100,6 +101,22 @@ async def run_document(runtime):
         "deadline": monotonic() + 30,
     }
     return runtime.finalize(await runtime.investigate(state))["response"]
+
+
+async def test_document_can_submit_cited_results_at_investigation_deadline(
+    build_runtime, monkeypatch
+):
+    runtime, calls, model = await build_runtime(
+        [AIMessage(content="", tool_calls=[read_call()]), assessment(missing=True)]
+    )
+    # 完成第一次原文读取后推进查证时钟，保留外层请求的收尾时间。
+    monkeypatch.setattr(review_budget, "monotonic", lambda: monotonic() + (60 if calls else 0))
+    response = await run_document(runtime)
+    assert response.status == "partial"
+    assert [item.status for item in response.items] == ["supported", "failed"]
+    assert response.items[0].evidence_ids == ["d1:c1"]
+    assert "查证时间已用完" in response.warnings[0]
+    assert model.bindings[-1]["names"] == ["DocumentAssessment"]
 
 
 @pytest.mark.parametrize("limit", ["tool", "model"])

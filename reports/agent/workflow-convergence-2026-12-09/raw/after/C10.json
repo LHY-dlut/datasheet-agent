@@ -1,0 +1,2070 @@
+{
+  "id": "C10",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "f7c174eff22318ca0ec5102d13b89244eb78a766",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+      "sha256": "896fc5601df00779e650ff8e9d52ac8f800ce14d404d19f976383ae205053f47",
+      "chunk_count": 1542
+    }
+  ],
+  "question": "Read the STM32C031 family ordering distinction for flash code 4 and code 6. State the flash capacity for the requested STM32C031C4 rather than taking the family maximum, then identify CPU core.",
+  "error": null,
+  "answer": "- Using only document_id=doc-896fc5601df00779e650ff8e9d52ac8f, what flash capacity does STM32C031 family ordering code 4 denote?：已查证。16 Kbytes of flash for code 4, including STM32C031C4.（条件：Section 2, Table 2, p. 9 (device columns and Flash memory row).） [chunk-03539449f589b1b1a15df24f] [chunk-85aed34c805ef015eb68dd13]\n- Using only the specified document, what flash capacity does STM32C031 family ordering code 6 denote?：已查证。32 Kbytes of flash for code 6.（条件：Section 2, Table 2, p. 9 (device columns and Flash memory row).） [chunk-03539449f589b1b1a15df24f] [chunk-85aed34c805ef015eb68dd13]\n- What is the flash capacity of the requested STM32C031C4 specifically, applying its flash ordering code rather than reporting the family maximum?：已查证。The STM32C031C4 has 16 Kbytes of flash memory (flash ordering code 4).（条件：Section 2, Table 2, p. 9: STM32C031_C4 device column, Flash memory row.） [chunk-03539449f589b1b1a15df24f] [chunk-85aed34c805ef015eb68dd13]\n- Using only the specified document, which CPU core does the STM32C031C4 use?：已查证。Arm® Cortex®-M0+ 32-bit RISC core [chunk-e108c3c13482d240f65e927b] [chunk-eda0f2ebe540b945c725ab49]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "flash_code_4",
+          "question": "Using only document_id=doc-896fc5601df00779e650ff8e9d52ac8f, what flash capacity does STM32C031 family ordering code 4 denote?",
+          "evidence_group": "ordering_flash_codes",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "flash_code_6",
+          "question": "Using only the specified document, what flash capacity does STM32C031 family ordering code 6 denote?",
+          "evidence_group": "ordering_flash_codes",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "stm32c031c4_flash",
+          "question": "What is the flash capacity of the requested STM32C031C4 specifically, applying its flash ordering code rather than reporting the family maximum?",
+          "evidence_group": "ordering_flash_codes",
+          "depends_on": [
+            "flash_code_4"
+          ],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "cpu_core",
+          "question": "Using only the specified document, which CPU core does the STM32C031C4 use?",
+          "evidence_group": "cpu_core",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "f7885f97e6c095fde6fc192374d34511e9309b48a0fa6379abf3f013be3d324c"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "flash_code_4",
+        "question": "Using only document_id=doc-896fc5601df00779e650ff8e9d52ac8f, what flash capacity does STM32C031 family ordering code 4 denote?",
+        "status": "supported",
+        "fact": "16 Kbytes of flash for code 4, including STM32C031C4.",
+        "conclusion": "",
+        "conditions": [
+          "Section 2, Table 2, p. 9 (device columns and Flash memory row)."
+        ],
+        "chunk_ids": [
+          "chunk-03539449f589b1b1a15df24f",
+          "chunk-85aed34c805ef015eb68dd13"
+        ]
+      },
+      {
+        "field_id": "flash_code_6",
+        "question": "Using only the specified document, what flash capacity does STM32C031 family ordering code 6 denote?",
+        "status": "supported",
+        "fact": "32 Kbytes of flash for code 6.",
+        "conclusion": "",
+        "conditions": [
+          "Section 2, Table 2, p. 9 (device columns and Flash memory row)."
+        ],
+        "chunk_ids": [
+          "chunk-03539449f589b1b1a15df24f",
+          "chunk-85aed34c805ef015eb68dd13"
+        ]
+      },
+      {
+        "field_id": "stm32c031c4_flash",
+        "question": "What is the flash capacity of the requested STM32C031C4 specifically, applying its flash ordering code rather than reporting the family maximum?",
+        "status": "supported",
+        "fact": "The STM32C031C4 has 16 Kbytes of flash memory (flash ordering code 4).",
+        "conclusion": "",
+        "conditions": [
+          "Section 2, Table 2, p. 9: STM32C031_C4 device column, Flash memory row."
+        ],
+        "chunk_ids": [
+          "chunk-03539449f589b1b1a15df24f",
+          "chunk-85aed34c805ef015eb68dd13"
+        ]
+      },
+      {
+        "field_id": "cpu_core",
+        "question": "Using only the specified document, which CPU core does the STM32C031C4 use?",
+        "status": "supported",
+        "fact": "Arm® Cortex®-M0+ 32-bit RISC core",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-e108c3c13482d240f65e927b",
+          "chunk-eda0f2ebe540b945c725ab49"
+        ]
+      }
+    ],
+    "planned_fields": 4,
+    "supported_fields": 4,
+    "status": "answered",
+    "covered_fields": 4,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 12,
+      "model_calls": 9,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "cpu_core",
+        "field_ids": [
+          "cpu_core"
+        ],
+        "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+        "status": "supported",
+        "seconds": 27.296,
+        "reason": null,
+        "tool_calls": 4,
+        "model_calls": 3,
+        "tool_limit": 8,
+        "model_limit": 5,
+        "finalization_reserved_seconds": 12
+      },
+      {
+        "field_id": "flash_code_4",
+        "field_ids": [
+          "flash_code_4",
+          "flash_code_6"
+        ],
+        "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+        "status": "supported",
+        "seconds": 43.042,
+        "reason": null,
+        "tool_calls": 8,
+        "model_calls": 5,
+        "tool_limit": 24,
+        "model_limit": 15,
+        "finalization_reserved_seconds": 12
+      },
+      {
+        "field_id": "stm32c031c4_flash",
+        "field_ids": [
+          "stm32c031c4_flash"
+        ],
+        "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+        "status": "supported",
+        "seconds": 9.022,
+        "reason": null,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 28,
+        "model_limit": 16,
+        "finalization_reserved_seconds": 12
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"flash_code_4\",\"question\":\"Using only document_id=doc-896fc5601df00779e650ff8e9d52ac8f, what flash capacity does STM32C031 family ordering code 4 denote?\",\"evidence_group\":\"ordering_flash_codes\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"flash_code_6\",\"question\":\"Using only the specified document, what flash capacity does STM32C031 family ordering code 6 denote?\",\"evidence_group\":\"ordering_flash_codes\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"stm32c031c4_flash\",\"question\":\"What is the flash capacity of the requested STM32C031C4 specifically, applying its flash ordering code rather than reporting the family maximum?\",\"evidence_group\":\"ordering_flash_codes\",\"depends_on\":[\"flash_code_4\"],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"cpu_core\",\"question\":\"Using only the specified document, which CPU core does the STM32C031C4 use?\",\"evidence_group\":\"cpu_core\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_8db20d96aa0e478caf4aeab465981b79",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_0684def31c60c899006b196c2a6b3487d19d42697021fbd7e4",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0684def31c60c899006b196c29cba487d1ad85c49394c4459a",
+        "created_at": 1796828201.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0684def31c60c899006b196c29cba487d1ad85c49394c4459a",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "flash_code_4",
+                "question": "Using only document_id=doc-896fc5601df00779e650ff8e9d52ac8f, what flash capacity does STM32C031 family ordering code 4 denote?",
+                "evidence_group": "ordering_flash_codes",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "flash_code_6",
+                "question": "Using only the specified document, what flash capacity does STM32C031 family ordering code 6 denote?",
+                "evidence_group": "ordering_flash_codes",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "stm32c031c4_flash",
+                "question": "What is the flash capacity of the requested STM32C031C4 specifically, applying its flash ordering code rather than reporting the family maximum?",
+                "evidence_group": "ordering_flash_codes",
+                "depends_on": [
+                  "flash_code_4"
+                ],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "cpu_core",
+                "question": "Using only the specified document, which CPU core does the STM32C031C4 use?",
+                "evidence_group": "cpu_core",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_8db20d96aa0e478caf4aeab465981b79",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 864,
+        "output_tokens": 269,
+        "total_tokens": 1133,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='flash_code_4', question='Using only document_id=doc-896fc5601df00779e650ff8e9d52ac8f, what flash capacity does STM32C031 family ordering code 4 denote?', evidence_group='ordering_flash_codes', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='flash_code_6', question='Using only the specified document, what flash capacity does STM32C031 family ordering code 6 denote?', evidence_group='ordering_flash_codes', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='stm32c031c4_flash', question='What is the flash capacity of the requested STM32C031C4 specifically, applying its flash ordering code rather than reporting the family maximum?', evidence_group='ordering_flash_codes', depends_on=['flash_code_4'], activation_condition='', accept_not_found_dependency=False), QuestionField(id='cpu_core', question='Using only the specified document, which CPU core does the STM32C031C4 use?', evidence_group='cpu_core', depends_on=[], activation_condition='', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "aeaec62d-b85d-49fd-917f-fd4bde631e49",
+      "tool_call_id": "call_8db20d96aa0e478caf4aeab465981b79",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"queries\":[{\"query_id\":\"cpu_core\",\"query\":\"STM32C031C4 CPU core Arm Cortex processor family STM32C031x4 x6\",\"limit\":4},{\"query_id\":\"ordering\",\"query\":\"STM32C031 ordering information flash memory size code 4 code 6 STM32C031C4\",\"limit\":3}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_c22f37d19e664eff95743428013ddfe0",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_03350198d21ca8ac006b196c33105c87d29ecf6e2d929c1dc5",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03350198d21ca8ac006b196c32641c87d2b94138532d2f32d4",
+        "created_at": 1796828210.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03350198d21ca8ac006b196c32641c87d2b94138532d2f32d4",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+            "queries": [
+              {
+                "query_id": "cpu_core",
+                "query": "STM32C031C4 CPU core Arm Cortex processor family STM32C031x4 x6",
+                "limit": 4
+              },
+              {
+                "query_id": "ordering",
+                "query": "STM32C031 ordering information flash memory size code 4 code 6 STM32C031C4",
+                "limit": 3
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_c22f37d19e664eff95743428013ddfe0",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1968,
+        "output_tokens": 119,
+        "total_tokens": 2087,
+        "input_token_details": {
+          "cache_creation": 256,
+          "cache_read": 1586
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c7f4f6e5716d4040b826980e25d928df\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"results\":[{\"query_id\":\"cpu_core\",\"evidence\":[{\"chunk_id\":\"chunk-eda0f2ebe540b945c725ab49\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nThe STM32C031x4/x6 mainstream microcontrollers are based on high-performance Arm® Cortex®-M0+ 32-bit RISC core operating at up to 48 MHz frequency. Offering a high level of integration, they are suitable for a wide range of applications in consumer, industrial and appliance domains and ready for the Internet of Things (IoT) solutions.\",\"page\":9,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"text\",\"bm25_score\":63.996323,\"vector_score\":0.87066555,\"fusion_score\":0.027425373134328357,\"rerank_score\":0.9841163754463196,\"truncated\":false},{\"chunk_id\":\"chunk-2598ee9ce2b34a9980a8715e\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts\\nColumns: Peripheral | Peripheral | STM32C031_\\nPeripheral: Max. CPU frequency | Peripheral: Max. CPU frequency | STM32C031_: 48 MHz\",\"page\":9,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":93.704926,\"vector_score\":0.8763881,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9338687062263489,\"truncated\":false},{\"chunk_id\":\"chunk-b7b60d11f02df42abf7c36ee\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n3.1 Arm® Cortex®-M0+ core with MPU\\nOwing to embedded Arm core, the STM32C031x4/x6 devices are compatible with Arm tools and software.\",\"page\":12,\"section_id\":null,\"section_title\":\"3.1 Arm® Cortex®-M0+ core with MPU\",\"element_type\":\"text\",\"bm25_score\":83.45177,\"vector_score\":0.8855953,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9678818583488464,\"truncated\":false},{\"chunk_id\":\"chunk-b2b3ebefa657e5e5fe4cf5ac\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts\\nColumns: Peripheral | Peripheral | STM32C031_\\nPeripheral: Timers | Peripheral: SysTick | STM32C031_: 1\",\"page\":9,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":72.84289,\"vector_score\":0.87140846,\"fusion_score\":0.030776515151515152,\"rerank_score\":0.8735069036483765,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"ordering\",\"evidence\":[{\"chunk_id\":\"chunk-8dca533797378da1317a731c\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\\nColumns: Peripheral | STM32C031_\\nPeripheral: Peripheral | column_2: _F4 | column_3: _F6 | column_4: _G4 | column_5: _G6 | column_6: _K4 | column_7: _K6 | column_8: _C4 | STM32C031_: _C6\\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\\\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\\nSearch aliases: 1 | 2\",\"page\":10,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":36.24988,\"vector_score\":0.8301234,\"fusion_score\":0.029236022193768675,\"rerank_score\":0.914762556552887,\"truncated\":false},{\"chunk_id\":\"chunk-61a1ef0e8c37250c2254f5a3\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n3.3 Embedded flash memory\\nSTM32C031x4/x6 devices feature up to 32 Kbytes of embedded flash memory available for storing code and data.\",\"page\":12,\"section_id\":null,\"section_title\":\"3.3 Embedded flash memory\",\"element_type\":\"text\",\"bm25_score\":39.526714,\"vector_score\":0.86045456,\"fusion_score\":0.03177805800756621,\"rerank_score\":0.6492084264755249,\"truncated\":false},{\"chunk_id\":\"chunk-e108c3c13482d240f65e927b\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\nFeatures\\nTable: Table 1. Device summary\\nColumns: Reference | Part number\\nReference: STM32C031x4 | Part number: STM32C031C4, STM32C031F4, STM32C031G4, STM32C031K4\",\"page\":1,\"section_id\":null,\"section_title\":\"Features\",\"element_type\":\"table\",\"bm25_score\":40.68698,\"vector_score\":0.82404804,\"fusion_score\":0.028949545078577336,\"rerank_score\":0.9015564918518066,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_2700a0b2-96fb-44b4-923c-a647f83c694b"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "80c5e13b-fd92-48f7-b5f8-207da3e96d49",
+      "tool_call_id": "call_c22f37d19e664eff95743428013ddfe0",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c7f4f6e5716d4040b826980e25d928df",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "results": [
+            {
+              "query_id": "cpu_core",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-eda0f2ebe540b945c725ab49",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nThe STM32C031x4/x6 mainstream microcontrollers are based on high-performance Arm® Cortex®-M0+ 32-bit RISC core operating at up to 48 MHz frequency. Offering a high level of integration, they are suitable for a wide range of applications in consumer, industrial and appliance domains and ready for the Internet of Things (IoT) solutions.",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "text",
+                  "bm25_score": 63.996323,
+                  "vector_score": 0.87066555,
+                  "fusion_score": 0.027425373134328357,
+                  "rerank_score": 0.9841163754463196,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-2598ee9ce2b34a9980a8715e",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts\nColumns: Peripheral | Peripheral | STM32C031_\nPeripheral: Max. CPU frequency | Peripheral: Max. CPU frequency | STM32C031_: 48 MHz",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 93.704926,
+                  "vector_score": 0.8763881,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9338687062263489,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-b7b60d11f02df42abf7c36ee",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n3.1 Arm® Cortex®-M0+ core with MPU\nOwing to embedded Arm core, the STM32C031x4/x6 devices are compatible with Arm tools and software.",
+                  "page": 12,
+                  "section_id": null,
+                  "section_title": "3.1 Arm® Cortex®-M0+ core with MPU",
+                  "element_type": "text",
+                  "bm25_score": 83.45177,
+                  "vector_score": 0.8855953,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9678818583488464,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-b2b3ebefa657e5e5fe4cf5ac",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts\nColumns: Peripheral | Peripheral | STM32C031_\nPeripheral: Timers | Peripheral: SysTick | STM32C031_: 1",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 72.84289,
+                  "vector_score": 0.87140846,
+                  "fusion_score": 0.030776515151515152,
+                  "rerank_score": 0.8735069036483765,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "ordering",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-8dca533797378da1317a731c",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\nColumns: Peripheral | STM32C031_\nPeripheral: Peripheral | column_2: _F4 | column_3: _F6 | column_4: _G4 | column_5: _G6 | column_6: _K4 | column_7: _K6 | column_8: _C4 | STM32C031_: _C6\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\nSearch aliases: 1 | 2",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 36.24988,
+                  "vector_score": 0.8301234,
+                  "fusion_score": 0.029236022193768675,
+                  "rerank_score": 0.914762556552887,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-61a1ef0e8c37250c2254f5a3",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n3.3 Embedded flash memory\nSTM32C031x4/x6 devices feature up to 32 Kbytes of embedded flash memory available for storing code and data.",
+                  "page": 12,
+                  "section_id": null,
+                  "section_title": "3.3 Embedded flash memory",
+                  "element_type": "text",
+                  "bm25_score": 39.526714,
+                  "vector_score": 0.86045456,
+                  "fusion_score": 0.03177805800756621,
+                  "rerank_score": 0.6492084264755249,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e108c3c13482d240f65e927b",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\nFeatures\nTable: Table 1. Device summary\nColumns: Reference | Part number\nReference: STM32C031x4 | Part number: STM32C031C4, STM32C031F4, STM32C031G4, STM32C031K4",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Features",
+                  "element_type": "table",
+                  "bm25_score": 40.68698,
+                  "vector_score": 0.82404804,
+                  "fusion_score": 0.028949545078577336,
+                  "rerank_score": 0.9015564918518066,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-eda0f2ebe540b945c725ab49\",\"expected_document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\"}",
+          "call_id": "call_yxziXUhbBFgptTrAliH9bpwj",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_03350198d21ca8ac006b196c3ebbf087d295dc894fd9d599c7",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-e108c3c13482d240f65e927b\",\"expected_document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\"}",
+          "call_id": "call_Be3h3igkRy8NvBfo11rV1UpZ",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_03350198d21ca8ac006b196c3ebc0487d280ae0b20e119ec87",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"queries\":[{\"query_id\":\"code\",\"query\":\"Table Ordering information scheme Flash memory size\",\"limit\":8}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_zI3fVCqfNP5IndRpiyXRiGro",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_03350198d21ca8ac006b196c3ebc0c87d291172db21a4b8c59",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03350198d21ca8ac006b196c3ae07087d2bdd91045f4527aa8",
+        "created_at": 1796828219.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03350198d21ca8ac006b196c3ae07087d2bdd91045f4527aa8",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-eda0f2ebe540b945c725ab49",
+            "expected_document_id": "doc-896fc5601df00779e650ff8e9d52ac8f"
+          },
+          "id": "call_yxziXUhbBFgptTrAliH9bpwj",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-e108c3c13482d240f65e927b",
+            "expected_document_id": "doc-896fc5601df00779e650ff8e9d52ac8f"
+          },
+          "id": "call_Be3h3igkRy8NvBfo11rV1UpZ",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+            "queries": [
+              {
+                "query_id": "code",
+                "query": "Table Ordering information scheme Flash memory size",
+                "limit": 8
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_zI3fVCqfNP5IndRpiyXRiGro",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3675,
+        "output_tokens": 197,
+        "total_tokens": 3872,
+        "input_token_details": {
+          "cache_creation": 1707,
+          "cache_read": 1842
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"6213191193f04aa7a308c61e9b4e1bed\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"evidence\":{\"chunk_id\":\"chunk-eda0f2ebe540b945c725ab49\",\"content\":\"The STM32C031x4/x6 mainstream microcontrollers are based on high-performance Arm® Cortex®-M0+ 32-bit RISC core operating at up to 48 MHz frequency. Offering a high level of integration, they are suitable for a wide range of applications in consumer, industrial and appliance domains and ready for the Internet of Things (IoT) solutions.\",\"conditions\":{},\"page\":9,\"bbox\":[120.78500000000001,128.826,526.575,178.504],\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"section_title\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 2 Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_18861d52-37a7-45e1-8728-37bd0396b44f"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "3ec57f2a-4cb8-456d-974a-655b8dbd02f1",
+      "tool_call_id": "call_yxziXUhbBFgptTrAliH9bpwj",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "6213191193f04aa7a308c61e9b4e1bed",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "evidence": {
+            "chunk_id": "chunk-eda0f2ebe540b945c725ab49",
+            "content": "The STM32C031x4/x6 mainstream microcontrollers are based on high-performance Arm® Cortex®-M0+ 32-bit RISC core operating at up to 48 MHz frequency. Offering a high level of integration, they are suitable for a wide range of applications in consumer, industrial and appliance domains and ready for the Internet of Things (IoT) solutions.",
+            "conditions": {},
+            "page": 9,
+            "bbox": [
+              120.78500000000001,
+              128.826,
+              526.575,
+              178.504
+            ],
+            "section_id": "sec-26f6f4c1a252d0eabbb9",
+            "section_title": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 2 Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"e4fe81e9737943e6b908510e88879fa9\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"evidence\":{\"chunk_id\":\"chunk-e108c3c13482d240f65e927b\",\"content\":\"Reference: STM32C031x4 | Part number: STM32C031C4, STM32C031F4, STM32C031G4, STM32C031K4\",\"conditions\":{},\"page\":1,\"bbox\":[307.02,500.14799999999997,528.955,575.928],\"section_id\":\"sec-a191c4d303ae60bbb4c0\",\"section_title\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > Features\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_bb73dc2a-7564-4695-8cc4-2aa35cf92c0e"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "eba3fd10-393b-4a03-9a4f-42733cf48226",
+      "tool_call_id": "call_Be3h3igkRy8NvBfo11rV1UpZ",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "e4fe81e9737943e6b908510e88879fa9",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "evidence": {
+            "chunk_id": "chunk-e108c3c13482d240f65e927b",
+            "content": "Reference: STM32C031x4 | Part number: STM32C031C4, STM32C031F4, STM32C031G4, STM32C031K4",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              307.02,
+              500.14799999999997,
+              528.955,
+              575.928
+            ],
+            "section_id": "sec-a191c4d303ae60bbb4c0",
+            "section_title": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > Features",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"631dbef201c7488bb54d7470f649d4c8\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"results\":[{\"query_id\":\"code\",\"evidence\":[{\"chunk_id\":\"chunk-a336ae2de9d0e1df6b56e86c\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n7 Ordering information\\nTR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)\",\"page\":100,\"section_id\":null,\"section_title\":\"7 Ordering information\",\"element_type\":\"image\",\"bm25_score\":37.744396,\"vector_score\":0.7834015,\"fusion_score\":0.028298204527712725,\"rerank_score\":0.6637179851531982,\"truncated\":false},{\"chunk_id\":\"chunk-d4b9e91c45bcb97c2dc13864\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.1 Parameter conditions\\nParameter values defined at temperatures or in temperature ranges out of the ordering information scope are to be ignored.\",\"page\":39,\"section_id\":null,\"section_title\":\"5.1 Parameter conditions\",\"element_type\":\"text\",\"bm25_score\":26.794159,\"vector_score\":null,\"fusion_score\":0.015151515151515152,\"rerank_score\":0.6973612308502197,\"truncated\":false},{\"chunk_id\":\"chunk-96822af97a0e44d04f1021fc\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.3.9 flash memory characteristics\\nTable: Table 43. Flash memory characteristics(1) (continued)\\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\\nSymbol: I_{DD(FlashA)} | Parameter: Average consumption from V_{DD} | Conditions: Page erase | Min: - | Typ: 3.0 | Max: - | Unit: mA\\nNotes: 1. Specified by design – Not tested in production. 2. Values provided also apply to devices with less flash memory than one 32 Kbyte bank\",\"page\":61,\"section_id\":null,\"section_title\":\"5.3.9 flash memory characteristics\",\"element_type\":\"table\",\"bm25_score\":19.21025,\"vector_score\":0.80339193,\"fusion_score\":0.028021349599695006,\"rerank_score\":0.34793326258659363,\"truncated\":false},{\"chunk_id\":\"chunk-8dca533797378da1317a731c\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\\nColumns: Peripheral | STM32C031_\\nPeripheral: Peripheral | column_2: _F4 | column_3: _F6 | column_4: _G4 | column_5: _G6 | column_6: _K4 | column_7: _K6 | column_8: _C4 | STM32C031_: _C6\\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\\\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\\nSearch aliases: 1 | 2\",\"page\":10,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":22.118925,\"vector_score\":null,\"fusion_score\":0.01282051282051282,\"rerank_score\":0.6223659515380859,\"truncated\":false},{\"chunk_id\":\"chunk-d0398a7f9f056e62d026d9a9\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.3.9 flash memory characteristics\\nTable: Table 43. Flash memory characteristics(1) (continued)\\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\\nSymbol: I_{DD(FlashA)} | Parameter: Average consumption from V_{DD} | Conditions: Programming | Min: - | Typ: 3.0 | Max: - | Unit: mA\\nNotes: 1. Specified by design – Not tested in production. 2. Values provided also apply to devices with less flash memory than one 32 Kbyte bank\",\"page\":61,\"section_id\":null,\"section_title\":\"5.3.9 flash memory characteristics\",\"element_type\":\"table\",\"bm25_score\":19.21025,\"vector_score\":0.80265474,\"fusion_score\":0.027637721755368813,\"rerank_score\":0.35707247257232666,\"truncated\":false},{\"chunk_id\":\"chunk-5405141e9cbb0a73fdb5166d\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\nList of tables\\nTable 43. Flash memory characteristics . . 60\",\"page\":5,\"section_id\":null,\"section_title\":\"List of tables\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.79902077,\"fusion_score\":0.014285714285714285,\"rerank_score\":0.6215362548828125,\"truncated\":false},{\"chunk_id\":\"chunk-07f753b2f9c8c8af4c97c36f\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.3.9 flash memory characteristics\\nTable: Table 43. Flash memory characteristics(1)\\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\\nSymbol: t_{ERASE} | Parameter: Page (2 Kbyte) erase time | Conditions: - | Min: - | Typ: 22.0 | Max: 40.0 | Unit: ms\",\"page\":60,\"section_id\":null,\"section_title\":\"5.3.9 flash memory characteristics\",\"element_type\":\"table\",\"bm25_score\":19.093115,\"vector_score\":0.79964495,\"fusion_score\":0.02606951871657754,\"rerank_score\":0.38891416788101196,\"truncated\":false},{\"chunk_id\":\"chunk-22b1d3ce9cfa9fc621130e95\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.3.9 flash memory characteristics\\nTable: Table 43. Flash memory characteristics(1) (continued)\\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\\nSymbol: I_{DD(FlashA)} | Parameter: Average consumption from V_{DD} | Conditions: Mass erase | Min: - | Typ: 5.0 | Max: - | Unit: mA\\nNotes: 1. Specified by design – Not tested in production. 2. Values provided also apply to devices with less flash memory than one 32 Kbyte bank\",\"page\":61,\"section_id\":null,\"section_title\":\"5.3.9 flash memory characteristics\",\"element_type\":\"table\",\"bm25_score\":19.21025,\"vector_score\":0.80335,\"fusion_score\":0.027623285131627734,\"rerank_score\":0.35505232214927673,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_203674b6-0d9c-42d0-a9b4-84ff5ce39b6c"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "816d150e-c3af-4b25-959e-bfceb8fe94b1",
+      "tool_call_id": "call_zI3fVCqfNP5IndRpiyXRiGro",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "631dbef201c7488bb54d7470f649d4c8",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "results": [
+            {
+              "query_id": "code",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-a336ae2de9d0e1df6b56e86c",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n7 Ordering information\nTR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)",
+                  "page": 100,
+                  "section_id": null,
+                  "section_title": "7 Ordering information",
+                  "element_type": "image",
+                  "bm25_score": 37.744396,
+                  "vector_score": 0.7834015,
+                  "fusion_score": 0.028298204527712725,
+                  "rerank_score": 0.6637179851531982,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d4b9e91c45bcb97c2dc13864",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.1 Parameter conditions\nParameter values defined at temperatures or in temperature ranges out of the ordering information scope are to be ignored.",
+                  "page": 39,
+                  "section_id": null,
+                  "section_title": "5.1 Parameter conditions",
+                  "element_type": "text",
+                  "bm25_score": 26.794159,
+                  "vector_score": null,
+                  "fusion_score": 0.015151515151515152,
+                  "rerank_score": 0.6973612308502197,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-96822af97a0e44d04f1021fc",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.3.9 flash memory characteristics\nTable: Table 43. Flash memory characteristics(1) (continued)\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\nSymbol: I_{DD(FlashA)} | Parameter: Average consumption from V_{DD} | Conditions: Page erase | Min: - | Typ: 3.0 | Max: - | Unit: mA\nNotes: 1. Specified by design – Not tested in production. 2. Values provided also apply to devices with less flash memory than one 32 Kbyte bank",
+                  "page": 61,
+                  "section_id": null,
+                  "section_title": "5.3.9 flash memory characteristics",
+                  "element_type": "table",
+                  "bm25_score": 19.21025,
+                  "vector_score": 0.80339193,
+                  "fusion_score": 0.028021349599695006,
+                  "rerank_score": 0.34793326258659363,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-8dca533797378da1317a731c",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\nColumns: Peripheral | STM32C031_\nPeripheral: Peripheral | column_2: _F4 | column_3: _F6 | column_4: _G4 | column_5: _G6 | column_6: _K4 | column_7: _K6 | column_8: _C4 | STM32C031_: _C6\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\nSearch aliases: 1 | 2",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 22.118925,
+                  "vector_score": null,
+                  "fusion_score": 0.01282051282051282,
+                  "rerank_score": 0.6223659515380859,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d0398a7f9f056e62d026d9a9",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.3.9 flash memory characteristics\nTable: Table 43. Flash memory characteristics(1) (continued)\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\nSymbol: I_{DD(FlashA)} | Parameter: Average consumption from V_{DD} | Conditions: Programming | Min: - | Typ: 3.0 | Max: - | Unit: mA\nNotes: 1. Specified by design – Not tested in production. 2. Values provided also apply to devices with less flash memory than one 32 Kbyte bank",
+                  "page": 61,
+                  "section_id": null,
+                  "section_title": "5.3.9 flash memory characteristics",
+                  "element_type": "table",
+                  "bm25_score": 19.21025,
+                  "vector_score": 0.80265474,
+                  "fusion_score": 0.027637721755368813,
+                  "rerank_score": 0.35707247257232666,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5405141e9cbb0a73fdb5166d",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\nList of tables\nTable 43. Flash memory characteristics . . 60",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "List of tables",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.79902077,
+                  "fusion_score": 0.014285714285714285,
+                  "rerank_score": 0.6215362548828125,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-07f753b2f9c8c8af4c97c36f",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.3.9 flash memory characteristics\nTable: Table 43. Flash memory characteristics(1)\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\nSymbol: t_{ERASE} | Parameter: Page (2 Kbyte) erase time | Conditions: - | Min: - | Typ: 22.0 | Max: 40.0 | Unit: ms",
+                  "page": 60,
+                  "section_id": null,
+                  "section_title": "5.3.9 flash memory characteristics",
+                  "element_type": "table",
+                  "bm25_score": 19.093115,
+                  "vector_score": 0.79964495,
+                  "fusion_score": 0.02606951871657754,
+                  "rerank_score": 0.38891416788101196,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-22b1d3ce9cfa9fc621130e95",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.3.9 flash memory characteristics\nTable: Table 43. Flash memory characteristics(1) (continued)\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\nSymbol: I_{DD(FlashA)} | Parameter: Average consumption from V_{DD} | Conditions: Mass erase | Min: - | Typ: 5.0 | Max: - | Unit: mA\nNotes: 1. Specified by design – Not tested in production. 2. Values provided also apply to devices with less flash memory than one 32 Kbyte bank",
+                  "page": 61,
+                  "section_id": null,
+                  "section_title": "5.3.9 flash memory characteristics",
+                  "element_type": "table",
+                  "bm25_score": 19.21025,
+                  "vector_score": 0.80335,
+                  "fusion_score": 0.027623285131627734,
+                  "rerank_score": 0.35505232214927673,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_03350198d21ca8ac006b196c45a80087d2b2c61ef7b9d18187",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGWxI3wbQmhwFtlYMpYqATitInfqZ3xTftmNL63sWNrGFAXBm-nQjo2eWdzbyOkWo1GLLM98u4CsErHEcPyqhk2Umq0QyuG5Mv4zlBOUrVwPVhl3SlGGsIi7tZnkTANUjESfYhqTmyyqj88-6rCeZFXR5oGa_4_3nwKGbg1gd1S-mA_NIkXlrpKaXdXs_jyeIL1AA-dx3LuA_Ovrq_lQ8qWlPyhazm-lNj4Mr6WNMaYZMP6tIADTIX0DVv_D3qZWqTyLpi0coJVmL75RB-ys86ppWfrlZqRZCse5SKLrotSjkueqwWklfQXrGMYXrDTUyCifEmcoNUEpM2_GANJYcT2rFCeVnIWfhxelEml1lNo46G-5lux3iD-dk0UNIcW--0TIM79MzfPIx_E9cCef1zenaNwqLgrkI1wOyXC27Ht_2sXTcf0Z4rkT2NNzbibmFU6ABs1ADQvHb1Dl_65Qr-tfweVkhVHBDlPZD5dFwknlGdLoM0ed1h7361DAINvejp8XUgbUvcM8UGQfyPG9zcMC1ODQV8KTlHM5kB7ZTtoRgNlGhTG-7BdwMij42LobP56ysfdrsBJPMmD1inmTo7NR7AOOawCC5gpKTGRQIJs-X9EORGAw5Z80hjM5_TM_MkTY-KB490ty9nvHE4YzqpfEjHDKMLBzrSPOUzrU4a_fLLtPeyqW0D-ypLlwA4un35T_apzDRgNXBzZvq79xEEDCz_vUOWhjRJGC4Ik3Keauz3chkENAAee76JazlK7x2raBXXUy7zZ-ElmvflnPhqNPrifmDLJUSTE9VsDDpljsvVUtocQ_B6YU5FGoqDmyP-Jzk8tkDaORH95fo3pty8CyAdVNRlzCI9ctJaC4bw9B9FA4cSgIGCclR2SEr-3htkaO8YvxHxOseKZ0cUSjga0ySB1VIzVbT7X8_Dv10fJDF3ATCbNzLhQ8BCHKbteDYQerO7IOOFgZNz7ng7Vohxz7cN2bpoz1PflJN49WqEcP8XIX7X3dbpv2Wc2PhY9wRrg5e0BUXvoDqCWENLcZ4zkWPg9NN5QiAfSEAYF2jkrsmfkM83Kch9WSDAmW-XL29wG6wQ1C4rM0iyRBEuC6TZW807FJamHt5O-qTNDjlgpZpfYLm6i6oeo8zsoVLQyDakCnvyR53BlDHH_V7Gn4oUNbaGRI7uwWjSszBgrYhMmV_OiK6oyNo8OqZnkQ4A7ETv0zCUMyQx8XrRQ_WejTwVX5LEfudo0SXx8iJGnWugFOzHO_3e_3lcZMojyqX8EpoyDK9Yn7BjAXbTNPI1fh0veX3PFffGqAk_gmzLkusj8X3EPRMq1ExW3KLP-rsUcQxgE8vGwOaZHd0KlriIOf0G8E03CnkWYO79mrx0d3PkkfvByo8ibElRkKp5Yz4wLqETjVxuPhdjGcnIT7gPJ48-YdfBkibJ7bNXT_aP4CA0jI__ipH-zn_OhOMP_2LlIEYgEDglShUmo9jiFg6Odv29BvWgeuVpKYkr4wDeWX5Iht3PWyXLFcIwSwpL0RgC6K8uq1uRq0xP0gU1BlguDxB9gvXp6Iqyx3mzlo54aCwS7A6AJOdkDhJz_V9pQBsLrMzcAYY536WNJd7XpJvEPTNYcezOFoN355P7Gz8rRtTSXquZbpjmA8RIPPnxxqlsDNAs18e6mZugc7FelHUJ4AZw8p7olhsaw002oyxq4hwmpBONdu9t4T3mongpgVP5omwkKC0YGe5YIUgKn3kI98SNLm_PAmIx4p3FsG6BURzqMg4NpYepKj-b09Weo_BpfAlUIXwjAbfIUldRPAFb0CT4V2EMRpN7x3q1riAL2GD4ixE106hTL0JMqXOoZ6TSr05g3qSz2csSOEQJ-u4tC4MZXQ1MeoZIV-nHMzk686uI29CvMxf7PFmm5dXdSLixHUEdK1hKGyw50hlHYAkXvzQtWJiglyIJSNnlw5ws_WmnFI6sJc_SBjfuToiFcu-ClNJGlE0bezIoVkTSjSVVvi_WLlxjpNaWz7h4PZ8SHiBVGmjom5QsV2GVZOqGG80Kulo0fjtQfCbXOLpfo7zeTRTuokJmhdwZLZJk4wTFdWXp1oKEDIUqf3EeHCNkA4h--9MKzkF7By783v6ioEh8nX-4np0cl8t0nID_93WQE74rj_jXp1gdHVIXqg1ARnEoUP47_zMc-KHoQU0_fsdWd-s6PqzcA6K-LEMz4Aatw_h2gorwv1_uFbKhIuUGhtJ0lSvcuOa0XLURDBOhLGCCLvdBq35nqRMbafBBKxvI5ps-iOHrVDSRTMCdco-TE4QW6qOu3B3t07Cb65bZWxR6ZvtyoJUzEphw6XonPOcA3PPb-0_Nu3DfEbWMIH4ylL3PVda7BlUCUZlpmNAzQb_7V5SPid6kQPGGSU2oRtOnhs2xWSs6U0Qw0GLZzaQz6qIXE3KUSarP2Il8kuZPjUGA-GlgUu6E5azy1VjglLkXgcRLqHEwbo3fWZldyBhEynIg4nNKpft1Etxx3SYquF92HqUbS5OUBSwsyZ65xflc2L8tOt2Vfti0bgN9XzJDhQvk6pog1Kmfcz-XjknUBAYeA1K2MuiWz--FtQctH2Gw_gJ5KwX8NbQ6CLHUTLB3TIt_R0UN3TUKqTPHCg4p6x5aqeDrAP5kGEb3_vgqtrZknBvyx4vt6srphS2F6vO64SZf8ugwpf20joVkU7l4H51UwYPIJ8nowArBK1vO97qra4WaFVocJ9r_l5skbOhafM70bx6rMZpQVF7SQmAA_S3auo9233bcci7zXolpK5uN9OsvfAtTRy0Bzh4hlhTh2Vjbt11ERTf5vR5ZeN-cYQTH0cDmzCBCzbyFgeHANplodGrSZJaCk7ohw8GjnMsc9lCRhcC9WKmijcTRjdIdKIjAE-MZA1olgZxc_l_xDSqKOuvmWPs60Ov8WzQK5Fm0sBmC_sT9AWhSlcrB4P19PhDGi62h3NUn-IEp5wPa59CPw9Ta5XjKiz7KBD-FehAvK_4eTlyEPKXrbMrqrztzQ1Z3pWyvBJWPL4VPhTEAsOQZnrKWdWVhpWiezUf-7WFNvfTiUVmmepgZM9f6eAIVaOKVszjVrFCTTBxrm6hP1CgOa3NbT4-tQ1yYiCCydY-XflD3LDJBi6VQBmgeRP9GB8tHpSzUtUZ4Yf6LvwiRF8YknIIkfIXLKp8BRTBi3TX45N3qH_4G6hisX4D08bglio9Ykjl1wfmbOngf64AYdyFrK2gKX3OlGS3_JfL-cKAmPltoSAwuXCsmJecbywWIShXKn_NsiV4u9y035VTDSZPI8V__XtsY7Q3CZnzEjOUEDsIzDXywRPQMdoUi-gEFuV6VtRMO2FaIeXRMYIoHHbJiOnn3eQcaXGNuS7t4zzyc7zUakbsUjDpO5oxQ06qczxIMCouUdEmdrlllFrnpVE9lfgKNIej73qehYW35kMIDoenrRnT6EpYzEKt2CSMD1vfo39bVpZk-QUdk0dKCjCnyv3spH5iYtRqwKKv3pCh_9nLy0kM0goLW9c4AEWPvhrfYXvpuhatgr0XEovu0j7u9Mmco4O2WsmESjHGasD_ac8A3-ifNLSFav2z-yLCnIryvKTJmFBDVl219Q_GnmyKtmYcoFIvgWBsQadU3MI9pC8M8QeOy9nR6-3sX7_0wLdmX57XF3zr9521LNoTGt45e8Rg1JCvVfxs9GEoBNhHehDNSrR2xF8OldWCiU2qO0PrleWh_1HbzynrJnhC_VC0Vb005EfyyZh8vrUaKyrUnG9UtrR2NiqE2J1CPYa8gndCYOnXjHoCwA=="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"\",\"status\":\"supported\",\"fact\":\"Arm® Cortex®-M0+ 32-bit RISC core\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-e108c3c13482d240f65e927b\",\"chunk-eda0f2ebe540b945c725ab49\"],\"field_id\":\"cpu_core\"}]}",
+          "call_id": "call_8FrAIrMFI1mM37A8SZSdubQ9",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_03350198d21ca8ac006b196c46c7a487d29132c61662791227",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03350198d21ca8ac006b196c44612887d29e48d086fdf7cd45",
+        "created_at": 1796828228.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03350198d21ca8ac006b196c44612887d29e48d086fdf7cd45",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "Arm® Cortex®-M0+ 32-bit RISC core",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-e108c3c13482d240f65e927b",
+                  "chunk-eda0f2ebe540b945c725ab49"
+                ],
+                "field_id": "cpu_core"
+              }
+            ]
+          },
+          "id": "call_8FrAIrMFI1mM37A8SZSdubQ9",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6339,
+        "output_tokens": 140,
+        "total_tokens": 6479,
+        "input_token_details": {
+          "cache_creation": 2664,
+          "cache_read": 3549
+        },
+        "output_token_details": {
+          "reasoning": 50
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='', status='supported', fact='Arm® Cortex®-M0+ 32-bit RISC core', conclusion='', conditions=[], chunk_ids=['chunk-e108c3c13482d240f65e927b', 'chunk-eda0f2ebe540b945c725ab49'], field_id='cpu_core')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "cd4b0e9c-1fd2-46b7-ab96-8322e474c858",
+      "tool_call_id": "call_8FrAIrMFI1mM37A8SZSdubQ9",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"queries\":[{\"query_id\":\"ordering_flash_codes\",\"query\":\"STM32C031 ordering information scheme Flash memory size code 4 6 device ordering code table\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_90e83510a630453695da5aafa5e1cc8c",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c331a1887d2840c44be3e714240",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03f9bdec7ea4516b006b196c324ce887d2ba2f6eb22b8a9587",
+        "created_at": 1796828210.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03f9bdec7ea4516b006b196c324ce887d2ba2f6eb22b8a9587",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+            "queries": [
+              {
+                "query_id": "ordering_flash_codes",
+                "query": "STM32C031 ordering information scheme Flash memory size code 4 6 device ordering code table",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_90e83510a630453695da5aafa5e1cc8c",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2055,
+        "output_tokens": 86,
+        "total_tokens": 2141,
+        "input_token_details": {
+          "cache_creation": 343,
+          "cache_read": 1586
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c107df8cef34449380e26786f6ef0349\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"results\":[{\"query_id\":\"ordering_flash_codes\",\"evidence\":[{\"chunk_id\":\"chunk-8dca533797378da1317a731c\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\\nColumns: Peripheral | STM32C031_\\nPeripheral: Peripheral | column_2: _F4 | column_3: _F6 | column_4: _G4 | column_5: _G6 | column_6: _K4 | column_7: _K6 | column_8: _C4 | STM32C031_: _C6\\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\\\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\\nSearch aliases: 1 | 2\",\"page\":10,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":56.289284,\"vector_score\":0.82918215,\"fusion_score\":0.03055037313432836,\"rerank_score\":0.9723000526428223,\"truncated\":false},{\"chunk_id\":\"chunk-cc89c9ebb8a9ccdfa67f0933\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\\nColumns: Peripheral | STM32C031_\\nPeripheral: Package | column_3: TSSOP20 | column_5: UFQFPN28 | column_7: LQFP32 / UFQFPN32 | STM32C031_: LQFP48/ UFQFPN48\\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\\\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\\nSearch aliases: 1 | 2\",\"page\":10,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":58.686428,\"vector_score\":0.82023716,\"fusion_score\":0.028531243721117136,\"rerank_score\":0.9634445905685425,\"truncated\":false},{\"chunk_id\":\"chunk-85aed34c805ef015eb68dd13\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts\\nColumns: Peripheral | Peripheral | STM32C031_\\nPeripheral: Flash memory (Kbyte) | Peripheral: Flash memory (Kbyte) | column_3: 16 | column_4: 32 | column_5: 16 | column_6: 32 | column_7: 16 | column_8: 32 | column_9: 16 | STM32C031_: 32\",\"page\":9,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.83955765,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.9592428803443909,\"truncated\":false},{\"chunk_id\":\"chunk-db8ecf3af0b9d782f9d6b1f1\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n2 Description\\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\\nColumns: Peripheral | STM32C031_\\nPeripheral: Bootloader | STM32C031_: USART1, I2C1\\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\\\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\\nSearch aliases: 1 | 2\",\"page\":10,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":61.29756,\"vector_score\":0.81779337,\"fusion_score\":0.0277569392348087,\"rerank_score\":0.9406706094741821,\"truncated\":false},{\"chunk_id\":\"chunk-100c45cb14b4d3158f78213e\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n1 Introduction\\nThis document provides information on STM32C031x4/x6 microcontrollers, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging, and ordering codes.\",\"page\":8,\"section_id\":null,\"section_title\":\"1 Introduction\",\"element_type\":\"text\",\"bm25_score\":40.933548,\"vector_score\":0.84070015,\"fusion_score\":0.029827662395050816,\"rerank_score\":0.8318684697151184,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_28081d82-af89-4740-b91f-1885a26a0efa"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "62f1e478-8610-4591-9202-5b723a3513c9",
+      "tool_call_id": "call_90e83510a630453695da5aafa5e1cc8c",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c107df8cef34449380e26786f6ef0349",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "results": [
+            {
+              "query_id": "ordering_flash_codes",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-8dca533797378da1317a731c",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\nColumns: Peripheral | STM32C031_\nPeripheral: Peripheral | column_2: _F4 | column_3: _F6 | column_4: _G4 | column_5: _G6 | column_6: _K4 | column_7: _K6 | column_8: _C4 | STM32C031_: _C6\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\nSearch aliases: 1 | 2",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 56.289284,
+                  "vector_score": 0.82918215,
+                  "fusion_score": 0.03055037313432836,
+                  "rerank_score": 0.9723000526428223,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-cc89c9ebb8a9ccdfa67f0933",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\nColumns: Peripheral | STM32C031_\nPeripheral: Package | column_3: TSSOP20 | column_5: UFQFPN28 | column_7: LQFP32 / UFQFPN32 | STM32C031_: LQFP48/ UFQFPN48\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\nSearch aliases: 1 | 2",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 58.686428,
+                  "vector_score": 0.82023716,
+                  "fusion_score": 0.028531243721117136,
+                  "rerank_score": 0.9634445905685425,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-85aed34c805ef015eb68dd13",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts\nColumns: Peripheral | Peripheral | STM32C031_\nPeripheral: Flash memory (Kbyte) | Peripheral: Flash memory (Kbyte) | column_3: 16 | column_4: 32 | column_5: 16 | column_6: 32 | column_7: 16 | column_8: 32 | column_9: 16 | STM32C031_: 32",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.83955765,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.9592428803443909,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-db8ecf3af0b9d782f9d6b1f1",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n2 Description\nTable: Table 2. STM32C031x4/x6 family device features and peripheral counts (continued)\nColumns: Peripheral | STM32C031_\nPeripheral: Bootloader | STM32C031_: USART1, I2C1\nNotes: 1. The numbers in brackets denote the count of SPI interfaces configurable as $1 ^ { 2 } \\mathbb { S }$ interface. 2. Depends on order code. Refer to Section 7: Ordering information for details.\nSearch aliases: 1 | 2",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": 61.29756,
+                  "vector_score": 0.81779337,
+                  "fusion_score": 0.0277569392348087,
+                  "rerank_score": 0.9406706094741821,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-100c45cb14b4d3158f78213e",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n1 Introduction\nThis document provides information on STM32C031x4/x6 microcontrollers, such as description, functional overview, pin assignment and definition, electrical characteristics, packaging, and ordering codes.",
+                  "page": 8,
+                  "section_id": null,
+                  "section_title": "1 Introduction",
+                  "element_type": "text",
+                  "bm25_score": 40.933548,
+                  "vector_score": 0.84070015,
+                  "fusion_score": 0.029827662395050816,
+                  "rerank_score": 0.8318684697151184,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-85aed34c805ef015eb68dd13\",\"expected_document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\"}",
+          "call_id": "call_cr8JzxrE4WGR1jgYb2mAxCDr",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c3d6fb087d296cdd2bbec03ef40",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"queries\":[{\"query_id\":\"section7\",\"query\":\"\\\"Ordering information\\\" \\\"Flash memory size\\\" ordering scheme example device density\",\"limit\":8}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_u5uAVd7MraSZfgQbIm9ULRiw",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c3d6fc487d2b036ab9f7e0a8b12",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03f9bdec7ea4516b006b196c39ff7c87d2b5e1e77074b18c44",
+        "created_at": 1796828218.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03f9bdec7ea4516b006b196c39ff7c87d2b5e1e77074b18c44",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-85aed34c805ef015eb68dd13",
+            "expected_document_id": "doc-896fc5601df00779e650ff8e9d52ac8f"
+          },
+          "id": "call_cr8JzxrE4WGR1jgYb2mAxCDr",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+            "queries": [
+              {
+                "query_id": "section7",
+                "query": "\"Ordering information\" \"Flash memory size\" ordering scheme example device density",
+                "limit": 8
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_u5uAVd7MraSZfgQbIm9ULRiw",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3510,
+        "output_tokens": 149,
+        "total_tokens": 3659,
+        "input_token_details": {
+          "cache_creation": 1455,
+          "cache_read": 1929
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"5b8af45a2c8341148299665a3f844c1e\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"evidence\":{\"chunk_id\":\"chunk-85aed34c805ef015eb68dd13\",\"content\":\"Peripheral: Flash memory (Kbyte) | Peripheral: Flash memory (Kbyte) | column_3: 16 | column_4: 32 | column_5: 16 | column_6: 32 | column_7: 16 | column_8: 32 | column_9: 16 | STM32C031_: 32\",\"conditions\":{},\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598],\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"section_title\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 2 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_ebc2602b-efd3-4df7-982f-e6d5e455dd7f"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "e7996c97-65df-4a4f-a9e1-4c54f01f6aba",
+      "tool_call_id": "call_cr8JzxrE4WGR1jgYb2mAxCDr",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "5b8af45a2c8341148299665a3f844c1e",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "evidence": {
+            "chunk_id": "chunk-85aed34c805ef015eb68dd13",
+            "content": "Peripheral: Flash memory (Kbyte) | Peripheral: Flash memory (Kbyte) | column_3: 16 | column_4: 32 | column_5: 16 | column_6: 32 | column_7: 16 | column_8: 32 | column_9: 16 | STM32C031_: 32",
+            "conditions": {},
+            "page": 9,
+            "bbox": [
+              65.45,
+              352.798,
+              530.145,
+              689.598
+            ],
+            "section_id": "sec-26f6f4c1a252d0eabbb9",
+            "section_title": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 2 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"a830156f09ed4b1d877ea2f25e7e47f9\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"results\":[{\"query_id\":\"section7\",\"evidence\":[{\"chunk_id\":\"chunk-a336ae2de9d0e1df6b56e86c\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n7 Ordering information\\nTR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)\",\"page\":100,\"section_id\":null,\"section_title\":\"7 Ordering information\",\"element_type\":\"image\",\"bm25_score\":52.60942,\"vector_score\":0.7721901,\"fusion_score\":0.02582908163265306,\"rerank_score\":0.3690190315246582,\"truncated\":false},{\"chunk_id\":\"chunk-417611a6c03010191ff39d81\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n7 Ordering information . . . 100\\n7 Ordering information . . . 100\",\"page\":4,\"section_id\":null,\"section_title\":\"7 Ordering information . . . 100\",\"element_type\":\"text\",\"bm25_score\":57.399956,\"vector_score\":0.7781253,\"fusion_score\":0.03036576949620428,\"rerank_score\":0.15231606364250183,\"truncated\":false},{\"chunk_id\":\"chunk-f4e2b5d7f27c86cfa355d013\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n7 Ordering information\\n7 Ordering information\",\"page\":100,\"section_id\":null,\"section_title\":\"7 Ordering information\",\"element_type\":\"text\",\"bm25_score\":57.991547,\"vector_score\":null,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.18727435171604156,\"truncated\":false},{\"chunk_id\":\"chunk-db2a018ac9b9165b691397fd\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.3.1 General operating conditions\\nTable: Table 24. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: V_{DD} | Parameter: Standard operating voltage | Conditions: - | Min: 2.0^{(1)} | Max: 3.6 | Unit: V\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V _ { P D R } }$ min. 2. For operation with voltage higher than VDD +0.3 V, the internal pull-up and pull-down resistors must be disabled. 3. The $\\\\prod _ { A } ($ (max) applies to $\\\\mathsf { P } _ { \\\\mathsf { D } } ( \\\\mathsf { m a x } )$ $\\\\mathsf { A t P _ { D } } \\\\leq$ PD(max) the ambient temperature is allowed to go higher than $\\\\mathsf { T } _ { \\\\mathsf { A } } ( \\\\mathsf { m a x } )$ provided that the junction temperature $\\\\mathsf { T } _ { \\\\mathsf { J } } ^ { \\\\mathsf { \\\\beta } ^ { \\\\prime } }$ does not exceed $\\\\mathsf { T } _ { \\\\mathsf { J } } ( \\\\mathsf { m a x } )$ . Refer to Section 6.8: Thermal characteristics. 4. Temperature range digit in the order code. See Section 7: Ordering information.\\nSearch aliases: 上拉 | 下拉 | VPDR | V_PDR | PD | P_D | TA | T_A | TJ\",\"page\":42,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":21.462143,\"vector_score\":null,\"fusion_score\":0.011764705882352941,\"rerank_score\":0.17697371542453766,\"truncated\":true},{\"chunk_id\":\"chunk-cc87676f5caadd365ffb8bf0\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.3.1 General operating conditions\\nTable: Table 24. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{PCLK} | Parameter: APB clock frequency | Conditions: - | Min: - | Max: 48 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V _ { P D R } }$ min. 2. For operation with voltage higher than VDD +0.3 V, the internal pull-up and pull-down resistors must be disabled. 3. The $\\\\prod _ { A } ($ (max) applies to $\\\\mathsf { P } _ { \\\\mathsf { D } } ( \\\\mathsf { m a x } )$ $\\\\mathsf { A t P _ { D } } \\\\leq$ PD(max) the ambient temperature is allowed to go higher than $\\\\mathsf { T } _ { \\\\mathsf { A } } ( \\\\mathsf { m a x } )$ provided that the junction temperature $\\\\mathsf { T } _ { \\\\mathsf { J } } ^ { \\\\mathsf { \\\\beta } ^ { \\\\prime } }$ does not exceed $\\\\mathsf { T } _ { \\\\mathsf { J } } ( \\\\mathsf { m a x } )$ . Refer to Section 6.8: Thermal characteristics. 4. Temperature range digit in the order code. See Section 7: Ordering information.\\nSearch aliases: 上拉 | 下拉 | VPDR | V_PDR | PD | P_D | TA | T_A | TJ | T_J | pul\",\"page\":42,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":21.462143,\"vector_score\":null,\"fusion_score\":0.011494252873563218,\"rerank_score\":0.1687539666891098,\"truncated\":true},{\"chunk_id\":\"chunk-14fad284cedabb563727e676\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n6.1 Device marking\\nA WLCSP simplified marking example (if any) is provided in the corresponding package information subsection.\",\"page\":84,\"section_id\":null,\"section_title\":\"6.1 Device marking\",\"element_type\":\"text\",\"bm25_score\":32.045906,\"vector_score\":0.7685795,\"fusion_score\":0.02317541613316261,\"rerank_score\":0.01366688497364521,\"truncated\":false},{\"chunk_id\":\"chunk-bb75bb6d349cf138e0248575\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.3.1 General operating conditions\\nTable: Table 24. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: T_{A} | Parameter: Ambient temperature ^{(3)} | Conditions: Suffix 6^{(4)} | Min: -40 | Max: 85 | Unit: °C\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V _ { P D R } }$ min. 2. For operation with voltage higher than VDD +0.3 V, the internal pull-up and pull-down resistors must be disabled. 3. The $\\\\prod _ { A } ($ (max) applies to $\\\\mathsf { P } _ { \\\\mathsf { D } } ( \\\\mathsf { m a x } )$ $\\\\mathsf { A t P _ { D } } \\\\leq$ PD(max) the ambient temperature is allowed to go higher than $\\\\mathsf { T } _ { \\\\mathsf { A } } ( \\\\mathsf { m a x } )$ provided that the junction temperature $\\\\mathsf { T } _ { \\\\mathsf { J } } ^ { \\\\mathsf { \\\\beta } ^ { \\\\prime } }$ does not exceed $\\\\mathsf { T } _ { \\\\mathsf { J } } ( \\\\mathsf { m a x } )$ . Refer to Section 6.8: Thermal characteristics. 4. Temperature range digit in the order code. See Section 7: Ordering information.\\nSearch aliases: 上拉 | 下拉 | VPDR | V_PDR | PD | P_D | TA | T_\",\"page\":42,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":21.462143,\"vector_score\":null,\"fusion_score\":0.011363636363636364,\"rerank_score\":0.1668749898672104,\"truncated\":true},{\"chunk_id\":\"chunk-1d027ea3b12801a6134fe2c7\",\"excerpt\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\\n5.1.7 Current consumption measurement\\nFigure 12. Current consumption measurement scheme ![image](images/page_39_image_8.jpg)\",\"page\":40,\"section_id\":null,\"section_title\":\"5.1.7 Current consumption measurement\",\"element_type\":\"image\",\"bm25_score\":25.030787,\"vector_score\":0.77117157,\"fusion_score\":0.0224009900990099,\"rerank_score\":0.008958578109741211,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_2c3b162c-6b61-4a80-8195-81d175038930"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "bd93599f-ec01-42f0-81c6-402df6a5b941",
+      "tool_call_id": "call_u5uAVd7MraSZfgQbIm9ULRiw",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "a830156f09ed4b1d877ea2f25e7e47f9",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "results": [
+            {
+              "query_id": "section7",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-a336ae2de9d0e1df6b56e86c",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n7 Ordering information\nTR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)",
+                  "page": 100,
+                  "section_id": null,
+                  "section_title": "7 Ordering information",
+                  "element_type": "image",
+                  "bm25_score": 52.60942,
+                  "vector_score": 0.7721901,
+                  "fusion_score": 0.02582908163265306,
+                  "rerank_score": 0.3690190315246582,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-417611a6c03010191ff39d81",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n7 Ordering information . . . 100\n7 Ordering information . . . 100",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "7 Ordering information . . . 100",
+                  "element_type": "text",
+                  "bm25_score": 57.399956,
+                  "vector_score": 0.7781253,
+                  "fusion_score": 0.03036576949620428,
+                  "rerank_score": 0.15231606364250183,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f4e2b5d7f27c86cfa355d013",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n7 Ordering information\n7 Ordering information",
+                  "page": 100,
+                  "section_id": null,
+                  "section_title": "7 Ordering information",
+                  "element_type": "text",
+                  "bm25_score": 57.991547,
+                  "vector_score": null,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.18727435171604156,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-db2a018ac9b9165b691397fd",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.3.1 General operating conditions\nTable: Table 24. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: V_{DD} | Parameter: Standard operating voltage | Conditions: - | Min: 2.0^{(1)} | Max: 3.6 | Unit: V\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V _ { P D R } }$ min. 2. For operation with voltage higher than VDD +0.3 V, the internal pull-up and pull-down resistors must be disabled. 3. The $\\prod _ { A } ($ (max) applies to $\\mathsf { P } _ { \\mathsf { D } } ( \\mathsf { m a x } )$ $\\mathsf { A t P _ { D } } \\leq$ PD(max) the ambient temperature is allowed to go higher than $\\mathsf { T } _ { \\mathsf { A } } ( \\mathsf { m a x } )$ provided that the junction temperature $\\mathsf { T } _ { \\mathsf { J } } ^ { \\mathsf { \\beta } ^ { \\prime } }$ does not exceed $\\mathsf { T } _ { \\mathsf { J } } ( \\mathsf { m a x } )$ . Refer to Section 6.8: Thermal characteristics. 4. Temperature range digit in the order code. See Section 7: Ordering information.\nSearch aliases: 上拉 | 下拉 | VPDR | V_PDR | PD | P_D | TA | T_A | TJ",
+                  "page": 42,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 21.462143,
+                  "vector_score": null,
+                  "fusion_score": 0.011764705882352941,
+                  "rerank_score": 0.17697371542453766,
+                  "truncated": true
+                },
+                {
+                  "chunk_id": "chunk-cc87676f5caadd365ffb8bf0",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.3.1 General operating conditions\nTable: Table 24. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{PCLK} | Parameter: APB clock frequency | Conditions: - | Min: - | Max: 48 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V _ { P D R } }$ min. 2. For operation with voltage higher than VDD +0.3 V, the internal pull-up and pull-down resistors must be disabled. 3. The $\\prod _ { A } ($ (max) applies to $\\mathsf { P } _ { \\mathsf { D } } ( \\mathsf { m a x } )$ $\\mathsf { A t P _ { D } } \\leq$ PD(max) the ambient temperature is allowed to go higher than $\\mathsf { T } _ { \\mathsf { A } } ( \\mathsf { m a x } )$ provided that the junction temperature $\\mathsf { T } _ { \\mathsf { J } } ^ { \\mathsf { \\beta } ^ { \\prime } }$ does not exceed $\\mathsf { T } _ { \\mathsf { J } } ( \\mathsf { m a x } )$ . Refer to Section 6.8: Thermal characteristics. 4. Temperature range digit in the order code. See Section 7: Ordering information.\nSearch aliases: 上拉 | 下拉 | VPDR | V_PDR | PD | P_D | TA | T_A | TJ | T_J | pul",
+                  "page": 42,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 21.462143,
+                  "vector_score": null,
+                  "fusion_score": 0.011494252873563218,
+                  "rerank_score": 0.1687539666891098,
+                  "truncated": true
+                },
+                {
+                  "chunk_id": "chunk-14fad284cedabb563727e676",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n6.1 Device marking\nA WLCSP simplified marking example (if any) is provided in the corresponding package information subsection.",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "6.1 Device marking",
+                  "element_type": "text",
+                  "bm25_score": 32.045906,
+                  "vector_score": 0.7685795,
+                  "fusion_score": 0.02317541613316261,
+                  "rerank_score": 0.01366688497364521,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-bb75bb6d349cf138e0248575",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.3.1 General operating conditions\nTable: Table 24. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: T_{A} | Parameter: Ambient temperature ^{(3)} | Conditions: Suffix 6^{(4)} | Min: -40 | Max: 85 | Unit: °C\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V _ { P D R } }$ min. 2. For operation with voltage higher than VDD +0.3 V, the internal pull-up and pull-down resistors must be disabled. 3. The $\\prod _ { A } ($ (max) applies to $\\mathsf { P } _ { \\mathsf { D } } ( \\mathsf { m a x } )$ $\\mathsf { A t P _ { D } } \\leq$ PD(max) the ambient temperature is allowed to go higher than $\\mathsf { T } _ { \\mathsf { A } } ( \\mathsf { m a x } )$ provided that the junction temperature $\\mathsf { T } _ { \\mathsf { J } } ^ { \\mathsf { \\beta } ^ { \\prime } }$ does not exceed $\\mathsf { T } _ { \\mathsf { J } } ( \\mathsf { m a x } )$ . Refer to Section 6.8: Thermal characteristics. 4. Temperature range digit in the order code. See Section 7: Ordering information.\nSearch aliases: 上拉 | 下拉 | VPDR | V_PDR | PD | P_D | TA | T_",
+                  "page": 42,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 21.462143,
+                  "vector_score": null,
+                  "fusion_score": 0.011363636363636364,
+                  "rerank_score": 0.1668749898672104,
+                  "truncated": true
+                },
+                {
+                  "chunk_id": "chunk-1d027ea3b12801a6134fe2c7",
+                  "excerpt": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V\n5.1.7 Current consumption measurement\nFigure 12. Current consumption measurement scheme ![image](images/page_39_image_8.jpg)",
+                  "page": 40,
+                  "section_id": null,
+                  "section_title": "5.1.7 Current consumption measurement",
+                  "element_type": "image",
+                  "bm25_score": 25.030787,
+                  "vector_score": 0.77117157,
+                  "fusion_score": 0.0224009900990099,
+                  "rerank_score": 0.008958578109741211,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-a336ae2de9d0e1df6b56e86c\",\"expected_document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\"}",
+          "call_id": "call_UM4RSbZnAUwdfrvDd8iokYRC",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c46ebe887d2aaba125ff94f74fb",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"section_ids\":[\"sec-26f6f4c1a252d0eabbb9\"],\"limit\":12}",
+          "call_id": "call_ybneoiPw9OGxLVOLvv1fkiNh",
+          "name": "read_document_sections",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c46ebf887d2a8b7576c53daf0e5",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f4e2b5d7f27c86cfa355d013\",\"expected_document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\"}",
+          "call_id": "call_e7r2IxC6cTO7Dd3SrX1faIcv",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c46ec0487d288a2c5447f64fbd2",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03f9bdec7ea4516b006b196c433d2887d2ad1cecdb4eaa92a8",
+        "created_at": 1796828227.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03f9bdec7ea4516b006b196c433d2887d2ad1cecdb4eaa92a8",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-a336ae2de9d0e1df6b56e86c",
+            "expected_document_id": "doc-896fc5601df00779e650ff8e9d52ac8f"
+          },
+          "id": "call_UM4RSbZnAUwdfrvDd8iokYRC",
+          "type": "tool_call"
+        },
+        {
+          "name": "read_document_sections",
+          "args": {
+            "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+            "section_ids": [
+              "sec-26f6f4c1a252d0eabbb9"
+            ],
+            "limit": 12
+          },
+          "id": "call_ybneoiPw9OGxLVOLvv1fkiNh",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f4e2b5d7f27c86cfa355d013",
+            "expected_document_id": "doc-896fc5601df00779e650ff8e9d52ac8f"
+          },
+          "id": "call_e7r2IxC6cTO7Dd3SrX1faIcv",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6361,
+        "output_tokens": 197,
+        "total_tokens": 6558,
+        "input_token_details": {
+          "cache_creation": 2851,
+          "cache_read": 3384
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"747bbcbaff4d42a39659dd7a529e1f66\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"evidence\":{\"chunk_id\":\"chunk-a336ae2de9d0e1df6b56e86c\",\"content\":\"TR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)\",\"conditions\":{},\"page\":100,\"bbox\":[123.16499999999999,133.036,521.815,543.09],\"section_id\":\"sec-dcaa484a6ff6ad2bbced\",\"section_title\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 7 Ordering information\",\"element_type\":\"image\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_27b88515-dd42-4329-a953-eb8b1b121269"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "df6edcc2-362e-48ed-8fc0-85fd3da44b88",
+      "tool_call_id": "call_UM4RSbZnAUwdfrvDd8iokYRC",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "747bbcbaff4d42a39659dd7a529e1f66",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "evidence": {
+            "chunk_id": "chunk-a336ae2de9d0e1df6b56e86c",
+            "content": "TR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)",
+            "conditions": {},
+            "page": 100,
+            "bbox": [
+              123.16499999999999,
+              133.036,
+              521.815,
+              543.09
+            ],
+            "section_id": "sec-dcaa484a6ff6ad2bbced",
+            "section_title": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 7 Ordering information",
+            "element_type": "image",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"8793792af1484f468441fe126a105763\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"evidence\":{\"chunk_id\":\"chunk-f4e2b5d7f27c86cfa355d013\",\"content\":\"7 Ordering information\",\"conditions\":{},\"page\":100,\"bbox\":[64.855,88.41,285.005,106.934],\"section_id\":\"sec-dcaa484a6ff6ad2bbced\",\"section_title\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 7 Ordering information\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_c491efcc-10b1-4e31-b1dc-a2498c2250e1"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "be47a051-c6e5-4218-ad04-1226906a5353",
+      "tool_call_id": "call_e7r2IxC6cTO7Dd3SrX1faIcv",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "8793792af1484f468441fe126a105763",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "evidence": {
+            "chunk_id": "chunk-f4e2b5d7f27c86cfa355d013",
+            "content": "7 Ordering information",
+            "conditions": {},
+            "page": 100,
+            "bbox": [
+              64.855,
+              88.41,
+              285.005,
+              106.934
+            ],
+            "section_id": "sec-dcaa484a6ff6ad2bbced",
+            "section_title": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 7 Ordering information",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"751ba2b13e2c4b19bdb94005b49ce73e\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"blocks\":[{\"block_id\":\"chunk-eda0f2ebe540b945c725ab49\",\"chunk_id\":\"chunk-eda0f2ebe540b945c725ab49\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":219,\"element_type\":\"text\",\"content\":\"The STM32C031x4/x6 mainstream microcontrollers are based on high-performance Arm® Cortex®-M0+ 32-bit RISC core operating at up to 48 MHz frequency. Offering a high level of integration, they are suitable for a wide range of applications in consumer, industrial and appliance domains and ready for the Internet of Things (IoT) solutions.\",\"page\":9,\"bbox\":[120.78500000000001,128.826,526.575,178.504]},{\"block_id\":\"chunk-a61178a8b652b946deb42526\",\"chunk_id\":\"chunk-a61178a8b652b946deb42526\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":220,\"element_type\":\"text\",\"content\":\"The devices incorporate a memory protection unit (MPU), high-speed embedded memories (12 Kbytes of SRAM and up to 32 Kbytes of flash program memory with read and write protection), DMA, an extensive range of system functions, enhanced I/Os, and peripherals. The devices offer standard communication interfaces (one I2Cs, one SPI / one I2S, and two USARTs), one 12-bit ADC (2.5 MSps) with up to 21 channels, a low-power RTC, an advanced control PWM timer, four general-purpose 16-bit timers, two watchdog timers, and a SysTick timer.\",\"page\":9,\"bbox\":[120.78500000000001,183.556,527.17,268.598]},{\"block_id\":\"chunk-4130f0b4a29460e88d970a0a\",\"chunk_id\":\"chunk-4130f0b4a29460e88d970a0a\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":221,\"element_type\":\"text\",\"content\":\"The devices operate within ambient temperatures from -40 to 125°C and with supply voltages from 2.0 V to 3.6 V. Optimized dynamic consumption combined with power-saving modes allows the design of low-power applications.\",\"page\":9,\"bbox\":[120.78500000000001,273.65000000000003,527.17,310.698]},{\"block_id\":\"chunk-6fe1a04e50636a3339af127d\",\"chunk_id\":\"chunk-6fe1a04e50636a3339af127d\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":222,\"element_type\":\"text\",\"content\":\"The devices are housed in packages with 20 to 48 pins.\",\"page\":9,\"bbox\":[121.38,315.75,371.28,328.38]},{\"block_id\":\"chunk-03539449f589b1b1a15df24f\",\"chunk_id\":\"chunk-03539449f589b1b1a15df24f\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":223,\"element_type\":\"table\",\"content\":\"Peripheral: Peripheral | Peripheral: Peripheral | column_3: _F4 | column_4: _F6 | column_5: _G4 | column_6: _G6 | column_7: _K4 | column_8: _K6 | column_9: _C4 | STM32C031_: _C6\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]},{\"block_id\":\"chunk-85aed34c805ef015eb68dd13\",\"chunk_id\":\"chunk-85aed34c805ef015eb68dd13\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":224,\"element_type\":\"table\",\"content\":\"Peripheral: Flash memory (Kbyte) | Peripheral: Flash memory (Kbyte) | column_3: 16 | column_4: 32 | column_5: 16 | column_6: 32 | column_7: 16 | column_8: 32 | column_9: 16 | STM32C031_: 32\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]},{\"block_id\":\"chunk-96aef5abe40ea54dd6baec24\",\"chunk_id\":\"chunk-96aef5abe40ea54dd6baec24\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":225,\"element_type\":\"table\",\"content\":\"Peripheral: SRAM (Kbyte) | Peripheral: SRAM (Kbyte) | STM32C031_: 12 with parity\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]},{\"block_id\":\"chunk-8144a23c9396114d37ed2bfb\",\"chunk_id\":\"chunk-8144a23c9396114d37ed2bfb\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":226,\"element_type\":\"table\",\"content\":\"Peripheral: Timers | Peripheral: Advanced control | STM32C031_: 1 (16-bit)\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]},{\"block_id\":\"chunk-b4759b16174dd117ffe81b4f\",\"chunk_id\":\"chunk-b4759b16174dd117ffe81b4f\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":227,\"element_type\":\"table\",\"content\":\"Peripheral: Timers | Peripheral: General-purpose | STM32C031_: 4 (16-bit)\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]},{\"block_id\":\"chunk-b2b3ebefa657e5e5fe4cf5ac\",\"chunk_id\":\"chunk-b2b3ebefa657e5e5fe4cf5ac\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":228,\"element_type\":\"table\",\"content\":\"Peripheral: Timers | Peripheral: SysTick | STM32C031_: 1\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]},{\"block_id\":\"chunk-deb8e566532faa37c897df26\",\"chunk_id\":\"chunk-deb8e566532faa37c897df26\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":229,\"element_type\":\"table\",\"content\":\"Peripheral: Timers | Peripheral: Watchdog | STM32C031_: 2\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]},{\"block_id\":\"chunk-6b3b40266a93f38de71eaf9d\",\"chunk_id\":\"chunk-6b3b40266a93f38de71eaf9d\",\"element_id\":null,\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"sequence\":230,\"element_type\":\"table\",\"content\":\"Peripheral: Comm. interfaces | Peripheral: SPI [I2S](1) | STM32C031_: 1 [1] + 2 extra through USARTs\",\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598]}],\"truncated\":true,\"next_cursor\":\"eyJhcnRpZmFjdF92ZXJzaW9uIjogIjM2ZjI1MjRjNTg3ODI2NjAiLCAiZG9jdW1lbnRfaWQiOiAiZG9jLTg5NmZjNTYwMWRmMDA3NzllNjUwZmY4ZTlkNTJhYzhmIiwgInBvc2l0aW9uIjogMjMxLCAicXVlcnlfZmluZ2VycHJpbnQiOiAiYTZjN2NhM2EwZThlIiwgInYiOiAxfQ==\"}",
+          "id": "lc_6abc1697-67c9-48c3-b7ab-96b0b01e6916"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "read_document_sections",
+      "id": "616fdbad-d4f4-47da-ab9a-19271ac78ef0",
+      "tool_call_id": "call_ybneoiPw9OGxLVOLvv1fkiNh",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "751ba2b13e2c4b19bdb94005b49ce73e",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "blocks": [
+            {
+              "block_id": "chunk-eda0f2ebe540b945c725ab49",
+              "chunk_id": "chunk-eda0f2ebe540b945c725ab49",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 219,
+              "element_type": "text",
+              "content": "The STM32C031x4/x6 mainstream microcontrollers are based on high-performance Arm® Cortex®-M0+ 32-bit RISC core operating at up to 48 MHz frequency. Offering a high level of integration, they are suitable for a wide range of applications in consumer, industrial and appliance domains and ready for the Internet of Things (IoT) solutions.",
+              "page": 9,
+              "bbox": [
+                120.78500000000001,
+                128.826,
+                526.575,
+                178.504
+              ]
+            },
+            {
+              "block_id": "chunk-a61178a8b652b946deb42526",
+              "chunk_id": "chunk-a61178a8b652b946deb42526",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 220,
+              "element_type": "text",
+              "content": "The devices incorporate a memory protection unit (MPU), high-speed embedded memories (12 Kbytes of SRAM and up to 32 Kbytes of flash program memory with read and write protection), DMA, an extensive range of system functions, enhanced I/Os, and peripherals. The devices offer standard communication interfaces (one I2Cs, one SPI / one I2S, and two USARTs), one 12-bit ADC (2.5 MSps) with up to 21 channels, a low-power RTC, an advanced control PWM timer, four general-purpose 16-bit timers, two watchdog timers, and a SysTick timer.",
+              "page": 9,
+              "bbox": [
+                120.78500000000001,
+                183.556,
+                527.17,
+                268.598
+              ]
+            },
+            {
+              "block_id": "chunk-4130f0b4a29460e88d970a0a",
+              "chunk_id": "chunk-4130f0b4a29460e88d970a0a",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 221,
+              "element_type": "text",
+              "content": "The devices operate within ambient temperatures from -40 to 125°C and with supply voltages from 2.0 V to 3.6 V. Optimized dynamic consumption combined with power-saving modes allows the design of low-power applications.",
+              "page": 9,
+              "bbox": [
+                120.78500000000001,
+                273.65000000000003,
+                527.17,
+                310.698
+              ]
+            },
+            {
+              "block_id": "chunk-6fe1a04e50636a3339af127d",
+              "chunk_id": "chunk-6fe1a04e50636a3339af127d",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 222,
+              "element_type": "text",
+              "content": "The devices are housed in packages with 20 to 48 pins.",
+              "page": 9,
+              "bbox": [
+                121.38,
+                315.75,
+                371.28,
+                328.38
+              ]
+            },
+            {
+              "block_id": "chunk-03539449f589b1b1a15df24f",
+              "chunk_id": "chunk-03539449f589b1b1a15df24f",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 223,
+              "element_type": "table",
+              "content": "Peripheral: Peripheral | Peripheral: Peripheral | column_3: _F4 | column_4: _F6 | column_5: _G4 | column_6: _G6 | column_7: _K4 | column_8: _K6 | column_9: _C4 | STM32C031_: _C6",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            },
+            {
+              "block_id": "chunk-85aed34c805ef015eb68dd13",
+              "chunk_id": "chunk-85aed34c805ef015eb68dd13",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 224,
+              "element_type": "table",
+              "content": "Peripheral: Flash memory (Kbyte) | Peripheral: Flash memory (Kbyte) | column_3: 16 | column_4: 32 | column_5: 16 | column_6: 32 | column_7: 16 | column_8: 32 | column_9: 16 | STM32C031_: 32",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            },
+            {
+              "block_id": "chunk-96aef5abe40ea54dd6baec24",
+              "chunk_id": "chunk-96aef5abe40ea54dd6baec24",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 225,
+              "element_type": "table",
+              "content": "Peripheral: SRAM (Kbyte) | Peripheral: SRAM (Kbyte) | STM32C031_: 12 with parity",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            },
+            {
+              "block_id": "chunk-8144a23c9396114d37ed2bfb",
+              "chunk_id": "chunk-8144a23c9396114d37ed2bfb",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 226,
+              "element_type": "table",
+              "content": "Peripheral: Timers | Peripheral: Advanced control | STM32C031_: 1 (16-bit)",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            },
+            {
+              "block_id": "chunk-b4759b16174dd117ffe81b4f",
+              "chunk_id": "chunk-b4759b16174dd117ffe81b4f",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 227,
+              "element_type": "table",
+              "content": "Peripheral: Timers | Peripheral: General-purpose | STM32C031_: 4 (16-bit)",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            },
+            {
+              "block_id": "chunk-b2b3ebefa657e5e5fe4cf5ac",
+              "chunk_id": "chunk-b2b3ebefa657e5e5fe4cf5ac",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 228,
+              "element_type": "table",
+              "content": "Peripheral: Timers | Peripheral: SysTick | STM32C031_: 1",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            },
+            {
+              "block_id": "chunk-deb8e566532faa37c897df26",
+              "chunk_id": "chunk-deb8e566532faa37c897df26",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 229,
+              "element_type": "table",
+              "content": "Peripheral: Timers | Peripheral: Watchdog | STM32C031_: 2",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            },
+            {
+              "block_id": "chunk-6b3b40266a93f38de71eaf9d",
+              "chunk_id": "chunk-6b3b40266a93f38de71eaf9d",
+              "element_id": null,
+              "section_id": "sec-26f6f4c1a252d0eabbb9",
+              "sequence": 230,
+              "element_type": "table",
+              "content": "Peripheral: Comm. interfaces | Peripheral: SPI [I2S](1) | STM32C031_: 1 [1] + 2 extra through USARTs",
+              "page": 9,
+              "bbox": [
+                65.45,
+                352.798,
+                530.145,
+                689.598
+              ]
+            }
+          ],
+          "truncated": true,
+          "next_cursor": "eyJhcnRpZmFjdF92ZXJzaW9uIjogIjM2ZjI1MjRjNTg3ODI2NjAiLCAiZG9jdW1lbnRfaWQiOiAiZG9jLTg5NmZjNTYwMWRmMDA3NzllNjUwZmY4ZTlkNTJhYzhmIiwgInBvc2l0aW9uIjogMjMxLCAicXVlcnlfZmluZ2VycHJpbnQiOiAiYTZjN2NhM2EwZThlIiwgInYiOiAxfQ=="
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"section_ids\":[\"sec-dcaa484a6ff6ad2bbced\"],\"limit\":15}",
+          "call_id": "call_2WdOVtTwFuxAxsigUPWpkDy2",
+          "name": "read_document_sections",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c4dde6487d28fb16f1c72fa87e5",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03f9bdec7ea4516b006b196c4c920887d2a27a48affcf3b877",
+        "created_at": 1796828236.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03f9bdec7ea4516b006b196c4c920887d2a27a48affcf3b877",
+      "tool_calls": [
+        {
+          "name": "read_document_sections",
+          "args": {
+            "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+            "section_ids": [
+              "sec-dcaa484a6ff6ad2bbced"
+            ],
+            "limit": 15
+          },
+          "id": "call_2WdOVtTwFuxAxsigUPWpkDy2",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 9009,
+        "output_tokens": 61,
+        "total_tokens": 9070,
+        "input_token_details": {
+          "cache_creation": 2648,
+          "cache_read": 6235
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"1a25b7d2775346fc954b9a5e953b9bef\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"blocks\":[{\"block_id\":\"chunk-a336ae2de9d0e1df6b56e86c\",\"chunk_id\":\"chunk-a336ae2de9d0e1df6b56e86c\",\"element_id\":null,\"section_id\":\"sec-dcaa484a6ff6ad2bbced\",\"sequence\":1521,\"element_type\":\"image\",\"content\":\"TR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)\",\"page\":100,\"bbox\":[123.16499999999999,133.036,521.815,543.09]},{\"block_id\":\"chunk-cd7a251f5971e77bd9f311ba\",\"chunk_id\":\"chunk-cd7a251f5971e77bd9f311ba\",\"element_id\":null,\"section_id\":\"sec-dcaa484a6ff6ad2bbced\",\"sequence\":1522,\"element_type\":\"text\",\"content\":\"For a list of available options (memory, package, and so on) or for further information on any aspect of this device, contact your nearest ST sales office.\",\"page\":100,\"bbox\":[121.38,597.8199999999999,526.575,623.08]}],\"truncated\":false,\"next_cursor\":null}",
+          "id": "lc_6de69500-8416-4ce4-9e89-e2f5a8835ad2"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "read_document_sections",
+      "id": "14af6916-fafd-4ac1-86b1-1079f295964f",
+      "tool_call_id": "call_2WdOVtTwFuxAxsigUPWpkDy2",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "1a25b7d2775346fc954b9a5e953b9bef",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "blocks": [
+            {
+              "block_id": "chunk-a336ae2de9d0e1df6b56e86c",
+              "chunk_id": "chunk-a336ae2de9d0e1df6b56e86c",
+              "element_id": null,
+              "section_id": "sec-dcaa484a6ff6ad2bbced",
+              "sequence": 1521,
+              "element_type": "image",
+              "content": "TR = tape and reel packing = tray packing other = 3-character ID incl. custom flash memory code and packing information ![image](images/page_99_image_3.jpg)",
+              "page": 100,
+              "bbox": [
+                123.16499999999999,
+                133.036,
+                521.815,
+                543.09
+              ]
+            },
+            {
+              "block_id": "chunk-cd7a251f5971e77bd9f311ba",
+              "chunk_id": "chunk-cd7a251f5971e77bd9f311ba",
+              "element_id": null,
+              "section_id": "sec-dcaa484a6ff6ad2bbced",
+              "sequence": 1522,
+              "element_type": "text",
+              "content": "For a list of available options (memory, package, and so on) or for further information on any aspect of this device, contact your nearest ST sales office.",
+              "page": 100,
+              "bbox": [
+                121.38,
+                597.8199999999999,
+                526.575,
+                623.08
+              ]
+            }
+          ],
+          "truncated": false,
+          "next_cursor": null
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"\",\"status\":\"supported\",\"fact\":\"16 Kbytes of flash for code 4, including STM32C031C4.\",\"conclusion\":\"\",\"conditions\":[\"Section 2, Table 2, p. 9 (device columns and Flash memory row).\"],\"chunk_ids\":[\"chunk-03539449f589b1b1a15df24f\",\"chunk-85aed34c805ef015eb68dd13\"],\"field_id\":\"flash_code_4\"},{\"question\":\"\",\"status\":\"supported\",\"fact\":\"32 Kbytes of flash for code 6.\",\"conclusion\":\"\",\"conditions\":[\"Section 2, Table 2, p. 9 (device columns and Flash memory row).\"],\"chunk_ids\":[\"chunk-03539449f589b1b1a15df24f\",\"chunk-85aed34c805ef015eb68dd13\"],\"field_id\":\"flash_code_6\"}]}",
+          "call_id": "call_EvmMn0MBiu5g2TK2b2dYgdmZ",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_03f9bdec7ea4516b006b196c54f47487d2ad008d7aea9c7e64",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03f9bdec7ea4516b006b196c53a99087d2998043e51fcd5502",
+        "created_at": 1796828243.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03f9bdec7ea4516b006b196c53a99087d2998043e51fcd5502",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "16 Kbytes of flash for code 4, including STM32C031C4.",
+                "conclusion": "",
+                "conditions": [
+                  "Section 2, Table 2, p. 9 (device columns and Flash memory row)."
+                ],
+                "chunk_ids": [
+                  "chunk-03539449f589b1b1a15df24f",
+                  "chunk-85aed34c805ef015eb68dd13"
+                ],
+                "field_id": "flash_code_4"
+              },
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "32 Kbytes of flash for code 6.",
+                "conclusion": "",
+                "conditions": [
+                  "Section 2, Table 2, p. 9 (device columns and Flash memory row)."
+                ],
+                "chunk_ids": [
+                  "chunk-03539449f589b1b1a15df24f",
+                  "chunk-85aed34c805ef015eb68dd13"
+                ],
+                "field_id": "flash_code_6"
+              }
+            ]
+          },
+          "id": "call_EvmMn0MBiu5g2TK2b2dYgdmZ",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 9437,
+        "output_tokens": 202,
+        "total_tokens": 9639,
+        "input_token_details": {
+          "cache_creation": 428,
+          "cache_read": 8883
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='', status='supported', fact='16 Kbytes of flash for code 4, including STM32C031C4.', conclusion='', conditions=['Section 2, Table 2, p. 9 (device columns and Flash memory row).'], chunk_ids=['chunk-03539449f589b1b1a15df24f', 'chunk-85aed34c805ef015eb68dd13'], field_id='flash_code_4'), FieldFinding(question='', status='supported', fact='32 Kbytes of flash for code 6.', conclusion='', conditions=['Section 2, Table 2, p. 9 (device columns and Flash memory row).'], chunk_ids=['chunk-03539449f589b1b1a15df24f', 'chunk-85aed34c805ef015eb68dd13'], field_id='flash_code_6')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "142f9bb2-6e7d-4e14-92d9-55be80025a2a",
+      "tool_call_id": "call_EvmMn0MBiu5g2TK2b2dYgdmZ",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "d0350b5c-6a4e-4a40-a5d9-895f7e1e92d0",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-03539449f589b1b1a15df24f",
+            "expected_document_id": "doc-896fc5601df00779e650ff8e9d52ac8f"
+          },
+          "id": "hydrate-29e8701e4a6740afbe8bd2414799a48e",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"708766bc08e0415081c68afcc8c3887e\",\"document_id\":\"doc-896fc5601df00779e650ff8e9d52ac8f\",\"revision\":null,\"artifact_version\":\"36f2524c58782660\",\"evidence\":{\"chunk_id\":\"chunk-03539449f589b1b1a15df24f\",\"content\":\"Peripheral: Peripheral | Peripheral: Peripheral | column_3: _F4 | column_4: _F6 | column_5: _G4 | column_6: _G6 | column_7: _K4 | column_8: _K6 | column_9: _C4 | STM32C031_: _C6\",\"conditions\":{},\"page\":9,\"bbox\":[65.45,352.798,530.145,689.598],\"section_id\":\"sec-26f6f4c1a252d0eabbb9\",\"section_title\":\"Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 2 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_7f9b8c9f-c550-41c4-ab9a-e52ceec159f8"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "6e0efda5-c30b-4e84-ba28-503c17dfd01e",
+      "tool_call_id": "hydrate-29e8701e4a6740afbe8bd2414799a48e",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "708766bc08e0415081c68afcc8c3887e",
+          "document_id": "doc-896fc5601df00779e650ff8e9d52ac8f",
+          "revision": null,
+          "artifact_version": "36f2524c58782660",
+          "evidence": {
+            "chunk_id": "chunk-03539449f589b1b1a15df24f",
+            "content": "Peripheral: Peripheral | Peripheral: Peripheral | column_3: _F4 | column_4: _F6 | column_5: _G4 | column_6: _G6 | column_7: _K4 | column_8: _K6 | column_9: _C4 | STM32C031_: _C6",
+            "conditions": {},
+            "page": 9,
+            "bbox": [
+              65.45,
+              352.798,
+              530.145,
+              689.598
+            ],
+            "section_id": "sec-26f6f4c1a252d0eabbb9",
+            "section_title": "Arm®Cortex®-M0+ 32-bit MCU, 32 KB flash, 12 KB RAM, 2 x USART, timers, ADC, comm. I/Fs, 2-3.6 V > 2 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_09038045d339c67b006b196c5f18dc87d18bfb28e4838d32d5",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGWxfpJFWOiiXNYnoR77OChiGlHs9McDwl9WvkQXkBVnfVrQVg8_neKua6MtS0RrVamxbaJuWxs7-fk6WOLEWMsuQyiYlBpKszAFRMOjb8WXrpiI4PLpDRJtgnx7n1gqbphUey-QpwFUkFYhbwU6T05Jf86LDUHSWtzDLlykCLXXsabU-Xyh0XaIK2btOydSRGVC92jRsIq2HE0qfYoOnHkETLPAwKOth1maAdd2FhqRRLqD1M0WVpGJPEkjyL5z5TKI6Atw-628XdcYt0EOz_gBaDfnQ4NEjC68T70bvjLzWzVOtDW1BbQweHuE85FMvI_ALn3E3-FHdys-exjTAAeon0BvUjNXCWbEvp_oRB-exPvPzj19qj2As1uO_lVLEBD6jwcPMBRvTb8D2jHz3Smqc8xyhlSbTa0Ym6jrblv77dsBh3AYGFi_94Enq-uiuI9G-0VWsrpNtnUsN31tplzGWtr4cREla6ZhA8oIxzHsWSjH7DhDltLPO4FCZr5CnL-woOoU_8JeVGewga0VJ-8U_3Wr4ttGwzyNZ_8s_xgvbUsgGXqF4Z8A9A14_FR9fcHFtyEOZlSbTp2o2bkl8q_r9ElrEGnh12qUl5kTlckqb8qq0IYkbAlxXfACgxgu3wyPf3kH4GtOk-BK0QIvpnYZh-np7oopzj7Q6TAK7vDnLNrCT1ucUrDS7X4rhmCLowtMhTc48Ahc4COKvW9HCQaTXFDTnW7wIs6trJQqZQe8hOpG-6xXhNal53Yns2EOjCDenNsaiHhrCJqjN--1GRixDcIeN1bxokKYYIqeMPQam3QeRs96F4OYUVk1KYPFLEoo4dNqLo0gfkz6DQxvoYPacjkc5Grvna2o_yQz78f687C3RmarxWYrYtu_dkyif9PeY3uI-_zBliWOcgalCbuwjQKQdqXgB8W6XTWV0-aWqir8ePOuJjxZD34Qrn3Xx3NEM8KWS2sNf3pnRpQdr8LDOeN3Hwp-rr6IylozY3ZBGxB3CAx1BoXWiUsbvhct9EAMLZL1wwT9D8fuEZGlshPyTiSAGZCi-wz62tNvkxWADi68E6xe354U_Ohx2XZhN1nzpU2L-RcIZVGyX7vv61l7kpq1g9MMj3xaSYtc0mwWJwt5N1C4kmE0VaktD2WFkRYlgswKwSx8ssWu-n7Q9ITK2Jq-lrTZemlR2ECXg65kqwJXg5OBWxZeWi8SmcwEx9CDPIqRUt0yScQ3D91wm6MWvfJZYpH8X2XeofkDhFLcBBB_sZq3jtfdUrLZcg5V9t2Q_TK-N6kt5961dCozk8llEcNoPZy8_jkQlyQX_uTNFOnsYYvyx9OcPGcHlxKZefAmSGYm5NAYOsN4eFRjUsh7lpp7HsfR-fiCSbzyeHCNi9a6LlTMs9HHFd26oCEJ5CHP8WiHafEBiMTgaiLHFiEC8cngd7qDDkwjM47pdl-muUbWzcS2QZ6kqZhH4Zlvjf5UTcbbUh5ngCPi-DmdrIU4nXSynJOLrdlBV6Be2bg9_lHpWmHovFnnJPS8eB_IiyJbVq-W9dVsfAV98U0h1PsMMi84M4yGCHG0etsnCXGXFwv9SEMW0gi6IsaSDqwyMIqpfNXFnEfUwVYgAoCxfJwdmCUhZ4RaNpl7imsa47mihk1Yqcs6XnSxKX7wVAwKKDBX_naSEuRffsQmwdb_AJHN9rORM2jSwFzGrqdzoVZAVEnt7EZhGmVAaia73gNJjAO3-EmDPZ8aV4Wa9xxzYPi_0bznjuG2REO52tH2_E-m1plSz9MpimF0-cT6I2MLe5PKvIf8CwdCh5IU6f1f-bkGMCrrJ6QXGdpRZ8A05Gh2CplHB0D5s6umYiTSGUVBR-emepixkA2II5fdrHZm0dltb0oNBaypI4N2yolnE4utmZZrfAckoIjCpYws_LJPUPjVLEQDtF5FoXqtBWbpxeYPs0Otq4_WaL1OJKHPpIdlgf3ewabstuWY35D8ETUn17uSR_zRv-s_iyxeMZFsNjN_OQwG9PJcBb1vWRFuSFTe8rhIV4Se88j-4jNFxhNUABapMca3ocqTis35Q_DdHd8DumqyABzDBMc5WDs85NtTnJIO8wH8MgFmPFKatnYekDKev8dlihGF8_pcU7uU0MrqVfhVu_ZR2itKnXqPIOTrsXDhMnt-6zQgzxiHOWTz5WGK8q2aJTWjFOMDZTU4ErIBudiTb9naB6XqkXWjskbSU6zi5qgZCvTPYoz2v_hCmcxKzmZ2jUhFB-6mAqXkojA-bP2f8RZqLfoGMAAjNXuW7X8dZOBMj9H72q6gcB1Cld_ogxIe4NsA5KxIFwJ3JCM-7KBZBcN7cuZhSRQmeBohC1AhmWUyW4ICLbDPVV4B-aeSp9aQLPomcpYtitrlxh4WG4YazZFQ1RMpZqVi1cW4shtZ1IryYUmJ4KnAsB7zk2QyyyQUA8ene6b9a644Nn5abz_8WoH8jhaDWu_aag3ETxkoXAHNmmVQ0xIQSHLwvywkolkilRswqOE5C-3bomqWG1V8nKba3iPlscDmyJP29WhO8_D0tlbf1jKf5Klzrf9l2SUw6fWYs8iwI1PFJ6R42zm5xRJSu5GrPcKx6r9lmOVNvMx-mCiN8lnalF3l9pY-Gy24Une9_85Bmnwedh9DmiM_vfY9LtSB5mTLQJRJMWyJxBuU2mW7BqN0oTwG-oKkySwg10M1CT3riZmFWYu1HMuVIobbVFoNYUpjKZyfiUMCh261esVSmPMg_x8YzJTtBlKffX2RHdX_gO2hMk6-qi2LosWfvgFMs8oOaF-cQdbk69tGebfOdATfEikJp0w_3CkPB_GKys91Cm1fqBm0eupdOwsFcwJEyaL4iN3Y-oixE6yw3rA075wCxj3nDmpE59hUGJW-24Uc-WlDh2UcWAp9eUr2mNQI5xegrvUxx68k3wJo7b2zVq89v1lV8z2LElU67vGRMTYD0sZLUTrgEs9d9h1Pune_XxbCGtRTPdsZwvc9WSbsQF7Fyd0tpaufIizA7-w1dNq17cRHbWBMAne9BVXE9anOn8bnffRHla9-hYEcS1jPR5D5cOhYYlDTdXtUv-E7NM-zFbbb1MzK-pvQK9NFKlvTIOQrtrD-W5IRyDAokUiYR3dx9GAZzAe0a1avVW5DZuwRQkgiiRLTG8-F9pkZXfNOhA0oH40BSepu8qgpcyFmbT0aTCyYY-HOBWcrhznUwNpOFKT_mYGk1LvVm5pJo6KPbibOisGeUmxSYESB-fAt_TjRM0RvWh36EAg9TqCqD5tmUdGV7ao-QWuszQ0_ZES2xNOQ29EvrVvEfW5xetAq9I2KoZcm8qUwSwRSaBIG95_ErFKCuPMzHDOBOyoc3Q8SORdhcsCjGQMTFx5ThHPL2IgRI1582XtsOwdus1lKynoRe0I_IJgFZFUcYF6FGYFAsikP2MyYnjehMGr4yk3ENnDXqCsvZOmaIMhzAxMX0FVJ3I_m3RjWJh5Fc5dc5mpGOx7K5-xz_MFSyXXEEDNT6n8RaxDKbRzG09_Ak2qPu_shS0fh5IECyxxwtGOwByT01TGcsSscv3fewwBj5SGSHI_6b8uvWNCJnX_hcTkw1oc-5KE3jAMStcb9NFkS34lGes7LKdyMIbv5IW3RuMikYZHojRCejPUYcbI6aK3fKOsOJgir6MLsca7GalKX1qXS9-5B1JccLd-nOShkp_FA2SyYaYAfgGVJnfc3QjkVUZwl-obSiPdtxbhgiqLf9cWp02jtGyDrcw2W7LSB5d-emjzuuoNelNMYKdAkHmrtv6qCto7gT9tBY3YHmokXDUUfhPzzKCou6BtaMWslaVdbtFaieIVMvOfZXMdywubu83ZJ7Xd9O3Px_vPHyWi_9Dt0fuJs6Irbn5WE="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"\",\"status\":\"supported\",\"fact\":\"The STM32C031C4 has 16 Kbytes of flash memory (flash ordering code 4).\",\"conclusion\":\"\",\"conditions\":[\"Section 2, Table 2, p. 9: STM32C031_C4 device column, Flash memory row.\"],\"chunk_ids\":[\"chunk-03539449f589b1b1a15df24f\",\"chunk-85aed34c805ef015eb68dd13\"],\"field_id\":\"stm32c031c4_flash\"}]}",
+          "call_id": "call_438e27601b6446c5b5e3f40e368dd559",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_09038045d339c67b006b196c5f4c5087d186c2b8926c6341f6",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_09038045d339c67b006b196c5cf23087d1bd00b722d5b622ef",
+        "created_at": 1796828253.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_09038045d339c67b006b196c5cf23087d1bd00b722d5b622ef",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "The STM32C031C4 has 16 Kbytes of flash memory (flash ordering code 4).",
+                "conclusion": "",
+                "conditions": [
+                  "Section 2, Table 2, p. 9: STM32C031_C4 device column, Flash memory row."
+                ],
+                "chunk_ids": [
+                  "chunk-03539449f589b1b1a15df24f",
+                  "chunk-85aed34c805ef015eb68dd13"
+                ],
+                "field_id": "stm32c031c4_flash"
+              }
+            ]
+          },
+          "id": "call_438e27601b6446c5b5e3f40e368dd559",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4100,
+        "output_tokens": 170,
+        "total_tokens": 4270,
+        "input_token_details": {
+          "cache_creation": 2388,
+          "cache_read": 1586
+        },
+        "output_token_details": {
+          "reasoning": 41
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='', status='supported', fact='The STM32C031C4 has 16 Kbytes of flash memory (flash ordering code 4).', conclusion='', conditions=['Section 2, Table 2, p. 9: STM32C031_C4 device column, Flash memory row.'], chunk_ids=['chunk-03539449f589b1b1a15df24f', 'chunk-85aed34c805ef015eb68dd13'], field_id='stm32c031c4_flash')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "b382ee01-802b-4f07-8b2c-e9a59894f43a",
+      "tool_call_id": "call_438e27601b6446c5b5e3f40e368dd559",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-896fc5601df00779e650ff8e9d52ac8f, what flash capacity does STM32C031 family ordering code 4 denote?：已查证。16 Kbytes of flash for code 4, including STM32C031C4.（条件：Section 2, Table 2, p. 9 (device columns and Flash memory row).） [chunk-03539449f589b1b1a15df24f] [chunk-85aed34c805ef015eb68dd13]\n- Using only the specified document, what flash capacity does STM32C031 family ordering code 6 denote?：已查证。32 Kbytes of flash for code 6.（条件：Section 2, Table 2, p. 9 (device columns and Flash memory row).） [chunk-03539449f589b1b1a15df24f] [chunk-85aed34c805ef015eb68dd13]\n- What is the flash capacity of the requested STM32C031C4 specifically, applying its flash ordering code rather than reporting the family maximum?：已查证。The STM32C031C4 has 16 Kbytes of flash memory (flash ordering code 4).（条件：Section 2, Table 2, p. 9: STM32C031_C4 device column, Flash memory row.） [chunk-03539449f589b1b1a15df24f] [chunk-85aed34c805ef015eb68dd13]\n- Using only the specified document, which CPU core does the STM32C031C4 use?：已查证。Arm® Cortex®-M0+ 32-bit RISC core [chunk-e108c3c13482d240f65e927b] [chunk-eda0f2ebe540b945c725ab49]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "27bfe1be-266f-40f3-8b00-1ce54a4ad269",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-03539449f589b1b1a15df24f",
+      "chunk-85aed34c805ef015eb68dd13",
+      "chunk-e108c3c13482d240f65e927b",
+      "chunk-eda0f2ebe540b945c725ab49"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 61.214,
+  "model_calls": 10,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "read_document_sections",
+    "get_evidence",
+    "read_document_sections",
+    "get_evidence"
+  ],
+  "usage": []
+}

@@ -1,0 +1,3159 @@
+{
+  "id": "q017",
+  "arm": "after",
+  "track": "q017",
+  "run_type": "rerun_agent",
+  "source_commit": "f7c174eff22318ca0ec5102d13b89244eb78a766",
+  "manifest_sha256": "f3f33e3e0448f01376c3d5919ff67a8194df5ceec249f56228f8527550a237d6",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 8192,
+  "preflight": [
+    {
+      "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+      "sha256": "1f0289f623c0c36e847db63188de4bdb89fb3cb4c44113ade972b9ee686155b7",
+      "chunk_count": 267
+    },
+    {
+      "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+      "sha256": "bbabe99be31ce1c130574d8b62a6d343e7eb72fe7f25cd133f3f87fa79b7f115",
+      "chunk_count": 261
+    },
+    {
+      "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+      "sha256": "d52c828950b2f9fb4d0fb8552dede7ab8790ce4053728635e393c57de3ff7ffe",
+      "chunk_count": 170
+    },
+    {
+      "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+      "sha256": "7c5708befef9d79bb72d1e2662892cba6b0c3a961a5bbe134b19b4e8f2e7678f",
+      "chunk_count": 179
+    },
+    {
+      "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+      "sha256": "4ce0877e9e6e63dcfe1762d50d55bad4bdfee5cc8d4cb354c692f4c66dc2ff5c",
+      "chunk_count": 230
+    },
+    {
+      "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+      "sha256": "386d6cd014e7d3bea45de7752ab48ed616388f1d27425fc013ea06658c1ddd67",
+      "chunk_count": 226
+    }
+  ],
+  "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "### 电平转换\n- **PCA9617ADP · 根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？** 是。PCA9617ADP 是用于 Fast-mode Plus I²C 或 SMBus 的双向电平转换器，可对数据线（SDA）和时钟线（SCL）进行双向缓冲和电平转换；条件 两侧电压范围分别为 0.8–5.5 V 和 2.2–5.5 V。；来源 SPT2020061315946.pdf，第 1 页；SPT2020061315946.pdf，第 3 页\n- **TCA9617BDGKR · 根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？** TCA9617BDGKR 是 I²C/SMBus 双向缓冲器，支持升电平和降电平转换；是，属于信号电平转换器件；来源 SPEC2026040200126.pdf，第 1 页；SPEC2026040200126.pdf，第 20 页\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？** PI6ULS5V9617AUEX：是，属于双向信号电平转换器件，支持 I²C 或 SMBus 的升、降电平转换；PCN-PI6ULS5V9617AUEX：现有手册证据无法确认其为独立型号或与 PI6ULS5V9617AUEX 等同，因此无法确认该型号的分类；来源 SPT20200613738405.pdf，第 7 页；SPT20200613738405.pdf，第 13 页\n- **NCA9617A-DMSR · 根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？** 是。NCA9617A-DMSR 是用于 I²C 总线和 SMBus 的双通道双向缓冲器，支持升压和降压电平转换；来源 Spec2025060400103.pdf，第 1 页；Spec2025060400103.pdf，第 14 页\n- **TPT29617X-VS1R-S · 根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？** 是。TPT29617X-VS1R-S 是用于 I²C SDA/SCL 信号线的双通道双向电平转换器兼中继器，兼容 SMBus，支持升压和降压电平转换；来源 Spec2025092900237.pdf，第 11 页；Spec2025092900237.pdf，第 20 页\n\n### 信号引脚\n- **PCA9617ADP · 列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。** PCA9617ADP，TSSOP8（亦称 MSOP8，SOT505-1）：A 端双向输入 SCLA（2 脚）、SDAA（3 脚）；B 端双向输入 SCLB（7 脚）、SDAB（6 脚）；使能输入 EN（5 脚）；来源 SPT2020061315946.pdf，第 3 页；SPT2020061315946.pdf，第 5 页；SPT2020061315946.pdf，第 1 页；SPT2020061315946.pdf，第 2 页\n- **PCA9617ADP · 列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。** PCA9617ADP，TSSOP8（亦称 MSOP8，SOT505-1）：A 端双向输出 SCLA（2 脚）、SDAA（3 脚）；B 端双向输出 SCLB（7 脚）、SDAB（6 脚）；来源 SPT2020061315946.pdf，第 3 页；SPT2020061315946.pdf，第 5 页；SPT2020061315946.pdf，第 1 页\n- **TCA9617BDGKR · 列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。** TCA9617BDGKR：DGK（8 引脚 VSSOP）。双向信号输入：SCLA（2）、SDAA（3）、SDAB（6）、SCLB（7）；另有高有效使能输入 EN（5）；来源 SPEC2026040200126.pdf，第 20 页；SPEC2026040200126.pdf，第 3 页；SPEC2026040200126.pdf，第 1 页\n- **TCA9617BDGKR · 列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。** TCA9617BDGKR：DGK（8 引脚 VSSOP）。可作为信号输出的双向引脚：SCLA（2）、SDAA（3）、SDAB（6）、SCLB（7）；来源 SPEC2026040200126.pdf，第 20 页；SPEC2026040200126.pdf，第 3 页；SPEC2026040200126.pdf，第 1 页\n- **NCA9617A-DMSR · 列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。** NCA9617A-DMSR（MSOP-8）：双向信号输入为 SCLA（2 脚）、SDAA（3 脚）、SDAB（6 脚）、SCLB（7 脚）；另有使能输入 EN（5 脚），不传输总线信号；来源 Spec2025060400103.pdf，第 14 页；Spec2025060400103.pdf，第 3 页；Spec2025060400103.pdf，第 9 页\n- **NCA9617A-DMSR · 列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。** NCA9617A-DMSR（MSOP-8）：双向信号输出为 SCLA（2 脚）、SDAA（3 脚）、SDAB（6 脚）、SCLB（7 脚）；来源 Spec2025060400103.pdf，第 14 页；Spec2025060400103.pdf，第 3 页；Spec2025060400103.pdf，第 9 页\n- **TPT29617X-VS1R-S · 列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。** TPT29617X-VS1R-S（MSOP8）：双向信号输入为 SCL1（2 脚）、SDA1（3 脚）、SCL2（7 脚）、SDA2（6 脚）；EN（5 脚）是独立的使能控制输入，不是总线信号端口；来源 Spec2025092900237.pdf，第 20 页；Spec2025092900237.pdf，第 4 页；Spec2025092900237.pdf，第 1 页；Spec2025092900237.pdf，第 12 页\n- **TPT29617X-VS1R-S · 列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。** TPT29617X-VS1R-S（MSOP8）：可作信号输出的双向引脚为 SCL1（2 脚）、SDA1（3 脚）、SCL2（7 脚）、SDA2（6 脚）；来源 Spec2025092900237.pdf，第 20 页；Spec2025092900237.pdf，第 4 页；Spec2025092900237.pdf，第 1 页\n\n### VOH\n- **PCA9617ADP · 各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。** A 端 SCLA、SDAA 与 B 端 SCLB、SDAB 均为开漏输出，不主动驱动高电平；两侧总线的逻辑高电平由各自的外部上拉提供；不适用主动驱动的 VOH。查证截止前未核对完整静态特性表，不能另行断言表中未列 VOH；来源 SPT2020061315946.pdf，第 6 页；SPT2020061315946.pdf，第 5 页\n- **NCA9617A-DMSR · 各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。** A 侧（SCLA、SDAA）和 B 侧（SCLB、SDAB）均不主动驱动高电平；下拉驱动释放后，由各侧外部上拉电阻建立高电平，因此没有器件主动驱动的 VOH 数值可报；这是输出级的工作方式，不是仅凭未检得 VOH 表项作出的判断；条件 A、B 两侧总线均须配置外部上拉。；来源 Spec2025060400103.pdf，第 9 页\n\n### 开漏输出\n- **PCA9617ADP · 是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。** 是。A 端 SCLA（2 脚）、SDAA（3 脚）和 B 端 SCLB（7 脚）、SDAB（6 脚）的输出级本身为开漏，主动下拉而不主动驱动高电平，并非仅兼容外部开漏总线；来源 SPT2020061315946.pdf，第 6 页；SPT2020061315946.pdf，第 1 页；SPT2020061315946.pdf，第 5 页\n- **TCA9617BDGKR · 是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。** 是。SCLA（2）、SDAA（3）、SDAB（6）、SCLB（7）的输出级本身为开漏：内部驱动器下拉，释放后由外部上拉电阻拉高，并非仅兼容外部开漏总线；条件 A、B 两侧总线均需外部上拉。；来源 SPEC2026040200126.pdf，第 1 页；SPEC2026040200126.pdf，第 10 页；SPEC2026040200126.pdf，第 3 页\n- **NCA9617A-DMSR · 是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。** 是。SCLA、SDAA、SCLB、SDAB 的输出级本身为开漏：主动下拉，释放后由外部电阻上拉，不只是兼容外部开漏总线；条件 A、B 两侧总线均须配置外部上拉。；来源 Spec2025060400103.pdf，第 1 页；Spec2025060400103.pdf，第 9 页\n\n### 方向控制\n- **PCA9617ADP · 方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。** 否。手册描述的是按总线电压状态自动双向传递：SCLA（2 脚）与 SCLB（7 脚）、SDAA（3 脚）与 SDAB（6 脚）之间，缓冲器检测输入低电平并向对侧传递；B 端自身下拉形成的低电平不会被其输入识别为低电平；手册所述机制是电压门限检测，不是按外部输入驱动电流判向，也不依赖外部方向控制；条件 器件已上电且 EN 为高。；来源 SPT2020061315946.pdf，第 6 页；SPT2020061315946.pdf，第 1 页；SPT2020061315946.pdf，第 5 页\n- **PCA9617ADP · 转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。** 否。PCA9617ADP 无 DIR 或等效方向选择引脚。EN（5 脚）为高电平有效的缓冲器使能输入，不用于选择转换方向；来源 SPT2020061315946.pdf，第 5 页；SPT2020061315946.pdf，第 2 页；SPT2020061315946.pdf，第 6 页\n- **TCA9617BDGKR · 方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。** 否。SCLA（2）↔ SCLB（7）、SDAA（3）↔ SDAB（6）按总线输入电压状态自动传递：A 侧降至 0.3 × VCCA 以下时开启对应的 B 侧下拉；B 侧先降至 VLB 以下时开启对应的 A 侧下拉；手册所述机制是检测电压门限，不是靠外部输入驱动电流判向，也不需外部方向控制；条件 已上电且 EN（5）为高电平。；来源 SPEC2026040200126.pdf，第 10 页；SPEC2026040200126.pdf，第 3 页\n- **TCA9617BDGKR · 转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。** 否。无 DIR 或等效方向控制引脚。EN（5）是高有效中继器使能输入，不选择转换方向；来源 SPEC2026040200126.pdf，第 3 页；SPEC2026040200126.pdf，第 10 页\n- **NCA9617A-DMSR · 方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。** 否。手册所述机制是按端口电压状态自动传递低电平，不以外部输入驱动电流判向，也无需外部选择方向。A 侧（SCLA、SDAA）低于 0.3×VCCA 时，开启对应 B 侧（SCLB、SDAB）的下拉；B 侧先下降且低于 0.4 V 时，开启对应 A 侧的下拉；条件 器件已完成上电且 EN 为高。；来源 Spec2025060400103.pdf，第 9 页\n- **NCA9617A-DMSR · 转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。** 否。不需要外部驱动 DIR 或等效方向控制引脚。EN（5 脚）是高电平有效的使能输入，控制缓冲器开启或隔离，不选择 A→B 或 B→A；来源 Spec2025060400103.pdf，第 3 页；Spec2025060400103.pdf，第 9 页\n\n### 尚未核实或不适用\n- **PCA9617ADP · 各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。** 查证失败；查证截止前未核对完整静态特性表，无法确认各端口及 EN 的 VIL 限值和适用工况\n- **PCA9617ADP · 各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。** 查证失败；查证截止前未核对完整静态特性表，现有 VIH 表行未保留端口分组，无法确认各端口及 EN 的限值和适用工况\n- **PCA9617ADP · 各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。** 查证失败；查证截止前未核对完整静态特性表，无法确认 A、B 两端 VOL 的规格限值及其供电、负载电流和测试条件；典型曲线不能替代规格限值\n- **TCA9617BDGKR · 各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。** 查证失败；查证截止前未完成 A、B 两侧总线输入 VIL 表项及其适用条件的核对；条件 EN：VCCB = 2.2–5.5 V。；来源 SPEC2026040200126.pdf，第 5 页；SPEC2026040200126.pdf，第 3 页\n- **TCA9617BDGKR · 各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。** 查证失败；查证截止前未完成 A 侧、B 侧及 EN 的 VIH 规格及适用条件的核对\n- **TCA9617BDGKR · 各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。** 查证失败；查证截止前未完成电气规格表核对，不能确认手册是否另列 VOH 规格；来源 SPEC2026040200126.pdf，第 10 页\n- **TCA9617BDGKR · 各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。** 查证失败；查证截止前未核对到 A、B 两侧 VOL 的电气规格表项，无法确认 Min/Typ/Max 及对应的供电、负载电流和测试条件\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **NCA9617A-DMSR · 各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。** 查证失败；截止前未核对完整电气特性表的端口分组及适用供电和测试条件，无法逐端口确认 VIL\n- **NCA9617A-DMSR · 各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。** 查证失败；截止前未核对完整电气特性表，无法逐端口确认 VIH 及适用供电和测试条件\n- **NCA9617A-DMSR · 各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。** 查证失败；截止前仅取得部分 VOL 表格行，未核对完整端口分组及全部供电、负载电流和测试条件，无法逐端口完整确认\n- **TPT29617X-VS1R-S · 各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617X-VS1R-S · 各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617X-VS1R-S · 各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617X-VS1R-S · 各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617X-VS1R-S · 是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617X-VS1R-S · 方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617X-VS1R-S · 转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？** 待确认；TPT29617A-VS1R：是，属于双通道双向 I²C 总线电平转换器，兼具中继功能；TPT29617A-VS1R-S：现有手册证据无法确认该订购型号是否适用上述功能描述；来源 Spec2026041700167.pdf，第 10 页；Spec2026041700167.pdf，第 19 页\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。** 待确认；前置查证未确认，本字段待确认\n\n### 覆盖及执行提示\n- 缺少就绪原题手册：doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested",
+    "items": [
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f0",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+        "status": "supported",
+        "fact": "是。PCA9617ADP 是用于 Fast-mode Plus I²C 或 SMBus 的双向电平转换器，可对数据线（SDA）和时钟线（SCL）进行双向缓冲和电平转换。",
+        "conclusion": "",
+        "conditions": [
+          "两侧电压范围分别为 0.8–5.5 V 和 2.2–5.5 V。"
+        ],
+        "evidence_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-5c134427e63286430f20710e",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-dc1e5b69d1cad0ed5fc5b0dd"
+        ]
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f1",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+        "status": "supported",
+        "fact": "PCA9617ADP，TSSOP8（亦称 MSOP8，SOT505-1）：A 端双向输入 SCLA（2 脚）、SDAA（3 脚）；B 端双向输入 SCLB（7 脚）、SDAB（6 脚）；使能输入 EN（5 脚）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-dc1e5b69d1cad0ed5fc5b0dd",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-41d488c34a3d16b99a4c14f3",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-5c134427e63286430f20710e",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-ab2f1668f67e01629a0242ed"
+        ]
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f2",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+        "status": "supported",
+        "fact": "PCA9617ADP，TSSOP8（亦称 MSOP8，SOT505-1）：A 端双向输出 SCLA（2 脚）、SDAA（3 脚）；B 端双向输出 SCLB（7 脚）、SDAB（6 脚）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-dc1e5b69d1cad0ed5fc5b0dd",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-41d488c34a3d16b99a4c14f3",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-5c134427e63286430f20710e"
+        ]
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f3",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "查证截止前未核对完整静态特性表，无法确认各端口及 EN 的 VIL 限值和适用工况。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f4",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "查证截止前未核对完整静态特性表，现有 VIH 表行未保留端口分组，无法确认各端口及 EN 的限值和适用工况。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f5",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+        "status": "supported",
+        "fact": "A 端 SCLA、SDAA 与 B 端 SCLB、SDAB 均为开漏输出，不主动驱动高电平；两侧总线的逻辑高电平由各自的外部上拉提供。",
+        "conclusion": "不适用主动驱动的 VOH。查证截止前未核对完整静态特性表，不能另行断言表中未列 VOH。",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-13840cea66281806100f5122",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-8763c573cc88cd32bf31440b",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-41d488c34a3d16b99a4c14f3"
+        ]
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f6",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "查证截止前未核对完整静态特性表，无法确认 A、B 两端 VOL 的规格限值及其供电、负载电流和测试条件；典型曲线不能替代规格限值。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f7",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+        "status": "supported",
+        "fact": "是。A 端 SCLA（2 脚）、SDAA（3 脚）和 B 端 SCLB（7 脚）、SDAB（6 脚）的输出级本身为开漏，主动下拉而不主动驱动高电平，并非仅兼容外部开漏总线。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-13840cea66281806100f5122",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-194d50188c0e8dab75b94398",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-8763c573cc88cd32bf31440b",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-41d488c34a3d16b99a4c14f3"
+        ]
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f8",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+        "status": "supported",
+        "fact": "否。手册描述的是按总线电压状态自动双向传递：SCLA（2 脚）与 SCLB（7 脚）、SDAA（3 脚）与 SDAB（6 脚）之间，缓冲器检测输入低电平并向对侧传递；B 端自身下拉形成的低电平不会被其输入识别为低电平。",
+        "conclusion": "手册所述机制是电压门限检测，不是按外部输入驱动电流判向，也不依赖外部方向控制。",
+        "conditions": [
+          "器件已上电且 EN 为高。"
+        ],
+        "evidence_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-13840cea66281806100f5122",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-194d50188c0e8dab75b94398",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-8ebebbebb6ec2b948597b834",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-5c134427e63286430f20710e",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-41d488c34a3d16b99a4c14f3"
+        ]
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f9",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+        "status": "supported",
+        "fact": "否。PCA9617ADP 无 DIR 或等效方向选择引脚。EN（5 脚）为高电平有效的缓冲器使能输入，不用于选择转换方向。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-41d488c34a3d16b99a4c14f3",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-ab2f1668f67e01629a0242ed",
+          "doc-1f0289f623c0c36e847db63188de4bdb:chunk-13840cea66281806100f5122"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f0",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+        "status": "supported",
+        "fact": "TCA9617BDGKR 是 I²C/SMBus 双向缓冲器，支持升电平和降电平转换。",
+        "conclusion": "是，属于信号电平转换器件。",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b044a43c17f72b2e00f1c26a",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-51ba2def768e5ab0f44bbd3c"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f1",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+        "status": "supported",
+        "fact": "TCA9617BDGKR：DGK（8 引脚 VSSOP）。双向信号输入：SCLA（2）、SDAA（3）、SDAB（6）、SCLB（7）；另有高有效使能输入 EN（5）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-51ba2def768e5ab0f44bbd3c",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c0c298ed3b3dd942c2adf3",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b304bc23c3d696bbae6d17d1",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c473651a3b9c13ce96f8da"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f2",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+        "status": "supported",
+        "fact": "TCA9617BDGKR：DGK（8 引脚 VSSOP）。可作为信号输出的双向引脚：SCLA（2）、SDAA（3）、SDAB（6）、SCLB（7）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-51ba2def768e5ab0f44bbd3c",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c0c298ed3b3dd942c2adf3",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c473651a3b9c13ce96f8da"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f3",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "查证截止前未完成 A、B 两侧总线输入 VIL 表项及其适用条件的核对。",
+        "conditions": [
+          "EN：VCCB = 2.2–5.5 V。"
+        ],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-7741cddeb5af5d712471e1d1",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b304bc23c3d696bbae6d17d1"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f4",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "查证截止前未完成 A 侧、B 侧及 EN 的 VIH 规格及适用条件的核对。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f5",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "查证截止前未完成电气规格表核对，不能确认手册是否另列 VOH 规格。",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-005f39e22649813d605ac9b8",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-2df771285c956fa443e7aea3"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f6",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "查证截止前未核对到 A、B 两侧 VOL 的电气规格表项，无法确认 Min/Typ/Max 及对应的供电、负载电流和测试条件。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f7",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+        "status": "supported",
+        "fact": "是。SCLA（2）、SDAA（3）、SDAB（6）、SCLB（7）的输出级本身为开漏：内部驱动器下拉，释放后由外部上拉电阻拉高，并非仅兼容外部开漏总线。",
+        "conclusion": "",
+        "conditions": [
+          "A、B 两侧总线均需外部上拉。"
+        ],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c473651a3b9c13ce96f8da",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-005f39e22649813d605ac9b8",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-2df771285c956fa443e7aea3",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c0c298ed3b3dd942c2adf3"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f8",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+        "status": "supported",
+        "fact": "否。SCLA（2）↔ SCLB（7）、SDAA（3）↔ SDAB（6）按总线输入电压状态自动传递：A 侧降至 0.3 × VCCA 以下时开启对应的 B 侧下拉；B 侧先降至 VLB 以下时开启对应的 A 侧下拉。",
+        "conclusion": "手册所述机制是检测电压门限，不是靠外部输入驱动电流判向，也不需外部方向控制。",
+        "conditions": [
+          "已上电且 EN（5）为高电平。"
+        ],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-2df771285c956fa443e7aea3",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c0c298ed3b3dd942c2adf3",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b304bc23c3d696bbae6d17d1"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f9",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+        "status": "supported",
+        "fact": "否。无 DIR 或等效方向控制引脚。EN（5）是高有效中继器使能输入，不选择转换方向。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c0c298ed3b3dd942c2adf3",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b304bc23c3d696bbae6d17d1",
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-2df771285c956fa443e7aea3"
+        ]
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f0",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+        "status": "supported",
+        "fact": "PI6ULS5V9617AUEX：是，属于双向信号电平转换器件，支持 I²C 或 SMBus 的升、降电平转换。",
+        "conclusion": "PCN-PI6ULS5V9617AUEX：现有手册证据无法确认其为独立型号或与 PI6ULS5V9617AUEX 等同，因此无法确认该型号的分类。",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab:chunk-47931451df2de2bc0760d69a",
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab:chunk-16e54e586b72d5da2f3cfe46"
+        ]
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f1",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f2",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f3",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f4",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f5",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f6",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f7",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f8",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f9",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f0",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+        "status": "supported",
+        "fact": "是。NCA9617A-DMSR 是用于 I²C 总线和 SMBus 的双通道双向缓冲器，支持升压和降压电平转换。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-1ce20f0309ec72eb6315be78",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd7a834d608eabd00c51858"
+        ]
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f1",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+        "status": "supported",
+        "fact": "NCA9617A-DMSR（MSOP-8）：双向信号输入为 SCLA（2 脚）、SDAA（3 脚）、SDAB（6 脚）、SCLB（7 脚）；另有使能输入 EN（5 脚），不传输总线信号。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd7a834d608eabd00c51858",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-8dc0018ee192611e80ef267b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d79171dac92fafce90ce3c1b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c65aab076e849b5cdbf74055"
+        ]
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f2",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+        "status": "supported",
+        "fact": "NCA9617A-DMSR（MSOP-8）：双向信号输出为 SCLA（2 脚）、SDAA（3 脚）、SDAB（6 脚）、SCLB（7 脚）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd7a834d608eabd00c51858",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-8dc0018ee192611e80ef267b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d79171dac92fafce90ce3c1b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2ecd272853140b3daf6a61cb"
+        ]
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f3",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "截止前未核对完整电气特性表的端口分组及适用供电和测试条件，无法逐端口确认 VIL。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f4",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "截止前未核对完整电气特性表，无法逐端口确认 VIH 及适用供电和测试条件。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f5",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+        "status": "supported",
+        "fact": "A 侧（SCLA、SDAA）和 B 侧（SCLB、SDAB）均不主动驱动高电平；下拉驱动释放后，由各侧外部上拉电阻建立高电平，因此没有器件主动驱动的 VOH 数值可报。",
+        "conclusion": "这是输出级的工作方式，不是仅凭未检得 VOH 表项作出的判断。",
+        "conditions": [
+          "A、B 两侧总线均须配置外部上拉。"
+        ],
+        "evidence_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d79171dac92fafce90ce3c1b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2ecd272853140b3daf6a61cb",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2f3e894cfd3a3cc56b2882bd"
+        ]
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f6",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "截止前仅取得部分 VOL 表格行，未核对完整端口分组及全部供电、负载电流和测试条件，无法逐端口完整确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f7",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+        "status": "supported",
+        "fact": "是。SCLA、SDAA、SCLB、SDAB 的输出级本身为开漏：主动下拉，释放后由外部电阻上拉，不只是兼容外部开漏总线。",
+        "conclusion": "",
+        "conditions": [
+          "A、B 两侧总线均须配置外部上拉。"
+        ],
+        "evidence_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-8e3e9b3400bf414306bdfe69",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d79171dac92fafce90ce3c1b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2ecd272853140b3daf6a61cb",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2f3e894cfd3a3cc56b2882bd"
+        ]
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f8",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+        "status": "supported",
+        "fact": "否。手册所述机制是按端口电压状态自动传递低电平，不以外部输入驱动电流判向，也无需外部选择方向。A 侧（SCLA、SDAA）低于 0.3×VCCA 时，开启对应 B 侧（SCLB、SDAB）的下拉；B 侧先下降且低于 0.4 V 时，开启对应 A 侧的下拉。",
+        "conclusion": "",
+        "conditions": [
+          "器件已完成上电且 EN 为高。"
+        ],
+        "evidence_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d79171dac92fafce90ce3c1b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2ecd272853140b3daf6a61cb"
+        ]
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f9",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+        "status": "supported",
+        "fact": "否。不需要外部驱动 DIR 或等效方向控制引脚。EN（5 脚）是高电平有效的使能输入，控制缓冲器开启或隔离，不选择 A→B 或 B→A。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-8dc0018ee192611e80ef267b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c65aab076e849b5cdbf74055",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d79171dac92fafce90ce3c1b",
+          "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2ecd272853140b3daf6a61cb"
+        ]
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f0",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+        "status": "supported",
+        "fact": "是。TPT29617X-VS1R-S 是用于 I²C SDA/SCL 信号线的双通道双向电平转换器兼中继器，兼容 SMBus，支持升压和降压电平转换。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-dee37bd51adc65ebc110ab1d",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-e8d97403e66eb516e2712253"
+        ]
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f1",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+        "status": "supported",
+        "fact": "TPT29617X-VS1R-S（MSOP8）：双向信号输入为 SCL1（2 脚）、SDA1（3 脚）、SCL2（7 脚）、SDA2（6 脚）；EN（5 脚）是独立的使能控制输入，不是总线信号端口。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-e8d97403e66eb516e2712253",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-90ba1b431fa2fc5ba7a3b81e",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-7a8838b335611ae9f0344ed5",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-b65c07964667524c2baf5934",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-1f82a0ba4609e604fea4addc",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-9213ee17313f788897ed8745"
+        ]
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f2",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+        "status": "supported",
+        "fact": "TPT29617X-VS1R-S（MSOP8）：可作信号输出的双向引脚为 SCL1（2 脚）、SDA1（3 脚）、SCL2（7 脚）、SDA2（6 脚）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-e8d97403e66eb516e2712253",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-90ba1b431fa2fc5ba7a3b81e",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-7a8838b335611ae9f0344ed5",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-b65c07964667524c2baf5934",
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-1f82a0ba4609e604fea4addc"
+        ]
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f3",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f4",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f5",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f6",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f7",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f8",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f9",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f0",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+        "status": "ambiguous",
+        "fact": "TPT29617A-VS1R：是，属于双通道双向 I²C 总线电平转换器，兼具中继功能。",
+        "conclusion": "TPT29617A-VS1R-S：现有手册证据无法确认该订购型号是否适用上述功能描述。",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-2b4287477efd489e93908a98",
+          "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-9f73f97b662bfb2dd1557f69"
+        ]
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f1",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f2",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f3",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f4",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f5",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f6",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f7",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f8",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f9",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-5c134427e63286430f20710e",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-5c134427e63286430f20710e",
+        "page": 1,
+        "section": "1 General description",
+        "quote": "The PCA9617A is a CMOS-integrated circuit that provides level shifting between low voltage (0.8 V to 5.5 V) and higher voltage (2.2 V to 5.5 V) Fast-mode Plus I2C-bus or SMBus applications. While retaining all the operating modes and features of the I C-bus system during the level shifts, it also permits extension of the $1 ^ { 2 } C \\cdot$ bus by providing bidirectional buffering for both the data (SDA) and the clock (SCL) lines, therefore enabling two buses of 540 pF at 1 MHz or up to 4000 pF at lower speeds. Using the PCA9617A enables the system designer to isolate two halves of a bus for both voltage and capacitance. The SDA and SCL pins are overvoltage tolerant and are high-impedance when the PCA9617A is unpowered."
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-dc1e5b69d1cad0ed5fc5b0dd",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-dc1e5b69d1cad0ed5fc5b0dd",
+        "page": 3,
+        "section": "3 Ordering information",
+        "quote": "Type number: PCA9617ADP | Topside mark: P617A | Package: TSSOP8[1] | Package: Plastic thin shrink small outline package; 8 leads; body width 3 mm | Package: SOT505-1"
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-41d488c34a3d16b99a4c14f3",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-41d488c34a3d16b99a4c14f3",
+        "page": 5,
+        "section": "5.1 Pinning",
+        "quote": "Figure 2. Pin configuration for TSSOP8 (MSOP8) VCC(A) 1 SCLA 2 SDAA 3 GND 4 PCA9617ADP 8 VCC(B) 7 SCLB 6 SDAB 5 EN 002aag643 ![image](images/page_4_image_7.jpg)"
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-ab2f1668f67e01629a0242ed",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-ab2f1668f67e01629a0242ed",
+        "page": 2,
+        "section": "2 Features and benefits",
+        "quote": "• A two-channel, bidirectional buffer isolates capacitance, allowing 540 pF on either side of the device at 1 MHz and up to 4000 pF at lower speeds • Voltage level translation from 0.8 V to 5.5 V and from 2.2 V to 5.5 V • Footprint and functional replacement for PCA9517A at Fast-mode speeds • Port A operating supply voltage range of 0.8 V to 5.5 V with normal levels • Port B operating supply voltage range of 2.2 V to 5.5 V with static offset level • 5 V tolerant $1 ^ { 2 } C \\cdot$ -bus and enable pins • 0 Hz to 1000 kHz clock frequency (the maximum system operating frequency can be less than 1000 kHz because of the delays added by the repeater) • Active HIGH repeater enables input referenced to $\\mathsf { V _ { C C ( B ) } }$ • Open-drain input/outputs • Latching free operation • Supports arbitration and clock stretching across the repeater • Accommodates Standard-mode, Fast-mode and Fast-mode Plus $1 ^ { 2 } \\mathbb { C }$ -bus devices, SMBus (standard and high power mode), PMBus, and multiple controllers • Powered-off high-impedance $1 ^ { 2 } \\mathbb { C }$ -bus pins • ESD protection exceeds 5500 V HBM per JESD22-A114 and 1000 V CDM per JESD22-C101 • Latch-up testing is done to JEDEC Standard JESD78, which exceeds 100 mA • Packages offered: TSSOP8 and HWSON8"
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-13840cea66281806100f5122",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-13840cea66281806100f5122",
+        "page": 6,
+        "section": "Refer to Figure 1.",
+        "quote": "The PCA9617A enables $1 ^ { 2 } C - b \\tan \\alpha r$ SMBus translation down to $\\mathsf { V } _ { \\mathsf { C C } ( \\mathsf { A } ) }$ as low as 0.8 V without degradation of system performance. The $\\mathsf { P C A 9 6 1 7 A }$ contains two bidirectional open-drain buffers specifically designed to support up-translation/down-translation between the low voltage (as low as 0.8 V) and a 2.5 V, 3.3 V, or 5 V I2C-bus or SMBus. All inputs and I/Os are overvoltage tolerant to 5.5 V even when the device is unpowered $( \\mathsf { V } _ { \\mathsf { C C } ( \\mathsf { B } ) }$ and/or $V_{\\mathrm{CC(A)}} = 0V$ The PCA9617A includes a power up circuit that keeps the output drivers turned off until $\\dot { \\mathsf { V } } _ { \\mathsf { C C } ( \\mathsf { B } ) }$ is above 2.2 V and until after the internal reference circuits have settled \\~400 μs, and the $\\mathsf { V } _ { \\mathsf { C C } ( \\mathsf { A } ) }$ is above $0 . \\dot { 8 } \\dot { \\nabla } . \\nabla _ { \\tt C C ( B ) }$ and $\\mathsf { V } _ { \\mathsf { C C } ( \\mathsf { A } ) }$ can be applied in any sequence at power up. After power up and with the enable (EN) HIGH, a LOW level on port A (below $0 ."
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-8763c573cc88cd32bf31440b",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-8763c573cc88cd32bf31440b",
+        "page": 6,
+        "section": "6.2 $1 ^ { 2 } C - b u s$ systems",
+        "quote": "As with the standard $1 ^ { 2 } \\mathbb { C }$ -bus system, pullup resistors are required to provide the logic HIGH levels on the buffered bus (the standard open-collector configuration of $1 ^ { 2 } C - b u s )$ The size of these pullup resistors depends on the system, but each side of the repeater must have a pullup resistor. This part is designed to work with Standard mode, Fast-mode, and Fast-mode Plus $1 ^ { 2 } \\mathbf { C }$ -bus devices in addition to SMBus devices. Standard mode and Fast-mode $1 ^ { 2 } \\mathbb { C }$ -bus devices only specify 3 mA output drive, which limits the termination current to 3 mA in a generic $1 ^ { 2 } \\mathrm { C }$ -bus system where Standard-mode devices, Fast-mode devices, and multiple controllers are possible. When only Fast-mode Plus devices are used with 30 mA at 5 V drive strength, the lower value pullup resistors can be used. The B-side RC cannot be less than 67.5 ns because shorter RCs increase the turnaround bounce when the B-side transitions from being externally driven to pulled down by its offset buffer."
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-194d50188c0e8dab75b94398",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-194d50188c0e8dab75b94398",
+        "page": 1,
+        "section": "1 General description",
+        "quote": "The output pulldown on the port B internal buffer LOW is set for approximately 0.55 V, while the input threshold of the internal buffer is set about 90 mV lower (0.45 V). When the port B I/O is driven LOW internally, the LOW is not recognized as a LOW by the input. It prevents a latching condition from occurring. The output pulldown on port A drives a hard LOW. The input level is set at $0 . 3 5 \\mathsf { V } _ { \\mathsf { C C } ( \\mathsf { A } ) }$ to accommodate the need for a lower LOW level in systems where the low voltage side supply voltage is as low as 0.8 V."
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:chunk-8ebebbebb6ec2b948597b834",
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "file_name": "SPT2020061315946.pdf",
+        "chunk_id": "chunk-8ebebbebb6ec2b948597b834",
+        "page": 1,
+        "section": "1 General description",
+        "quote": "The 2.2 V to 5.5 V bus port B drivers have the static level offset, while the adjustable voltage bus port A drivers eliminate the static offset voltage. It results in a LOW on the port B translating into a nearly 0 V LOW on the port A, which accommodates the smaller voltage swings of lower voltage logic."
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b044a43c17f72b2e00f1c26a",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-b044a43c17f72b2e00f1c26a",
+        "page": 1,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 3 Description",
+        "quote": "The TCA9617B is a BiCMOS dual bidirectional buffer intended for I2C bus and SMBus systems. The device provides bidirectional voltage-level translation (up-translation and down-translation) between low voltages (down to 0.8V) and higher voltages (2.2V to 5.5V) in mixed-mode applications. This device enables I2C and similar bus systems to be extended, without degradation of performance even during level shifting."
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-51ba2def768e5ab0f44bbd3c",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-51ba2def768e5ab0f44bbd3c",
+        "page": 20,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 11 Mechanical, Packaging, and Orderable Information",
+        "quote": "Orderable part number: TCA9617BDGKR | Status (1): Active | Material type (2): Production | Package | Pins: VSSOP (DGK) | 8 | Package qty | Carrier: 2500 | LARGE T&R | RoHS (3): Yes | Lead finish/ Ball material (4): NIPDAU | SN | NIPDAUAG | MSL rating/ Peak reflow (5): Level-1-260C-UNLIM | Op temp (°C): -40 to 85 | Part marking (6): ZBOK"
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c0c298ed3b3dd942c2adf3",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-29c0c298ed3b3dd942c2adf3",
+        "page": 3,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+        "quote": "Figure 4-1. DGK Package, 8-Pin VSSOP (Top View) VCCA 1 8 VCCB SCLA 2 7 SCLB SDAA 3 6 SDAB GND 4 5 EN Not to scale ![image](images/page_2_image_7.jpg)"
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b304bc23c3d696bbae6d17d1",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-b304bc23c3d696bbae6d17d1",
+        "page": 3,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+        "quote": "PIN: EN | PIN: 5 | DESCRIPTION: Active-high repeater enable input. Internally connected to VCCB through a weak pull-up resistor."
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-29c473651a3b9c13ce96f8da",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-29c473651a3b9c13ce96f8da",
+        "page": 1,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 1 Features",
+        "quote": "• Two-channel bidirectional I2C buffer • Support for standard mode, fast mode (400kHz), and fast mode+ (1 MHz) I2C operation Operating supply voltage range of 0.8V to 5.5V on A-side Operating supply voltage range of 2.2V to 5.5V on B-side • Voltage-level translation from 0.8V to 5.5V and 2.2V to 5.5V • Footprint and function replacement for TCA9517 • Active-high repeater-enable input Open-drain I2C I/O • 5.5V Tolerant I2C and enable input support • Lockup-free operation • Powered-off high-impedance I2C bus pins • Support for clock stretching and multiple controller arbitration across the device • Latch-up performance exceeds 100mA per JESD 78, class II • ESD protection exceeds JESD 22 – 4000V Human-body model – 1500V Charged-device model"
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-7741cddeb5af5d712471e1d1",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-7741cddeb5af5d712471e1d1",
+        "page": 5,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 5.5 Electrical Characteristics",
+        "quote": "PARAMETER: V_{IL} | PARAMETER: Low-level input voltage | PARAMETER: EN | V_{CCB}: 2.2V to 5.5V | MAX: 0.3 × V_{CCB} | UNIT: V"
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-005f39e22649813d605ac9b8",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-005f39e22649813d605ac9b8",
+        "page": 10,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 7.1 Overview",
+        "quote": "The TCA9617B is a BiCMOS dual bidirectional buffer intended for $1 ^ { 2 } \\mathbb { C }$ bus and SMBus systems. As with the standard $1 ^ { 2 } \\mathbb { C }$ system, pull-up resistors are required to provide the logic high levels on the buffered bus. The TCA9617B has standard open-drain configuration of the $1 ^ { 2 } \\mathbb { C }$ bus. The size of these pull-up resistors depends on the system, but each side of the repeater must have a pull-up resistor. The device is designed to work with Standard mode, Fast mode and Fast Mode+ $1 ^ { 2 } \\mathbb { C }$ devices. The SCL and SDA lines shall be at high-impedance when either one of the supplies is powered off."
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-2df771285c956fa443e7aea3",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-2df771285c956fa443e7aea3",
+        "page": 10,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 7.1 Overview",
+        "quote": "After power up and with the EN high, the A side falling below 30% of $\\mathsf { V _ { C C A } }$ turns on the corresponding B-side driver (either SDA or SCL) and drives the B-side down momentarily to 0V before settling to approximately $\\mathsf { V _ { O L B } }$ When the A-side rises above 30% of $\\mathsf { V _ { C C A } }$ , the B-side pull-down driver is turned off and the external pull-up resistor pulls the pin high. If the B side falls first and goes below $\\mathsf { V _ { \\mathsf { L B } } }$ , the A-side driver is turned on and drives the A-side to $\\mathsf { V } _ { \\mathsf { O L A } \\cdot }$ When the B-side rises above $\\mathsf { V } _ { \\mathsf { L B } } ,$ , the A-side pull-down driver is turned off and the external pull-up resistor pulls the pin high."
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:chunk-47931451df2de2bc0760d69a",
+        "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "file_name": "SPT20200613738405.pdf",
+        "chunk_id": "chunk-47931451df2de2bc0760d69a",
+        "page": 7,
+        "section": "Functional Description",
+        "quote": "The PI6ULS5V9617A enables I²C-bus or SMBus translation down to V$_{CC(A)}$ as low as 0.6V without degradation of system performance. The PI6ULS5V9617A contains two bidirectional open-drain buffers specifically designed to support up-translation/down-translation between the low voltage (as low as 0.6V) and a 2.5V, 3.3V or 5V I²C-bus or SMBus. All inputs and I/Os are overvoltage tolerant to 5.5V even when the device is unpowered (V$_{CC(B)}$ and/or V$_{CC(A)}$ = 0V)."
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:chunk-16e54e586b72d5da2f3cfe46",
+        "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "file_name": "SPT20200613738405.pdf",
+        "chunk_id": "chunk-16e54e586b72d5da2f3cfe46",
+        "page": 13,
+        "section": "Mechanical Data",
+        "quote": "Orderable Part Numbers: PI6ULS5V9617AUEX | Package Code: U | Package Description: 8-pin, Mini Small Outline Package (MSOP)"
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-1ce20f0309ec72eb6315be78",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-1ce20f0309ec72eb6315be78",
+        "page": 1,
+        "section": "Product Overview",
+        "quote": "The NCA9617A is a BiCMOS dual bidirectional buffer intended for I2C-bus and SMBus systems. It can provide bidirectional voltage-level translation (up-translation and down-translation) between low voltages (down to 0.8 V) and higher voltages (2.2V-5.5V) in mixed-mode applications. This device enables I2C and similar bus systems to be extended, without degradation of performance even during level shifting."
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-bdd7a834d608eabd00c51858",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-bdd7a834d608eabd00c51858",
+        "page": 14,
+        "section": "10. Order information",
+        "quote": "Part Number: NCA9617A-DMSR | Pins: 8 | Temperature: -40 to 105°C | MSL: 3 | Package Type: MSOP | Package Drawing: MSOP | SPQ: 4000"
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-8dc0018ee192611e80ef267b",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-8dc0018ee192611e80ef267b",
+        "page": 3,
+        "section": "1. Pin Configuration and Functions",
+        "quote": "Figure 1.1 NCA9617A Package VCCA 1 SCLA 2 SDAA 3 GND 4 NCA9617A 8 VCCB 7 SCLB 6 SDAB 5 EN ![image](images/page_2_image_3.jpg)"
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-d79171dac92fafce90ce3c1b",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-d79171dac92fafce90ce3c1b",
+        "page": 9,
+        "section": "6.1. Overview",
+        "quote": "The NCA9617A enables I²C-bus or SMBus translation down to $\\mathsf { V } _ { \\mathsf { C C A } }$ as low as 0.8V without degradation of system performance. The NCA9617A contains two bidirectional open-drain buffers specifically designed to support up-translation/down-translation between the low voltage (as low as 0.8V) and a $2 . 5 \\mathsf { V } , 3 . 3 \\mathsf { V }$ or 5V I²C-bus or SMBus systems. All inputs and I/Os are overvoltage tolerant to 5.5V even when the device is unpowered $\\left( \\mathrm{Vcca} \\; \\mathrm{and} / \\mathrm{or} \\; \\mathrm{Vcca} = 0 \\right)$ The NCA9617A includes a power-up circuit that keeps the output drivers turned off until Vcc is above 2.2V and until after the internal reference circuits have settled \\~400 μs, and the $\\mathsf { V c c A }$ is above 0.8V. VccB and Vcca can be applied in any sequence at power-up. After power-up and with the enable (EN) HIGH, a LOW level on port A (below $0 . 3 \\mathsf { V } _ { \\mathsf { C C A } } )$ turns the corresponding port B driver (either SDA or SCL) on and drives port B down to about 0.55V. When port A rises above $0 ."
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-c65aab076e849b5cdbf74055",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-c65aab076e849b5cdbf74055",
+        "page": 9,
+        "section": "6.3. Enable",
+        "quote": "The EN pin is active HIGH with thresholds referenced to $\\mathsf { V _ { C C B } }$ and an internal pull-up to Vccs that maintains the device active unless the user selects to disable the repeater to isolate a badly behaved slave on power-up until after the system power-up reset. It should never change state during an I²C-bus operation because disabling during a bus operation will hang the bus and enabling part way through a bus cycle could confuse the I²C-bus parts being enabled. The enable does not switch the internal reference circuits so the \\~400μs delay is only seen when $\\mathsf { V _ { C C B } }$ comes up."
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2ecd272853140b3daf6a61cb",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-2ecd272853140b3daf6a61cb",
+        "page": 9,
+        "section": "6.1. Overview",
+        "quote": "3 \\mathrm { V } _ { \\mathtt { C C A } _ { \\bullet } }$ the port B pull-down driver is turned off and the external pull-up resistor pulls the pin HIGH. When port B falls first and goes below 0.4V, the port A driver is turned on and port A pulls down to \\~0V. The port A pull-down is not enabled unless the port B voltage goes below 0.4 V. If the port B low voltage goes below $0 . 4 \\mathbb { V } ,$ the port B pull-down driver is enabled and port B will only be able to rise to 0.55V until port A rises above $0 . 3 \\mathsf { V } _ { \\mathsf { C C A } _ { \\bullet } }$ then port B will continue to rise being pulled up by the external pull-up resistor. The $\\mathsf { V } _ { \\mathsf { C C A } }$ is only used to provide the $0 . 3 5 \\mathsf { V } _ { \\mathsf { C C A } }$ reference to the port A input comparators and for the power good detect circuit. The NCA9617A includes a $\\mathsf { V _ { C C A } }$ overvoltage disable that turns the channel off i $\\mathrm{f}0.4\\mathrm{V}_{\\mathrm{ccA}}+0.8\\mathrm{V}>\\mathrm{V}_{\\mathrm{CCB}}$ The NCA9617A logic and all I/Os are powered by the Vcc pin."
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-2f3e894cfd3a3cc56b2882bd",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-2f3e894cfd3a3cc56b2882bd",
+        "page": 9,
+        "section": "6.4. I²C-Bus System",
+        "quote": "As with the standard I²C-bus system, pull-up resistors are required to provide the logic HIGH levels on the buffered bus (standard open-collector configuration of the I²C-bus). The size of these pull-up resistors depends on the system, but each side of the repeater must have a pull-up resistor. This part designed to work with Standard mode, Fast-mode and Fast-mode Plus I²C-bus devices in addition to SMBus devices. Standard mode and Fast-mode l²C-bus devices only specify 3mA output drive; this limits the termination current to 3mA in a generic I²C-bus system where Standard-mode devices, Fast-mode devices and multiple masters are possible. When only Fast-mode Plus devices are used with 30mA at 5V drive strength, then lower value pull-up resistors can be used. The Bside RC should not be less than 67.5ns because shorter RCs increase the turnaround bounce when the B-side transitions from being externally driven to pulled down by its offset buffer."
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:chunk-8e3e9b3400bf414306bdfe69",
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "file_name": "Spec2025060400103.pdf",
+        "chunk_id": "chunk-8e3e9b3400bf414306bdfe69",
+        "page": 1,
+        "section": "Key Features",
+        "quote": "Open-Drain I2C I/O"
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-dee37bd51adc65ebc110ab1d",
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "file_name": "Spec2025092900237.pdf",
+        "chunk_id": "chunk-dee37bd51adc65ebc110ab1d",
+        "page": 11,
+        "section": "Overview",
+        "quote": "The TPT29617X-S is a dual channel level shift and repeater for SDA/SCL Lines in $1 ^ { 2 } \\mathbb { C }$ Applications and is SMBus Compatible, which supports $1 ^ { 2 } \\mathbb { C }$ bus or SMBus translation down to VREF1 as 0.85 V with normal system performance. The TPT29617X-S builds in two bidirectional open-drain buffers specifically designed to support up/down-translation between the low voltage (down to 0.85 V) and a 2.5 V, 3.3 V or $5 \\mathsf { V } \\mathsf { I } ^ { 2 } \\mathsf { C }$ bus or SMBus. All inputs and I/Os are tolerant to 5.5 V level."
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-e8d97403e66eb516e2712253",
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "file_name": "Spec2025092900237.pdf",
+        "chunk_id": "chunk-e8d97403e66eb516e2712253",
+        "page": 20,
+        "section": "Dual Channel Bidirectional $1 2 c$ Bus Level Shift and Repeater > Dual Channel Bidirectional $1 2 c$ Bus Level Shift and Repeater",
+        "quote": "Order Number: TPT29617X-VS1R-S | Operating Temperature Range: -40 to 125°C | Package: MSOP8 | Marking Information: 9617X | MSL: MSL3 | Transport Media, Quantity: Tape and Reel, 3000 | Eco Plan: Green"
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-90ba1b431fa2fc5ba7a3b81e",
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "file_name": "Spec2025092900237.pdf",
+        "chunk_id": "chunk-90ba1b431fa2fc5ba7a3b81e",
+        "page": 4,
+        "section": "Pin Configuration and Functions",
+        "quote": "MSOP8 Package"
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-7a8838b335611ae9f0344ed5",
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "file_name": "Spec2025092900237.pdf",
+        "chunk_id": "chunk-7a8838b335611ae9f0344ed5",
+        "page": 4,
+        "section": "Pin Configuration and Functions",
+        "quote": "VREF1 SCL1 SDA1 GND 1 2 3 4 8 7 6 5 VREF2 SCL2 SDA2 EN ![image](images/page_3_image_8.jpg)"
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-b65c07964667524c2baf5934",
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "file_name": "Spec2025092900237.pdf",
+        "chunk_id": "chunk-b65c07964667524c2baf5934",
+        "page": 1,
+        "section": "Description",
+        "quote": "Functional Block Diagram VREF1 1 VREF2 8 SCL1 2 7 SCL2 SDA1 3 6 SDA2 VREF2 5 EN 4 GND ![image](images/page_0_image_33.jpg)"
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-1f82a0ba4609e604fea4addc",
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "file_name": "Spec2025092900237.pdf",
+        "chunk_id": "chunk-1f82a0ba4609e604fea4addc",
+        "page": 1,
+        "section": "Description",
+        "quote": "The SCL1 and SDA1 I/O are connected to the SCL2 and SDA2 I/O, which allows bidirectional data flow between ports. If EN is low, the translator switch is off, and a highimpedance state exists between ports to isolate both sides."
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:chunk-9213ee17313f788897ed8745",
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "file_name": "Spec2025092900237.pdf",
+        "chunk_id": "chunk-9213ee17313f788897ed8745",
+        "page": 12,
+        "section": "Enable (EN)",
+        "quote": "The EN pin is active HIGH with thresholds referenced to VREF2 and an internal pull-up to VREF2 that maintains the device active unless the user selects to disable the TPT29617X-S to isolate a badly behaved slave on power-up until the system power-up reset. It should never change states during an I2C-bus operation because disabling during a bus operation hangs the bus and enabling part way through a bus cycle confuses the I2C-bus parts being enabled. The enable does not switch the internal reference circuits, so the \\~400 μs delay can only been seen when VREF2 comes up."
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-2b4287477efd489e93908a98",
+        "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+        "file_name": "Spec2026041700167.pdf",
+        "chunk_id": "chunk-2b4287477efd489e93908a98",
+        "page": 10,
+        "section": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Overview",
+        "quote": "The TPT29617A is a dual channel level shift and repeater for SDA/SCL Lines in I2C Applications and SMBus Compatible, which supports I2C-bus or SMBus translation down to VREF1 as 0.8 V with normal system performance. The TPT29617A builds in two bidirectional open-drain buffers specifically designed to support uptranslation/down-translation between the low voltage (down to 0.8 V) and a 2.5 V, 3.3 V or 5 V I2C-bus or SMBus. All inputs and I/Os are tolerant to 5.5 V level."
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:chunk-9f73f97b662bfb2dd1557f69",
+        "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+        "file_name": "Spec2026041700167.pdf",
+        "chunk_id": "chunk-9f73f97b662bfb2dd1557f69",
+        "page": 19,
+        "section": "Dual Channel Bidirectional I<a href=\"http://www.3peakic.com.cn/\"><sup>2</sup></a>C Bus Level Shift and Repeater > Dual Channel Bidirectional I<sup>2</sup>C Bus Level Shift and Repeater",
+        "quote": "Order Number: TPT29617A-VS1R | Operating Temperature Range: -40 to 125°C | Package: 8-Pin MSOP | Marking Information: 9617A | MSL: MSL3 | Transport Media, Quantity: Tape and Reel, 3000 | Eco Plan: Green"
+      }
+    ],
+    "warnings": [
+      "缺少就绪原题手册：doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested"
+    ]
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+      "seconds": 85.588,
+      "error": null,
+      "item_statuses": {
+        "supported": 7,
+        "failed": 3
+      },
+      "groups": [
+        {
+          "field_id": "doc0_f0",
+          "field_ids": [
+            "doc0_f0"
+          ],
+          "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+          "status": "supported",
+          "seconds": 28.037,
+          "reason": null,
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 4,
+          "finalization_reserved_seconds": 12
+        },
+        {
+          "field_id": "doc0_f1",
+          "field_ids": [
+            "doc0_f1",
+            "doc0_f2",
+            "doc0_f3",
+            "doc0_f4",
+            "doc0_f5",
+            "doc0_f6",
+            "doc0_f7",
+            "doc0_f8",
+            "doc0_f9"
+          ],
+          "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+          "status": "partial",
+          "seconds": 57.47,
+          "reason": "本册模型调用达到查证截止时间",
+          "tool_calls": 7,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 13,
+          "finalization_reserved_seconds": 39.112
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc0_f0",
+            "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+            "evidence_group": "functional_description",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f1",
+            "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f2",
+            "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f3",
+            "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f4",
+            "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f5",
+            "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f6",
+            "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f7",
+            "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f8",
+            "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f9",
+            "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+          "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+          "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 10,
+        "model_calls": 6,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    },
+    {
+      "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+      "seconds": 78.944,
+      "error": null,
+      "item_statuses": {
+        "supported": 6,
+        "failed": 4
+      },
+      "groups": [
+        {
+          "field_id": "doc1_f0",
+          "field_ids": [
+            "doc1_f0"
+          ],
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "supported",
+          "seconds": 27.894,
+          "reason": null,
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 4,
+          "finalization_reserved_seconds": 12
+        },
+        {
+          "field_id": "doc1_f1",
+          "field_ids": [
+            "doc1_f1",
+            "doc1_f2",
+            "doc1_f3",
+            "doc1_f4",
+            "doc1_f5",
+            "doc1_f6",
+            "doc1_f7",
+            "doc1_f8",
+            "doc1_f9"
+          ],
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "partial",
+          "seconds": 50.999,
+          "reason": "本册模型调用达到查证截止时间",
+          "tool_calls": 7,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 13,
+          "finalization_reserved_seconds": 39.205
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc1_f0",
+            "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+            "evidence_group": "functional_description",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f1",
+            "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f2",
+            "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f3",
+            "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f4",
+            "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f5",
+            "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f6",
+            "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f7",
+            "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f8",
+            "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f9",
+            "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+          "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+          "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 10,
+        "model_calls": 6,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    },
+    {
+      "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+      "seconds": 87.241,
+      "error": null,
+      "item_statuses": {
+        "supported": 1,
+        "failed": 9
+      },
+      "groups": [
+        {
+          "field_id": "doc2_f0",
+          "field_ids": [
+            "doc2_f0"
+          ],
+          "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+          "status": "supported",
+          "seconds": 32.246,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 4,
+          "finalization_reserved_seconds": 12
+        },
+        {
+          "field_id": "doc2_f1",
+          "field_ids": [
+            "doc2_f1",
+            "doc2_f2",
+            "doc2_f3",
+            "doc2_f4",
+            "doc2_f5",
+            "doc2_f6",
+            "doc2_f7",
+            "doc2_f8",
+            "doc2_f9"
+          ],
+          "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+          "status": "partial",
+          "seconds": 54.968,
+          "reason": "本轮查证未完整结束：TimeoutError；本册模型调用达到查证截止时间",
+          "tool_calls": 1,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 13,
+          "finalization_reserved_seconds": 36.375
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc2_f0",
+            "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+            "evidence_group": "functional_description",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f1",
+            "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f2",
+            "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f3",
+            "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f4",
+            "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f5",
+            "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f6",
+            "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f7",
+            "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f8",
+            "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f9",
+            "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+          "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+          "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 4,
+        "model_calls": 6,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    },
+    {
+      "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+      "seconds": 91.446,
+      "error": null,
+      "item_statuses": {
+        "supported": 7,
+        "failed": 3
+      },
+      "groups": [
+        {
+          "field_id": "doc3_f0",
+          "field_ids": [
+            "doc3_f0"
+          ],
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "status": "supported",
+          "seconds": 36.492,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 4,
+          "finalization_reserved_seconds": 12
+        },
+        {
+          "field_id": "doc3_f1",
+          "field_ids": [
+            "doc3_f1",
+            "doc3_f2",
+            "doc3_f3",
+            "doc3_f4",
+            "doc3_f5",
+            "doc3_f6",
+            "doc3_f7",
+            "doc3_f8",
+            "doc3_f9"
+          ],
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "status": "partial",
+          "seconds": 54.905,
+          "reason": "本册模型调用达到查证截止时间",
+          "tool_calls": 7,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 13,
+          "finalization_reserved_seconds": 39.823
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc3_f0",
+            "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+            "evidence_group": "functional_description",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f1",
+            "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f2",
+            "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f3",
+            "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f4",
+            "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f5",
+            "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f6",
+            "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f7",
+            "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f8",
+            "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f9",
+            "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+          "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+          "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 10,
+        "model_calls": 6,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    },
+    {
+      "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+      "seconds": 89.018,
+      "error": null,
+      "item_statuses": {
+        "supported": 3,
+        "failed": 7
+      },
+      "groups": [
+        {
+          "field_id": "doc4_f0",
+          "field_ids": [
+            "doc4_f0"
+          ],
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "status": "supported",
+          "seconds": 27.114,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 4,
+          "finalization_reserved_seconds": 12
+        },
+        {
+          "field_id": "doc4_f1",
+          "field_ids": [
+            "doc4_f1",
+            "doc4_f2",
+            "doc4_f3",
+            "doc4_f4",
+            "doc4_f5",
+            "doc4_f6",
+            "doc4_f7",
+            "doc4_f8",
+            "doc4_f9"
+          ],
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "status": "partial",
+          "seconds": 61.866,
+          "reason": "本册模型调用达到查证截止时间",
+          "tool_calls": 9,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 13,
+          "finalization_reserved_seconds": 41.627
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc4_f0",
+            "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+            "evidence_group": "functional_description",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f1",
+            "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f2",
+            "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f3",
+            "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f4",
+            "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f5",
+            "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f6",
+            "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f7",
+            "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f8",
+            "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f9",
+            "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+          "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+          "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 12,
+        "model_calls": 6,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    },
+    {
+      "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+      "seconds": 28.727,
+      "error": null,
+      "item_statuses": {
+        "ambiguous": 10
+      },
+      "groups": [
+        {
+          "field_id": "doc5_f0",
+          "field_ids": [
+            "doc5_f0"
+          ],
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "status": "partial",
+          "seconds": 28.694,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 4,
+          "finalization_reserved_seconds": 12
+        },
+        {
+          "field_id": "doc5_f1",
+          "field_ids": [
+            "doc5_f1",
+            "doc5_f2",
+            "doc5_f3",
+            "doc5_f4",
+            "doc5_f5",
+            "doc5_f6",
+            "doc5_f7",
+            "doc5_f8",
+            "doc5_f9"
+          ],
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 9,
+          "model_limit": 13,
+          "finalization_reserved_seconds": 0.0
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc5_f0",
+            "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+            "evidence_group": "functional_description",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f1",
+            "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f2",
+            "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f3",
+            "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f4",
+            "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f5",
+            "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f6",
+            "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+            "evidence_group": "electrical_characteristics",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f7",
+            "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f8",
+            "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f9",
+            "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+            "evidence_group": "functional_description",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认属于电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+          "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+          "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "planned_comparison",
+    "reason": null,
+    "input_items": 60,
+    "input_evidence": 35,
+    "derivations": [],
+    "derivation_methods": {},
+    "derivation_assessments": [],
+    "seconds": 0.001
+  },
+  "review_plan": {
+    "documents": [
+      {
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc0_f0",
+              "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+              "evidence_group": "functional_description",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f1",
+              "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f2",
+              "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f3",
+              "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f4",
+              "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f5",
+              "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f6",
+              "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f7",
+              "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f8",
+              "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f9",
+              "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+            "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+            "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc1_f0",
+              "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+              "evidence_group": "functional_description",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f1",
+              "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f2",
+              "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f3",
+              "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f4",
+              "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f5",
+              "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f6",
+              "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f7",
+              "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f8",
+              "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f9",
+              "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+            "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+            "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc2_f0",
+              "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+              "evidence_group": "functional_description",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f1",
+              "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f2",
+              "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f3",
+              "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f4",
+              "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f5",
+              "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f6",
+              "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f7",
+              "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f8",
+              "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f9",
+              "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+            "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+            "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc3_f0",
+              "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+              "evidence_group": "functional_description",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f1",
+              "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f2",
+              "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f3",
+              "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f4",
+              "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f5",
+              "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f6",
+              "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f7",
+              "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f8",
+              "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f9",
+              "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+            "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+            "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc4_f0",
+              "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+              "evidence_group": "functional_description",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f1",
+              "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f2",
+              "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f3",
+              "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f4",
+              "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f5",
+              "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f6",
+              "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f7",
+              "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f8",
+              "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f9",
+              "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+            "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+            "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc5_f0",
+              "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+              "evidence_group": "functional_description",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f1",
+              "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f2",
+              "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f3",
+              "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f4",
+              "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f5",
+              "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f6",
+              "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+              "evidence_group": "electrical_characteristics",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f7",
+              "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f8",
+              "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f9",
+              "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+              "evidence_group": "functional_description",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认属于电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+            "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+            "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+          ],
+          "omitted_requests": []
+        }
+      }
+    ],
+    "shared_plan": {
+      "fields": [
+        {
+          "id": "is_translator",
+          "question": "根据手册所述功能，是否属于信号电平转换器件（电平移动器或 level translator）？",
+          "evidence_group": "functional_description",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "input_pins",
+          "question": "列出各适用封装的全部信号输入引脚名称及编号，包括可作为输入的双向引脚。",
+          "evidence_group": "pinout",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "output_pins",
+          "question": "列出各适用封装的全部信号输出引脚名称及编号，包括可作为输出的双向引脚。",
+          "evidence_group": "pinout",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "vil",
+          "question": "各信号端口作为输入时的 VIL 是多少？区分端口并保留适用供电和测试条件。",
+          "evidence_group": "electrical_characteristics",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "vih",
+          "question": "各信号端口作为输入时的 VIH 是多少？区分端口并保留适用供电和测试条件。",
+          "evidence_group": "electrical_characteristics",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "voh",
+          "question": "各信号端口作为输出时的 VOH 是多少？如未规定，区分未列规格与器件不主动驱动高电平；保留适用供电和测试条件。",
+          "evidence_group": "electrical_characteristics",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "vol",
+          "question": "各信号端口作为输出时的 VOL 是多少？区分端口并保留适用供电、负载电流和测试条件。",
+          "evidence_group": "electrical_characteristics",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "open_drain",
+          "question": "是否支持开漏（OD）输出？区分器件输出级本身的行为与仅兼容外部开漏总线，指出相关引脚名称或编号。",
+          "evidence_group": "functional_description",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "direction_drive_current",
+          "question": "方向识别是否依靠外部输入驱动电流？按手册所述区分电流判向、按信号状态自动判向和外部方向控制，指出相关引脚名称或编号。",
+          "evidence_group": "functional_description",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "external_dir",
+          "question": "转换方向是否需要外部驱动 DIR 或等效方向控制引脚？注明相关引脚名称或编号，区分方向控制与使能。",
+          "evidence_group": "functional_description",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认属于电平转换器件。",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [
+        "同册覆盖题干所列多个目标型号时，保留各适用型号或封装分支，不预设等价。",
+        "若判定不是电平转换器件，仅返回分类结论及依据。定性项逐项以是／否／不支持作答，区分明确不支持与手册未说明；各结论和值均给出手册依据。",
+        "封装引脚映射不阻断按手册端口读取电气规格；双向端口分别按输入和输出角色核对。"
+      ],
+      "omitted_requests": []
+    },
+    "comparisons": [],
+    "omitted_requests": []
+  },
+  "planning_trace": {
+    "mode": "model",
+    "seconds": 28.005,
+    "budget_seconds": 45,
+    "shared_template": true,
+    "shared_fields": 10,
+    "expanded_fields": 60
+  },
+  "seconds": 204.27,
+  "model_calls": 34,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

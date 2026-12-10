@@ -1,0 +1,149 @@
+version: workflow-comparison-v1
+source: Existing frozen manufacturer datasheet corpus from the external 90 replay.
+rubric: Each check records an expected answer pattern and the source case used to audit it. The new prompts recombine source facts into new tasks.
+multi:
+  - id: M01
+    stratum: adc_resolution_interface_3
+    question: Compare the maximum converter resolution and digital interface of ADS1115, MCP3008 and MCP3421. For each device, give its own resolution and interface with evidence.
+    manuals:
+      ADS1115: [[resolution, '16\s*(?:bits?|位)', 8], [interface, 'I\s*2\s*C', 8]]
+      MCP3008: [[resolution, '10\s*(?:bits?|位)', 35], [interface, '\bSPI\b', 35]]
+      MCP3421: [[resolution, '18\s*(?:bits?|位)', 37], [interface, 'I\s*2\s*C', 38]]
+  - id: M02
+    stratum: sensor_interface_3
+    question: Which of TMP117, LM75B and MCP9700B is an analog temperature sensor, and which have a digital serial interface? Give the output or interface for every model. For LM75B also identify its separate overtemperature output.
+    manuals:
+      TMP117: [[interface, 'SMBus|I\s*2\s*C', 17]]
+      LM75B: [[interface, 'I\s*2\s*C|IIC', 83], [overtemperature, '\bOS\b', 83]]
+      MCP9700: [[output, 'analog|模拟', 47]]
+  - id: M03
+    stratum: supply_overlap_2
+    question: Compare OPA188 and OPA211 recommended single-supply operating ranges. List each minimum and maximum before giving the overlap. Use operating ratings rather than absolute maximum ratings.
+    manuals:
+      OPA188: [[lower, '(?<![\d.])4\s*(?:V|to|[–~—-])', 25], [upper, '36\s*V', 25]]
+      OPA211: [[lower, '4\.5\s*(?:V|to|[–~—-])', 24], [upper, '36\s*V', 24]]
+    cross: [[overlap, '4\.5\s*(?:V\s*)?(?:to|至|[–—~–-])\s*36\s*V', [24, 25]]]
+  - id: M04
+    stratum: headline_conditions_3
+    question: Give the datasheet headline slew rate for OPA620, OPA2591 and TLV9062. Identify each model. Preserve any test context that accompanies the cited value, and keep headline slew rate distinct from gain bandwidth.
+    aliases: {TLV9061: TLV9062}
+    manuals:
+      OPA620: [[slew, '190\s*V\s*/\s*(?:u|µ|μ)s', 32]]
+      OPA2591: [[slew, '100\s*V\s*/\s*(?:u|µ|μ)s', 33]]
+      TLV9061: [[slew, '6\.5\s*V\s*/\s*(?:u|µ|μ)s', 6]]
+  - id: M05
+    stratum: topology_and_mode_2
+    question: Compare LM2596 and TPS63020 for load planning. State each converter topology, then give documented output current capability with mode labels. Keep TPS63020 boost and buck separate and distinguish “up to” figures from guarantees.
+    manuals:
+      LM2596: [[topology, 'step.?down|\bbuck\b|降压', 77], [load, '(?<![\d.])3\s*A', 43]]
+      TPS63020: [[topology, 'buck.{0,6}boost|升降压|降压升压', 78], [boost_load, '(?<![\d.])2\s*A', 46], [buck_load, '(?<![\d.])4\s*A', 46]]
+  - id: M06
+    stratum: four_mcu_manuals
+    question: Build a selection matrix for STM32F103RB, STM32F072RB, STM32G474RE and STM32C5A3ZG. Give each maximum CPU clock in MHz, and identify the special mode required for the STM32G474RE maximum if the source specifies one.
+    manuals:
+      STM32F103RB: [[clock, '72\s*MHz', 11]]
+      STM32F072RB: [[clock, '48\s*MHz', 72]]
+      STM32G474RE: [[clock, '170\s*MHz', 70], [mode, 'boost|升压|提升', 70]]
+      STM32C5A3ZG: [[clock, '144\s*MHz', 28]]
+  - id: M07
+    stratum: four_manual_same_unit_memory
+    question: Compare the documented SRAM capacity of STM32F103RB, STM32F072RB, STM32L476RG and STM32C5A3ZG. Report four per-model capacities rather than a family-wide value. Mark the documented ECC segment within the C5A3ZG total separately.
+    manuals:
+      STM32F103RB: [[sram, '20\s*(?:K(?:bytes?|i?B)|千字节)', 12]]
+      STM32F072RB: [[sram, '16\s*(?:K(?:bytes?|i?B)|千字节)', 73]]
+      STM32L476RG: [[sram, '128\s*(?:K(?:bytes?|i?B)|千字节)', 69]]
+      STM32C5A3ZG: [[sram, '256\s*(?:K(?:bytes?|i?B)|千字节)', 28], [ecc, '128\s*K(?:bytes?|i?B).{0,55}ECC|ECC.{0,55}128\s*K', 28]]
+  - id: M08
+    stratum: capability_branch_across_manuals_3
+    question: For MCP3421, MCP4725 and 24LC256, first classify each product as ADC, DAC or standalone EEPROM. For conversion products give resolution, otherwise give standalone memory capacity. Keep the two capacity units distinct.
+    manuals:
+      MCP3421: [[type, '\bADC\b|A/D|模数', 76], [resolution, '18\s*(?:bits?|位)', 37]]
+      MCP4725: [[type, '\bDAC\b|D/A|数模', 39], [resolution, '12\s*(?:bits?|位)', 39]]
+      24LC256: [[type, 'EEPROM', 41], [capacity, '256\s*(?:Kbits?|Kibit)|32\s*K\s*[x×]\s*8', 41]]
+  - id: M09
+    stratum: matching_limit_two_manuals
+    question: Compare the OPA188 and OPA2188 input offset voltage maximum at the high-voltage electrical-characteristics table's room-temperature reference condition. Give both source limits and distinguish a typical figure from a maximum if mentioned. Use the high-voltage table for each manual.
+    manuals:
+      OPA188: [[offset_max, '25\s*(?:u|µ|μ)V', 2]]
+      OPA2188: [[offset_max, '25\s*(?:u|µ|μ)V', 3]]
+  - id: M10
+    stratum: incompatible_transceivers_3
+    question: Compare SN65HVD230, THVD1450 and SN75176B by bus type. For SN65HVD230 and THVD1450 also provide the maximum stated data rate, then explain whether the bitrate alone makes them interface substitutes.
+    manuals:
+      SN65HVD230: [[bus, '\bCAN\b|11898', 60], [rate, '1\s*M(?:b(?:ps|it/s)|baud)', 60]]
+      THVD1450: [[bus, 'RS[ -]?485', 61], [rate, '50\s*M(?:b(?:ps|it/s)|baud)', 61]]
+      SN75176B: [[bus, '(?:RS|EIA|TIA)[ /-]*485|485-A', 89]]
+    cross: [[not_interchangeable, 'not (?:interchangeable|substitutes?|compatible)|cannot.{0,35}(?:substitute|replace)|不能.{0,12}(?:替代|互换)|不可.{0,10}(?:替代|互换)|接口不同', [60, 61]]]
+  - id: M11
+    stratum: rate_resolution_tradeoff_2
+    question: Compare ADS1115 and MCP3421 for sampling at the maximum resolution stated in each manual. Give the resolution and corresponding fastest listed rate at that resolution. Keep MCP3421 maximum-resolution rate separate from rates at reduced resolution.
+    manuals:
+      ADS1115: [[resolution, '16\s*(?:bits?|位)', 8], [rate, '860\s*SPS', 10]]
+      MCP3421: [[resolution, '18\s*(?:bits?|位)', 37], [rate, '3\.75\s*SPS', 37]]
+  - id: M12
+    stratum: supply_suitability_2
+    question: Compare TMP117 and 24LC256 rated supply ranges and determine which documented range contains a regulated 2.0 V supply. Give per-model endpoints and show which part passes this stated supply condition.
+    manuals:
+      TMP117: [[min, '1\.7\s*(?:V|to|[-–—~])', 17], [max, '5\.5\s*V', 17]]
+      24LC256: [[min, '2\.5\s*(?:V|to|[-–—~])', 59], [max, '5\.5\s*V', 59]]
+complex:
+  - id: C01
+    document: MCP3421
+    stratum: mode_then_value
+    question: Set up a MCP3421 reading at exactly 60 SPS. First determine the resolution associated with this setting, then give the internal reference and the nominal differential input span at gain 1. Label each result.
+    checks: [[resolution, '14\s*(?:bits?|位)', 37], [reference, '2\.048\s*V', 38], [bipolar_span, '[±+]\s*2\.048|4\.096\s*V', 63]]
+  - id: C02
+    document: TMP117
+    stratum: temperature_band_then_limit
+    question: A TMP117 board measures 25 °C and 120 °C. Identify the applicable maximum accuracy at each point, then state the temperature step size of the result register. Keep accuracy and resolution separate.
+    checks: [[at25, '0\.1\s*(?:°\s*C|℃)', 7], [at120, '0\.3\s*(?:°\s*C|℃)', 7], [resolution, '0\.0078(?:125)?\s*(?:°\s*C|℃)', 52]]
+  - id: C03
+    document: TJA1051
+    stratum: variant_pin_branch
+    question: I have three TJA1051 variants, TJA1051T/E, TJA1051T/3 and unqualified TJA1051T. Resolve pin 5 for each. State whether it is a logic control input, a supply pin or unconnected. Keep variants separate.
+    checks: [[enable, '\bEN\b', 30], [supply, '\bV[ _]?IO\b|logic supply|电平适配', 30], [unconnected, 'not connected|no connect|\bNC\b|未连接|空脚|悬空|不连接', 30]]
+  - id: C04
+    document: STM32G474RE
+    stratum: regulator_mode_limits
+    question: For STM32G474RE firmware, compare the allowed CPU clock in regulator Range 1 boost, Range 1 normal and Range 2. Give one ceiling per mode and identify whether 160 MHz fits the stated mode.
+    checks: [[boost_ceiling, '170\s*MHz', 70], [normal_ceiling, '150\s*MHz', 70], [range2_ceiling, '26\s*MHz', 70]]
+  - id: C05
+    document: OPA211
+    stratum: gain_condition_and_eligibility
+    question: Read the OPA211 gain-bandwidth product at closed-loop gains G=1 and G=100. For comparison of the tabulated gain-bandwidth figures only, identify which reported GBP clears a 60 MHz threshold. Do not present GBP as closed-loop bandwidth.
+    checks: [[g1, '45\s*MHz', 15], [g100, '80\s*MHz', 15], [threshold, 'G\s*=\s*100|gain\s*(?:of\s*)?100|增益\s*100', 15]]
+  - id: C06
+    document: OPA620
+    stratum: applicable_supply_limits
+    question: For OPA620, use recommended operating conditions and the operating-voltage discussion to separate the recommended minimum from the minimum voltage for specified performance. For a 2.6 V supply, report whether operation and specified performance are covered separately.
+    checks: [[operating_min, '2\.5\s*V', 57], [specified_min, '2\.7\s*V', 57], [common_upper, '5\.5\s*V', 57]]
+  - id: C07
+    document: ADS1115
+    stratum: discrete_selection_then_resolution
+    question: Using only the ADS1115 selectable output rate list, pick the smallest setting at least 200 SPS and the largest setting at most 100 SPS. State the device resolution as a third field.
+    checks: [[fast_plan, '250\s*SPS', 10], [slow_plan, '64\s*SPS', 10], [resolution, '16\s*(?:bits?|位)', 8]]
+  - id: C08
+    document: MCP3008
+    stratum: input_type_capacity
+    question: Decide whether one MCP3008 can connect six single-ended sensors, then independently decide whether it can connect six pseudo-differential pairs. Give the documented capacity in each configuration and state the converter resolution.
+    checks: [[single_ended, '8\s*(?:single|inputs?|channels?|路|个|通道)', 36], [differential, '4\s*(?:pseudo|diff|pairs?|对|组|个)', 36], [resolution, '10\s*(?:bits?|位)', 35]]
+  - id: C09
+    document: TPS63020
+    stratum: topology_then_load_limit
+    question: Identify TPS63020 converter topology. A design asks for a 3 A output. Compare that request against both the documented boost output current headline and buck output current headline. State the two ceilings with mode labels and keep “up to” separate from a guaranteed value.
+    checks: [[topology, 'buck.{0,6}boost|升降压|降压升压', 78], [boost_limit, '(?<![\d.])2\s*A', 46], [buck_limit, '(?<![\d.])4\s*A', 46]]
+  - id: C10
+    document: STM32C031C4
+    stratum: ordering_variant_then_core
+    question: Read the STM32C031 family ordering distinction for flash code 4 and code 6. State the flash capacity for the requested STM32C031C4 rather than taking the family maximum, then identify CPU core.
+    checks: [[requested_flash, '16\s*(?:K(?:bytes?|i?B)|千字节)', 13], [other_code_flash, '32\s*(?:K(?:bytes?|i?B)|千字节)', 13], [core, 'Cortex\s*[-–]?\s*M0\s*\+', 14]]
+  - id: C11
+    document: 24LC256
+    stratum: page_write_dependency
+    question: Write 8 bytes into a 24LC256 starting at offset 61 of a page where offset zero is its first byte. Determine its physical page size and give two byte counts for the split that avoids crossing a page boundary within one command.
+    checks: [[page_size, '64\s*(?:bytes?|字节|B\b)', 42], [first_page, '\b3\s*(?:bytes?|字节|B\b)', 42], [next_page, '\b5\s*(?:bytes?|字节|B\b)', 42]]
+  - id: C12
+    document: STM32C5A3ZG
+    stratum: total_and_protected_subset
+    question: For STM32C5A3ZG, give the total SRAM and the SRAM subset protected by ECC, then state the fraction of SRAM represented by that subset. Separately report both total flash and flash bank count so memory types are not mixed.
+    checks: [[total_sram, '256\s*(?:K(?:bytes?|i?B)|千字节)', 28], [ecc_sram, '128\s*(?:K(?:bytes?|i?B)|千字节)', 28], [ratio, '50\s*%|\b1\s*/\s*2\b|一半|\bhalf\b', 28], [flash_size, '1\s*(?:M(?:bytes?|i?B)|兆字节)', 27], [banks, '2\s*(?:个\s*)?banks?|dual.bank|two banks?|双存储体|双Bank', 27]]

@@ -12,7 +12,7 @@ purpose: >-
   契约测试的设计期单一事实来源；运行时仍以 MCP tools/list 返回为准。
 
 publication:
-  phase1ToolCount: 8
+  phase1ToolCount: 9
   excluded:
     - name: list_section_elements
       decision: merged
@@ -20,9 +20,15 @@ publication:
     - name: ask_datasheet
       decision: rest_only
       reason: /v1/ask 直接调用 Agent；MCP 只提供检索与阅读工具，不重复提供答案生成工具。
+    - name: list_parameter_profiles
+      decision: rest_only
+      reason: 参数模板定义仅通过 REST GET /v1/parameter-profiles 暴露，不在 MCP 单独发布。
     - name: get_structured_parameters
-      decision: phase2
-      reason: 待结构化 Schema、审核、版本失效和影子评测机制成熟后发布。
+      decision: rest_only
+      reason: 已缓存参数查询仅通过 REST GET /v1/documents/{document_id}/parameters 暴露，MCP 统一通过 extract_datasheet_parameters 优先复用缓存返回。
+    - name: compare_datasheet_parameters
+      decision: rest_only
+      reason: 多手册对比编排与报告生成交由上层 Skill 完成，后端对比接口仅通过 REST POST /v1/parameters:compare 保留。
 
 conventions:
   structuredContent: >-
@@ -377,43 +383,6 @@ tools:
             query:
               maxLength: 4000
               minLength: 1
-              type: string
-            filters:
-              additionalProperties: false
-              properties:
-                section_ids:
-                  default: null
-                  items:
-                    type: string
-                  maxItems: 50
-                  type: array
-                element_types:
-                  default: null
-                  items:
-                    enum:
-                    - text
-                    - table
-                    - image
-                    - code_block
-                    - equation
-                    type: string
-                  type: array
-                  uniqueItems: true
-                page_from:
-                  default: null
-                  minimum: 1
-                  type: integer
-                page_to:
-                  default: null
-                  minimum: 1
-                  type: integer
-                applicable_mpn:
-                  default: null
-                  type: string
-              type: object
-              default: null
-            cursor:
-              default: null
               type: string
             limit:
               default: 10
@@ -1067,3 +1036,535 @@ tools:
     destructiveHint: false
     idempotentHint: true
     openWorldHint: false
+- name: extract_datasheet_parameters
+  title: 抽取器件手册参数
+  description: 对指定一份或多份已就绪手册抽取结构化参数，支持按模板、标准参数 key、自由参数名或自定义参数定义抽取，优先复用同版本缓存。传入 job_id 时改为查询已有任务状态与结果。
+  inputSchema:
+    additionalProperties: false
+    properties:
+      job_id:
+        default: null
+        maxLength: 64
+        minLength: 1
+        type: string
+      document_ids:
+        default: null
+        items:
+          minLength: 1
+          type: string
+        maxItems: 20
+        minItems: 1
+        type: array
+        uniqueItems: true
+      component_code:
+        default: null
+        pattern: ^[0-9]{12}$
+        type: string
+      profile_id:
+        default: null
+        maxLength: 64
+        minLength: 1
+        type: string
+      parameter_keys:
+        default: null
+        items:
+          maxLength: 128
+          minLength: 1
+          type: string
+        maxItems: 50
+        minItems: 1
+        type: array
+        uniqueItems: true
+      parameter_names:
+        default: null
+        items:
+          maxLength: 128
+          minLength: 1
+          type: string
+        maxItems: 50
+        minItems: 1
+        type: array
+        uniqueItems: true
+      custom_parameters:
+        default: null
+        items:
+          additionalProperties: false
+          description: Strict custom parameter specification for MCP extraction/comparison tools.
+          properties:
+            key:
+              maxLength: 128
+              minLength: 1
+              pattern: ^[a-z][a-z0-9_]*$
+              type: string
+            display_name:
+              maxLength: 200
+              minLength: 1
+              type: string
+            symbols:
+              default: null
+              items:
+                maxLength: 64
+                minLength: 1
+                type: string
+              type: array
+            aliases:
+              default: null
+              items:
+                maxLength: 128
+                minLength: 1
+                type: string
+              type: array
+            allowed_domains:
+              default: null
+              items:
+                enum:
+                - absolute_max_ratings
+                - recommended_operating
+                - electrical_characteristics
+                - switching_timing
+                - thermal_characteristics
+                - pin_functions
+                - package_ordering
+                - application_notes
+                - other
+                type: string
+              type: array
+            excluded_domains:
+              default: null
+              items:
+                enum:
+                - absolute_max_ratings
+                - recommended_operating
+                - electrical_characteristics
+                - switching_timing
+                - thermal_characteristics
+                - pin_functions
+                - package_ordering
+                - application_notes
+                - other
+                type: string
+              type: array
+            dimension:
+              default: text
+              enum:
+              - voltage
+              - current
+              - resistance
+              - capacitance
+              - frequency
+              - time
+              - temperature
+              - power
+              - charge
+              - ratio
+              - enum
+              - text
+              type: string
+            canonical_unit:
+              default: null
+              maxLength: 32
+              minLength: 1
+              type: string
+            key_conditions:
+              default: null
+              items:
+                maxLength: 64
+                minLength: 1
+                type: string
+              type: array
+            description:
+              default: ''
+              maxLength: 500
+              type: string
+          required:
+          - key
+          - display_name
+          type: object
+        maxItems: 30
+        minItems: 1
+        type: array
+      target_mpn:
+        default: null
+        maxLength: 128
+        minLength: 1
+        type: string
+      force_refresh:
+        default: false
+        type: boolean
+      wait_timeout_seconds:
+        default: 60.0
+        exclusiveMinimum: 0
+        maximum: 300
+        type: number
+    type: object
+  outputSchema:
+    additionalProperties: false
+    description: Output of ``extract_datasheet_parameters``.
+    properties:
+      trace_id:
+        title: Trace Id
+        type: string
+      job_id:
+        title: Job Id
+        type: string
+      status:
+        title: Status
+        type: string
+      document_ids:
+        items:
+          type: string
+        title: Document Ids
+        type: array
+      profile_id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Profile Id
+      parameter_keys:
+        items:
+          type: string
+        title: Parameter Keys
+        type: array
+      results:
+        items:
+          additionalProperties: false
+          properties:
+            document_id:
+              title: Document Id
+              type: string
+            source_name:
+              default: ''
+              title: Source Name
+              type: string
+            component_code:
+              anyOf:
+              - pattern: ^[0-9]{12}$
+                type: string
+              - type: 'null'
+              default: null
+              title: Component Code
+            revision:
+              anyOf:
+              - type: string
+              - type: 'null'
+              default: null
+              title: Revision
+            artifact_version:
+              anyOf:
+              - type: string
+              - type: 'null'
+              default: null
+              title: Artifact Version
+            status:
+              title: Status
+              type: string
+            cached:
+              default: false
+              title: Cached
+              type: boolean
+            facts:
+              items:
+                additionalProperties: false
+                description: One extracted, versioned, evidence-grounded parameter fact.
+                properties:
+                  fact_id:
+                    title: Fact Id
+                    type: string
+                  document_id:
+                    title: Document Id
+                    type: string
+                  artifact_version:
+                    title: Artifact Version
+                    type: string
+                  component_code:
+                    anyOf:
+                    - pattern: ^[0-9]{12}$
+                      type: string
+                    - type: 'null'
+                    default: null
+                    title: Component Code
+                  parameter_key:
+                    title: Parameter Key
+                    type: string
+                  parameter_name:
+                    title: Parameter Name
+                    type: string
+                  raw_name:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    default: null
+                    title: Raw Name
+                  raw_symbol:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    default: null
+                    title: Raw Symbol
+                  section_domain:
+                    title: Section Domain
+                    type: string
+                  status:
+                    title: Status
+                    type: string
+                  value_type:
+                    title: Value Type
+                    type: string
+                  raw_values:
+                    additionalProperties: false
+                    properties:
+                      min:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Min
+                      typ:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Typ
+                      max:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Max
+                      nominal:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Nominal
+                      unit:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Unit
+                    title: ParameterRawValuesDTO
+                    type: object
+                  normalized_values:
+                    additionalProperties: false
+                    properties:
+                      min:
+                        anyOf:
+                        - type: number
+                        - type: 'null'
+                        default: null
+                        title: Min
+                      typ:
+                        anyOf:
+                        - type: number
+                        - type: 'null'
+                        default: null
+                        title: Typ
+                      max:
+                        anyOf:
+                        - type: number
+                        - type: 'null'
+                        default: null
+                        title: Max
+                      nominal:
+                        anyOf:
+                        - type: number
+                        - type: 'null'
+                        default: null
+                        title: Nominal
+                      expression_min:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Expression Min
+                      expression_typ:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Expression Typ
+                      expression_max:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Expression Max
+                      expression_nominal:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Expression Nominal
+                      unit:
+                        anyOf:
+                        - type: string
+                        - type: 'null'
+                        default: null
+                        title: Unit
+                    title: ParameterNormalizedValuesDTO
+                    type: object
+                  conditions:
+                    additionalProperties:
+                      type: string
+                    title: Conditions
+                    type: object
+                  raw_condition_text:
+                    default: ''
+                    title: Raw Condition Text
+                    type: string
+                  applicable_mpn:
+                    items:
+                      type: string
+                    title: Applicable Mpn
+                    type: array
+                  package:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    default: null
+                    title: Package
+                  footnotes:
+                    items:
+                      type: string
+                    title: Footnotes
+                    type: array
+                  evidence:
+                    items:
+                      additionalProperties: false
+                      properties:
+                        chunk_id:
+                          title: Chunk Id
+                          type: string
+                        page:
+                          anyOf:
+                          - minimum: 1
+                            type: integer
+                          - type: 'null'
+                          default: null
+                          title: Page
+                        bbox:
+                          anyOf:
+                          - items:
+                              type: number
+                            maxItems: 4
+                            minItems: 4
+                            type: array
+                          - type: 'null'
+                          default: null
+                          title: Bbox
+                        section_id:
+                          anyOf:
+                          - type: string
+                          - type: 'null'
+                          default: null
+                          title: Section Id
+                        section_title:
+                          anyOf:
+                          - type: string
+                          - type: 'null'
+                          default: null
+                          title: Section Title
+                        quote:
+                          default: ''
+                          title: Quote
+                          type: string
+                      required:
+                      - chunk_id
+                      title: ParameterFactEvidenceDTO
+                      type: object
+                    title: Evidence
+                    type: array
+                  conflict:
+                    default: false
+                    title: Conflict
+                    type: boolean
+                  warnings:
+                    items:
+                      type: string
+                    title: Warnings
+                    type: array
+                  extraction_method:
+                    title: Extraction Method
+                    type: string
+                  schema_version:
+                    title: Schema Version
+                    type: string
+                  extractor_version:
+                    title: Extractor Version
+                    type: string
+                  created_at:
+                    format: date-time
+                    title: Created At
+                    type: string
+                  updated_at:
+                    format: date-time
+                    title: Updated At
+                    type: string
+                required:
+                - fact_id
+                - document_id
+                - artifact_version
+                - parameter_key
+                - parameter_name
+                - section_domain
+                - status
+                - value_type
+                - raw_values
+                - normalized_values
+                - extraction_method
+                - schema_version
+                - extractor_version
+                - created_at
+                - updated_at
+                title: ParameterFactDTO
+                type: object
+              title: Facts
+              type: array
+            warnings:
+              items:
+                type: string
+              title: Warnings
+              type: array
+            error:
+              anyOf:
+              - type: string
+              - type: 'null'
+              default: null
+              title: Error
+          required:
+          - document_id
+          - status
+          title: DocumentExtractionItemDTO
+          type: object
+        title: Results
+        type: array
+      warnings:
+        items:
+          type: string
+        title: Warnings
+        type: array
+      error:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        title: Error
+    required:
+    - trace_id
+    - job_id
+    - status
+    - document_ids
+    - parameter_keys
+    title: ExtractDatasheetParametersResult
+    type: object
+  annotations:
+    readOnlyHint: false
+    destructiveHint: false
+    idempotentHint: false
+    openWorldHint: false
+  _meta:
+    com.zte.datasheet/implementation:
+      restEndpoint: POST /v1/parameter-extractions
+      status: implemented

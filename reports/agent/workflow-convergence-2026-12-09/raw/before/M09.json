@@ -1,0 +1,175 @@
+{
+  "id": "M09",
+  "arm": "before",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+      "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df",
+      "chunk_count": 519
+    },
+    {
+      "document_id": "doc-725088c5934f54c67ff4a1c2daa6b8de",
+      "sha256": "725088c5934f54c67ff4a1c2daa6b8de5dffbc1afa66a63b4011d3793870064c",
+      "chunk_count": 457
+    }
+  ],
+  "question": "Compare the OPA188 and OPA2188 input offset voltage maximum at the high-voltage electrical-characteristics table's room-temperature reference condition. Give both source limits and distinguish a typical figure from a maximum if mentioned. Use the high-voltage table for each manual.",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "OPA188：OPA188: ±25 µV maximum; ±6 µV typical, not a maximum. This is the high-voltage table’s default reference row; the extracted header does not specify the reference temperature.（来源：OPA188.pdf，第 5 页）\nOPA2188：OPA2188: 25 µV maximum; 6 µV typical, not a maximum. High-voltage table conditions: T_A = 25 °C, V_S = ±4 V to ±18 V (8 V to 36 V single supply), R_L = 10 kΩ connected to V_S/2, and V_COM = V_OUT = V_S/2.（来源：OPA2188.pdf，第 5 页）\n\n### 尚未核实或不适用\n- **OPA188 · OPA2188 input offset voltage maximum** 未找到足够证据；The supplied manual does not contain the OPA2188 high-voltage electrical-characteristics table; its portfolio entry does not verify the requested table limit.\n- **OPA2188 · OPA188 input offset voltage maximum** 未找到足够证据；The supplied OPA2188 manual does not provide the OPA188 high-voltage electrical-characteristics table. Its portfolio entry does not establish a room-temperature maximum.",
+    "items": [
+      {
+        "id": "doc-e64408490807f759b6cc8bb212954c70:item-1",
+        "target": "OPA188",
+        "document_ids": [
+          "doc-e64408490807f759b6cc8bb212954c70"
+        ],
+        "question": "OPA188 input offset voltage",
+        "status": "supported",
+        "fact": "OPA188: ±25 µV (Max); ±6 µV (Typ), not a maximum.",
+        "conclusion": "",
+        "conditions": [
+          "High-voltage electrical-characteristics table, default reference row; the extracted table header does not preserve the numeric reference temperature."
+        ],
+        "evidence_ids": [
+          "doc-e64408490807f759b6cc8bb212954c70:chunk-9c53794c32b9056e6259b436",
+          "doc-e64408490807f759b6cc8bb212954c70:chunk-1756b9f90105b317f4e95eb6"
+        ]
+      },
+      {
+        "id": "doc-e64408490807f759b6cc8bb212954c70:item-2",
+        "target": "OPA188",
+        "document_ids": [
+          "doc-e64408490807f759b6cc8bb212954c70"
+        ],
+        "question": "OPA2188 input offset voltage maximum",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied manual does not contain the OPA2188 high-voltage electrical-characteristics table; its portfolio entry does not verify the requested table limit.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-725088c5934f54c67ff4a1c2daa6b8de:item-1",
+        "target": "OPA2188",
+        "document_ids": [
+          "doc-725088c5934f54c67ff4a1c2daa6b8de"
+        ],
+        "question": "OPA2188 input offset voltage",
+        "status": "supported",
+        "fact": "OPA2188: 25 µV Max; 6 µV Typ.",
+        "conclusion": "",
+        "conditions": [
+          "High-voltage electrical characteristics, T_A = 25 °C; V_S = ±4 V to ±18 V (8 V to 36 V single supply).",
+          "R_L = 10 kΩ connected to V_S/2; V_COM = V_OUT = V_S/2."
+        ],
+        "evidence_ids": [
+          "doc-725088c5934f54c67ff4a1c2daa6b8de:chunk-211aa45b455f3bd75c99923c",
+          "doc-725088c5934f54c67ff4a1c2daa6b8de:chunk-81c47233d80fd423b220acdb"
+        ]
+      },
+      {
+        "id": "doc-725088c5934f54c67ff4a1c2daa6b8de:item-2",
+        "target": "OPA2188",
+        "document_ids": [
+          "doc-725088c5934f54c67ff4a1c2daa6b8de"
+        ],
+        "question": "OPA188 input offset voltage maximum",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The supplied OPA2188 manual does not provide the OPA188 high-voltage electrical-characteristics table. Its portfolio entry does not establish a room-temperature maximum.",
+        "conditions": [],
+        "evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-e64408490807f759b6cc8bb212954c70:chunk-9c53794c32b9056e6259b436",
+        "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+        "file_name": "OPA188.pdf",
+        "chunk_id": "chunk-9c53794c32b9056e6259b436",
+        "page": 5,
+        "section": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.5 Electrical Characteristics: High-Voltage Operation",
+        "quote": "PARAMETER: V_{OS} | PARAMETER: Input offset voltage | TYP: ±6 | MAX: ±25 | UNIT: μV"
+      },
+      {
+        "id": "doc-e64408490807f759b6cc8bb212954c70:chunk-1756b9f90105b317f4e95eb6",
+        "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+        "file_name": "OPA188.pdf",
+        "chunk_id": "chunk-1756b9f90105b317f4e95eb6",
+        "page": 5,
+        "section": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.5 Electrical Characteristics: High-Voltage Operation",
+        "quote": "at kΩ connected to , and (unless otherwise noted)"
+      },
+      {
+        "id": "doc-725088c5934f54c67ff4a1c2daa6b8de:chunk-211aa45b455f3bd75c99923c",
+        "document_id": "doc-725088c5934f54c67ff4a1c2daa6b8de",
+        "file_name": "OPA2188.pdf",
+        "chunk_id": "chunk-211aa45b455f3bd75c99923c",
+        "page": 5,
+        "section": "OPA2188 0.03-μV/°C Drift, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifiers > 7.5 Electrical Characteristics: High-Voltage Operation, $\\mathbf { V _ { S } } = \\pm 4 \\mathbf { V }$ to ±18 V $\\mathbf { ( V _ { S } = 8 \\nabla V }$ to 36 V)",
+        "quote": "PARAMETER: V_{OS} | PARAMETER: Input offset voltage | TYP: 6 | MAX: 25 | UNIT: μV"
+      },
+      {
+        "id": "doc-725088c5934f54c67ff4a1c2daa6b8de:chunk-81c47233d80fd423b220acdb",
+        "document_id": "doc-725088c5934f54c67ff4a1c2daa6b8de",
+        "file_name": "OPA2188.pdf",
+        "chunk_id": "chunk-81c47233d80fd423b220acdb",
+        "page": 5,
+        "section": "OPA2188 0.03-μV/°C Drift, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifiers > 7.5 Electrical Characteristics: High-Voltage Operation, $\\mathbf { V _ { S } } = \\pm 4 \\mathbf { V }$ to ±18 V $\\mathbf { ( V _ { S } = 8 \\nabla V }$ to 36 V)",
+        "quote": "at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}, \\mathsf{R}_{\\mathsf{L}} = 10$ kΩ connected to $\\nabla _ { \\mathbf { \\boldsymbol { S } } } / 2 ,$ and $\\mathsf { V } _ { \\mathsf { C O M } } = \\mathsf { V } _ { \\mathsf { O U T } } = \\mathsf { V } _ { \\mathsf { S } } / 2 ,$ unless otherwise noted."
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+      "seconds": 61.89,
+      "error": null,
+      "item_statuses": {
+        "supported": 1,
+        "not_found": 1
+      }
+    },
+    {
+      "document_id": "doc-725088c5934f54c67ff4a1c2daa6b8de",
+      "seconds": 42.057,
+      "error": null,
+      "item_statuses": {
+        "supported": 1,
+        "not_found": 1
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "model",
+    "input_items": 4,
+    "supported_items": 2,
+    "input_evidence": 4,
+    "seconds": 8.865
+  },
+  "review_plan": null,
+  "seconds": 72.302,
+  "model_calls": 11,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "read_document_sections",
+    "read_document_sections",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "read_document_sections"
+  ],
+  "usage": []
+}

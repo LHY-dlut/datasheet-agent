@@ -1,0 +1,94 @@
+/root/autodl-tmp/datasheet-stack/run/workflow-convergence-final/evaluate_workflow_case.py:13: LangChainBetaWarning: `langchain.mcp` is in beta. It is actively being worked on, so the API may change.
+  from langchain.mcp import MCPAdapter
+Review planning failed
+Traceback (most recent call last):
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py", line 2255, in _agenerate
+    await self.root_async_client.responses.with_raw_response.create(
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/openai/_legacy_response.py", line 386, in wrapped
+    return cast(LegacyAPIResponse[R], await func(*args, **kwargs))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/openai/resources/responses/responses.py", line 2869, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1992, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1777, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: <!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Error response</title>
+    </head>
+    <body>
+        <h1>Error response</h1>
+        <p>Error code: 429</p>
+        <p>Message: Evaluation budget or model policy reached.</p>
+        <p>Error code explanation: 429 - The user has sent too many requests in a given amount of time ("rate limiting").</p>
+    </body>
+</html>
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/autodl-tmp/datasheet-stack/app-workflow-convergence-final/src/datasheet_agent/agent/review.py", line 487, in investigate
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 4090, in ainvoke
+    async for chunk in self.astream(
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 3440, in astream
+    async for _ in runner.atick(
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 396, in atick
+    await arun_with_retry(
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 744, in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 756, in ainvoke
+    input = await asyncio.create_task(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 522, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain/agents/factory.py", line 1595, in amodel_node
+    model_response = await _execute_model_async(request)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain/agents/factory.py", line 1565, in _execute_model_async
+    output = await model_.ainvoke(messages)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_core/runnables/base.py", line 6031, in ainvoke
+    return await self.bound.ainvoke(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 511, in ainvoke
+    llm_result = await self.agenerate_prompt(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 1888, in agenerate_prompt
+    return await self.agenerate(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 1846, in agenerate
+    raise exceptions[0]
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py", line 2179, in _agenerate_with_cache
+    result = await self._agenerate(
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py", line 2289, in _agenerate
+    _handle_openai_api_error(e)
+  File "/root/autodl-tmp/datasheet-stack/app/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py", line 736, in _handle_openai_api_error
+    raise OpenAIRateLimitError(
+langchain_openai.chat_models.base.OpenAIRateLimitError: <!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Error response</title>
+    </head>
+    <body>
+        <h1>Error response</h1>
+        <p>Error code: 429</p>
+        <p>Message: Evaluation budget or model policy reached.</p>
+        <p>Error code explanation: 429 - The user has sent too many requests in a given amount of time ("rate limiting").</p>
+    </body>
+</html>
+During task with name 'model' and id 'b3f8c212-cdee-944b-33f8-5d91ba98ea6d'
+DONE after M12 3.851 None

@@ -1,9 +1,93 @@
 # Datasheet Agent
 
+公司侧接手与合并请先阅读[12月1日至12月10日交接指南](doc/合并交接/2026-12-10-公司AI接手与合并指南.md)，
+其中包含源码锚点、完整差异清单、问题/代码位置、yj参数抽取、新Skill、合并顺序和现场验证要求。
+
+面向DeepSeek Harness的“器件手册解读”Skill位于
+[.agents/skills/datasheet-reader](.agents/skills/datasheet-reader/SKILL.md)，仅通过REST调用本服务，
+覆盖物料代码/上传两种入口，以及局部问答、章节/全文阅读、参数抽取和多手册比较。
+公司安装方法、环境变量与待验收项见[安装说明](.agents/skills/datasheet-reader/references/install.md)。
+已补齐与同事yj文档对齐的[参数抽取专项参考](.agents/skills/datasheet-reader/references/parameters.md)，
+并完成两册真实模型抽取、缓存与引用的小范围[链路验证](reports/skills/extraction-smoke-2026-12-10/README.md)。
+在本项目目录启动Harness即可通过默认项目技能目录发现；其他项目可安装完整目录包。
+
+```bash
+uv run python deployment/export_skill_openapi.py --check
+uv run python deployment/package_datasheet_skill.py /tmp/datasheet-reader.zip
+```
+
+包内脚本仅需Python3.10+标准库，无需安装项目依赖；配置应用地址后按Skill文档执行。
+Skill包完成及REST验证不等同于130服务器部署或公司Harness触发已验收。
+
+已集成同事 yj 的[参数抽取模块](doc/参数抽取实现合入说明--yj.md)，来源
+`JIEpr0/datasheet-agent@64912d9`（抽取实现至`7a71d48`）。提供6套模板、29个标准参数、
+自由参数名抽取、条件/单位归一化、原文证据及版本缓存。集成范围和兼容修复见
+[合入记录](doc/参数抽取集成验证.md)。
+
+安装继续使用 `uv sync --frozen`，环境和数据库沿用下文及`.env.example`。
+服务启动自动创建抽取任务/事实表，无需删除已有数据。复用`DATASHEET_LLM_*`，启动不调用模型；
+无LLM配置仍可读取模板，首次抽取需要配置模型。示例：
+
+```bash
+curl http://127.0.0.1:8000/v1/parameter-profiles
+curl -X POST http://127.0.0.1:8000/v1/parameter-extractions \
+  -H 'Content-Type: application/json' \
+  -d '{"document_ids":["<ready-document-id>"],"parameter_keys":["voh","vol"],"wait":false}'
+curl http://127.0.0.1:8000/v1/parameter-extractions/<job_id>
+```
+
+新MCP工具`extract_datasheet_parameters`支持提交及按job_id轮询，工具数由8变9。
+原Review四个检索/阅读工具白名单保持原状；普通Chat可看到新增工具，重新评测需记录工具契约版本。
+同版本内置参数支持持久化缓存；目标型号限定及自定义规格暂按请求抽取，不复用键不完整的通用缓存。
+同步等待超时后继续轮询同一个job_id，避免重复提交。正常关停标记未完成任务失败；
+进程强杀/机器掉电后的自动任务恢复尚不支持，不能把持久化记录理解为持久化执行队列。
+
 器件手册证据问答服务。已实现 PDF 入库、MinerU 解析、结构化切块、Elasticsearch
 混合检索、Xinference 重排和通过 Agent 工具调用完成的手册问答，以及 Evidence 详情、文档目录与
 章节分页读取接口。阶段 3～5 统一使用 LlamaIndex
 的 `TextNode`、`BaseRetriever` 和 Node Postprocessor；答案由 `agent/chat.py` 的 Agent 生成。
+
+内部 gold20 拆分后的固定49题诊断、75题范围及缺件审查见
+[内部单册诊断报告](reports/agent/internal49-current-2026-12-09/README.md)。
+当前75个候选尚未完成原件/参考终审，不作为正式75题成绩。
+
+可选单手册字段计划、完整性核验与后续子图并行设计见
+[字段工作流与子图设计](doc/复杂问题字段工作流与子图并行设计.md)。
+设置 `DATASHEET_FIELD_WORKFLOW_ENABLED=true` 可对明确单册ID启用试验路径；默认关闭。
+复用原Chat入口和既有MCP，提供原文回填及缺项展示。明确单册ID且启用字段工作流时，可设置
+`DATASHEET_FIELD_WORKFLOW_CONCURRENCY=2` 使用独立字段子图。
+原理图评审入口支持 `DATASHEET_REVIEW_DOCUMENT_CONCURRENCY=2`，每册独立查证后汇总。两个并发配置均默认1。
+设置 `DATASHEET_REVIEW_PLANNING_ENABLED=1` 可试用按册必答项计划、证据组查证与已完成结果保留。
+该计划路径默认关闭：常规多册和q017尚有未解决的证据读取/电气覆盖问题，不能根据单册收益直接推广。
+同一器件代码下对各册提出相同问题时，规划只返回一份问题模板，程序为每册展开独立ID和依赖，
+减少重复规划输出；各册事实、证据和执行额度仍隔离。不同问题或跨册推导继续使用逐册明确计划。
+多册路径在每册内部按已就绪的依赖层合并查证，关键前置项在剩余额度内至少分配4次工具/模型调用，
+并预留完整原文读取；各层共用本册截止时间与总额度。单册字段并行仍按证据组执行。
+请求内复用完整原文，模型与工具调用分别受查证/收尾截止时间约束。
+计划只保留真正决定业务分支的硬依赖，独立事实可附适用条件返回。明确要求的跨册推导单独绑定
+前提任务与引用；同单位、同口径区间交集由程序计算，定性比较使用有界模型调用。
+明确的Min/Max或单一区间直接从已查证事实生成操作数，不额外调用模型抄写；
+无法唯一定位的表达再进入有界归纳。推导记录保存操作数、引文和程序/模型路径。
+数值与单位需能在来源事实中定位，条件是否语义可比仍需查证，不能把格式验证视为正确性证明。
+`DATASHEET_REVIEW_PLANNING_ENABLED=0` 沿用逐册查证路径；原Chat入口不受这个开关影响。
+首轮开发小样及退步记录见[字段工作流试验报告](reports/agent/internal-fields-pilot-2026-12-09/README.md)。
+固定语料的逐题回归可使用 `deployment/evaluate_workflow_case.py`：先 `uv sync --frozen`，
+通过未跟踪的 `.env` 配置现有LLM/MCP依赖，再执行：
+
+```bash
+uv run python deployment/evaluate_workflow_case.py \
+  --input reports/agent/workflow-convergence-2026-12-09/input.json \
+  --case M03 --arm after --commit <实际源码提交> \
+  --mcp http://127.0.0.1:8006 --output /tmp/M03-after.json
+```
+
+脚本先核对文档SHA和块数，拒绝覆盖已有结果。比较两个源码版本时使用两个独立进程和同一输入，
+复杂题两侧均启用字段路径，M题两侧均重新查证；它与历史“固定查证结果仅比较合成”的实验口径不同。
+原理图评审场景的验证、逐册结果及料号来源复核见
+[场景验证报告](reports/agent/schematic-review-followup/README.md)。
+[本轮完整对照](reports/agent/workflow-convergence-2026-12-09/README.md)已完成24题与q017的50条记录。
+复杂单册字段图有明确收益；多册仍有读取缺口，q017电气覆盖未达标，因此新多册计划保持显式启用。
+当前同6题第二版为3 pass / 1 partial / 2 fail，存在适用性阻断和耗时开销，质量准入未通过。
 
 ## 代码架构
 
@@ -757,6 +841,18 @@ API Key 可选；当前服务匿名访问，无需配置 `DATASHEET_MINERU_API_K
 PDF 坐标从 0～1 按页面尺寸换算为 points；API/MCP 产物类型为 `structured_content`。
 新入库必须有完整的新版结构产物，不回退为纯 Markdown。
 
+解析查询与下载遇到瞬时网络错误、408/429 或常见 5xx 时，对同一个 GET 最多尝试三次，
+退避 0.5/1 秒；404 保留原有作业丢失处理。创建作业请求不做网络层自动重试。
+若创建请求已发送但响应丢失，作业标记 `submission_unknown` 并停止自动/手动盲目重提；
+需先在 MinerU 核对远端作业再恢复，避免重复解析。已知 `mineru_task_id` 的查询/下载失败，
+重试沿用原作业。该保护尚不能自动恢复“创建成功但未收到 ID”的远端关联。
+
+MCP 的 `search_evidence` 仅公布已实现的查询、limit、mode 和 rerank，不再公布预留的
+filters/cursor；章节读取仍支持 element_types 与分页，空字符串 cursor 视为首页。
+依赖旧预留字段的客户端应移除这些参数。更新后执行 `uv run datasheet-agent-mcp-export --check`
+核对契约，`uv run pytest tests/unit/test_mineru_recovery.py tests/normalization/test_table_groups.py`
+验证网络恢复和表格上下文；数据库验证方式见下节。
+
 本次部署使用新的 PostgreSQL 数据库、文件目录和 Elasticsearch 索引，从原始 PDF 重新入库。
 不迁移旧 SQLite 数据；旧数据库、运行产物、`dataset/`、评测集和历史报告不删除。
 启动只做幂等建表，不自动清理数据；resources 独立脚本不在本次升级范围内。
@@ -784,3 +880,34 @@ DATASHEET_TEST_DATABASE_URL=postgresql://postgres:datasheet-test-only@127.0.0.1:
 uv run ruff check src tests
 uv run mypy
 ```
+
+## 单手册显式chunk ID验证（独立开关）
+
+原外部90题仍使用 `datasheet-agent-evaluate-chat`，不切换其他Agent实现。
+默认 `DATASHEET_REQUIRE_CHUNK_IDS=0` 保留原提示词；启用为1时，仅增加事实结论必须附
+工具原始chunk ID的输出要求，页码/章节不能替代ID；未找到项不附无关引用。
+不调整参数、Min/Typ/Max、工况范围或Gold。
+
+```bash
+DATASHEET_REQUIRE_CHUNK_IDS=1 uv run datasheet-agent-evaluate-chat \
+  --golden dataset/external/datasheet-rag/eval_golden.yaml --split test \
+  --report reports/agent/single90-explicit-ids-new.json
+```
+
+启用时Judge证据只按已存在ID绑定；`chunk_id_contract`单列完整ID、未知ID和缺失情况。
+裁判原始verdict与引用契约验收应分别报告，不能把空引用池的pass当作引用链通过。
+本轮保留旧章名兼容作为关闭开关时的历史复现行为，不扩大页码匹配。
+
+Judge仅补充原有JSON Schema字段类型提示和实际校验错误反馈，不更改评分维度、阈值、参考答案。
+新提示词/代码哈希须单独记录，不能将其分数混入开关关闭的基线。
+
+`DATASHEET_SINGLE_PARAM_GUARD=1`为独立查证约束实验：只答题目点名的数值属性，先核表头默认条件及同参数条件行，
+不将候选数值作为确认检索的必需前提；对未提供/不适用字段不得按器件类别或框图推成零。
+默认关闭，不变更原90提示词；该实验不含任何型号、题号或目标答案值，须另记提示词哈希。
+
+## 相邻修订章节层级修复
+
+对同主题、相邻整数编号章节，仅当MinerU字体级别使后章被嵌入前章时校正为平级，
+例如revision V章节不再继承revision Y祖先。保留标题原文，不猜修订号，也不改变数值文本。
+旧索引不会因git更新自动变化，需在独立命名空间重新归一化/重索引；已有PDF与MinerU产物可直接复用。
+完整90题报告的旧分数保持不变，修复后的单题影子验证单独存档，不混算成新的90题成绩。

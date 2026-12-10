@@ -1,0 +1,4420 @@
+{
+  "status": "finished",
+  "input_lock": {
+    "source_commit": "30f9bd2fd2e2113b33026957386a8954553f9415",
+    "port": 8012,
+    "snapshot_database": "datasheet_skill_extraction_smoke_20261210",
+    "source_database": "datasheet_external90_repair_20261209",
+    "unchanged_index": "datasheet-agent-external90-repair-20261209-v2",
+    "models": "existing embedding/rerank; GPT official agent/extraction via metered relay",
+    "settings": {
+      "document_and_batch_concurrency": 1,
+      "max_retries": 0,
+      "max_output_tokens": 8192,
+      "request_timeout": 90
+    },
+    "documents": {
+      "OPA188": {
+        "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+        "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df",
+        "download_sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df",
+        "chunks": 519
+      },
+      "OPA211": {
+        "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+        "sha256": "2415597a36a2108b8c03c6170f5080957d0c2cdab99c691723ad8e3db12e991f",
+        "download_sha256": "2415597a36a2108b8c03c6170f5080957d0c2cdab99c691723ad8e3db12e991f",
+        "chunks": 625
+      }
+    },
+    "scope": "2 public manuals, limited parameters, upload dedup, fresh extraction/cache/evidence; no full benchmark rerun"
+  },
+  "steps": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/health/ready",
+      "request_body": null,
+      "query": null,
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.076,
+        "request_id": "f488c545687d45f19dfb3760b20ce0b8",
+        "payload": {
+          "status": "healthy",
+          "application": "datasheet-agent",
+          "version": "0.1.0",
+          "environment": "production",
+          "services": {
+            "postgresql": {
+              "state": "healthy",
+              "latency_ms": 27.84,
+              "http_status": null,
+              "capabilities": {},
+              "error": null
+            },
+            "elasticsearch": {
+              "state": "healthy",
+              "latency_ms": 4.67,
+              "http_status": 200,
+              "capabilities": {
+                "version": "8.19.22"
+              },
+              "error": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OPA188_ready",
+      "method": "GET",
+      "path": "/v1/documents/doc-e64408490807f759b6cc8bb212954c70",
+      "request_body": null,
+      "query": null,
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.016,
+        "request_id": "7df84cc1624f4d3f93730c2395e80691",
+        "payload": {
+          "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+          "component_code": null,
+          "source_name": "OPA188.pdf",
+          "source_type": "application/pdf",
+          "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df",
+          "page_count": 42,
+          "status": "ready",
+          "reused": false,
+          "is_legacy": false,
+          "artifacts": {
+            "markdown": true,
+            "result_package": true,
+            "middle_json": true,
+            "structured_content": true,
+            "images": true,
+            "chunks": true
+          },
+          "mineru_task_id": "job_d4010627e6ff71c25d0632c3",
+          "remote_status": "completed",
+          "attempts": 1,
+          "chunk_count": 519,
+          "error": null,
+          "created_at": "2026-12-08T18:04:09.185655Z",
+          "updated_at": "2026-12-08T18:05:09.751038Z"
+        }
+      }
+    },
+    {
+      "name": "OPA211_ready",
+      "method": "GET",
+      "path": "/v1/documents/doc-2415597a36a2108b8c03c6170f508095",
+      "request_body": null,
+      "query": null,
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.008,
+        "request_id": "c4d7eacc7bb643b88b649420a24dd37e",
+        "payload": {
+          "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+          "component_code": null,
+          "source_name": "OPA211.pdf",
+          "source_type": "application/pdf",
+          "sha256": "2415597a36a2108b8c03c6170f5080957d0c2cdab99c691723ad8e3db12e991f",
+          "page_count": 52,
+          "status": "ready",
+          "reused": false,
+          "is_legacy": false,
+          "artifacts": {
+            "markdown": true,
+            "result_package": true,
+            "middle_json": true,
+            "structured_content": true,
+            "images": true,
+            "chunks": true
+          },
+          "mineru_task_id": "job_167670cf78a512064c60d7ac",
+          "remote_status": "completed",
+          "attempts": 1,
+          "chunk_count": 625,
+          "error": null,
+          "created_at": "2026-12-08T18:10:45.988733Z",
+          "updated_at": "2026-12-08T18:11:53.657176Z"
+        }
+      }
+    },
+    {
+      "name": "profiles",
+      "method": "GET",
+      "path": "/v1/parameter-profiles",
+      "request_body": null,
+      "query": null,
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.039,
+        "request_id": "0d32b268053b4b0fb1319c1a44825e21",
+        "payload": {
+          "total_count": 6,
+          "profiles": [
+            {
+              "profile_id": "ldo",
+              "device_type": "ldo",
+              "display_name": "LDO 线性稳压器核心参数模板",
+              "description": "覆盖 LDO 输入/输出电压、压差、静态电流、最小输入/输出电容、最大输出电流与工作温度。",
+              "schema_version": "1.0.0",
+              "parameters": [
+                {
+                  "key": "supply_voltage_operating",
+                  "display_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                  "symbols": [
+                    "VIN",
+                    "VCC",
+                    "VDD",
+                    "VS"
+                  ],
+                  "aliases": [
+                    "Operating supply voltage",
+                    "Recommended operating supply voltage",
+                    "Input voltage range",
+                    "Supply voltage range",
+                    "工作电压",
+                    "输入电压范围"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "器件正常工作的推荐电源或输入电压范围，不可与绝对最大额定值混淆。"
+                },
+                {
+                  "key": "vin_abs_max",
+                  "display_name": "输入/供电绝对最大额定电压 (Absolute Maximum Supply Voltage)",
+                  "symbols": [
+                    "VIN_MAX",
+                    "VCC_MAX",
+                    "VDD_MAX",
+                    "VIN",
+                    "VCC",
+                    "VDD"
+                  ],
+                  "aliases": [
+                    "Absolute maximum input voltage",
+                    "Supply voltage absolute maximum",
+                    "最大额定供电电压",
+                    "极限输入电压"
+                  ],
+                  "allowed_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "excluded_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "绝对最大额定值表中的供电或输入电压极限。"
+                },
+                {
+                  "key": "output_voltage",
+                  "display_name": "输出电压 (Output Voltage)",
+                  "symbols": [
+                    "VOUT",
+                    "VO"
+                  ],
+                  "aliases": [
+                    "Output voltage",
+                    "Regulated output voltage",
+                    "输出电压"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ",
+                    "max",
+                    "nominal"
+                  ],
+                  "key_conditions": [
+                    "VIN",
+                    "IOUT",
+                    "TA"
+                  ],
+                  "description": "稳压器或电源器件的正常工作输出电压范围或标称值。"
+                },
+                {
+                  "key": "dropout_voltage",
+                  "display_name": "压差 (Dropout Voltage)",
+                  "symbols": [
+                    "VDO",
+                    "VDROP",
+                    "V_DO"
+                  ],
+                  "aliases": [
+                    "Dropout voltage",
+                    "Drop-out voltage",
+                    "低压差",
+                    "压降"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "IOUT",
+                    "VOUT",
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "LDO 在指定输出电流和输出电压条件下的最小输入输出压差。"
+                },
+                {
+                  "key": "quiescent_current",
+                  "display_name": "静态电流 (Quiescent Current)",
+                  "symbols": [
+                    "IQ",
+                    "IGND",
+                    "ICC",
+                    "IDD"
+                  ],
+                  "aliases": [
+                    "Quiescent current",
+                    "Ground pin current",
+                    "Supply current",
+                    "静态电流"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "current",
+                  "canonical_unit": "A",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VIN",
+                    "IOUT",
+                    "TA",
+                    "mode"
+                  ],
+                  "description": "无载或指定轻载条件下的器件静态/地电流。"
+                },
+                {
+                  "key": "output_current_max",
+                  "display_name": "最大输出电流 (Maximum Output Current)",
+                  "symbols": [
+                    "IOUT",
+                    "IO",
+                    "IL"
+                  ],
+                  "aliases": [
+                    "Output current",
+                    "Maximum output current",
+                    "Continuous output current",
+                    "最大输出电流"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "current",
+                  "canonical_unit": "A",
+                  "expected_qualifiers": [
+                    "min",
+                    "max",
+                    "nominal"
+                  ],
+                  "key_conditions": [
+                    "VIN",
+                    "VOUT",
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "推荐正常工作条件下的最大持续输出电流。"
+                },
+                {
+                  "key": "min_output_capacitor",
+                  "display_name": "最小输出电容要求 (Minimum Output Capacitor)",
+                  "symbols": [
+                    "COUT",
+                    "C_OUT",
+                    "CO"
+                  ],
+                  "aliases": [
+                    "Output capacitor",
+                    "Minimum output capacitance",
+                    "Output capacitance for stability",
+                    "最小输出电容",
+                    "输出电容"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "pin_functions"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "capacitance",
+                  "canonical_unit": "F",
+                  "expected_qualifiers": [
+                    "min",
+                    "nominal",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "ESR",
+                    "effective_vs_nominal",
+                    "capacitor_type"
+                  ],
+                  "description": "保证环路稳定所需的最小输出电容值（注意区分标称容值与有效容值）。"
+                },
+                {
+                  "key": "min_input_capacitor",
+                  "display_name": "最小输入电容要求 (Minimum Input Capacitor)",
+                  "symbols": [
+                    "CIN",
+                    "C_IN"
+                  ],
+                  "aliases": [
+                    "Input capacitor",
+                    "Minimum input capacitance",
+                    "最小输入电容",
+                    "输入电容"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "pin_functions"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "capacitance",
+                  "canonical_unit": "F",
+                  "expected_qualifiers": [
+                    "min",
+                    "nominal"
+                  ],
+                  "key_conditions": [
+                    "capacitor_type"
+                  ],
+                  "description": "输入端推荐最小去耦电容。"
+                },
+                {
+                  "key": "operating_temperature",
+                  "display_name": "工作温度范围 (Operating Temperature Range)",
+                  "symbols": [
+                    "TA",
+                    "TJ",
+                    "TOPR",
+                    "Top"
+                  ],
+                  "aliases": [
+                    "Operating ambient temperature",
+                    "Operating junction temperature",
+                    "Operating temperature range",
+                    "工作温度",
+                    "工作环境温度",
+                    "工作结温"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "thermal_characteristics",
+                    "absolute_max_ratings",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "temperature",
+                  "canonical_unit": "C",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "ambient_or_junction"
+                  ],
+                  "description": "器件正常工作环境温度 TA 或工作结温 TJ 范围（不含单纯的存储温度 Tstg；优先取推荐工作条件表，分立器件如 MOSFET 可取极限表中的工作结温 TJ）。"
+                }
+              ]
+            },
+            {
+              "profile_id": "mosfet",
+              "device_type": "mosfet",
+              "display_name": "MOSFET 核心参数模板",
+              "description": "覆盖耐压 VDS/VGS、栅源阈值电压 VGS(th)、导通电阻 RDS(on)、持续电流、总栅电荷与温度。",
+              "schema_version": "1.0.0",
+              "parameters": [
+                {
+                  "key": "vds_max",
+                  "display_name": "漏源耐压 (Drain-Source Breakdown / Max Voltage)",
+                  "symbols": [
+                    "VDSS",
+                    "VDS",
+                    "V(BR)DSS",
+                    "BVDSS"
+                  ],
+                  "aliases": [
+                    "Drain-to-source voltage",
+                    "Drain-source breakdown voltage",
+                    "漏源击穿电压"
+                  ],
+                  "allowed_domains": [
+                    "absolute_max_ratings",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VGS",
+                    "ID",
+                    "TJ"
+                  ],
+                  "description": "MOSFET 漏源最大耐压或击穿电压。"
+                },
+                {
+                  "key": "vgs_max",
+                  "display_name": "栅源最大电压 (Gate-Source Max Voltage)",
+                  "symbols": [
+                    "VGSS",
+                    "VGS"
+                  ],
+                  "aliases": [
+                    "Gate-to-source voltage",
+                    "Gate-source voltage maximum",
+                    "栅源最大电压"
+                  ],
+                  "allowed_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TJ"
+                  ],
+                  "description": "MOSFET 绝对最大栅源电压。"
+                },
+                {
+                  "key": "vgs_th",
+                  "display_name": "栅源阈值电压 (Gate-Source Threshold Voltage)",
+                  "symbols": [
+                    "VGS(th)",
+                    "VTH",
+                    "VGS_TH"
+                  ],
+                  "aliases": [
+                    "Gate threshold voltage",
+                    "Gate-source threshold voltage",
+                    "栅源阈值电压",
+                    "开启电压"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VDS",
+                    "ID",
+                    "TJ",
+                    "TA"
+                  ],
+                  "description": "MOSFET 栅源开启阈值电压。"
+                },
+                {
+                  "key": "rds_on",
+                  "display_name": "导通电阻 (Drain-Source On-Resistance)",
+                  "symbols": [
+                    "RDS(on)",
+                    "RDS_ON",
+                    "Rds(on)"
+                  ],
+                  "aliases": [
+                    "Static drain-source on-resistance",
+                    "Drain-source on-state resistance",
+                    "导通电阻"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "resistance",
+                  "canonical_unit": "Ohm",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VGS",
+                    "ID",
+                    "TJ",
+                    "TA"
+                  ],
+                  "description": "MOSFET 在指定 VGS 和 ID 下的漏源导通电阻。"
+                },
+                {
+                  "key": "id_continuous",
+                  "display_name": "持续漏极电流 (Continuous Drain Current)",
+                  "symbols": [
+                    "ID",
+                    "I_D"
+                  ],
+                  "aliases": [
+                    "Continuous drain current",
+                    "Drain current",
+                    "持续漏极电流"
+                  ],
+                  "allowed_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "current",
+                  "canonical_unit": "A",
+                  "expected_qualifiers": [
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TC",
+                    "TA",
+                    "VGS"
+                  ],
+                  "description": "MOSFET 允许的持续漏极电流。"
+                },
+                {
+                  "key": "qg_total",
+                  "display_name": "总栅极电荷 (Total Gate Charge)",
+                  "symbols": [
+                    "Qg",
+                    "Q_g",
+                    "QG"
+                  ],
+                  "aliases": [
+                    "Total gate charge",
+                    "总栅极电荷"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "switching_timing"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "charge",
+                  "canonical_unit": "C",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VDS",
+                    "VGS",
+                    "ID"
+                  ],
+                  "description": "MOSFET 总栅极电荷。"
+                },
+                {
+                  "key": "operating_temperature",
+                  "display_name": "工作温度范围 (Operating Temperature Range)",
+                  "symbols": [
+                    "TA",
+                    "TJ",
+                    "TOPR",
+                    "Top"
+                  ],
+                  "aliases": [
+                    "Operating ambient temperature",
+                    "Operating junction temperature",
+                    "Operating temperature range",
+                    "工作温度",
+                    "工作环境温度",
+                    "工作结温"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "thermal_characteristics",
+                    "absolute_max_ratings",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "temperature",
+                  "canonical_unit": "C",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "ambient_or_junction"
+                  ],
+                  "description": "器件正常工作环境温度 TA 或工作结温 TJ 范围（不含单纯的存储温度 Tstg；优先取推荐工作条件表，分立器件如 MOSFET 可取极限表中的工作结温 TJ）。"
+                }
+              ]
+            },
+            {
+              "profile_id": "logic_interface",
+              "device_type": "logic_interface",
+              "display_name": "逻辑/接口芯片核心参数模板",
+              "description": "覆盖供电电压、VOH/VOL/VIH/VIL 电平阈值、传输延迟、静态电流与工作温度。",
+              "schema_version": "1.0.0",
+              "parameters": [
+                {
+                  "key": "supply_voltage_operating",
+                  "display_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                  "symbols": [
+                    "VIN",
+                    "VCC",
+                    "VDD",
+                    "VS"
+                  ],
+                  "aliases": [
+                    "Operating supply voltage",
+                    "Recommended operating supply voltage",
+                    "Input voltage range",
+                    "Supply voltage range",
+                    "工作电压",
+                    "输入电压范围"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "器件正常工作的推荐电源或输入电压范围，不可与绝对最大额定值混淆。"
+                },
+                {
+                  "key": "vin_abs_max",
+                  "display_name": "输入/供电绝对最大额定电压 (Absolute Maximum Supply Voltage)",
+                  "symbols": [
+                    "VIN_MAX",
+                    "VCC_MAX",
+                    "VDD_MAX",
+                    "VIN",
+                    "VCC",
+                    "VDD"
+                  ],
+                  "aliases": [
+                    "Absolute maximum input voltage",
+                    "Supply voltage absolute maximum",
+                    "最大额定供电电压",
+                    "极限输入电压"
+                  ],
+                  "allowed_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "excluded_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "绝对最大额定值表中的供电或输入电压极限。"
+                },
+                {
+                  "key": "voh",
+                  "display_name": "高电平输出电压 (High-Level Output Voltage)",
+                  "symbols": [
+                    "VOH",
+                    "V_OH"
+                  ],
+                  "aliases": [
+                    "High-level output voltage",
+                    "Output high voltage",
+                    "高电平输出电压"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "IOH",
+                    "TA"
+                  ],
+                  "description": "数字/接口引脚的高电平输出电压，常见相对表达式如 VCC - 0.1 V。"
+                },
+                {
+                  "key": "vol",
+                  "display_name": "低电平输出电压 (Low-Level Output Voltage)",
+                  "symbols": [
+                    "VOL",
+                    "V_OL"
+                  ],
+                  "aliases": [
+                    "Low-level output voltage",
+                    "Output low voltage",
+                    "低电平输出电压"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "IOL",
+                    "TA"
+                  ],
+                  "description": "数字/接口引脚的低电平输出电压。"
+                },
+                {
+                  "key": "vih",
+                  "display_name": "高电平输入阈值电压 (High-Level Input Voltage)",
+                  "symbols": [
+                    "VIH",
+                    "V_IH"
+                  ],
+                  "aliases": [
+                    "High-level input voltage",
+                    "Input high voltage",
+                    "Positive-going input threshold",
+                    "高电平输入电压"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "TA"
+                  ],
+                  "description": "逻辑高电平输入最小阈值，可能为相对电源比例（如 0.7 * VCC）。"
+                },
+                {
+                  "key": "vil",
+                  "display_name": "低电平输入阈值电压 (Low-Level Input Voltage)",
+                  "symbols": [
+                    "VIL",
+                    "V_IL"
+                  ],
+                  "aliases": [
+                    "Low-level input voltage",
+                    "Input low voltage",
+                    "Negative-going input threshold",
+                    "低电平输入电压"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "TA"
+                  ],
+                  "description": "逻辑低电平输入最大阈值。"
+                },
+                {
+                  "key": "quiescent_current",
+                  "display_name": "静态电流 (Quiescent Current)",
+                  "symbols": [
+                    "IQ",
+                    "IGND",
+                    "ICC",
+                    "IDD"
+                  ],
+                  "aliases": [
+                    "Quiescent current",
+                    "Ground pin current",
+                    "Supply current",
+                    "静态电流"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "current",
+                  "canonical_unit": "A",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VIN",
+                    "IOUT",
+                    "TA",
+                    "mode"
+                  ],
+                  "description": "无载或指定轻载条件下的器件静态/地电流。"
+                },
+                {
+                  "key": "propagation_delay",
+                  "display_name": "传输延迟 (Propagation Delay)",
+                  "symbols": [
+                    "tpd",
+                    "tPLH",
+                    "tPHL"
+                  ],
+                  "aliases": [
+                    "Propagation delay",
+                    "Propagation delay time",
+                    "传输延迟"
+                  ],
+                  "allowed_domains": [
+                    "switching_timing",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "time",
+                  "canonical_unit": "s",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "CL",
+                    "RL",
+                    "TA"
+                  ],
+                  "description": "信号从输入到输出的传输延迟时间。"
+                },
+                {
+                  "key": "operating_temperature",
+                  "display_name": "工作温度范围 (Operating Temperature Range)",
+                  "symbols": [
+                    "TA",
+                    "TJ",
+                    "TOPR",
+                    "Top"
+                  ],
+                  "aliases": [
+                    "Operating ambient temperature",
+                    "Operating junction temperature",
+                    "Operating temperature range",
+                    "工作温度",
+                    "工作环境温度",
+                    "工作结温"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "thermal_characteristics",
+                    "absolute_max_ratings",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "temperature",
+                  "canonical_unit": "C",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "ambient_or_junction"
+                  ],
+                  "description": "器件正常工作环境温度 TA 或工作结温 TJ 范围（不含单纯的存储温度 Tstg；优先取推荐工作条件表，分立器件如 MOSFET 可取极限表中的工作结温 TJ）。"
+                }
+              ]
+            },
+            {
+              "profile_id": "crystal",
+              "device_type": "crystal",
+              "display_name": "晶振核心参数模板",
+              "description": "覆盖标称频率 F0、负载电容 CL、最大 ESR、并联电容 C0、晶体类型、振荡模式与工作温度。",
+              "schema_version": "1.0.0",
+              "parameters": [
+                {
+                  "key": "nominal_frequency",
+                  "display_name": "标称频率 (Nominal Frequency)",
+                  "symbols": [
+                    "F0",
+                    "f0",
+                    "fNOM"
+                  ],
+                  "aliases": [
+                    "Nominal frequency",
+                    "Frequency",
+                    "标称频率",
+                    "中心频率"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "recommended_operating",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "frequency",
+                  "canonical_unit": "Hz",
+                  "expected_qualifiers": [
+                    "nominal",
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "CL",
+                    "TA"
+                  ],
+                  "description": "晶振或时钟器件的标称工作频率。"
+                },
+                {
+                  "key": "load_capacitance",
+                  "display_name": "标称负载电容 (Load Capacitance)",
+                  "symbols": [
+                    "CL",
+                    "C_L"
+                  ],
+                  "aliases": [
+                    "Load capacitance",
+                    "标称负载电容",
+                    "负载电容"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "recommended_operating",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "capacitance",
+                  "canonical_unit": "F",
+                  "expected_qualifiers": [
+                    "nominal",
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [],
+                  "description": "晶振指定的标称负载电容。"
+                },
+                {
+                  "key": "esr_max",
+                  "display_name": "最大等效串联电阻 (Equivalent Series Resistance)",
+                  "symbols": [
+                    "ESR",
+                    "RR",
+                    "R1"
+                  ],
+                  "aliases": [
+                    "Equivalent series resistance",
+                    "Series resistance",
+                    "等效串联电阻",
+                    "谐振电阻"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "resistance",
+                  "canonical_unit": "Ohm",
+                  "expected_qualifiers": [
+                    "max",
+                    "typ"
+                  ],
+                  "key_conditions": [
+                    "F0",
+                    "TA"
+                  ],
+                  "description": "晶振最大等效串联电阻。"
+                },
+                {
+                  "key": "shunt_capacitance",
+                  "display_name": "等效并联电容 (Shunt Capacitance)",
+                  "symbols": [
+                    "C0",
+                    "C_0"
+                  ],
+                  "aliases": [
+                    "Shunt capacitance",
+                    "Static capacitance",
+                    "静态电容",
+                    "等效并联电容"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "capacitance",
+                  "canonical_unit": "F",
+                  "expected_qualifiers": [
+                    "max",
+                    "typ"
+                  ],
+                  "key_conditions": [],
+                  "description": "晶振等效并联/静态电容 C0。"
+                },
+                {
+                  "key": "crystal_type",
+                  "display_name": "晶体谐振类型 (Resonance Type)",
+                  "symbols": [],
+                  "aliases": [
+                    "Resonance mode",
+                    "Parallel / Series",
+                    "晶体类型",
+                    "并联谐振",
+                    "串联谐振"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "enum",
+                  "canonical_unit": null,
+                  "expected_qualifiers": [
+                    "nominal"
+                  ],
+                  "key_conditions": [],
+                  "description": "并联谐振 (Parallel) 或串联谐振 (Series)。"
+                },
+                {
+                  "key": "oscillation_mode",
+                  "display_name": "振荡模式 (Oscillation Mode)",
+                  "symbols": [],
+                  "aliases": [
+                    "Mode of oscillation",
+                    "Fundamental",
+                    "Overtone",
+                    "振荡模式",
+                    "基频",
+                    "泛音"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "enum",
+                  "canonical_unit": null,
+                  "expected_qualifiers": [
+                    "nominal"
+                  ],
+                  "key_conditions": [
+                    "F0"
+                  ],
+                  "description": "基频 (Fundamental) 或泛音 (3rd Overtone 等)。"
+                },
+                {
+                  "key": "operating_temperature",
+                  "display_name": "工作温度范围 (Operating Temperature Range)",
+                  "symbols": [
+                    "TA",
+                    "TJ",
+                    "TOPR",
+                    "Top"
+                  ],
+                  "aliases": [
+                    "Operating ambient temperature",
+                    "Operating junction temperature",
+                    "Operating temperature range",
+                    "工作温度",
+                    "工作环境温度",
+                    "工作结温"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "thermal_characteristics",
+                    "absolute_max_ratings",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "temperature",
+                  "canonical_unit": "C",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "ambient_or_junction"
+                  ],
+                  "description": "器件正常工作环境温度 TA 或工作结温 TJ 范围（不含单纯的存储温度 Tstg；优先取推荐工作条件表，分立器件如 MOSFET 可取极限表中的工作结温 TJ）。"
+                }
+              ]
+            },
+            {
+              "profile_id": "fuse",
+              "device_type": "fuse",
+              "display_name": "保险丝核心参数模板",
+              "description": "覆盖额定电流、额定电压、主体材质与工作温度。",
+              "schema_version": "1.0.0",
+              "parameters": [
+                {
+                  "key": "rated_current",
+                  "display_name": "额定电流 (Rated Current)",
+                  "symbols": [
+                    "IN",
+                    "IR",
+                    "I_RATED"
+                  ],
+                  "aliases": [
+                    "Rated current",
+                    "Current rating",
+                    "Ampere rating",
+                    "额定电流"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "recommended_operating",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "current",
+                  "canonical_unit": "A",
+                  "expected_qualifiers": [
+                    "nominal",
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "part_number",
+                    "TA"
+                  ],
+                  "description": "保险丝或保护器件的额定电流（排除安规认证栏中的机构认证电流）。"
+                },
+                {
+                  "key": "rated_voltage",
+                  "display_name": "额定电压 (Rated Voltage)",
+                  "symbols": [
+                    "VN",
+                    "VR",
+                    "V_RATED"
+                  ],
+                  "aliases": [
+                    "Rated voltage",
+                    "Voltage rating",
+                    "额定电压"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics",
+                    "recommended_operating",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "nominal",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "AC_or_DC"
+                  ],
+                  "description": "保险丝或被动保护器件的额定工作电压。"
+                },
+                {
+                  "key": "body_material",
+                  "display_name": "封装/主体材质 (Body Material)",
+                  "symbols": [],
+                  "aliases": [
+                    "Material",
+                    "Body material",
+                    "Ceramic",
+                    "材质",
+                    "陶瓷",
+                    "玻璃",
+                    "电子"
+                  ],
+                  "allowed_domains": [
+                    "package_ordering",
+                    "application_notes",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "text",
+                  "canonical_unit": null,
+                  "expected_qualifiers": [
+                    "nominal"
+                  ],
+                  "key_conditions": [],
+                  "description": "器件主体或管体材质信息（如陶瓷、玻璃、聚合物等）。"
+                },
+                {
+                  "key": "operating_temperature",
+                  "display_name": "工作温度范围 (Operating Temperature Range)",
+                  "symbols": [
+                    "TA",
+                    "TJ",
+                    "TOPR",
+                    "Top"
+                  ],
+                  "aliases": [
+                    "Operating ambient temperature",
+                    "Operating junction temperature",
+                    "Operating temperature range",
+                    "工作温度",
+                    "工作环境温度",
+                    "工作结温"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "thermal_characteristics",
+                    "absolute_max_ratings",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "temperature",
+                  "canonical_unit": "C",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "ambient_or_junction"
+                  ],
+                  "description": "器件正常工作环境温度 TA 或工作结温 TJ 范围（不含单纯的存储温度 Tstg；优先取推荐工作条件表，分立器件如 MOSFET 可取极限表中的工作结温 TJ）。"
+                }
+              ]
+            },
+            {
+              "profile_id": "generic_ic",
+              "device_type": "generic_ic",
+              "display_name": "通用 IC 基础规格模板",
+              "description": "适用于未细分器件类别时的通用电源、电平与工作温度参数提取。",
+              "schema_version": "1.0.0",
+              "parameters": [
+                {
+                  "key": "supply_voltage_operating",
+                  "display_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                  "symbols": [
+                    "VIN",
+                    "VCC",
+                    "VDD",
+                    "VS"
+                  ],
+                  "aliases": [
+                    "Operating supply voltage",
+                    "Recommended operating supply voltage",
+                    "Input voltage range",
+                    "Supply voltage range",
+                    "工作电压",
+                    "输入电压范围"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "器件正常工作的推荐电源或输入电压范围，不可与绝对最大额定值混淆。"
+                },
+                {
+                  "key": "vin_abs_max",
+                  "display_name": "输入/供电绝对最大额定电压 (Absolute Maximum Supply Voltage)",
+                  "symbols": [
+                    "VIN_MAX",
+                    "VCC_MAX",
+                    "VDD_MAX",
+                    "VIN",
+                    "VCC",
+                    "VDD"
+                  ],
+                  "aliases": [
+                    "Absolute maximum input voltage",
+                    "Supply voltage absolute maximum",
+                    "最大额定供电电压",
+                    "极限输入电压"
+                  ],
+                  "allowed_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "excluded_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "TA",
+                    "TJ"
+                  ],
+                  "description": "绝对最大额定值表中的供电或输入电压极限。"
+                },
+                {
+                  "key": "quiescent_current",
+                  "display_name": "静态电流 (Quiescent Current)",
+                  "symbols": [
+                    "IQ",
+                    "IGND",
+                    "ICC",
+                    "IDD"
+                  ],
+                  "aliases": [
+                    "Quiescent current",
+                    "Ground pin current",
+                    "Supply current",
+                    "静态电流"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "current",
+                  "canonical_unit": "A",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VIN",
+                    "IOUT",
+                    "TA",
+                    "mode"
+                  ],
+                  "description": "无载或指定轻载条件下的器件静态/地电流。"
+                },
+                {
+                  "key": "voh",
+                  "display_name": "高电平输出电压 (High-Level Output Voltage)",
+                  "symbols": [
+                    "VOH",
+                    "V_OH"
+                  ],
+                  "aliases": [
+                    "High-level output voltage",
+                    "Output high voltage",
+                    "高电平输出电压"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "typ"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "IOH",
+                    "TA"
+                  ],
+                  "description": "数字/接口引脚的高电平输出电压，常见相对表达式如 VCC - 0.1 V。"
+                },
+                {
+                  "key": "vol",
+                  "display_name": "低电平输出电压 (Low-Level Output Voltage)",
+                  "symbols": [
+                    "VOL",
+                    "V_OL"
+                  ],
+                  "aliases": [
+                    "Low-level output voltage",
+                    "Output low voltage",
+                    "低电平输出电压"
+                  ],
+                  "allowed_domains": [
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "typ",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "IOL",
+                    "TA"
+                  ],
+                  "description": "数字/接口引脚的低电平输出电压。"
+                },
+                {
+                  "key": "vih",
+                  "display_name": "高电平输入阈值电压 (High-Level Input Voltage)",
+                  "symbols": [
+                    "VIH",
+                    "V_IH"
+                  ],
+                  "aliases": [
+                    "High-level input voltage",
+                    "Input high voltage",
+                    "Positive-going input threshold",
+                    "高电平输入电压"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "TA"
+                  ],
+                  "description": "逻辑高电平输入最小阈值，可能为相对电源比例（如 0.7 * VCC）。"
+                },
+                {
+                  "key": "vil",
+                  "display_name": "低电平输入阈值电压 (Low-Level Input Voltage)",
+                  "symbols": [
+                    "VIL",
+                    "V_IL"
+                  ],
+                  "aliases": [
+                    "Low-level input voltage",
+                    "Input low voltage",
+                    "Negative-going input threshold",
+                    "低电平输入电压"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics"
+                  ],
+                  "excluded_domains": [
+                    "absolute_max_ratings"
+                  ],
+                  "dimension": "voltage",
+                  "canonical_unit": "V",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "VCC",
+                    "VDD",
+                    "TA"
+                  ],
+                  "description": "逻辑低电平输入最大阈值。"
+                },
+                {
+                  "key": "operating_temperature",
+                  "display_name": "工作温度范围 (Operating Temperature Range)",
+                  "symbols": [
+                    "TA",
+                    "TJ",
+                    "TOPR",
+                    "Top"
+                  ],
+                  "aliases": [
+                    "Operating ambient temperature",
+                    "Operating junction temperature",
+                    "Operating temperature range",
+                    "工作温度",
+                    "工作环境温度",
+                    "工作结温"
+                  ],
+                  "allowed_domains": [
+                    "recommended_operating",
+                    "electrical_characteristics",
+                    "thermal_characteristics",
+                    "absolute_max_ratings",
+                    "other"
+                  ],
+                  "excluded_domains": [],
+                  "dimension": "temperature",
+                  "canonical_unit": "C",
+                  "expected_qualifiers": [
+                    "min",
+                    "max"
+                  ],
+                  "key_conditions": [
+                    "ambient_or_junction"
+                  ],
+                  "description": "器件正常工作环境温度 TA 或工作结温 TJ 范围（不含单纯的存储温度 Tstg；优先取推荐工作条件表，分立器件如 MOSFET 可取极限表中的工作结温 TJ）。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "upload_existing_OPA188",
+      "response": {
+        "http_status": 202,
+        "elapsed_seconds": 0.076,
+        "request_id": "1535e00f6c4449c69615e580799f8db0",
+        "payload": {
+          "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+          "component_code": null,
+          "source_name": "OPA188.pdf",
+          "source_type": "application/pdf",
+          "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df",
+          "page_count": 42,
+          "status": "ready",
+          "reused": true,
+          "is_legacy": false,
+          "artifacts": {
+            "markdown": true,
+            "result_package": true,
+            "middle_json": true,
+            "structured_content": true,
+            "images": true,
+            "chunks": true
+          },
+          "mineru_task_id": "job_d4010627e6ff71c25d0632c3",
+          "remote_status": "completed",
+          "attempts": 1,
+          "chunk_count": 519,
+          "error": null,
+          "created_at": "2026-12-08T18:04:09.185655Z",
+          "updated_at": "2026-12-08T18:05:09.751038Z"
+        }
+      }
+    },
+    {
+      "name": "single_OPA188_submit",
+      "method": "POST",
+      "path": "/v1/parameter-extractions",
+      "request_body": {
+        "document_ids": [
+          "doc-e64408490807f759b6cc8bb212954c70"
+        ],
+        "parameter_keys": [
+          "supply_voltage_operating"
+        ],
+        "wait": false
+      },
+      "query": null,
+      "response": {
+        "http_status": 202,
+        "elapsed_seconds": 0.015,
+        "request_id": "219d3294109941d09788ac40731e4457",
+        "payload": {
+          "job_id": "ext-5bc64fb122694602",
+          "request_fingerprint": "17592df83dfe6ef1",
+          "document_ids": [
+            "doc-e64408490807f759b6cc8bb212954c70"
+          ],
+          "profile_id": null,
+          "parameter_keys": [
+            "supply_voltage_operating"
+          ],
+          "target_mpn": null,
+          "status": "pending",
+          "results": [],
+          "warnings": [],
+          "error": null,
+          "schema_version": "1.0.0",
+          "extractor_version": "1.0.0",
+          "created_at": "2026-12-10T01:17:25.422612Z",
+          "updated_at": "2026-12-10T01:17:25.422612Z"
+        }
+      }
+    },
+    {
+      "name": "single_OPA188_poll",
+      "wait": {
+        "wait_status": "finished",
+        "kind": "extraction",
+        "id": "ext-5bc64fb122694602",
+        "polls": 14,
+        "elapsed_seconds": 26.131,
+        "response": {
+          "http_status": 200,
+          "elapsed_seconds": 0.007,
+          "request_id": "1034cfdddb494fbf91fd8863a033c2ac",
+          "payload": {
+            "job_id": "ext-5bc64fb122694602",
+            "request_fingerprint": "17592df83dfe6ef1",
+            "document_ids": [
+              "doc-e64408490807f759b6cc8bb212954c70"
+            ],
+            "profile_id": null,
+            "parameter_keys": [
+              "supply_voltage_operating"
+            ],
+            "target_mpn": null,
+            "status": "completed",
+            "results": [
+              {
+                "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                "source_name": "OPA188.pdf",
+                "component_code": null,
+                "revision": null,
+                "artifact_version": "7b378de7de87df25",
+                "status": "completed",
+                "cached": false,
+                "facts": [
+                  {
+                    "fact_id": "fact-9c7e6ca8b1471f89",
+                    "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                    "artifact_version": "7b378de7de87df25",
+                    "component_code": null,
+                    "parameter_key": "supply_voltage_operating",
+                    "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                    "raw_name": "Operating voltage range",
+                    "raw_symbol": "V_{S}",
+                    "section_domain": "recommended_operating",
+                    "status": "found",
+                    "value_type": "expression",
+                    "raw_values": {
+                      "min": "±2",
+                      "typ": null,
+                      "max": "±18",
+                      "nominal": null,
+                      "unit": "V"
+                    },
+                    "normalized_values": {
+                      "min": null,
+                      "typ": null,
+                      "max": null,
+                      "nominal": null,
+                      "expression_min": "±2",
+                      "expression_typ": null,
+                      "expression_max": "±18",
+                      "expression_nominal": null,
+                      "unit": "V"
+                    },
+                    "conditions": {
+                      "TA": "over operating free-air temperature range (unless otherwise noted)",
+                      "supply_configuration": "Split supply"
+                    },
+                    "raw_condition_text": "Split supply; over operating free-air temperature range (unless otherwise noted)",
+                    "applicable_mpn": [
+                      "OPA188"
+                    ],
+                    "package": null,
+                    "footnotes": [],
+                    "evidence": [
+                      {
+                        "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                        "page": 4,
+                        "bbox": [
+                          52.632,
+                          452.23199999999997,
+                          558.756,
+                          506.88
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                      },
+                      {
+                        "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                        "page": 4,
+                        "bbox": [
+                          51.408,
+                          441.14400000000006,
+                          321.3,
+                          452.23199999999997
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "over operating free-air temperature range (unless otherwise noted)"
+                      }
+                    ],
+                    "conflict": false,
+                    "warnings": [
+                      "evidence_quote_replaced_with_source"
+                    ],
+                    "extraction_method": "llm_structured_v1",
+                    "schema_version": "1.0.0",
+                    "extractor_version": "1.0.0",
+                    "created_at": "2026-12-10T01:17:51.111629Z",
+                    "updated_at": "2026-12-10T01:17:51.111629Z"
+                  },
+                  {
+                    "fact_id": "fact-ab548a69d4b2336d",
+                    "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                    "artifact_version": "7b378de7de87df25",
+                    "component_code": null,
+                    "parameter_key": "supply_voltage_operating",
+                    "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                    "raw_name": "Operating voltage range",
+                    "raw_symbol": "V_{S}",
+                    "section_domain": "recommended_operating",
+                    "status": "found",
+                    "value_type": "range",
+                    "raw_values": {
+                      "min": "4",
+                      "typ": null,
+                      "max": "36",
+                      "nominal": null,
+                      "unit": "V"
+                    },
+                    "normalized_values": {
+                      "min": 4.0,
+                      "typ": null,
+                      "max": 36.0,
+                      "nominal": null,
+                      "expression_min": null,
+                      "expression_typ": null,
+                      "expression_max": null,
+                      "expression_nominal": null,
+                      "unit": "V"
+                    },
+                    "conditions": {
+                      "TA": "over operating free-air temperature range (unless otherwise noted)",
+                      "supply_configuration": "Single supply"
+                    },
+                    "raw_condition_text": "Single supply; over operating free-air temperature range (unless otherwise noted)",
+                    "applicable_mpn": [
+                      "OPA188"
+                    ],
+                    "package": null,
+                    "footnotes": [],
+                    "evidence": [
+                      {
+                        "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                        "page": 4,
+                        "bbox": [
+                          52.632,
+                          452.23199999999997,
+                          558.756,
+                          506.88
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                      },
+                      {
+                        "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                        "page": 4,
+                        "bbox": [
+                          51.408,
+                          441.14400000000006,
+                          321.3,
+                          452.23199999999997
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "over operating free-air temperature range (unless otherwise noted)"
+                      }
+                    ],
+                    "conflict": false,
+                    "warnings": [
+                      "evidence_quote_replaced_with_source"
+                    ],
+                    "extraction_method": "llm_structured_v1",
+                    "schema_version": "1.0.0",
+                    "extractor_version": "1.0.0",
+                    "created_at": "2026-12-10T01:17:51.111629Z",
+                    "updated_at": "2026-12-10T01:17:51.111629Z"
+                  }
+                ],
+                "warnings": [],
+                "error": null
+              }
+            ],
+            "warnings": [],
+            "error": null,
+            "schema_version": "1.0.0",
+            "extractor_version": "1.0.0",
+            "created_at": "2026-12-10T01:17:25.422612Z",
+            "updated_at": "2026-12-10T01:17:51.127144Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "alias_cache_OPA188_submit",
+      "method": "POST",
+      "path": "/v1/parameter-extractions",
+      "request_body": {
+        "document_ids": [
+          "doc-e64408490807f759b6cc8bb212954c70"
+        ],
+        "parameter_names": [
+          "工作电压"
+        ],
+        "wait": false
+      },
+      "query": null,
+      "response": {
+        "http_status": 202,
+        "elapsed_seconds": 0.065,
+        "request_id": "16b14ce0807c45129f56ba73a6f3d495",
+        "payload": {
+          "job_id": "ext-5091456e423c4928",
+          "request_fingerprint": "17592df83dfe6ef1",
+          "document_ids": [
+            "doc-e64408490807f759b6cc8bb212954c70"
+          ],
+          "profile_id": null,
+          "parameter_keys": [
+            "supply_voltage_operating"
+          ],
+          "target_mpn": null,
+          "status": "pending",
+          "results": [],
+          "warnings": [],
+          "error": null,
+          "schema_version": "1.0.0",
+          "extractor_version": "1.0.0",
+          "created_at": "2026-12-10T01:17:51.575265Z",
+          "updated_at": "2026-12-10T01:17:51.575265Z"
+        }
+      }
+    },
+    {
+      "name": "alias_cache_OPA188_poll",
+      "wait": {
+        "wait_status": "finished",
+        "kind": "extraction",
+        "id": "ext-5091456e423c4928",
+        "polls": 2,
+        "elapsed_seconds": 2.017,
+        "response": {
+          "http_status": 200,
+          "elapsed_seconds": 0.01,
+          "request_id": "ceb312b054e2441889aef1c5c12663e3",
+          "payload": {
+            "job_id": "ext-5091456e423c4928",
+            "request_fingerprint": "17592df83dfe6ef1",
+            "document_ids": [
+              "doc-e64408490807f759b6cc8bb212954c70"
+            ],
+            "profile_id": null,
+            "parameter_keys": [
+              "supply_voltage_operating"
+            ],
+            "target_mpn": null,
+            "status": "completed",
+            "results": [
+              {
+                "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                "source_name": "OPA188.pdf",
+                "component_code": null,
+                "revision": null,
+                "artifact_version": "7b378de7de87df25",
+                "status": "completed",
+                "cached": true,
+                "facts": [
+                  {
+                    "fact_id": "fact-9c7e6ca8b1471f89",
+                    "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                    "artifact_version": "7b378de7de87df25",
+                    "component_code": null,
+                    "parameter_key": "supply_voltage_operating",
+                    "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                    "raw_name": "Operating voltage range",
+                    "raw_symbol": "V_{S}",
+                    "section_domain": "recommended_operating",
+                    "status": "found",
+                    "value_type": "expression",
+                    "raw_values": {
+                      "min": "±2",
+                      "typ": null,
+                      "max": "±18",
+                      "nominal": null,
+                      "unit": "V"
+                    },
+                    "normalized_values": {
+                      "min": null,
+                      "typ": null,
+                      "max": null,
+                      "nominal": null,
+                      "expression_min": "±2",
+                      "expression_typ": null,
+                      "expression_max": "±18",
+                      "expression_nominal": null,
+                      "unit": "V"
+                    },
+                    "conditions": {
+                      "TA": "over operating free-air temperature range (unless otherwise noted)",
+                      "supply_configuration": "Split supply"
+                    },
+                    "raw_condition_text": "Split supply; over operating free-air temperature range (unless otherwise noted)",
+                    "applicable_mpn": [
+                      "OPA188"
+                    ],
+                    "package": null,
+                    "footnotes": [],
+                    "evidence": [
+                      {
+                        "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                        "page": 4,
+                        "bbox": [
+                          52.632,
+                          452.23199999999997,
+                          558.756,
+                          506.88
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                      },
+                      {
+                        "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                        "page": 4,
+                        "bbox": [
+                          51.408,
+                          441.14400000000006,
+                          321.3,
+                          452.23199999999997
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "over operating free-air temperature range (unless otherwise noted)"
+                      }
+                    ],
+                    "conflict": false,
+                    "warnings": [
+                      "evidence_quote_replaced_with_source"
+                    ],
+                    "extraction_method": "llm_structured_v1",
+                    "schema_version": "1.0.0",
+                    "extractor_version": "1.0.0",
+                    "created_at": "2026-12-10T01:17:51.111629Z",
+                    "updated_at": "2026-12-10T01:17:51.111629Z"
+                  },
+                  {
+                    "fact_id": "fact-ab548a69d4b2336d",
+                    "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                    "artifact_version": "7b378de7de87df25",
+                    "component_code": null,
+                    "parameter_key": "supply_voltage_operating",
+                    "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                    "raw_name": "Operating voltage range",
+                    "raw_symbol": "V_{S}",
+                    "section_domain": "recommended_operating",
+                    "status": "found",
+                    "value_type": "range",
+                    "raw_values": {
+                      "min": "4",
+                      "typ": null,
+                      "max": "36",
+                      "nominal": null,
+                      "unit": "V"
+                    },
+                    "normalized_values": {
+                      "min": 4.0,
+                      "typ": null,
+                      "max": 36.0,
+                      "nominal": null,
+                      "expression_min": null,
+                      "expression_typ": null,
+                      "expression_max": null,
+                      "expression_nominal": null,
+                      "unit": "V"
+                    },
+                    "conditions": {
+                      "TA": "over operating free-air temperature range (unless otherwise noted)",
+                      "supply_configuration": "Single supply"
+                    },
+                    "raw_condition_text": "Single supply; over operating free-air temperature range (unless otherwise noted)",
+                    "applicable_mpn": [
+                      "OPA188"
+                    ],
+                    "package": null,
+                    "footnotes": [],
+                    "evidence": [
+                      {
+                        "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                        "page": 4,
+                        "bbox": [
+                          52.632,
+                          452.23199999999997,
+                          558.756,
+                          506.88
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                      },
+                      {
+                        "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                        "page": 4,
+                        "bbox": [
+                          51.408,
+                          441.14400000000006,
+                          321.3,
+                          452.23199999999997
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "over operating free-air temperature range (unless otherwise noted)"
+                      }
+                    ],
+                    "conflict": false,
+                    "warnings": [
+                      "evidence_quote_replaced_with_source"
+                    ],
+                    "extraction_method": "llm_structured_v1",
+                    "schema_version": "1.0.0",
+                    "extractor_version": "1.0.0",
+                    "created_at": "2026-12-10T01:17:51.111629Z",
+                    "updated_at": "2026-12-10T01:17:51.111629Z"
+                  }
+                ],
+                "warnings": [],
+                "error": null
+              }
+            ],
+            "warnings": [],
+            "error": null,
+            "schema_version": "1.0.0",
+            "extractor_version": "1.0.0",
+            "created_at": "2026-12-10T01:17:51.575265Z",
+            "updated_at": "2026-12-10T01:17:51.643028Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "multi_supply_submit",
+      "method": "POST",
+      "path": "/v1/parameter-extractions",
+      "request_body": {
+        "document_ids": [
+          "doc-e64408490807f759b6cc8bb212954c70",
+          "doc-2415597a36a2108b8c03c6170f508095"
+        ],
+        "parameter_keys": [
+          "supply_voltage_operating"
+        ],
+        "wait": false
+      },
+      "query": null,
+      "response": {
+        "http_status": 202,
+        "elapsed_seconds": 0.014,
+        "request_id": "165d5da90fbb4b2fb309702222471acc",
+        "payload": {
+          "job_id": "ext-4cc7888d41f84a51",
+          "request_fingerprint": "f3a9f4ef7e007fd1",
+          "document_ids": [
+            "doc-e64408490807f759b6cc8bb212954c70",
+            "doc-2415597a36a2108b8c03c6170f508095"
+          ],
+          "profile_id": null,
+          "parameter_keys": [
+            "supply_voltage_operating"
+          ],
+          "target_mpn": null,
+          "status": "pending",
+          "results": [],
+          "warnings": [],
+          "error": null,
+          "schema_version": "1.0.0",
+          "extractor_version": "1.0.0",
+          "created_at": "2026-12-10T01:17:53.674199Z",
+          "updated_at": "2026-12-10T01:17:53.674199Z"
+        }
+      }
+    },
+    {
+      "name": "multi_supply_poll",
+      "wait": {
+        "wait_status": "finished",
+        "kind": "extraction",
+        "id": "ext-4cc7888d41f84a51",
+        "polls": 12,
+        "elapsed_seconds": 22.118,
+        "response": {
+          "http_status": 200,
+          "elapsed_seconds": 0.01,
+          "request_id": "d8fe4f66037b423d949562291ccf02aa",
+          "payload": {
+            "job_id": "ext-4cc7888d41f84a51",
+            "request_fingerprint": "f3a9f4ef7e007fd1",
+            "document_ids": [
+              "doc-e64408490807f759b6cc8bb212954c70",
+              "doc-2415597a36a2108b8c03c6170f508095"
+            ],
+            "profile_id": null,
+            "parameter_keys": [
+              "supply_voltage_operating"
+            ],
+            "target_mpn": null,
+            "status": "completed",
+            "results": [
+              {
+                "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                "source_name": "OPA188.pdf",
+                "component_code": null,
+                "revision": null,
+                "artifact_version": "7b378de7de87df25",
+                "status": "completed",
+                "cached": true,
+                "facts": [
+                  {
+                    "fact_id": "fact-9c7e6ca8b1471f89",
+                    "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                    "artifact_version": "7b378de7de87df25",
+                    "component_code": null,
+                    "parameter_key": "supply_voltage_operating",
+                    "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                    "raw_name": "Operating voltage range",
+                    "raw_symbol": "V_{S}",
+                    "section_domain": "recommended_operating",
+                    "status": "found",
+                    "value_type": "expression",
+                    "raw_values": {
+                      "min": "±2",
+                      "typ": null,
+                      "max": "±18",
+                      "nominal": null,
+                      "unit": "V"
+                    },
+                    "normalized_values": {
+                      "min": null,
+                      "typ": null,
+                      "max": null,
+                      "nominal": null,
+                      "expression_min": "±2",
+                      "expression_typ": null,
+                      "expression_max": "±18",
+                      "expression_nominal": null,
+                      "unit": "V"
+                    },
+                    "conditions": {
+                      "TA": "over operating free-air temperature range (unless otherwise noted)",
+                      "supply_configuration": "Split supply"
+                    },
+                    "raw_condition_text": "Split supply; over operating free-air temperature range (unless otherwise noted)",
+                    "applicable_mpn": [
+                      "OPA188"
+                    ],
+                    "package": null,
+                    "footnotes": [],
+                    "evidence": [
+                      {
+                        "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                        "page": 4,
+                        "bbox": [
+                          52.632,
+                          452.23199999999997,
+                          558.756,
+                          506.88
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                      },
+                      {
+                        "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                        "page": 4,
+                        "bbox": [
+                          51.408,
+                          441.14400000000006,
+                          321.3,
+                          452.23199999999997
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "over operating free-air temperature range (unless otherwise noted)"
+                      }
+                    ],
+                    "conflict": false,
+                    "warnings": [
+                      "evidence_quote_replaced_with_source"
+                    ],
+                    "extraction_method": "llm_structured_v1",
+                    "schema_version": "1.0.0",
+                    "extractor_version": "1.0.0",
+                    "created_at": "2026-12-10T01:17:51.111629Z",
+                    "updated_at": "2026-12-10T01:17:51.111629Z"
+                  },
+                  {
+                    "fact_id": "fact-ab548a69d4b2336d",
+                    "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                    "artifact_version": "7b378de7de87df25",
+                    "component_code": null,
+                    "parameter_key": "supply_voltage_operating",
+                    "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                    "raw_name": "Operating voltage range",
+                    "raw_symbol": "V_{S}",
+                    "section_domain": "recommended_operating",
+                    "status": "found",
+                    "value_type": "range",
+                    "raw_values": {
+                      "min": "4",
+                      "typ": null,
+                      "max": "36",
+                      "nominal": null,
+                      "unit": "V"
+                    },
+                    "normalized_values": {
+                      "min": 4.0,
+                      "typ": null,
+                      "max": 36.0,
+                      "nominal": null,
+                      "expression_min": null,
+                      "expression_typ": null,
+                      "expression_max": null,
+                      "expression_nominal": null,
+                      "unit": "V"
+                    },
+                    "conditions": {
+                      "TA": "over operating free-air temperature range (unless otherwise noted)",
+                      "supply_configuration": "Single supply"
+                    },
+                    "raw_condition_text": "Single supply; over operating free-air temperature range (unless otherwise noted)",
+                    "applicable_mpn": [
+                      "OPA188"
+                    ],
+                    "package": null,
+                    "footnotes": [],
+                    "evidence": [
+                      {
+                        "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                        "page": 4,
+                        "bbox": [
+                          52.632,
+                          452.23199999999997,
+                          558.756,
+                          506.88
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                      },
+                      {
+                        "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                        "page": 4,
+                        "bbox": [
+                          51.408,
+                          441.14400000000006,
+                          321.3,
+                          452.23199999999997
+                        ],
+                        "section_id": "sec-75abc01d0d9b52225b98",
+                        "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                        "quote": "over operating free-air temperature range (unless otherwise noted)"
+                      }
+                    ],
+                    "conflict": false,
+                    "warnings": [
+                      "evidence_quote_replaced_with_source"
+                    ],
+                    "extraction_method": "llm_structured_v1",
+                    "schema_version": "1.0.0",
+                    "extractor_version": "1.0.0",
+                    "created_at": "2026-12-10T01:17:51.111629Z",
+                    "updated_at": "2026-12-10T01:17:51.111629Z"
+                  }
+                ],
+                "warnings": [],
+                "error": null
+              },
+              {
+                "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+                "source_name": "OPA211.pdf",
+                "component_code": null,
+                "revision": null,
+                "artifact_version": "9a49e1f5e1aef014",
+                "status": "completed",
+                "cached": false,
+                "facts": [
+                  {
+                    "fact_id": "fact-3c746a4d67337a94",
+                    "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+                    "artifact_version": "9a49e1f5e1aef014",
+                    "component_code": null,
+                    "parameter_key": "supply_voltage_operating",
+                    "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                    "raw_name": "Supply voltage, V_S = (V+) - (V-)",
+                    "raw_symbol": "V_S",
+                    "section_domain": "recommended_operating",
+                    "status": "found",
+                    "value_type": "expression",
+                    "raw_values": {
+                      "min": "4.5 (±2.25)",
+                      "typ": null,
+                      "max": "36 (±18)",
+                      "nominal": null,
+                      "unit": "V"
+                    },
+                    "normalized_values": {
+                      "min": null,
+                      "typ": null,
+                      "max": null,
+                      "nominal": null,
+                      "expression_min": "4.5 (±2.25)",
+                      "expression_typ": null,
+                      "expression_max": "36 (±18)",
+                      "expression_nominal": null,
+                      "unit": "V"
+                    },
+                    "conditions": {
+                      "T_A": "-40 to 125 °C"
+                    },
+                    "raw_condition_text": "over operating free-air temperature range (unless otherwise noted)",
+                    "applicable_mpn": [],
+                    "package": null,
+                    "footnotes": [],
+                    "evidence": [
+                      {
+                        "chunk_id": "chunk-22ca4e4105239fe7c96ebaa7",
+                        "page": 6,
+                        "bbox": [
+                          52.632,
+                          398.376,
+                          558.756,
+                          440.35200000000003
+                        ],
+                        "section_id": "sec-efc8a0dcca3471cfb2b4",
+                        "section_title": "6.3 Recommended Operating Conditions",
+                        "quote": "column_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V"
+                      },
+                      {
+                        "chunk_id": "chunk-287c38834a01cf5ac1a21fb4",
+                        "page": 6,
+                        "bbox": [
+                          51.408,
+                          388.08,
+                          321.3,
+                          398.376
+                        ],
+                        "section_id": "sec-efc8a0dcca3471cfb2b4",
+                        "section_title": "6.3 Recommended Operating Conditions",
+                        "quote": "over operating free-air temperature range (unless otherwise noted)"
+                      },
+                      {
+                        "chunk_id": "chunk-b6317708a5ba186192235420",
+                        "page": 6,
+                        "bbox": [
+                          52.632,
+                          398.376,
+                          558.756,
+                          440.35200000000003
+                        ],
+                        "section_id": "sec-efc8a0dcca3471cfb2b4",
+                        "section_title": "6.3 Recommended Operating Conditions",
+                        "quote": "column_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C"
+                      }
+                    ],
+                    "conflict": false,
+                    "warnings": [
+                      "evidence_quote_replaced_with_source"
+                    ],
+                    "extraction_method": "llm_structured_v1",
+                    "schema_version": "1.0.0",
+                    "extractor_version": "1.0.0",
+                    "created_at": "2026-12-10T01:18:14.124988Z",
+                    "updated_at": "2026-12-10T01:18:14.124988Z"
+                  }
+                ],
+                "warnings": [],
+                "error": null
+              }
+            ],
+            "warnings": [],
+            "error": null,
+            "schema_version": "1.0.0",
+            "extractor_version": "1.0.0",
+            "created_at": "2026-12-10T01:17:53.674199Z",
+            "updated_at": "2026-12-10T01:18:14.136182Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_doc-e64408490807f759b6cc8bb212954c70_chunk-615d73ee905df6cc981f5340",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-615d73ee905df6cc981f5340",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-e64408490807f759b6cc8bb212954c70"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.015,
+        "request_id": "806308a4836042519edccefa18a35f76",
+        "payload": {
+          "document": {
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "source_name": "OPA188.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 42,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df"
+          },
+          "artifact_version": "7b378de7de87df25",
+          "evidence": {
+            "chunk_id": "chunk-615d73ee905df6cc981f5340",
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "element_type": "table_row",
+            "text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V",
+            "retrieval_text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.3 Recommended Operating Conditions\nTable: 7.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V",
+            "heading_path": [
+              "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier",
+              "7.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-75abc01d0d9b52225b98",
+            "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+            "page": 4,
+            "bbox": {
+              "x0": 52.632,
+              "y0": 452.23199999999997,
+              "x1": 558.756,
+              "y1": 506.88,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-6ad4c8b822f3217d564f2e52",
+              "chunk-fcb7d0fe0ad25da37bd77b3e"
+            ],
+            "table": {
+              "table_title": "7.3 Recommended Operating Conditions",
+              "column_headers": [
+                "column_1",
+                "column_2",
+                "MIN",
+                "NOM",
+                "MAX",
+                "UNIT"
+              ],
+              "footnotes": [],
+              "row_index": 0,
+              "row_count": 3,
+              "rows": [
+                {
+                  "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                  "page": 4,
+                  "row_text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                  "page": 4,
+                  "row_text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-210402931384dfbc56cd85ed",
+                  "page": 4,
+                  "row_text": "column_1: T_{A} | column_2: Specified temperature range | MIN: Specified temperature range | NOM: -40 | MAX: 125 | UNIT: °C"
+                }
+              ],
+              "truncated": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_doc-e64408490807f759b6cc8bb212954c70_chunk-6ad4c8b822f3217d564f2e52",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-6ad4c8b822f3217d564f2e52",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-e64408490807f759b6cc8bb212954c70"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.009,
+        "request_id": "8dcb4dd570194298a390f9d91022d216",
+        "payload": {
+          "document": {
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "source_name": "OPA188.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 42,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df"
+          },
+          "artifact_version": "7b378de7de87df25",
+          "evidence": {
+            "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "element_type": "paragraph",
+            "text": "over operating free-air temperature range (unless otherwise noted)",
+            "retrieval_text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.3 Recommended Operating Conditions\nover operating free-air temperature range (unless otherwise noted)",
+            "heading_path": [
+              "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier",
+              "7.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-75abc01d0d9b52225b98",
+            "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+            "page": 4,
+            "bbox": {
+              "x0": 51.408,
+              "y0": 441.14400000000006,
+              "x1": 321.3,
+              "y1": 452.23199999999997,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-faa2b87dc3dc43e9348c1037",
+              "chunk-615d73ee905df6cc981f5340"
+            ],
+            "table": null
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_doc-e64408490807f759b6cc8bb212954c70_chunk-fcb7d0fe0ad25da37bd77b3e",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-fcb7d0fe0ad25da37bd77b3e",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-e64408490807f759b6cc8bb212954c70"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.013,
+        "request_id": "192e29a5c52e4e59a08f2799e2da0cdb",
+        "payload": {
+          "document": {
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "source_name": "OPA188.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 42,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df"
+          },
+          "artifact_version": "7b378de7de87df25",
+          "evidence": {
+            "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "element_type": "table_row",
+            "text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V",
+            "retrieval_text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.3 Recommended Operating Conditions\nTable: 7.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V",
+            "heading_path": [
+              "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier",
+              "7.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-75abc01d0d9b52225b98",
+            "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+            "page": 4,
+            "bbox": {
+              "x0": 52.632,
+              "y0": 452.23199999999997,
+              "x1": 558.756,
+              "y1": 506.88,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-615d73ee905df6cc981f5340",
+              "chunk-210402931384dfbc56cd85ed"
+            ],
+            "table": {
+              "table_title": "7.3 Recommended Operating Conditions",
+              "column_headers": [
+                "column_1",
+                "column_2",
+                "MIN",
+                "NOM",
+                "MAX",
+                "UNIT"
+              ],
+              "footnotes": [],
+              "row_index": 1,
+              "row_count": 3,
+              "rows": [
+                {
+                  "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                  "page": 4,
+                  "row_text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                  "page": 4,
+                  "row_text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-210402931384dfbc56cd85ed",
+                  "page": 4,
+                  "row_text": "column_1: T_{A} | column_2: Specified temperature range | MIN: Specified temperature range | NOM: -40 | MAX: 125 | UNIT: °C"
+                }
+              ],
+              "truncated": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_doc-e64408490807f759b6cc8bb212954c70_chunk-6ad4c8b822f3217d564f2e52",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-6ad4c8b822f3217d564f2e52",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-e64408490807f759b6cc8bb212954c70"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.011,
+        "request_id": "0d333650641e4e2db166d1e25f9d43f7",
+        "payload": {
+          "document": {
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "source_name": "OPA188.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 42,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df"
+          },
+          "artifact_version": "7b378de7de87df25",
+          "evidence": {
+            "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "element_type": "paragraph",
+            "text": "over operating free-air temperature range (unless otherwise noted)",
+            "retrieval_text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.3 Recommended Operating Conditions\nover operating free-air temperature range (unless otherwise noted)",
+            "heading_path": [
+              "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier",
+              "7.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-75abc01d0d9b52225b98",
+            "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+            "page": 4,
+            "bbox": {
+              "x0": 51.408,
+              "y0": 441.14400000000006,
+              "x1": 321.3,
+              "y1": 452.23199999999997,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-faa2b87dc3dc43e9348c1037",
+              "chunk-615d73ee905df6cc981f5340"
+            ],
+            "table": null
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_doc-2415597a36a2108b8c03c6170f508095_chunk-22ca4e4105239fe7c96ebaa7",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-22ca4e4105239fe7c96ebaa7",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-2415597a36a2108b8c03c6170f508095"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.011,
+        "request_id": "063668d9b47840dba93fa78b0b12ec29",
+        "payload": {
+          "document": {
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "source_name": "OPA211.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 52,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "2415597a36a2108b8c03c6170f5080957d0c2cdab99c691723ad8e3db12e991f"
+          },
+          "artifact_version": "9a49e1f5e1aef014",
+          "evidence": {
+            "chunk_id": "chunk-22ca4e4105239fe7c96ebaa7",
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "element_type": "table_row",
+            "text": "column_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V",
+            "retrieval_text": "6.3 Recommended Operating Conditions\nTable: 6.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V",
+            "heading_path": [
+              "6.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-efc8a0dcca3471cfb2b4",
+            "section_title": "6.3 Recommended Operating Conditions",
+            "page": 6,
+            "bbox": {
+              "x0": 52.632,
+              "y0": 398.376,
+              "x1": 558.756,
+              "y1": 440.35200000000003,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-287c38834a01cf5ac1a21fb4",
+              "chunk-b6317708a5ba186192235420"
+            ],
+            "table": {
+              "table_title": "6.3 Recommended Operating Conditions",
+              "column_headers": [
+                "column_1",
+                "column_2",
+                "MIN",
+                "NOM",
+                "MAX",
+                "UNIT"
+              ],
+              "footnotes": [],
+              "row_index": 0,
+              "row_count": 2,
+              "rows": [
+                {
+                  "chunk_id": "chunk-22ca4e4105239fe7c96ebaa7",
+                  "page": 6,
+                  "row_text": "column_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-b6317708a5ba186192235420",
+                  "page": 6,
+                  "row_text": "column_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C"
+                }
+              ],
+              "truncated": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_doc-2415597a36a2108b8c03c6170f508095_chunk-287c38834a01cf5ac1a21fb4",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-287c38834a01cf5ac1a21fb4",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-2415597a36a2108b8c03c6170f508095"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.01,
+        "request_id": "2c9cd3f3353f4c8294ab6b4310ace91e",
+        "payload": {
+          "document": {
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "source_name": "OPA211.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 52,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "2415597a36a2108b8c03c6170f5080957d0c2cdab99c691723ad8e3db12e991f"
+          },
+          "artifact_version": "9a49e1f5e1aef014",
+          "evidence": {
+            "chunk_id": "chunk-287c38834a01cf5ac1a21fb4",
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "element_type": "paragraph",
+            "text": "over operating free-air temperature range (unless otherwise noted)",
+            "retrieval_text": "6.3 Recommended Operating Conditions\nover operating free-air temperature range (unless otherwise noted)",
+            "heading_path": [
+              "6.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-efc8a0dcca3471cfb2b4",
+            "section_title": "6.3 Recommended Operating Conditions",
+            "page": 6,
+            "bbox": {
+              "x0": 51.408,
+              "y0": 388.08,
+              "x1": 321.3,
+              "y1": 398.376,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-6d69718830cac2d89791627b",
+              "chunk-22ca4e4105239fe7c96ebaa7"
+            ],
+            "table": null
+          }
+        }
+      }
+    },
+    {
+      "name": "verify_doc-2415597a36a2108b8c03c6170f508095_chunk-b6317708a5ba186192235420",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-b6317708a5ba186192235420",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-2415597a36a2108b8c03c6170f508095"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.01,
+        "request_id": "9672bfaa7eb443b190fcd91a37e232d9",
+        "payload": {
+          "document": {
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "source_name": "OPA211.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 52,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "2415597a36a2108b8c03c6170f5080957d0c2cdab99c691723ad8e3db12e991f"
+          },
+          "artifact_version": "9a49e1f5e1aef014",
+          "evidence": {
+            "chunk_id": "chunk-b6317708a5ba186192235420",
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "element_type": "table_row",
+            "text": "column_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C",
+            "retrieval_text": "6.3 Recommended Operating Conditions\nTable: 6.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C",
+            "heading_path": [
+              "6.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-efc8a0dcca3471cfb2b4",
+            "section_title": "6.3 Recommended Operating Conditions",
+            "page": 6,
+            "bbox": {
+              "x0": 52.632,
+              "y0": 398.376,
+              "x1": 558.756,
+              "y1": 440.35200000000003,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-22ca4e4105239fe7c96ebaa7",
+              "chunk-a1ab82dd242c59feb22bd06e"
+            ],
+            "table": {
+              "table_title": "6.3 Recommended Operating Conditions",
+              "column_headers": [
+                "column_1",
+                "column_2",
+                "MIN",
+                "NOM",
+                "MAX",
+                "UNIT"
+              ],
+              "footnotes": [],
+              "row_index": 1,
+              "row_count": 2,
+              "rows": [
+                {
+                  "chunk_id": "chunk-22ca4e4105239fe7c96ebaa7",
+                  "page": 6,
+                  "row_text": "column_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-b6317708a5ba186192235420",
+                  "page": 6,
+                  "row_text": "column_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C"
+                }
+              ],
+              "truncated": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cached_parameters",
+      "method": "GET",
+      "path": "/v1/documents/doc-e64408490807f759b6cc8bb212954c70/parameters",
+      "request_body": null,
+      "query": [
+        [
+          "parameter_keys",
+          "supply_voltage_operating"
+        ],
+        [
+          "limit",
+          "1"
+        ]
+      ],
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.017,
+        "request_id": "087c05eefb104948be0fc6128c541762",
+        "payload": {
+          "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+          "revision": null,
+          "artifact_version": "7b378de7de87df25",
+          "parameter_keys_covered": [
+            "supply_voltage_operating"
+          ],
+          "facts": [
+            {
+              "fact_id": "fact-9c7e6ca8b1471f89",
+              "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+              "artifact_version": "7b378de7de87df25",
+              "component_code": null,
+              "parameter_key": "supply_voltage_operating",
+              "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+              "raw_name": "Operating voltage range",
+              "raw_symbol": "V_{S}",
+              "section_domain": "recommended_operating",
+              "status": "found",
+              "value_type": "expression",
+              "raw_values": {
+                "min": "±2",
+                "typ": null,
+                "max": "±18",
+                "nominal": null,
+                "unit": "V"
+              },
+              "normalized_values": {
+                "min": null,
+                "typ": null,
+                "max": null,
+                "nominal": null,
+                "expression_min": "±2",
+                "expression_typ": null,
+                "expression_max": "±18",
+                "expression_nominal": null,
+                "unit": "V"
+              },
+              "conditions": {
+                "TA": "over operating free-air temperature range (unless otherwise noted)",
+                "supply_configuration": "Split supply"
+              },
+              "raw_condition_text": "Split supply; over operating free-air temperature range (unless otherwise noted)",
+              "applicable_mpn": [
+                "OPA188"
+              ],
+              "package": null,
+              "footnotes": [],
+              "evidence": [
+                {
+                  "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                  "page": 4,
+                  "bbox": [
+                    52.632,
+                    452.23199999999997,
+                    558.756,
+                    506.88
+                  ],
+                  "section_id": "sec-75abc01d0d9b52225b98",
+                  "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                  "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                  "page": 4,
+                  "bbox": [
+                    51.408,
+                    441.14400000000006,
+                    321.3,
+                    452.23199999999997
+                  ],
+                  "section_id": "sec-75abc01d0d9b52225b98",
+                  "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                  "quote": "over operating free-air temperature range (unless otherwise noted)"
+                }
+              ],
+              "conflict": false,
+              "warnings": [
+                "evidence_quote_replaced_with_source"
+              ],
+              "extraction_method": "llm_structured_v1",
+              "schema_version": "1.0.0",
+              "extractor_version": "1.0.0",
+              "created_at": "2026-12-10T01:17:51.111629Z",
+              "updated_at": "2026-12-10T01:17:51.111629Z"
+            }
+          ],
+          "truncated": true,
+          "next_cursor": "eyJhcnRpZmFjdF92ZXJzaW9uIjogIjdiMzc4ZGU3ZGU4N2RmMjUiLCAiZG9jdW1lbnRfaWQiOiAiZG9jLWU2NDQwODQ5MDgwN2Y3NTliNmNjOGJiMjEyOTU0YzcwIiwgIm9mZnNldCI6IDEsICJxdWVyeV9maW5nZXJwcmludCI6ICJiNTZiYzdlNmI2YjMiLCAidiI6IDF9"
+        }
+      }
+    },
+    {
+      "name": "cached_parameters_page2",
+      "method": "GET",
+      "path": "/v1/documents/doc-e64408490807f759b6cc8bb212954c70/parameters",
+      "request_body": null,
+      "query": [
+        [
+          "parameter_keys",
+          "supply_voltage_operating"
+        ],
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "cursor",
+          "eyJhcnRpZmFjdF92ZXJzaW9uIjogIjdiMzc4ZGU3ZGU4N2RmMjUiLCAiZG9jdW1lbnRfaWQiOiAiZG9jLWU2NDQwODQ5MDgwN2Y3NTliNmNjOGJiMjEyOTU0YzcwIiwgIm9mZnNldCI6IDEsICJxdWVyeV9maW5nZXJwcmludCI6ICJiNTZiYzdlNmI2YjMiLCAidiI6IDF9"
+        ]
+      ],
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.013,
+        "request_id": "929e9e08513c4c47bdca4c2ac3cf8de3",
+        "payload": {
+          "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+          "revision": null,
+          "artifact_version": "7b378de7de87df25",
+          "parameter_keys_covered": [
+            "supply_voltage_operating"
+          ],
+          "facts": [
+            {
+              "fact_id": "fact-ab548a69d4b2336d",
+              "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+              "artifact_version": "7b378de7de87df25",
+              "component_code": null,
+              "parameter_key": "supply_voltage_operating",
+              "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+              "raw_name": "Operating voltage range",
+              "raw_symbol": "V_{S}",
+              "section_domain": "recommended_operating",
+              "status": "found",
+              "value_type": "range",
+              "raw_values": {
+                "min": "4",
+                "typ": null,
+                "max": "36",
+                "nominal": null,
+                "unit": "V"
+              },
+              "normalized_values": {
+                "min": 4.0,
+                "typ": null,
+                "max": 36.0,
+                "nominal": null,
+                "expression_min": null,
+                "expression_typ": null,
+                "expression_max": null,
+                "expression_nominal": null,
+                "unit": "V"
+              },
+              "conditions": {
+                "TA": "over operating free-air temperature range (unless otherwise noted)",
+                "supply_configuration": "Single supply"
+              },
+              "raw_condition_text": "Single supply; over operating free-air temperature range (unless otherwise noted)",
+              "applicable_mpn": [
+                "OPA188"
+              ],
+              "package": null,
+              "footnotes": [],
+              "evidence": [
+                {
+                  "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                  "page": 4,
+                  "bbox": [
+                    52.632,
+                    452.23199999999997,
+                    558.756,
+                    506.88
+                  ],
+                  "section_id": "sec-75abc01d0d9b52225b98",
+                  "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                  "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                  "page": 4,
+                  "bbox": [
+                    51.408,
+                    441.14400000000006,
+                    321.3,
+                    452.23199999999997
+                  ],
+                  "section_id": "sec-75abc01d0d9b52225b98",
+                  "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                  "quote": "over operating free-air temperature range (unless otherwise noted)"
+                }
+              ],
+              "conflict": false,
+              "warnings": [
+                "evidence_quote_replaced_with_source"
+              ],
+              "extraction_method": "llm_structured_v1",
+              "schema_version": "1.0.0",
+              "extractor_version": "1.0.0",
+              "created_at": "2026-12-10T01:17:51.111629Z",
+              "updated_at": "2026-12-10T01:17:51.111629Z"
+            }
+          ],
+          "truncated": false,
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "name": "compare_cached",
+      "method": "POST",
+      "path": "/v1/parameters:compare",
+      "request_body": {
+        "document_ids": [
+          "doc-e64408490807f759b6cc8bb212954c70",
+          "doc-2415597a36a2108b8c03c6170f508095"
+        ],
+        "parameter_keys": [
+          "supply_voltage_operating"
+        ],
+        "mode": "cross_device_compare",
+        "auto_extract": false
+      },
+      "query": null,
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.023,
+        "request_id": "e9b984f031c54956a80716a9e0cf6392",
+        "payload": {
+          "mode": "cross_device_compare",
+          "profile_id": null,
+          "parameter_keys": [
+            "supply_voltage_operating"
+          ],
+          "documents": [
+            {
+              "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+              "source_name": "OPA188.pdf",
+              "component_code": null,
+              "revision": null,
+              "artifact_version": "7b378de7de87df25",
+              "manufacturer": null,
+              "mpn": []
+            },
+            {
+              "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+              "source_name": "OPA211.pdf",
+              "component_code": null,
+              "revision": null,
+              "artifact_version": "9a49e1f5e1aef014",
+              "manufacturer": null,
+              "mpn": []
+            }
+          ],
+          "rows": [
+            {
+              "parameter_key": "supply_voltage_operating",
+              "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+              "canonical_unit": "V",
+              "alignment_status": "conditional_difference",
+              "summary": "各手册均包含该参数，但测试条件不同，请结合条件分别对比。",
+              "cells": [
+                {
+                  "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                  "source_name": "OPA188.pdf",
+                  "status": "found",
+                  "facts": [
+                    {
+                      "fact_id": "fact-9c7e6ca8b1471f89",
+                      "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                      "artifact_version": "7b378de7de87df25",
+                      "component_code": null,
+                      "parameter_key": "supply_voltage_operating",
+                      "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                      "raw_name": "Operating voltage range",
+                      "raw_symbol": "V_{S}",
+                      "section_domain": "recommended_operating",
+                      "status": "found",
+                      "value_type": "expression",
+                      "raw_values": {
+                        "min": "±2",
+                        "typ": null,
+                        "max": "±18",
+                        "nominal": null,
+                        "unit": "V"
+                      },
+                      "normalized_values": {
+                        "min": null,
+                        "typ": null,
+                        "max": null,
+                        "nominal": null,
+                        "expression_min": "±2",
+                        "expression_typ": null,
+                        "expression_max": "±18",
+                        "expression_nominal": null,
+                        "unit": "V"
+                      },
+                      "conditions": {
+                        "TA": "over operating free-air temperature range (unless otherwise noted)",
+                        "supply_configuration": "Split supply"
+                      },
+                      "raw_condition_text": "Split supply; over operating free-air temperature range (unless otherwise noted)",
+                      "applicable_mpn": [
+                        "OPA188"
+                      ],
+                      "package": null,
+                      "footnotes": [],
+                      "evidence": [
+                        {
+                          "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                          "page": 4,
+                          "bbox": [
+                            52.632,
+                            452.23199999999997,
+                            558.756,
+                            506.88
+                          ],
+                          "section_id": "sec-75abc01d0d9b52225b98",
+                          "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                          "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                        },
+                        {
+                          "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                          "page": 4,
+                          "bbox": [
+                            51.408,
+                            441.14400000000006,
+                            321.3,
+                            452.23199999999997
+                          ],
+                          "section_id": "sec-75abc01d0d9b52225b98",
+                          "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                          "quote": "over operating free-air temperature range (unless otherwise noted)"
+                        }
+                      ],
+                      "conflict": false,
+                      "warnings": [
+                        "evidence_quote_replaced_with_source"
+                      ],
+                      "extraction_method": "llm_structured_v1",
+                      "schema_version": "1.0.0",
+                      "extractor_version": "1.0.0",
+                      "created_at": "2026-12-10T01:17:51.111629Z",
+                      "updated_at": "2026-12-10T01:17:51.111629Z"
+                    },
+                    {
+                      "fact_id": "fact-ab548a69d4b2336d",
+                      "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                      "artifact_version": "7b378de7de87df25",
+                      "component_code": null,
+                      "parameter_key": "supply_voltage_operating",
+                      "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                      "raw_name": "Operating voltage range",
+                      "raw_symbol": "V_{S}",
+                      "section_domain": "recommended_operating",
+                      "status": "found",
+                      "value_type": "range",
+                      "raw_values": {
+                        "min": "4",
+                        "typ": null,
+                        "max": "36",
+                        "nominal": null,
+                        "unit": "V"
+                      },
+                      "normalized_values": {
+                        "min": 4.0,
+                        "typ": null,
+                        "max": 36.0,
+                        "nominal": null,
+                        "expression_min": null,
+                        "expression_typ": null,
+                        "expression_max": null,
+                        "expression_nominal": null,
+                        "unit": "V"
+                      },
+                      "conditions": {
+                        "TA": "over operating free-air temperature range (unless otherwise noted)",
+                        "supply_configuration": "Single supply"
+                      },
+                      "raw_condition_text": "Single supply; over operating free-air temperature range (unless otherwise noted)",
+                      "applicable_mpn": [
+                        "OPA188"
+                      ],
+                      "package": null,
+                      "footnotes": [],
+                      "evidence": [
+                        {
+                          "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                          "page": 4,
+                          "bbox": [
+                            52.632,
+                            452.23199999999997,
+                            558.756,
+                            506.88
+                          ],
+                          "section_id": "sec-75abc01d0d9b52225b98",
+                          "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                          "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                        },
+                        {
+                          "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                          "page": 4,
+                          "bbox": [
+                            51.408,
+                            441.14400000000006,
+                            321.3,
+                            452.23199999999997
+                          ],
+                          "section_id": "sec-75abc01d0d9b52225b98",
+                          "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                          "quote": "over operating free-air temperature range (unless otherwise noted)"
+                        }
+                      ],
+                      "conflict": false,
+                      "warnings": [
+                        "evidence_quote_replaced_with_source"
+                      ],
+                      "extraction_method": "llm_structured_v1",
+                      "schema_version": "1.0.0",
+                      "extractor_version": "1.0.0",
+                      "created_at": "2026-12-10T01:17:51.111629Z",
+                      "updated_at": "2026-12-10T01:17:51.111629Z"
+                    }
+                  ],
+                  "summary_text": "min=±2, max=±18 V (TA=over operating free-air temperature range (unless otherwise noted), supply_configuration=Split supply) ; min=4, max=36 V (TA=over operating free-air temperature range (unless otherwise noted), supply_configuration=Single supply)"
+                },
+                {
+                  "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+                  "source_name": "OPA211.pdf",
+                  "status": "found",
+                  "facts": [
+                    {
+                      "fact_id": "fact-3c746a4d67337a94",
+                      "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+                      "artifact_version": "9a49e1f5e1aef014",
+                      "component_code": null,
+                      "parameter_key": "supply_voltage_operating",
+                      "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                      "raw_name": "Supply voltage, V_S = (V+) - (V-)",
+                      "raw_symbol": "V_S",
+                      "section_domain": "recommended_operating",
+                      "status": "found",
+                      "value_type": "expression",
+                      "raw_values": {
+                        "min": "4.5 (±2.25)",
+                        "typ": null,
+                        "max": "36 (±18)",
+                        "nominal": null,
+                        "unit": "V"
+                      },
+                      "normalized_values": {
+                        "min": null,
+                        "typ": null,
+                        "max": null,
+                        "nominal": null,
+                        "expression_min": "4.5 (±2.25)",
+                        "expression_typ": null,
+                        "expression_max": "36 (±18)",
+                        "expression_nominal": null,
+                        "unit": "V"
+                      },
+                      "conditions": {
+                        "T_A": "-40 to 125 °C"
+                      },
+                      "raw_condition_text": "over operating free-air temperature range (unless otherwise noted)",
+                      "applicable_mpn": [],
+                      "package": null,
+                      "footnotes": [],
+                      "evidence": [
+                        {
+                          "chunk_id": "chunk-22ca4e4105239fe7c96ebaa7",
+                          "page": 6,
+                          "bbox": [
+                            52.632,
+                            398.376,
+                            558.756,
+                            440.35200000000003
+                          ],
+                          "section_id": "sec-efc8a0dcca3471cfb2b4",
+                          "section_title": "6.3 Recommended Operating Conditions",
+                          "quote": "column_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V"
+                        },
+                        {
+                          "chunk_id": "chunk-287c38834a01cf5ac1a21fb4",
+                          "page": 6,
+                          "bbox": [
+                            51.408,
+                            388.08,
+                            321.3,
+                            398.376
+                          ],
+                          "section_id": "sec-efc8a0dcca3471cfb2b4",
+                          "section_title": "6.3 Recommended Operating Conditions",
+                          "quote": "over operating free-air temperature range (unless otherwise noted)"
+                        },
+                        {
+                          "chunk_id": "chunk-b6317708a5ba186192235420",
+                          "page": 6,
+                          "bbox": [
+                            52.632,
+                            398.376,
+                            558.756,
+                            440.35200000000003
+                          ],
+                          "section_id": "sec-efc8a0dcca3471cfb2b4",
+                          "section_title": "6.3 Recommended Operating Conditions",
+                          "quote": "column_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C"
+                        }
+                      ],
+                      "conflict": false,
+                      "warnings": [
+                        "evidence_quote_replaced_with_source"
+                      ],
+                      "extraction_method": "llm_structured_v1",
+                      "schema_version": "1.0.0",
+                      "extractor_version": "1.0.0",
+                      "created_at": "2026-12-10T01:18:14.124988Z",
+                      "updated_at": "2026-12-10T01:18:14.124988Z"
+                    }
+                  ],
+                  "summary_text": "min=4.5 (±2.25), max=36 (±18) V (T_A=-40 to 125 °C)"
+                }
+              ],
+              "conflicts": [],
+              "missing_document_ids": [],
+              "stats": {
+                "covered_documents": 2,
+                "total_documents": 2,
+                "canonical_unit": "V",
+                "min_lowest": 4.0,
+                "min_highest": 4.0,
+                "max_lowest": 36.0,
+                "max_highest": 36.0
+              }
+            }
+          ],
+          "conflicts": [],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "name": "local_question",
+      "method": "POST",
+      "path": "/v1/search:batch",
+      "request_body": {
+        "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+        "queries": [
+          {
+            "query_id": "range",
+            "query": "recommended single-supply voltage range",
+            "limit": 3
+          }
+        ]
+      },
+      "query": null,
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.613,
+        "request_id": "47b316c7f7be422996b4c47337e4b21a",
+        "payload": {
+          "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+          "mode": "hybrid",
+          "results": [
+            {
+              "query_id": "range",
+              "results": [
+                {
+                  "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                  "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                  "page": 4,
+                  "bbox": {
+                    "x0": 52.632,
+                    "y0": 452.23199999999997,
+                    "x1": 558.756,
+                    "y1": 506.88,
+                    "page_width": 612.0,
+                    "page_height": 792.0,
+                    "coordinate_system": "pdf_points_top_left"
+                  },
+                  "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                  "section_leaf": null,
+                  "source": null,
+                  "bm25_rank": 1,
+                  "vector_rank": 1,
+                  "rrf_score": 0.03278688524590164,
+                  "rerank_score": 0.9441383481025696,
+                  "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.3 Recommended Operating Conditions\nTable: 7.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-32ff6f2ee55c0c4e97f31bd8",
+                  "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                  "page": 4,
+                  "bbox": {
+                    "x0": 52.632,
+                    "y0": 124.344,
+                    "x1": 558.756,
+                    "y1": 256.608,
+                    "page_width": 612.0,
+                    "page_height": 792.0,
+                    "coordinate_system": "pdf_points_top_left"
+                  },
+                  "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.1 Absolute Maximum Ratings",
+                  "section_leaf": null,
+                  "source": null,
+                  "bm25_rank": 5,
+                  "vector_rank": 4,
+                  "rrf_score": 0.031009615384615385,
+                  "rerank_score": 0.6608195900917053,
+                  "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.1 Absolute Maximum Ratings\nTable: 7.1 Absolute Maximum Ratings\nColumns: MIN | MAX | UNIT\ncolumn_1: Voltage | column_2: Supply | column_3: Single supply | MAX: 40 | UNIT: V\nNotes: (1) Stresses beyond those listed under Absolute Maximum Ratings may cause permanent damage to the device. These are stress ratings only, which do not imply functional operation of the device at these or any other conditions beyond those indicated under Recommended Operating Conditions. Exposure to absolute-maximum-rated conditions for extended periods may affect device reliability. (2) Input terminals are diode-clamped to the power-supply rails. Input signals that can swing more than 0.5 V beyond the supply rails should be current-limited to 10 mA or less. (3) Short-circuit to ground, $V _ { - , \\mathrm { o r } } V _ { + }$ (4) Provided device does not exceed maximum junction temperature (TJ) at any time."
+                },
+                {
+                  "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                  "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                  "page": 4,
+                  "bbox": {
+                    "x0": 52.632,
+                    "y0": 452.23199999999997,
+                    "x1": 558.756,
+                    "y1": 506.88,
+                    "page_width": 612.0,
+                    "page_height": 792.0,
+                    "coordinate_system": "pdf_points_top_left"
+                  },
+                  "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                  "section_leaf": null,
+                  "source": null,
+                  "bm25_rank": 2,
+                  "vector_rank": 6,
+                  "rrf_score": 0.03128054740957967,
+                  "rerank_score": 0.2740187644958496,
+                  "text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.3 Recommended Operating Conditions\nTable: 7.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "local_question_raw",
+      "method": "GET",
+      "path": "/v1/evidence/chunk-fcb7d0fe0ad25da37bd77b3e",
+      "request_body": null,
+      "query": {
+        "expected_document_id": "doc-e64408490807f759b6cc8bb212954c70"
+      },
+      "response": {
+        "http_status": 200,
+        "elapsed_seconds": 0.013,
+        "request_id": "897fe6b4fbe84113b5f2aab9aca15cdc",
+        "payload": {
+          "document": {
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "source_name": "OPA188.pdf",
+            "source_type": "application/pdf",
+            "status": "ready",
+            "is_legacy": false,
+            "page_count": 42,
+            "manufacturer": null,
+            "mpn": [],
+            "document_type": null,
+            "revision": null,
+            "sha256": "e64408490807f759b6cc8bb212954c70712a7a0263c5e688baa9bacfd62407df"
+          },
+          "artifact_version": "7b378de7de87df25",
+          "evidence": {
+            "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "element_type": "table_row",
+            "text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V",
+            "retrieval_text": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier\n7.3 Recommended Operating Conditions\nTable: 7.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V",
+            "heading_path": [
+              "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier",
+              "7.3 Recommended Operating Conditions"
+            ],
+            "section_id": "sec-75abc01d0d9b52225b98",
+            "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+            "page": 4,
+            "bbox": {
+              "x0": 52.632,
+              "y0": 452.23199999999997,
+              "x1": 558.756,
+              "y1": 506.88,
+              "page_width": 612.0,
+              "page_height": 792.0,
+              "coordinate_system": "pdf_points_top_left"
+            },
+            "conditions": [],
+            "footnotes": [],
+            "symbols": [],
+            "applicable_mpn": [],
+            "neighbor_ids": [
+              "chunk-615d73ee905df6cc981f5340",
+              "chunk-210402931384dfbc56cd85ed"
+            ],
+            "table": {
+              "table_title": "7.3 Recommended Operating Conditions",
+              "column_headers": [
+                "column_1",
+                "column_2",
+                "MIN",
+                "NOM",
+                "MAX",
+                "UNIT"
+              ],
+              "footnotes": [],
+              "row_index": 1,
+              "row_count": 3,
+              "rows": [
+                {
+                  "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                  "page": 4,
+                  "row_text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                  "page": 4,
+                  "row_text": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                },
+                {
+                  "chunk_id": "chunk-210402931384dfbc56cd85ed",
+                  "page": 4,
+                  "row_text": "column_1: T_{A} | column_2: Specified temperature range | MIN: Specified temperature range | NOM: -40 | MAX: 125 | UNIT: °C"
+                }
+              ],
+              "truncated": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "issues": [],
+  "scope": "Direct Skill REST script + real extraction model; not company Harness trigger validation",
+  "summary": {
+    "single_job_id": "ext-5bc64fb122694602",
+    "cached_job_id": "ext-5091456e423c4928",
+    "multi_job_id": "ext-4cc7888d41f84a51",
+    "facts": [
+      {
+        "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+        "cached": true,
+        "status": "completed",
+        "facts": [
+          {
+            "fact_id": "fact-9c7e6ca8b1471f89",
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "artifact_version": "7b378de7de87df25",
+            "component_code": null,
+            "parameter_key": "supply_voltage_operating",
+            "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+            "raw_name": "Operating voltage range",
+            "raw_symbol": "V_{S}",
+            "section_domain": "recommended_operating",
+            "status": "found",
+            "value_type": "expression",
+            "raw_values": {
+              "min": "±2",
+              "typ": null,
+              "max": "±18",
+              "nominal": null,
+              "unit": "V"
+            },
+            "normalized_values": {
+              "min": null,
+              "typ": null,
+              "max": null,
+              "nominal": null,
+              "expression_min": "±2",
+              "expression_typ": null,
+              "expression_max": "±18",
+              "expression_nominal": null,
+              "unit": "V"
+            },
+            "conditions": {
+              "TA": "over operating free-air temperature range (unless otherwise noted)",
+              "supply_configuration": "Split supply"
+            },
+            "raw_condition_text": "Split supply; over operating free-air temperature range (unless otherwise noted)",
+            "applicable_mpn": [
+              "OPA188"
+            ],
+            "package": null,
+            "footnotes": [],
+            "evidence": [
+              {
+                "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                "page": 4,
+                "bbox": [
+                  52.632,
+                  452.23199999999997,
+                  558.756,
+                  506.88
+                ],
+                "section_id": "sec-75abc01d0d9b52225b98",
+                "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+              },
+              {
+                "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                "page": 4,
+                "bbox": [
+                  51.408,
+                  441.14400000000006,
+                  321.3,
+                  452.23199999999997
+                ],
+                "section_id": "sec-75abc01d0d9b52225b98",
+                "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                "quote": "over operating free-air temperature range (unless otherwise noted)"
+              }
+            ],
+            "conflict": false,
+            "warnings": [
+              "evidence_quote_replaced_with_source"
+            ],
+            "extraction_method": "llm_structured_v1",
+            "schema_version": "1.0.0",
+            "extractor_version": "1.0.0",
+            "created_at": "2026-12-10T01:17:51.111629Z",
+            "updated_at": "2026-12-10T01:17:51.111629Z"
+          },
+          {
+            "fact_id": "fact-ab548a69d4b2336d",
+            "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+            "artifact_version": "7b378de7de87df25",
+            "component_code": null,
+            "parameter_key": "supply_voltage_operating",
+            "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+            "raw_name": "Operating voltage range",
+            "raw_symbol": "V_{S}",
+            "section_domain": "recommended_operating",
+            "status": "found",
+            "value_type": "range",
+            "raw_values": {
+              "min": "4",
+              "typ": null,
+              "max": "36",
+              "nominal": null,
+              "unit": "V"
+            },
+            "normalized_values": {
+              "min": 4.0,
+              "typ": null,
+              "max": 36.0,
+              "nominal": null,
+              "expression_min": null,
+              "expression_typ": null,
+              "expression_max": null,
+              "expression_nominal": null,
+              "unit": "V"
+            },
+            "conditions": {
+              "TA": "over operating free-air temperature range (unless otherwise noted)",
+              "supply_configuration": "Single supply"
+            },
+            "raw_condition_text": "Single supply; over operating free-air temperature range (unless otherwise noted)",
+            "applicable_mpn": [
+              "OPA188"
+            ],
+            "package": null,
+            "footnotes": [],
+            "evidence": [
+              {
+                "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                "page": 4,
+                "bbox": [
+                  52.632,
+                  452.23199999999997,
+                  558.756,
+                  506.88
+                ],
+                "section_id": "sec-75abc01d0d9b52225b98",
+                "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+              },
+              {
+                "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                "page": 4,
+                "bbox": [
+                  51.408,
+                  441.14400000000006,
+                  321.3,
+                  452.23199999999997
+                ],
+                "section_id": "sec-75abc01d0d9b52225b98",
+                "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                "quote": "over operating free-air temperature range (unless otherwise noted)"
+              }
+            ],
+            "conflict": false,
+            "warnings": [
+              "evidence_quote_replaced_with_source"
+            ],
+            "extraction_method": "llm_structured_v1",
+            "schema_version": "1.0.0",
+            "extractor_version": "1.0.0",
+            "created_at": "2026-12-10T01:17:51.111629Z",
+            "updated_at": "2026-12-10T01:17:51.111629Z"
+          }
+        ]
+      },
+      {
+        "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+        "cached": false,
+        "status": "completed",
+        "facts": [
+          {
+            "fact_id": "fact-3c746a4d67337a94",
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "artifact_version": "9a49e1f5e1aef014",
+            "component_code": null,
+            "parameter_key": "supply_voltage_operating",
+            "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+            "raw_name": "Supply voltage, V_S = (V+) - (V-)",
+            "raw_symbol": "V_S",
+            "section_domain": "recommended_operating",
+            "status": "found",
+            "value_type": "expression",
+            "raw_values": {
+              "min": "4.5 (±2.25)",
+              "typ": null,
+              "max": "36 (±18)",
+              "nominal": null,
+              "unit": "V"
+            },
+            "normalized_values": {
+              "min": null,
+              "typ": null,
+              "max": null,
+              "nominal": null,
+              "expression_min": "4.5 (±2.25)",
+              "expression_typ": null,
+              "expression_max": "36 (±18)",
+              "expression_nominal": null,
+              "unit": "V"
+            },
+            "conditions": {
+              "T_A": "-40 to 125 °C"
+            },
+            "raw_condition_text": "over operating free-air temperature range (unless otherwise noted)",
+            "applicable_mpn": [],
+            "package": null,
+            "footnotes": [],
+            "evidence": [
+              {
+                "chunk_id": "chunk-22ca4e4105239fe7c96ebaa7",
+                "page": 6,
+                "bbox": [
+                  52.632,
+                  398.376,
+                  558.756,
+                  440.35200000000003
+                ],
+                "section_id": "sec-efc8a0dcca3471cfb2b4",
+                "section_title": "6.3 Recommended Operating Conditions",
+                "quote": "column_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V"
+              },
+              {
+                "chunk_id": "chunk-287c38834a01cf5ac1a21fb4",
+                "page": 6,
+                "bbox": [
+                  51.408,
+                  388.08,
+                  321.3,
+                  398.376
+                ],
+                "section_id": "sec-efc8a0dcca3471cfb2b4",
+                "section_title": "6.3 Recommended Operating Conditions",
+                "quote": "over operating free-air temperature range (unless otherwise noted)"
+              },
+              {
+                "chunk_id": "chunk-b6317708a5ba186192235420",
+                "page": 6,
+                "bbox": [
+                  52.632,
+                  398.376,
+                  558.756,
+                  440.35200000000003
+                ],
+                "section_id": "sec-efc8a0dcca3471cfb2b4",
+                "section_title": "6.3 Recommended Operating Conditions",
+                "quote": "column_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C"
+              }
+            ],
+            "conflict": false,
+            "warnings": [
+              "evidence_quote_replaced_with_source"
+            ],
+            "extraction_method": "llm_structured_v1",
+            "schema_version": "1.0.0",
+            "extractor_version": "1.0.0",
+            "created_at": "2026-12-10T01:18:14.124988Z",
+            "updated_at": "2026-12-10T01:18:14.124988Z"
+          }
+        ]
+      }
+    ],
+    "comparison": {
+      "mode": "cross_device_compare",
+      "profile_id": null,
+      "parameter_keys": [
+        "supply_voltage_operating"
+      ],
+      "documents": [
+        {
+          "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+          "source_name": "OPA188.pdf",
+          "component_code": null,
+          "revision": null,
+          "artifact_version": "7b378de7de87df25",
+          "manufacturer": null,
+          "mpn": []
+        },
+        {
+          "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+          "source_name": "OPA211.pdf",
+          "component_code": null,
+          "revision": null,
+          "artifact_version": "9a49e1f5e1aef014",
+          "manufacturer": null,
+          "mpn": []
+        }
+      ],
+      "rows": [
+        {
+          "parameter_key": "supply_voltage_operating",
+          "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+          "canonical_unit": "V",
+          "alignment_status": "conditional_difference",
+          "summary": "各手册均包含该参数，但测试条件不同，请结合条件分别对比。",
+          "cells": [
+            {
+              "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+              "source_name": "OPA188.pdf",
+              "status": "found",
+              "facts": [
+                {
+                  "fact_id": "fact-9c7e6ca8b1471f89",
+                  "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                  "artifact_version": "7b378de7de87df25",
+                  "component_code": null,
+                  "parameter_key": "supply_voltage_operating",
+                  "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                  "raw_name": "Operating voltage range",
+                  "raw_symbol": "V_{S}",
+                  "section_domain": "recommended_operating",
+                  "status": "found",
+                  "value_type": "expression",
+                  "raw_values": {
+                    "min": "±2",
+                    "typ": null,
+                    "max": "±18",
+                    "nominal": null,
+                    "unit": "V"
+                  },
+                  "normalized_values": {
+                    "min": null,
+                    "typ": null,
+                    "max": null,
+                    "nominal": null,
+                    "expression_min": "±2",
+                    "expression_typ": null,
+                    "expression_max": "±18",
+                    "expression_nominal": null,
+                    "unit": "V"
+                  },
+                  "conditions": {
+                    "TA": "over operating free-air temperature range (unless otherwise noted)",
+                    "supply_configuration": "Split supply"
+                  },
+                  "raw_condition_text": "Split supply; over operating free-air temperature range (unless otherwise noted)",
+                  "applicable_mpn": [
+                    "OPA188"
+                  ],
+                  "package": null,
+                  "footnotes": [],
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-615d73ee905df6cc981f5340",
+                      "page": 4,
+                      "bbox": [
+                        52.632,
+                        452.23199999999997,
+                        558.756,
+                        506.88
+                      ],
+                      "section_id": "sec-75abc01d0d9b52225b98",
+                      "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                      "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Split supply | NOM: ±2 | MAX: ±18 | UNIT: V"
+                    },
+                    {
+                      "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                      "page": 4,
+                      "bbox": [
+                        51.408,
+                        441.14400000000006,
+                        321.3,
+                        452.23199999999997
+                      ],
+                      "section_id": "sec-75abc01d0d9b52225b98",
+                      "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                      "quote": "over operating free-air temperature range (unless otherwise noted)"
+                    }
+                  ],
+                  "conflict": false,
+                  "warnings": [
+                    "evidence_quote_replaced_with_source"
+                  ],
+                  "extraction_method": "llm_structured_v1",
+                  "schema_version": "1.0.0",
+                  "extractor_version": "1.0.0",
+                  "created_at": "2026-12-10T01:17:51.111629Z",
+                  "updated_at": "2026-12-10T01:17:51.111629Z"
+                },
+                {
+                  "fact_id": "fact-ab548a69d4b2336d",
+                  "document_id": "doc-e64408490807f759b6cc8bb212954c70",
+                  "artifact_version": "7b378de7de87df25",
+                  "component_code": null,
+                  "parameter_key": "supply_voltage_operating",
+                  "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                  "raw_name": "Operating voltage range",
+                  "raw_symbol": "V_{S}",
+                  "section_domain": "recommended_operating",
+                  "status": "found",
+                  "value_type": "range",
+                  "raw_values": {
+                    "min": "4",
+                    "typ": null,
+                    "max": "36",
+                    "nominal": null,
+                    "unit": "V"
+                  },
+                  "normalized_values": {
+                    "min": 4.0,
+                    "typ": null,
+                    "max": 36.0,
+                    "nominal": null,
+                    "expression_min": null,
+                    "expression_typ": null,
+                    "expression_max": null,
+                    "expression_nominal": null,
+                    "unit": "V"
+                  },
+                  "conditions": {
+                    "TA": "over operating free-air temperature range (unless otherwise noted)",
+                    "supply_configuration": "Single supply"
+                  },
+                  "raw_condition_text": "Single supply; over operating free-air temperature range (unless otherwise noted)",
+                  "applicable_mpn": [
+                    "OPA188"
+                  ],
+                  "package": null,
+                  "footnotes": [],
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-fcb7d0fe0ad25da37bd77b3e",
+                      "page": 4,
+                      "bbox": [
+                        52.632,
+                        452.23199999999997,
+                        558.756,
+                        506.88
+                      ],
+                      "section_id": "sec-75abc01d0d9b52225b98",
+                      "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                      "quote": "column_1: V_{S} | column_2: Operating voltage range | MIN: Single supply | NOM: 4 | MAX: 36 | UNIT: V"
+                    },
+                    {
+                      "chunk_id": "chunk-6ad4c8b822f3217d564f2e52",
+                      "page": 4,
+                      "bbox": [
+                        51.408,
+                        441.14400000000006,
+                        321.3,
+                        452.23199999999997
+                      ],
+                      "section_id": "sec-75abc01d0d9b52225b98",
+                      "section_title": "OPA188 Precision, Low-Noise, Rail-to-Rail Output, 36-V, Zero-Drift Operational Amplifier > 7.3 Recommended Operating Conditions",
+                      "quote": "over operating free-air temperature range (unless otherwise noted)"
+                    }
+                  ],
+                  "conflict": false,
+                  "warnings": [
+                    "evidence_quote_replaced_with_source"
+                  ],
+                  "extraction_method": "llm_structured_v1",
+                  "schema_version": "1.0.0",
+                  "extractor_version": "1.0.0",
+                  "created_at": "2026-12-10T01:17:51.111629Z",
+                  "updated_at": "2026-12-10T01:17:51.111629Z"
+                }
+              ],
+              "summary_text": "min=±2, max=±18 V (TA=over operating free-air temperature range (unless otherwise noted), supply_configuration=Split supply) ; min=4, max=36 V (TA=over operating free-air temperature range (unless otherwise noted), supply_configuration=Single supply)"
+            },
+            {
+              "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+              "source_name": "OPA211.pdf",
+              "status": "found",
+              "facts": [
+                {
+                  "fact_id": "fact-3c746a4d67337a94",
+                  "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+                  "artifact_version": "9a49e1f5e1aef014",
+                  "component_code": null,
+                  "parameter_key": "supply_voltage_operating",
+                  "parameter_name": "推荐工作供电电压 (Operating Supply Voltage)",
+                  "raw_name": "Supply voltage, V_S = (V+) - (V-)",
+                  "raw_symbol": "V_S",
+                  "section_domain": "recommended_operating",
+                  "status": "found",
+                  "value_type": "expression",
+                  "raw_values": {
+                    "min": "4.5 (±2.25)",
+                    "typ": null,
+                    "max": "36 (±18)",
+                    "nominal": null,
+                    "unit": "V"
+                  },
+                  "normalized_values": {
+                    "min": null,
+                    "typ": null,
+                    "max": null,
+                    "nominal": null,
+                    "expression_min": "4.5 (±2.25)",
+                    "expression_typ": null,
+                    "expression_max": "36 (±18)",
+                    "expression_nominal": null,
+                    "unit": "V"
+                  },
+                  "conditions": {
+                    "T_A": "-40 to 125 °C"
+                  },
+                  "raw_condition_text": "over operating free-air temperature range (unless otherwise noted)",
+                  "applicable_mpn": [],
+                  "package": null,
+                  "footnotes": [],
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-22ca4e4105239fe7c96ebaa7",
+                      "page": 6,
+                      "bbox": [
+                        52.632,
+                        398.376,
+                        558.756,
+                        440.35200000000003
+                      ],
+                      "section_id": "sec-efc8a0dcca3471cfb2b4",
+                      "section_title": "6.3 Recommended Operating Conditions",
+                      "quote": "column_1: V_S | column_2: Supply voltage, V_S = (V+) - (V-) | MIN: 4.5 (±2.25) | MAX: 36 (±18) | UNIT: V"
+                    },
+                    {
+                      "chunk_id": "chunk-287c38834a01cf5ac1a21fb4",
+                      "page": 6,
+                      "bbox": [
+                        51.408,
+                        388.08,
+                        321.3,
+                        398.376
+                      ],
+                      "section_id": "sec-efc8a0dcca3471cfb2b4",
+                      "section_title": "6.3 Recommended Operating Conditions",
+                      "quote": "over operating free-air temperature range (unless otherwise noted)"
+                    },
+                    {
+                      "chunk_id": "chunk-b6317708a5ba186192235420",
+                      "page": 6,
+                      "bbox": [
+                        52.632,
+                        398.376,
+                        558.756,
+                        440.35200000000003
+                      ],
+                      "section_id": "sec-efc8a0dcca3471cfb2b4",
+                      "section_title": "6.3 Recommended Operating Conditions",
+                      "quote": "column_1: T_A | column_2: Specified temperature | MIN: -40 | NOM: 25 | MAX: 125 | UNIT: °C"
+                    }
+                  ],
+                  "conflict": false,
+                  "warnings": [
+                    "evidence_quote_replaced_with_source"
+                  ],
+                  "extraction_method": "llm_structured_v1",
+                  "schema_version": "1.0.0",
+                  "extractor_version": "1.0.0",
+                  "created_at": "2026-12-10T01:18:14.124988Z",
+                  "updated_at": "2026-12-10T01:18:14.124988Z"
+                }
+              ],
+              "summary_text": "min=4.5 (±2.25), max=36 (±18) V (T_A=-40 to 125 °C)"
+            }
+          ],
+          "conflicts": [],
+          "missing_document_ids": [],
+          "stats": {
+            "covered_documents": 2,
+            "total_documents": 2,
+            "canonical_unit": "V",
+            "min_lowest": 4.0,
+            "min_highest": 4.0,
+            "max_lowest": 36.0,
+            "max_highest": 36.0
+          }
+        }
+      ],
+      "conflicts": [],
+      "warnings": []
+    },
+    "upload_reused": true,
+    "alias_cache_hit": true
+  }
+}

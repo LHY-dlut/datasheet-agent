@@ -72,6 +72,45 @@ class FakePipeline:
         self.scheduled.append(document_id)
 
 
+async def test_unknown_submission_is_saved_and_never_automatically_resubmitted(tmp_path, database):
+    class LostCreateResponse(FakeMinerU):
+        async def submit(self, path):
+            self.submit_calls += 1
+            raise MinerUError("create response lost", submission_outcome_unknown=True)
+
+    settings = Settings(
+        _env_file=None,
+        storage_root=tmp_path / "objects",
+        ingestion_max_attempts=3,
+        ingestion_retry_delay_seconds=0,
+    )
+    repository = DocumentRepository(database)
+    mineru = LostCreateResponse()
+    service = IngestionService(
+        settings,
+        repository,
+        DocumentStorage(settings.storage_root, max_upload_bytes=1_000_000, max_pages=5),
+        mineru,
+    )
+    await service.start()
+    try:
+        document, _ = await service.ingest_pdf(
+            "manual.pdf", "application/pdf", io.BytesIO(pdf_bytes())
+        )
+        await service.wait_for(document.document_id)
+        failed = await service.get_document(document.document_id)
+        assert failed.status is DocumentStatus.FAILED
+        job = repository.get_job(document.document_id)
+        assert (
+            job.remote_status == "submission_unknown" and job.attempts == 1 and job.task_id is None
+        )
+        with pytest.raises(RuntimeError, match="reconcile remote job"):
+            await service.retry(document.document_id)
+        assert mineru.submit_calls == 1
+    finally:
+        await service.close()
+
+
 class RecoverableMinerU(FakeMinerU):
     def __init__(self, failure: str) -> None:
         super().__init__()
