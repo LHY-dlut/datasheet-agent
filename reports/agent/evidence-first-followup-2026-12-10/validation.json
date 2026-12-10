@@ -25,10 +25,9 @@
   "skill_openapi": "verified unchanged snapshot",
   "parameter_extraction": "unchanged",
   "project_dependencies": "unchanged",
-  "new_model_requests": 0,
   "real_evaluation": {
-    "status": "environment_restored_pending_run",
-    "reason": "新实例SSH已接入；PG、ES、Embedding、Rerank及GPT转发只读健康检查通过，冻结资料未改",
+    "status": "deferred_by_user_no_paid_model_calls",
+    "reason": "用户选择累计上限保持90美元，本轮只进行不调用付费模型的验证；未生成新的24题/q017答案或Judge评分",
     "planned_cases": "existing 24 plus q017, frozen inputs and rubric, no reparse/reindex",
     "baseline_report": "../workflow-convergence-2026-12-09/README.md"
   },
@@ -47,5 +46,34 @@
     "source_documents_reused": true,
     "no_reparse_or_reindex": true,
     "rest_sdk": "same remote dependency environment"
-  }
+  },
+  "source_commit": "933451990463f727c2c4008ba6b081e35e1720a1",
+  "linux_full_suite": {
+    "passed": 672,
+    "skipped": 1,
+    "live_model_deselected": 4,
+    "seconds": 56.14,
+    "database": "isolated snapshot with per-test schemas",
+    "source": "tests-linux.log"
+  },
+  "live_mcp": {
+    "documents_passed": 32,
+    "documents_total": 32,
+    "external": 26,
+    "internal": 6,
+    "raw_section_vs_chunk_equal_checks": 32,
+    "cross_document_rejections_passed": 2,
+    "source_files_and_index_counts_unchanged": true,
+    "source": "mcp-preflight.json"
+  },
+  "paid_generation_or_judge_requests": 0,
+  "generation_blocked_at_local_relay": true,
+  "baseline_recalculation": {
+    "source": "baseline-recalculation.json",
+    "historical_case_rows": 25,
+    "complex_fields": "36/37",
+    "multi_fields": "50/53",
+    "new_candidate_quality_result": false
+  },
+  "scoring_eol_note": "Original scoring semantics/hash checked with LF normalization; archive retains CRLF, no question/pattern/Gold edits."
 }
