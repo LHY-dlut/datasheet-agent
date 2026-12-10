@@ -222,6 +222,12 @@ src/datasheet_agent/
 
 ## 环境
 
+PDF合并数值列校正复用Poppler的原文坐标定位，Docker镜像已包含`poppler-utils`。
+裸机Ubuntu部署安装`sudo apt-get install poppler-utils`，用`pdftohtml -v`确认可用；
+无新增Python依赖。只在原PDF的行锚、表头和数值位置唯一且未超出原colspan时校正，
+不把所有跨列数值改成Max。缺工具、扫描PDF无原文或位置不唯一时保留原解析并记录日志，
+不应据此宣称该表列属性已经核验通过。原始PDF/HTML保持不变，新分块才应用校正。
+
 - Python 3.10+
 - uv
 

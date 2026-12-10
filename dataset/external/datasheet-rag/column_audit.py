@@ -25,6 +25,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from datasheet_agent.normalization.pdf_columns import single_value_role_mismatches  # noqa: E402
 from datasheet_agent.normalization.tables import expand_html_table  # noqa: E402
 
 NUM = re.compile(r"^[±+\-]?\d+(?:\.\d+)?$|^[±+\-]?\d+(?:\.\d+)?[a-zA-Zμµ%/]+$")
@@ -107,78 +108,6 @@ def cluster(values: list[float], gap: float = 18.0) -> list[float]:
 
 def column_of(x: float, centers: list[float]) -> int:
     return min(range(len(centers)), key=lambda i: abs(centers[i] - x))
-
-
-def single_value_role_mismatches(rows, col_index, inside, height) -> list[dict]:
-    """复用原PDF文字坐标，只查单值错列；不拿其他数值的聚类顺序猜MIN/TYP/MAX。"""
-    tolerance = max(3.0, height * 0.003)
-    headers = {
-        label: [(x + w / 2, y) for x, y, text, w in inside if text.strip().upper() == label]
-        for label in LABELS
-    }
-    if any(len(headers[label]) != 1 for label in LABELS):
-        return []
-    centers = [headers[label][0][0] for label in LABELS]
-    if centers != sorted(centers) or min(
-        b - a for a, b in zip(centers, centers[1:], strict=False)
-    ) <= 0:
-        return []
-    if (
-        max(headers[label][0][1] for label in LABELS)
-        - min(headers[label][0][1] for label in LABELS)
-        > tolerance
-    ):
-        return []
-
-    def normalized(text):
-        return " ".join(re.sub(r"\(\d+\)", "", text).split()).casefold()
-
-    out = []
-    for row in rows[1:]:
-        values = {
-            label: row[index].strip()
-            for label, index in col_index.items()
-            if index < len(row) and row[index].strip()
-        }
-        if len(values) != 1:
-            continue
-        assigned, value = next(iter(values.items()))
-        if not NUM.fullmatch(value):
-            continue
-        # 同值可能出现在条件列或其他行，必须先由本行的独特文本定位，不能全页搜数值。
-        anchors = []
-        for cell in row:
-            anchor = normalized(cell)
-            if len(anchor) < 6 or not re.search(r"[a-z]{3}", anchor):
-                continue
-            ys = {y for _, y, text, _ in inside if normalized(text) == anchor}
-            if len(ys) == 1:
-                anchors.append(next(iter(ys)))
-        if not anchors or max(anchors) - min(anchors) > tolerance:
-            continue
-        anchor_y = sum(anchors) / len(anchors)
-        candidates = []
-        for x, y, text, w in inside:
-            if text.strip() != value or abs(y - anchor_y) > tolerance:
-                continue
-            center = x + w / 2
-            index = column_of(center, centers)
-            gap = min(abs(centers[index] - other) for other in centers if other != centers[index])
-            if abs(center - centers[index]) <= gap * 0.4:
-                candidates.append((LABELS[index], x, y))
-        if len(set(candidates)) != 1:
-            continue
-        actual = candidates[0][0]
-        if actual != assigned:
-            out.append(
-                {
-                    "row": [cell for cell in row if cell][:6],
-                    "value": value,
-                    "html_role": assigned,
-                    "pdf_role": actual,
-                }
-            )
-    return out
 
 
 def audit_table(

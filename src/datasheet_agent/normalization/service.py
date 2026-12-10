@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import re
 from dataclasses import dataclass
@@ -15,6 +16,11 @@ from llama_index.core.schema import TextNode
 
 from datasheet_agent.domain import BoundingBox, Chunk, Document, DocumentStatus, ElementType
 from datasheet_agent.normalization.artifacts import validate_artifacts
+from datasheet_agent.normalization.pdf_columns import (
+    PageWords,
+    pdf_page_words,
+    recover_table_columns,
+)
 from datasheet_agent.normalization.retrieval_text import enrich_retrieval_text
 from datasheet_agent.normalization.tables import (
     clip_head_tail,
@@ -26,6 +32,7 @@ _WHITESPACE = re.compile(r"\s+")
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?;])\s+")
 _MARKDOWN_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 _HTML_TAG = re.compile(r"<[^>]+>")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -134,6 +141,7 @@ class DatasheetNormalizer:
         headings: list[tuple[int, str]] = []
         chunks: list[Chunk] = []
         previous_table_title: str | None = None
+        pdf_words: dict[int, PageWords | None] = {}
 
         for ordinal, record in enumerate(records):
             raw_type = str(record.get("type", "")).lower()
@@ -166,6 +174,34 @@ class DatasheetNormalizer:
                 raw_bbox = record.get("bbox")
                 html = table_html.get((page_index, tuple(raw_bbox))) if raw_bbox else None
                 table = self._parse_native_table(html or text)
+                raw_html = html or text
+                if (
+                    "colspan" in raw_html.lower()
+                    and "<table" in raw_html.lower()
+                    and raw_bbox
+                    and document.source_type == "application/pdf"
+                    and document.source_path.is_file()
+                ):
+                    # 缓存仅在本次文档归一化内；同页多个表不重复起进程，不影响冻结产物。
+                    if page_index not in pdf_words:
+                        pdf_words[page_index] = pdf_page_words(document.source_path, page_index + 1)
+                    coords = pdf_words[page_index]
+                    if coords:
+                        corrected = recover_table_columns(raw_html, table, raw_bbox, coords)
+                        if corrected != table:
+                            logger.info(
+                                "Recovered merged numeric columns document=%s page=%s",
+                                document.document_id,
+                                page,
+                            )
+                        table = corrected
+                    else:
+                        logger.warning(
+                            "PDF column coordinates unavailable document=%s page=%s; "
+                            "original table heuristic retained",
+                            document.document_id,
+                            page,
+                        )
                 caption = self._joined(record.get("captions")) or previous_table_title
                 footnotes = self._as_text_list(record.get("footnotes"))
                 chunks.extend(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from typing import Any
 
 from bs4 import BeautifulSoup
@@ -37,7 +38,9 @@ def _typ_columns(table: Any) -> set[int]:
     return columns
 
 
-def expand_html_table(html: str) -> list[list[str]]:
+def expand_html_table(
+    html: str, *, column_targets: Mapping[tuple[int, str], int] | None = None
+) -> list[list[str]]:
     """Return a rectangular cell matrix with ``rowspan`` and ``colspan`` expanded."""
     soup = BeautifulSoup(html, "html.parser")
     table = soup.find("table")
@@ -47,7 +50,7 @@ def expand_html_table(html: str) -> list[list[str]]:
 
     rows: list[list[str]] = []
     active: dict[int, tuple[int, str]] = {}
-    for tr in table.find_all("tr"):
+    for row_index, tr in enumerate(table.find_all("tr")):
         output: list[str] = []
         column = 0
 
@@ -75,6 +78,10 @@ def expand_html_table(html: str) -> list[list[str]]:
             numeric = bool(re.search(r"\d", value))
             typ_target = next((pos for pos in span if pos in typ_columns), None)
             target = typ_target if typ_target is not None else column + colspan - 1
+            # 原PDF坐标能唯一证明列位时才覆盖历史启发式，且不得超出原合并单元格跨度。
+            located = (column_targets or {}).get((row_index, value))
+            if located is not None and located in span:
+                target = located
             single = colspan > 1 and numeric
             for offset in range(colspan):
                 position = column + offset
