@@ -16,6 +16,8 @@ DOCS = {
     "doc/交付/README.md",
     "doc/参数抽取实现合入说明--yj.md",
     "doc/参数抽取集成验证.md",
+    "doc/合并交接/2026-12-11-公司上线验证与变更补充.md",
+    "README.md",
 }
 SKILL_TOOLS = {"deployment/export_skill_openapi.py", "deployment/package_datasheet_skill.py"}
 
@@ -46,11 +48,16 @@ def group_for(path):
     """白名单只接收交付代码、必要测试和选定说明；历史实验资料默认留在原目录。"""
     if path.startswith(".agents/skills/datasheet-reader/") or path in SKILL_TOOLS:
         return "skill"
+    final_report = path.startswith("reports/acceptance/company-release-2026-12-11/") and (
+        Path(path).suffix in {".md", ".json", ".jsonl", ".csv", ".log", ".py"}
+    )
+    if path == "deployment/evaluate_workflow_case.py" or final_report:
+        return "evaluation"
     if path in DOCS or path == ".env.example":
         return "docs"
     if path == "doc/mcp-tools.yaml":
         return "extraction"
-    if path in {"pyproject.toml", "uv.lock"}:
+    if path in {"pyproject.toml", "uv.lock", "Dockerfile"}:
         return "core"
     if path.startswith("resources/pdfmanual-to-markdown/"):
         if Path(path).suffix in {".py", ".md", ".yaml"}:
