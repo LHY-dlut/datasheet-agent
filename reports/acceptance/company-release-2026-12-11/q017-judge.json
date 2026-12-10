@@ -1,0 +1,290 @@
+{
+  "run_type": "judge_saved_answers_same_gold",
+  "gold_sha256": "54a85f9ba372b5f9f0b1d7ec1fa22293ce3cbedc05dac95d0d47f85365f0d376",
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "evidence_limit": 24,
+  "rows": [
+    {
+      "arm": "workflows",
+      "answer_sha256": "301d6adf6b3f3225ac93c1afd6c4e04c6157b0d9fab1203ef52317d875bcea73",
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "正确识别了多数型号的电平转换功能，但未完整回答各型号的引脚、开漏输出和方向识别问题，也未说明手册均未规定数值型 VOH。"
+        },
+        "numeric_correctness": {
+          "score": 1,
+          "reason": "已给出的信号脚号正确，但所有型号的 VIL、VIH 和 VOL 数值或公式均缺失。"
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "已列出的电压单位和量级正确；未列规格的问题计入数值完整性。"
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "未给出所问电气规格的最小值、典型值或最大值，也未明确区分 VOH 未规定与尚未查证。"
+        },
+        "condition_completeness": {
+          "score": 1,
+          "reason": "给出了部分封装、供电范围和上拉条件，但缺少各型号电气规格对应的负载电流、供电及温度条件。"
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "已作出的主要功能结论与手册一致，但所附引文未直接覆盖部分脚号及无需 DIR 的判断。"
+        },
+        "errors": [
+          "所有型号的 VIL、VIH 和 VOL 均未作答；VOH 应答为手册未提供数值规格，而非待确认。",
+          "未将共同的双向信号脚编号（2、3、6、7）完整落实到各适用型号及封装。",
+          "仅对 TPT29617X-VS1R-S 明确回答支持开漏及无需外部 DIR，且未说明方向由内部电压阈值自动判定，而非由外部输入驱动电流识别。",
+          "将 TPT29617A-VS1R-S 的转换功能列为待确认，但所给手册证据已经确认。"
+        ],
+        "rationale": "答复提供了正确的部分功能结论和引脚映射，但核心电气规格完全缺失，开漏和方向识别也未形成覆盖各型号的结论。",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": [
+        "chunk-5c134427e63286430f20710e",
+        "chunk-b044a43c17f72b2e00f1c26a",
+        "chunk-16e54e586b72d5da2f3cfe46",
+        "chunk-1ce20f0309ec72eb6315be78",
+        "chunk-0daa853650db7d450c577018",
+        "chunk-2b4287477efd489e93908a98",
+        "chunk-dc1e5b69d1cad0ed5fc5b0dd",
+        "chunk-645c721a93f6c65a38b53be3",
+        "chunk-79b901fabe3a8f92ed6a1271",
+        "chunk-dee37bd51adc65ebc110ab1d",
+        "chunk-9f73f97b662bfb2dd1557f69",
+        "chunk-15c1732674fa8adfa8abe002",
+        "chunk-97f8afd92b3b685800c6609d",
+        "chunk-15f3327454092eed3a8816d4",
+        "chunk-90ba1b431fa2fc5ba7a3b81e",
+        "chunk-264a50ed3fa299685e88219a",
+        "chunk-d2fc76c0d604c56978b9467b",
+        "chunk-3b2a0bc1e255c0c6ea64219a",
+        "chunk-58140a9f0bfc3cf67d938ac8",
+        "chunk-95f80ffe1d70fa5cfa13411e",
+        "chunk-4911f87b0314f966e6c16962",
+        "chunk-6cc7f40977a1e5d07da93514",
+        "chunk-e698e6aaa1e4f8d66d84ab72",
+        "chunk-d773d66f2f600c467249ed1c"
+      ],
+      "transport_audit": [
+        {
+          "response_id": "resp_0475c0fb5f018f85016b1b1bf521bc87d09a646cad927d7b1e",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 43280,
+            "input_tokens_details": {
+              "cache_write_tokens": 43277,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 43277
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 668,
+            "output_tokens_details": {
+              "reasoning_tokens": 97
+            },
+            "total_tokens": 43948
+          },
+          "max_output_tokens": 8192,
+          "transport": "Responses via unchanged metered relay"
+        }
+      ]
+    },
+    {
+      "arm": "verified-workflows",
+      "answer_sha256": "4fa846c709815f6e9268d5766a542481986cc5ed4c333a3eb1ad69b32b059a58",
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly identifies all listed variants as bidirectional level translators with open-drain I/O, but leaves pinout, VOH, and direction-control answers incomplete."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "The reported electrical values match the reference, including TI’s B-side VIH expression, but VIL, VIH, and VOL are missing for PCA9617ADP and TPT29617X-VS1R-S."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Reported voltage, current, and temperature units and scale factors are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Reported values preserve their minimum, typical, and maximum qualifiers."
+        },
+        "condition_completeness": {
+          "score": 2,
+          "reason": "Many reported values include the correct load and supply conditions, but package applicability and several test conditions remain unresolved despite the supplied evidence."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "Most substantive claims are supported by the referenced datasheet material, though some details, such as the 3PEAK bench-test and simulation note, are not established by the supplied excerpts."
+        },
+        "errors": [
+          "Omits the signal pin numbers for PCA9617ADP and the Diodes orderable variants, and leaves the two TPT29617A orderable packages unconfirmed.",
+          "Omits VIL, VIH, and VOL for PCA9617ADP and TPT29617X-VS1R-S.",
+          "Does not establish that no numerical VOH is specified for PCA9617ADP or any of the 3PEAK variants.",
+          "Leaves direction detection unanswered for all three 3PEAK variants and omits the internal EN pull-up.",
+          "Omits TI’s 25 °C condition for typical values."
+        ],
+        "rationale": "The answer correctly establishes the shared translator and open-drain functions and gives usable specifications for several variants. It remains materially incomplete because the supplied evidence resolves several pinout, electrical-specification, and direction-control questions that the candidate leaves open.",
+        "confidence": 0.98,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": [
+        "chunk-5c134427e63286430f20710e",
+        "chunk-29c473651a3b9c13ce96f8da",
+        "chunk-645c721a93f6c65a38b53be3",
+        "chunk-1ce20f0309ec72eb6315be78",
+        "chunk-c5743feb460c940a30803dc3",
+        "chunk-140bb485558af1511bf61bcc",
+        "chunk-82f117d00bed3f2b5bbe9789",
+        "chunk-29c0c298ed3b3dd942c2adf3",
+        "chunk-ec82fcc2936ae57b50eca0f3",
+        "chunk-7093fbbb7d74b5808a958d36",
+        "chunk-e991f3a2a5748cdb0497e007",
+        "chunk-6a04124fac8068283dae4636",
+        "chunk-194d50188c0e8dab75b94398",
+        "chunk-aeb6feac9d23718ac80fb19c",
+        "chunk-28ec30faeeae9d0606edc5d8",
+        "chunk-a8e971436d2a2ff6d8d753d1",
+        "chunk-7a8838b335611ae9f0344ed5",
+        "chunk-6f4a4ce41a59c2b36b2f4a48",
+        "chunk-ab2f1668f67e01629a0242ed",
+        "chunk-766587579897bbda3ad9d17b",
+        "chunk-288dc62a88ce6ca7940401f2",
+        "chunk-8e3e9b3400bf414306bdfe69",
+        "chunk-4911f87b0314f966e6c16962",
+        "chunk-8413596ae59a16f185a7783f"
+      ],
+      "transport_audit": [
+        {
+          "response_id": "resp_03ffd164d629dacc016b1b1c045f5c87d0bea0b6a638e48b75",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 46261,
+            "input_tokens_details": {
+              "cache_write_tokens": 46258,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 46258
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 591,
+            "output_tokens_details": {
+              "reasoning_tokens": 63
+            },
+            "total_tokens": 46852
+          },
+          "max_output_tokens": 8192,
+          "transport": "Responses via unchanged metered relay"
+        }
+      ]
+    },
+    {
+      "arm": "concurrency6-workflows",
+      "answer_sha256": "e488964fed2dc3bd4a5ee6f65ce0abb038c9f2bd2dcb25498733dbf173d8b3d4",
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly identifies bidirectional level translation, open-drain output, and automatic direction without external DIR control. Leaves VOH unresolved for two variants and inconsistently reports the TPT29617X pinout as unverified."
+        },
+        "numeric_correctness": {
+          "score": 4,
+          "reason": "The stated VIL, VIH, VOL, and signal pin numbers match the reference, including TI's B-side VIH reference to VCCA."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Voltage, current, and temperature units and scale factors are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Minimum, typical, and maximum values are correctly distinguished, including the separate B-side VOL test points."
+        },
+        "condition_completeness": {
+          "score": 2,
+          "reason": "Most electrical test conditions are preserved, but the answer leaves some order-code-specific pinout applicability unresolved and does not consistently explain the internal EN pull-up."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "The datasheet citations are consistent with the main claims and reported values, though the attached excerpts do not substantiate every detailed claim."
+        },
+        "errors": [
+          "NCA9617A-DMSR and TPT29617X-VS1R-S are left inconclusive for VOH; neither datasheet specifies a numeric VOH.",
+          "The TPT29617X-VS1R-S pinout is marked as unverified even though the answer gives the correct pin numbers in its direction-control discussion.",
+          "The answer unnecessarily leaves the TPT29617A-VS1R-S and Diodes order-code pinout applicability uncertain despite the supplied package and pinout evidence."
+        ],
+        "rationale": "The main functional conclusions and electrical values are correct, but unresolved VOH and package-specific pinout findings leave the requested variant coverage incomplete.",
+        "confidence": 0.97,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": [
+        "chunk-5c134427e63286430f20710e",
+        "chunk-29c473651a3b9c13ce96f8da",
+        "chunk-97f8afd92b3b685800c6609d",
+        "chunk-1ce20f0309ec72eb6315be78",
+        "chunk-c5743feb460c940a30803dc3",
+        "chunk-140bb485558af1511bf61bcc",
+        "chunk-82f117d00bed3f2b5bbe9789",
+        "chunk-29c0c298ed3b3dd942c2adf3",
+        "chunk-52ed5b89fee6431fea6c8790",
+        "chunk-4ed0cafd91445a810722d124",
+        "chunk-e991f3a2a5748cdb0497e007",
+        "chunk-6e379c5a819c1f9025e4598b",
+        "chunk-b5e4d13c13029dcea481e481",
+        "chunk-aeb6feac9d23718ac80fb19c",
+        "chunk-fe7bc44cd985a5b82f162178",
+        "chunk-7093fbbb7d74b5808a958d36",
+        "chunk-97d9cce7800f74be442df2d2",
+        "chunk-001020810ac2ab0204614ec2",
+        "chunk-ab2f1668f67e01629a0242ed",
+        "chunk-766587579897bbda3ad9d17b",
+        "chunk-a9baa456c7181e70c03a8ebb",
+        "chunk-8e3e9b3400bf414306bdfe69",
+        "chunk-903367fca349a7c032203c78",
+        "chunk-ff8b8e190edd3fe6f15f70ae"
+      ],
+      "transport_audit": [
+        {
+          "response_id": "resp_050a16502e32e4bb016b1b1c12aa9887d0bde899aae9b8f6d6",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 51091,
+            "input_tokens_details": {
+              "cache_write_tokens": 51088,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 51088
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 646,
+            "output_tokens_details": {
+              "reasoning_tokens": 165
+            },
+            "total_tokens": 51737
+          },
+          "max_output_tokens": 8192,
+          "transport": "Responses via unchanged metered relay"
+        }
+      ]
+    }
+  ]
+}

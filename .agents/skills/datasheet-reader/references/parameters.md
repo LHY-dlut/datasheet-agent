@@ -46,6 +46,11 @@ python '<SKILL_DIR>/scripts/datasheet_client.py' --output finished.json wait ext
 ## 事实对齐与证据
 
 - 保留parameter_key、raw_name/raw_symbol、section_domain和value_type。
+- `found`和真实引用仅证明流程取得了候选，不证明参数键绑定正确。用于回答或比较前，核对目标参数定义、
+  原文名称/符号、管脚角色与章节：例如数字收发器的VCCA/VCCB供电范围不能混入VI信号输入范围。
+  不把VI/VIN一律排除，电源器件可能用这些符号表示供电，须按本册管脚角色判断。
+- 名称/符号/角色存在冲突时将该候选单列“参数归属待确认”，回读原文；不得把它作为已证实范围求交或选型。
+  原任务结果保留，不修改其fact、缓存或后端status。必要时请用户/参数模块维护者复核，不反复force_refresh刷结果。
 - raw_values中的Min/Typ/Max/Nominal保持原属性，空列不从邻列复制。
 - normalized_values便于按SI单位比较，但公式如VCC−0.1仍是相对表达式，不能直接当固定电压。
 - conditions、raw_condition_text、applicable_mpn、package、footnotes影响适用性，必须一起看。
