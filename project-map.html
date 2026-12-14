@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datasheet Agent · 项目学习地图</title>
+<style>
+  :root{
+    --ink:#1E293B; --ink-2:#475569; --ink-3:#64748B;
+    --bg:#F8FAFC; --card:#FFFFFF; --line:#E2E8F0; --chip:#F1F5F9; --chip-ink:#334155;
+    --indigo:#4F46E5; --indigo-bg:#EEF2FF; --indigo-line:#C7D2FE;
+    --teal:#0D9488; --teal-bg:#F0FDFA; --teal-line:#99F6E4;
+    --red:#DC2626; --red-bg:#FEF2F2; --red-line:#FECACA;
+    --amber:#D97706; --amber-bg:#FFFBEB; --amber-line:#FDE68A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--ink);font-size:14px;line-height:1.65}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"JetBrains Mono",monospace;font-size:.92em}
+  code:not([class]){background:var(--chip);color:var(--chip-ink);border:1px solid var(--line);
+       border-radius:5px;padding:1px 6px;white-space:nowrap}
+  a{color:var(--indigo);text-decoration:none}
+  /* ===== 布局 ===== */
+  .layout{display:flex;max-width:1500px;margin:0 auto}
+  aside{width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto;
+        background:var(--card);border-right:1px solid var(--line);padding:26px 18px}
+  aside .logo{font-weight:700;font-size:16px;color:var(--ink);margin-bottom:2px}
+  aside .sub{font-size:12px;color:var(--ink-3);margin-bottom:22px}
+  aside nav a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;
+        color:var(--ink-2);font-size:13.5px;border-left:3px solid transparent}
+  aside nav a:hover{background:var(--chip)}
+  aside nav a.active{background:var(--indigo-bg);color:var(--indigo);border-left-color:var(--indigo);font-weight:600}
+  aside nav a .no{display:inline-block;width:20px;color:var(--ink-3);font-size:12px}
+  aside nav a.active .no{color:var(--indigo)}
+  aside .foot{margin-top:26px;font-size:11.5px;color:var(--ink-3);border-top:1px dashed var(--line);padding-top:14px}
+  main{flex:1;min-width:0;padding:34px 42px 90px}
+  section{scroll-margin-top:24px;margin-bottom:54px}
+  h2{font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  h2 .no{background:var(--indigo);color:#fff;border-radius:8px;font-size:13px;
+        width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px}
+  .h-sub{color:var(--ink-3);font-size:13px;margin-bottom:18px}
+  h3{font-size:15px;margin:20px 0 10px;color:var(--ink)}
+  /* ===== 通用组件 ===== */
+  .hero{background:linear-gradient(135deg,#FFFFFF,#EEF2FF);border:1px solid var(--indigo-line);
+        border-radius:14px;padding:22px 26px;margin-bottom:30px}
+  .hero h1{font-size:24px;margin-bottom:6px}
+  .hero p{color:var(--ink-2);font-size:13.5px;max-width:70ch}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .badge{background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 11px;
+         font-size:12px;color:var(--ink-2)}
+  .badge.i{background:var(--indigo-bg);border-color:var(--indigo-line);color:var(--indigo)}
+  .badge.t{background:var(--teal-bg);border-color:var(--teal-line);color:var(--teal)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(430px,1fr))}
+  .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 8px;margin-right:6px}
+  .tag.i{background:var(--indigo-bg);color:var(--indigo)}
+  .tag.t{background:var(--teal-bg);color:var(--teal)}
+  .tag.r{background:var(--red-bg);color:var(--red)}
+  .tag.a{background:var(--amber-bg);color:var(--amber)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;
+          margin-top:12px;overflow:hidden}
+  summary{cursor:pointer;padding:10px 16px;font-size:13.5px;font-weight:600;color:var(--ink-2);
+          background:var(--chip);list-style:none}
+  summary::before{content:"▸ ";color:var(--indigo)}
+  details[open] summary::before{content:"▾ "}
+  details .inner{padding:14px 16px}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--chip);font-weight:600;color:var(--ink-2);white-space:nowrap}
+  td code{white-space:normal}
+  /* ===== 架构拓扑（纯 CSS 分层，无绝对定位线条） ===== */
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .layer .lt{font-size:12px;font-weight:700;letter-spacing:.05em;margin-bottom:10px;
+             display:flex;align-items:center;gap:8px}
+  .layer .lt .side{color:var(--ink-3);font-weight:400;font-size:11.5px}
+  .l1 .lt{color:var(--indigo)} .l2 .lt{color:var(--teal)} .l3 .lt{color:#7C3AED} .l4 .lt{color:var(--ink-2)}
+  .mods{display:flex;flex-wrap:wrap;gap:8px}
+  .mod{border:1px solid var(--line);border-radius:9px;padding:6px 12px;background:#fff;min-width:150px}
+  .mod b{font-size:13px;display:block}
+  .mod .p{font-size:11.5px;color:var(--ink-3)}
+  .mod .d{font-size:12px;color:var(--ink-2);margin-top:2px}
+  .l1 .mod{border-color:var(--indigo-line);background:var(--indigo-bg)}
+  .l2 .mod{border-color:var(--teal-line);background:var(--teal-bg)}
+  .l3 .mod{border-color:#DDD6FE;background:#F5F3FF}
+  .arrowrow{display:flex;justify-content:center;align-items:center;gap:14px;padding:2px 0}
+  .arrowrow .arr{font-size:18px;color:var(--indigo);line-height:1}
+  .arrowrow .lbl{font-size:12px;color:var(--ink-3);background:var(--chip);
+                 border:1px solid var(--line);border-radius:999px;padding:1px 12px}
+  .ext{border:1.5px dashed var(--ink-3);border-radius:12px;padding:12px 16px;background:transparent}
+  .ext .lt{font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:10px;letter-spacing:.05em}
+  .ext .mods .mod{border-style:dashed;background:#fff}
+  /* ===== 主链路步骤流 ===== */
+  .chain{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .chain h4{font-size:14.5px;margin-bottom:4px}
+  .chain .cd{font-size:12.5px;color:var(--ink-3);margin-bottom:14px}
+  .step{display:flex;gap:12px;align-items:stretch}
+  .step + .step{margin-top:0}
+  .sno{flex:0 0 24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;
+       font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .sbody{flex:1;border-left:2px solid var(--line);padding:0 0 14px 14px}
+  .step:last-child .sbody{border-left-color:transparent;padding-bottom:2px}
+  .sbody b{font-size:13.5px}
+  .sbody .io{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+  .kv{font-size:12px;color:var(--ink-3);margin-top:2px}
+  /* ===== 模块卡片 ===== */
+  .mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .mcard .mh{background:var(--chip);padding:10px 16px;display:flex;justify-content:space-between;
+             align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .mcard .mh b{font-size:14px}
+  .mcard .mh .p{font-size:11.5px;color:var(--ink-3)}
+  .mcard dl{padding:10px 16px 12px;font-size:12.5px}
+  .mcard dt{font-weight:700;font-size:12px;color:var(--indigo);margin-top:8px}
+  .mcard dt:first-child{margin-top:0}
+  .mcard dt.t{color:var(--teal)} .mcard dt.w{color:var(--amber)}
+  .mcard dd{margin:2px 0 0;color:var(--ink-2)}
+  /* ===== 阅读导航分级 ===== */
+  .tier{border:1px solid var(--line);border-left-width:4px;border-radius:10px;
+        background:var(--card);margin-bottom:12px;overflow:hidden}
+  .tier .th{padding:9px 16px;font-weight:700;font-size:13.5px}
+  .tier.r{border-left-color:var(--red)} .tier.r .th{background:var(--red-bg);color:var(--red)}
+  .tier.a{border-left-color:var(--amber)} .tier.a .th{background:var(--amber-bg);color:var(--amber)}
+  .tier.s{border-left-color:var(--ink-3)} .tier.s .th{background:var(--chip);color:var(--ink-2)}
+  .tier table{border:0}
+  .tier th,.tier td{border:0;border-bottom:1px solid var(--line)}
+  .tier tr:last-child td{border-bottom:0}
+  .cmd{background:#0F172A;color:#E2E8F0;border-radius:10px;padding:12px 16px;
+       font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.9;
+       overflow-x:auto;white-space:pre}
+  .cmd .c{color:#64748B}
+  .cmd .g{color:#5EEAD4}
+  ol.learn{padding-left:0;list-style:none;counter-reset:l}
+  ol.learn li{counter-increment:l;display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  ol.learn li::before{content:counter(l);flex:0 0 24px;height:24px;border-radius:50%;
+       background:var(--teal);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .note{font-size:12px;color:var(--ink-3)}
+  .warn{background:var(--red-bg);border:1px solid var(--red-line);border-radius:10px;
+        padding:10px 14px;font-size:12.5px;color:#7F1D1D;margin-top:12px}
+  @media (max-width:960px){aside{display:none}main{padding:20px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="logo">Datasheet Agent</div>
+  <div class="sub">器件手册证据问答 · 学习地图</div>
+  <nav id="nav">
+    <a href="#s1"><span class="no">01</span>项目概述</a>
+    <a href="#s2"><span class="no">02</span>架构地图</a>
+    <a href="#s3"><span class="no">03</span>核心主链路</a>
+    <a href="#s4"><span class="no">04</span>模块卡片</a>
+    <a href="#s5"><span class="no">05</span>阅读导航</a>
+    <a href="#s6"><span class="no">06</span>快速上手</a>
+  </nav>
+  <div class="foot">
+    基于工作区实际扫描生成<br>
+    无法确认处已标注 <code>[待结合代码确认]</code><br>
+    双击离线可看 · 零外部依赖
+  </div>
+</aside>
+<main>
+
+<div class="hero">
+  <h1>Datasheet Agent</h1>
+  <p>器件手册（Datasheet）证据问答服务：PDF 入库 → MinerU 解析 → 表格感知切块 → Elasticsearch 混合检索（BM25 + kNN + RRF）→ Xinference 重排 → Agent 通过 MCP 工具调用完成带证据引用的手册问答与原理图评审查证，并配套黄金集 + LLM Judge 离线评测体系。</p>
+  <div class="badges">
+    <span class="badge i">Python ≥3.10</span><span class="badge i">FastAPI</span>
+    <span class="badge i">LangGraph</span><span class="badge i">LangChain</span>
+    <span class="badge i">LlamaIndex</span><span class="badge i">FastMCP / MCP</span>
+    <span class="badge t">Elasticsearch BM25+kNN+RRF</span><span class="badge t">PostgreSQL (psycopg3)</span>
+    <span class="badge t">MinerU 4.x</span><span class="badge t">Xinference · bge-m3 / bge-reranker-v2-m3</span>
+    <span class="badge">uv</span><span class="badge">Docker Compose</span>
+    <span class="badge">pytest / mypy / ruff</span>
+  </div>
+</div>
+
+<!-- ============ 01 项目概述 ============ -->
+<section id="s1">
+  <h2><span class="no">01</span>项目概述</h2>
+  <div class="h-sub">背景与痛点 → 核心方案 → 交付结果，先建立 30 秒全局认知</div>
+  <div class="grid g3">
+    <div class="card">
+      <span class="tag r">痛点</span><h3 style="margin:8px 0 6px">手册查证靠人工翻 PDF</h3>
+      <div style="font-size:13px;color:var(--ink-2)">
+        器件手册页数多、参数散落在条件表与脚注中；原理图评审需逐手册核对引脚/电容/电压等要求，
+        人工检索慢且易漏。图片曲线无法直接读数，跨行条件表更难对照。
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag i">方案</span><h3 style="margin:8px 0 6px">证据落地的 RAG + 工具调用 Agent</h3>
+      <div style="font-size:13px;color:var(--ink-2)">
+        全链路以 <code>Chunk</code> 为证据单元：结构化切块保留表格行/列头/bbox/页码，
+        检索强制 <code>document_id</code> 过滤，Agent 只经 MCP 工具取证据并给带页码引用的答案。
+        REST 与 MCP 双协议共用同一服务实现。
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag t">交付</span><h3 style="margin:8px 0 6px">输入 → 产出</h3>
+      <div style="font-size:13px;color:var(--ink-2)">
+        输入：PDF 上传或器件代码（SRM 自动取手册）。<br>
+        输出：<code>POST /v1/ask</code> 单轮问答；
+        <code>POST /v1/datasheet-agent/ask</code> 逐项查证评审（items + evidence + status）；
+        黄金集评测报告（tuning 16/19、test 12/13，2026-10-10 真实模型基线）。
+      </div>
+    </div>
+  </div>
+  <details>
+    <summary>当前能力边界（决定"能问什么、别指望什么"）</summary>
+    <div class="inner" style="font-size:13px;color:var(--ink-2)">
+      · 复杂全管脚审查、跨行条件表、图中曲线是主要漏召回来源；图片/曲线仅索引标题与脚注，不从像素读数。<br>
+      · 黄金证据为 AI 复核，仍需工程师对照 PDF 终审；读接口（Evidence/目录/章节）已具备工程能力但未过人工终审。<br>
+      · <code>sections:read</code> 表格按行返回（行文本 + 列头 + 行号），不重建整表 Markdown。<br>
+      · 外部 LLM 延迟波动明显：answer P50 ≈ 9.4s / P95 ≈ 71.8s，Judge P50 ≈ 8.0s / P95 ≈ 17.7s（README 记录值）。<br>
+      · 结构化参数库仍属后续目标，不在当前在线链路中。
+    </div>
+  </details>
+</section>
+
+<!-- ============ 02 架构地图 ============ -->
+<section id="s2">
+  <h2><span class="no">02</span>架构地图</h2>
+  <div class="h-sub">HTTP 接口层 → 应用服务层 → 管道/领域层 → 基础设施层 → 外部依赖；所有模块均标注真实路径</div>
+
+  <div class="layer l1">
+    <div class="lt">L1 · 接入层 <span class="side">请求校验 · 鉴权上下文 · 错误转换</span></div>
+    <div class="mods">
+      <div class="mod"><b>REST API（7 组路由）</b><span class="p">src/datasheet_agent/api/</span>
+        <div class="d">ask · documents · retrieval · reading · sch_review_ask · srm · health</div></div>
+      <div class="mod"><b>MCP Server（8 工具）</b><span class="p">src/datasheet_agent/mcp/</span>
+        <div class="d">FastMCP · stdio / streamable-http 双传输</div></div>
+      <div class="mod"><b>LangGraph Server</b><span class="p">langgraph.json · start_agent.sh</span>
+        <div class="d">graph = agent.chat:create_graph，默认端口 2024</div></div>
+    </div>
+  </div>
+  <div class="arrowrow"><span class="arr">↓</span><span class="lbl">调用方向自上而下，依赖方向 api → services → domain/adapters</span></div>
+
+  <div class="layer l2">
+    <div class="lt">L2 · 应用服务层 <span class="side">编排与业务规则，不持有外部连接</span></div>
+    <div class="mods">
+      <div class="mod"><b>IngestionService</b><span class="p">ingestion/service.py</span>
+        <div class="d">上传状态机 · 校验 · 去重 · 异步解析调度</div></div>
+      <div class="mod"><b>RetrievalService</b><span class="p">retrieval/service.py</span>
+        <div class="d">单查/批量检索 · RerankPostprocessor</div></div>
+      <div class="mod"><b>ReadingService</b><span class="p">reading/service.py</span>
+        <div class="d">Evidence 展开 · 目录 · 章节分页游标</div></div>
+      <div class="mod"><b>DatasheetsService</b><span class="p">datasheets/service.py</span>
+        <div class="d">SRM 候选查询 → PDF 选择 → 下载入库（REST/MCP 共用）</div></div>
+      <div class="mod"><b>Agent（chat / review）</b><span class="p">agent/chat.py · agent/review.py</span>
+        <div class="d">/v1/ask 单轮 · 评审查证状态机</div></div>
+    </div>
+  </div>
+  <div class="arrowrow"><span class="arr">↓</span><span class="lbl">服务只组合下层组件，组合根统一装配</span></div>
+
+  <div class="layer l3">
+    <div class="lt">L3 · 管道 / 领域层 <span class="side">纯逻辑与数据契约</span></div>
+    <div class="mods">
+      <div class="mod"><b>DocumentPipeline</b><span class="p">indexing/service.py</span>
+        <div class="d">规范化 → Embedding → ES 版本索引</div></div>
+      <div class="mod"><b>DatasheetNormalizer</b><span class="p">normalization/service.py</span>
+        <div class="d">MinerU 产物规范化 · 表格感知切块</div></div>
+      <div class="mod"><b>HybridRetriever</b><span class="p">retrieval/hybrid.py</span>
+        <div class="d">BM25 + kNN + 加权 RRF（BaseRetriever）</div></div>
+      <div class="mod"><b>ChunkCatalog</b><span class="p">reading/catalog.py</span>
+        <div class="d">PG 偏移索引 + 章节树 + 游标指纹</div></div>
+      <div class="mod"><b>domain 数据契约</b><span class="p">domain/models.py</span>
+        <div class="d">Document · Chunk · Evidence · Answer</div></div>
+    </div>
+  </div>
+  <div class="arrowrow"><span class="arr">↓</span><span class="lbl">adapters 封装外部协议，业务模块不自行建连</span></div>
+
+  <div class="layer l4">
+    <div class="lt">L4 · 基础设施层 <span class="side">外部适配 · 持久化 · 横切关注点</span></div>
+    <div class="mods">
+      <div class="mod"><b>adapters 外部客户端</b><span class="p">adapters/mineru.py · elasticsearch.py · xinference.py · srm.py · zte_sso.py · health.py</span></div>
+      <div class="mod"><b>DocumentRepository</b><span class="p">ingestion/repository.py · database.py</span>
+        <div class="d">PG 文档仓库与连接池</div></div>
+      <div class="mod"><b>DocumentStorage</b><span class="p">ingestion/storage.py</span>
+        <div class="d">原件缓存 runtime/datasheet-agent</div></div>
+      <div class="mod"><b>横切组件</b><span class="p">config.py · errors.py · observability.py · healthcheck.py</span></div>
+    </div>
+  </div>
+  <div class="arrowrow"><span class="arr">⇩</span><span class="lbl">外部依赖（均经 adapters 访问，未配置时对应能力降级为"不可用"而非启动失败）</span></div>
+
+  <div class="ext">
+    <div class="lt">EXTERNAL · 外部服务</div>
+    <div class="mods">
+      <div class="mod"><b>PostgreSQL</b><div class="d">启动必需；文档元数据 + Chunk 偏移</div></div>
+      <div class="mod"><b>Elasticsearch</b><div class="d">版本索引 + 别名；BM25/kNN</div></div>
+      <div class="mod"><b>MinerU 4.x</b><div class="d">PDF 异步解析（V1 API）</div></div>
+      <div class="mod"><b>Xinference</b><div class="d">bge-m3 向量 / bge-reranker 重排</div></div>
+      <div class="mod"><b>LLM 网关</b><div class="d">OpenAI 兼容；Agent 与 Judge</div></div>
+      <div class="mod"><b>SRM / SSO</b><div class="d">器件手册获取与身份上下文</div></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>create_app() 能力装配规则（哪些服务什么时候才存在）</summary>
+    <div class="inner" style="font-size:13px;color:var(--ink-2)">
+      <code>main.py:create_app()</code> 按配置增量装配，挂载到 <code>app.state</code>：<br>
+      ① PG 仓库 / ChunkCatalog / ReadingService —— <b>始终创建</b>，PG 连不上则启动报错；<br>
+      ② 配 SRM 地址 → SRMClient（开发环境另可建本机 UDS SSO 客户端）；<br>
+      ③ ES + Embedding 齐备 → DocumentPipeline；④ 其上加 Rerank → RetrievalService；<br>
+      ⑤ 配 MinerU → IngestionService，并接入 DocumentPipeline 为下游；<br>
+      ⑥ Agent 由独立 LangGraph Server 承载；<code>/v1/ask</code> 首次请求懒加载同一构建逻辑。<br>
+      Evidence / 目录 / 章节读取链只依赖 PG + 本地 <code>chunks.jsonl</code>，与其他外部服务解耦。
+    </div>
+  </details>
+  <details>
+    <summary>关键环境变量速查（完整清单见 <code>.env.example</code>）</summary>
+    <div class="inner">
+      <table>
+        <tr><th>变量</th><th>作用</th></tr>
+        <tr><td><code>DATASHEET_DATABASE_URL</code></td><td>PG 连接（启动必需），密码须与 <code>POSTGRES_PASSWORD</code> 一致</td></tr>
+        <tr><td><code>DATASHEET_ELASTICSEARCH_URL</code></td><td>ES 地址；别名/索引名、RRF 支持等另有专属项</td></tr>
+        <tr><td><code>DATASHEET_MINERU_URL</code></td><td>MinerU 4 服务地址（未配置则上传/入库不可用）</td></tr>
+        <tr><td><code>DATASHEET_EMBEDDING_URL/MODEL/DIMENSION</code></td><td>Xinference 向量服务（bge-m3 / 1024 维）</td></tr>
+        <tr><td><code>DATASHEET_RERANK_URL/MODEL</code></td><td>Xinference 重排服务（bge-reranker-v2-m3）</td></tr>
+        <tr><td><code>DATASHEET_LLM_URL/MODEL/API_KEY</code></td><td>OpenAI 兼容对话模型（/v1/ask 与 Judge 共用配置）</td></tr>
+        <tr><td><code>DATASHEET_AGENT_MCP_URL</code></td><td>HTTP MCP 地址，配置后 /v1/ask 复用同一知识库通道</td></tr>
+        <tr><td><code>DATASHEET_RETRIEVAL_BM25_RRF_WEIGHT / _VECTOR_</code></td><td>RRF 双通道权重（默认各 1.0，只取比例）</td></tr>
+        <tr><td><code>DATASHEET_RERANK_RAW_RANK_WEIGHT</code></td><td>rerank 与原始排名的可选融合开关（默认 0 关闭）</td></tr>
+        <tr><td><code>DATASHEET_REVIEW_TIMEOUT_SECONDS</code></td><td>评审链总预算，默认 300 秒</td></tr>
+      </table>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 03 核心主链路 ============ -->
+<section id="s3">
+  <h2><span class="no">03</span>核心主链路</h2>
+  <div class="h-sub">两条端到端主流程：摄取链（写路径）与问答/评审链（读路径）</div>
+  <div class="grid g2">
+    <div class="chain">
+      <h4>链路 A · PDF 摄取链（上传 / SRM 入库共用状态机）</h4>
+      <div class="cd">输入 PDF 或器件代码 → 输出 ES 版本索引 + 文档状态 ready</div>
+      <div class="step"><div class="sno">1</div><div class="sbody">
+        <b>请求进入</b><div class="io">输入：<code>POST /v1/documents</code>（api/documents.py）或 SRM 工具（mcp/server.py:ingest_datasheet_tool）</div>
+        <div class="kv">两者共用 datasheets/service.py 的候选查询 / 精确匹配选 PDF / 下载规则</div></div></div>
+      <div class="step"><div class="sno">2</div><div class="sbody">
+        <b>校验与去重</b><div class="io">IngestionService（ingestion/service.py）</div>
+        <div class="kv">校验 PDF、计算 SHA-256 物理去重；非 PDF 附件保留但不入库；结果表示受理，不等待解析完成</div></div></div>
+      <div class="step"><div class="sno">3</div><div class="sbody">
+        <b>原件缓存 + 异步解析</b><div class="io">DocumentStorage（ingestion/storage.py）→ MinerUClient（adapters/mineru.py）</div>
+        <div class="kv">保存 Markdown / JSON / 图片产物；解析状态可经 get_ingestion_status_tool 查询</div></div></div>
+      <div class="step"><div class="sno">4</div><div class="sbody">
+        <b>规范化切块</b><div class="io">DocumentPipeline（indexing/service.py）→ DatasheetNormalizer（normalization/service.py）</div>
+        <div class="kv">表格感知切块：值/标签单元格识别、表头行判定；检索文本增强（normalization/retrieval_text.py）</div></div></div>
+      <div class="step"><div class="sno">5</div><div class="sbody">
+        <b>向量化 + 索引</b><div class="io">XinferenceClient（adapters/xinference.py）→ ElasticsearchChunkStore（adapters/elasticsearch.py）</div>
+        <div class="kv">Embedding 输入按 max_input_tokens 截断（indexing/service.py 内估算函数）；写版本索引后状态 → ready</div></div></div>
+    </div>
+
+    <div class="chain">
+      <h4>链路 B · 问答 / 评审链（Agent 只经 MCP 取证据）</h4>
+      <div class="cd">输入自然语言问题 → 输出带证据引用的答案或逐项查证结果</div>
+      <div class="step"><div class="sno">1</div><div class="sbody">
+        <b>两个入口</b><div class="io"><code>POST /v1/ask</code>（api/ask.py:ask，get_agent 懒加载）· <code>POST /v1/datasheet-agent/ask</code>（api/sch_review_ask.py）</div>
+        <div class="kv">评审入口先 extract_component_code 提取 12 位器件代码，程序化备好手册</div></div></div>
+      <div class="step"><div class="sno">2</div><div class="sbody">
+        <b>Agent 构图</b><div class="io">agent/chat.py:build_graph / agent/review.py:ReviewRuntime.build_graph</div>
+        <div class="kv">Agent 不直接访问数据库/检索器/产物目录，知识获取全部走 MCP 工具</div></div></div>
+      <div class="step"><div class="sno">3</div><div class="sbody">
+        <b>检索证据（MCP 工具内）</b><div class="io">mcp/server.py:search_evidence_tool → RetrievalService → HybridRetriever（retrieval/hybrid.py）</div>
+        <div class="kv">ES BM25 ∥ ES kNN（查询向量由 Xinference 生成）→ effective_rrf_weights 加权 RRF → 可选 RerankPostprocessor；所有查询强制 document_id 过滤</div></div></div>
+      <div class="step"><div class="sno">4</div><div class="sbody">
+        <b>深读证据</b><div class="io">get_evidence_tool / get_document_outline_tool / read_document_sections（mcp/server.py）→ ReadingService（reading/service.py）</div>
+        <div class="kv">经 ChunkCatalog（PG 偏移 + 章节树）直读 chunks.jsonl，不依赖检索链</div></div></div>
+      <div class="step"><div class="sno">5</div><div class="sbody">
+        <b>产出</b><div class="io">answer_question（chat.py）→ <code>{answer}</code>；评审链 → ReviewResponse（status/items/evidence/warnings）</div>
+        <div class="kv">items 逐项标 supported / not_found / ambiguous / not_applicable / failed；引用缺失项标 failed，预算由 agent/review_budget.py 控制（默认 300s）</div></div></div>
+    </div>
+  </div>
+  <details>
+    <summary>离线评测链（不参与在线请求）</summary>
+    <div class="inner" style="font-size:13px;color:var(--ink-2)">
+      <code>datasheet-agent-evaluate-chat</code>（evaluation/agent.py）直连 Agent 与 MCP 跑黄金题：逐题记录最终答案、工具轨迹、实际取回证据、耗时，交给
+      <code>OpenAICompatibleJudge</code>（evaluation/judge.py）判定；裁判只使用答案明确引用的 chunk_id/章节对应的工具证据。
+      <code>datasheet-agent-evaluate</code>（evaluation/cli.py + runner.py）评测检索质量，输出 evidence 命中率/覆盖率；
+      <code>datasheet-agent-weight-sweep</code>（weight_sweep.py）做 BM25/向量权重 × Reranker 联合消融，每个 profile 在专用端口起停独立实例。
+    </div>
+  </details>
+</section>
+
+<!-- ============ 04 模块卡片 ============ -->
+<section id="s4">
+  <h2><span class="no">04</span>模块卡片</h2>
+  <div class="h-sub">核心模块 5 要素：职责 / 上下游 I/O / 关键入口 / 设计意图与权衡 / 坑点</div>
+  <div class="grid g2">
+
+    <div class="mcard"><div class="mh"><b>组合根 + REST 接入层</b><span class="p">main.py · api/</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>读取配置、装配 PG 连接池与全部服务挂到 <code>app.state</code>；路由只做校验、鉴权上下文与错误转换。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>上行：curl / Agent 客户端。下行：全部应用服务。不含解析、检索或证据组装逻辑。</dd>
+        <dt>关键入口</dt><dd><code>main.py:create_app()</code> · <code>api/ask.py:ask</code> · <code>api/sch_review_ask.py:ask</code> · <code>api/retrieval.py</code> · <code>api/reading.py</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>组合根集中生命周期；能力缺配置时服务不创建、对应接口报"不可用"，应用始终可启动（PG 除外）。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>改主服务端口须同步 MCP 地址；<code>/v1/ask</code> 文本响应已不含 parameter_values/evidence，评测请走 <code>datasheet-agent-evaluate-chat</code>。</dd>
+      </dl>
+    </div>
+
+    <div class="mcard"><div class="mh"><b>Agent（问答 + 评审）</b><span class="p">agent/chat.py · agent/review.py</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>chat：<code>/v1/ask</code> 单轮问答 + LangGraph Server 承载的 graph；review：原理图评审查证状态机，逐项给出结论与页码引用。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>输入 question；输出答案/ReviewResponse。只经 MCP（<code>DATASHEET_AGENT_MCP_URL</code> 或 stdio）触达知识库。</dd>
+        <dt>关键入口</dt><dd><code>chat.py:create_graph / build_graph / answer_question</code> · <code>review.py:ReviewRuntime / build_graph / State</code> · <code>review_budget.py</code> · <code>tool_input.py</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>README 自述为"create_agent + MCPAdapter 简易工具调用 Agent"——刻意薄封装，复杂度让位给检索证据质量；评审链用预算（review_budget）兜住总时长 300s。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>评审首问含解析等待，耗时长；status 判定规则多（引用不存在或缺失即 failed，其余有效项保留），改动 items 逻辑时对照 README 逐条核。</dd>
+      </dl>
+    </div>
+
+    <div class="mcard"><div class="mh"><b>混合检索与重排</b><span class="p">retrieval/hybrid.py · retrieval/service.py</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>bm25 / vector / hybrid 三模式检索；双通道加权 RRF 融合；可选 Xinference 重排；支持 <code>/v1/search:batch</code>。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>上游：REST 与 MCP 检索工具。下游：ES（BM25+kNN）、Xinference（查询向量、重排）。输出 LlamaIndex 节点 + 各通道排名/分数。</dd>
+        <dt>关键入口</dt><dd><code>hybrid.py:HybridRetriever(BaseRetriever) / effective_rrf_weights</code> · <code>service.py:RetrievalService / RerankPostprocessor(BaseNodePostprocessor)</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>RRF 权重先归一化到总和 2，仅比例生效：<code>w/(60+rank)</code>；权重不进 API 请求体，只经环境变量调；rerank 真实 score 始终保留在 metadata。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>所有查询强制 document_id 过滤——跨文档开放问答不适用；权重只影响 hybrid，单通道保原始分数；<code>DATASHEET_RERANK_RAW_RANK_WEIGHT&gt;0</code> 会重排顺序但不改 rerank_score。</dd>
+      </dl>
+    </div>
+
+    <div class="mcard"><div class="mh"><b>摄取管道（状态机 → 切块 → 索引）</b><span class="p">ingestion/ · normalization/ · indexing/ · datasheets/</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>上传/SRM 入库状态机；MinerU 产物规范化与表格感知切块；Embedding 与 ES 版本索引写入；SRM 候选查询与下载。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>输入 PDF 字节/器件代码；产出 chunks.jsonl 产物、ES 版本索引、PG 文档与 Chunk 偏移记录；状态 ready 后可检索。</dd>
+        <dt>关键入口</dt><dd><code>ingestion/service.py:IngestionService</code>（MinerUGateway / DownstreamPipeline Protocol）· <code>normalization/service.py:DatasheetNormalizer</code> · <code>indexing/service.py:DocumentPipeline</code> · <code>datasheets/service.py</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>REST 与 SRM-MCP 共享同一 datasheets 实现（失败分类集中在共享层）；切块保留表格行列上下文与 bbox/页码，是"证据可追溯"的根基。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>图片只索引标题脚注；跨行条件表切块是漏召回主因；Embedding 有 max_input_tokens 截断；同一套依赖只能跑一个主业务进程，避免后台任务重复处理。</dd>
+      </dl>
+    </div>
+
+    <div class="mcard"><div class="mh"><b>证据读取链</b><span class="p">reading/service.py · reading/catalog.py</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>Evidence 详情（原文/条件/脚注/表格上下文/页码 bbox/章节定位）、文档目录（稳定 section_id + 层级 + 页范围）、章节分页读取。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>上游：REST 读接口与 MCP 读工具。下游：仅 PostgreSQL + 本地 chunks.jsonl——与解析/检索/LLM 全解耦。</dd>
+        <dt>关键入口</dt><dd><code>service.py:ReadingService / EvidenceDetail / encode_cursor / query_fingerprint</code> · <code>catalog.py:ChunkCatalog</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>PG 持久化 Chunk 字节偏移与章节树，单条 Evidence 读取不扫全量产物；游标绑定文档/查询条件/artifact_version，产物变更即失效，宁失效不读错。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>sections:read 表格按行返回不重建整表；读接口能力已具备但未过黄金集人工终审。</dd>
+      </dl>
+    </div>
+
+    <div class="mcard"><div class="mh"><b>MCP 工具协议层</b><span class="p">mcp/server.py · mcp/contract.py 等</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>FastMCP Server 暴露 8 个受控工具（resolve_datasheet / ingest_datasheet / get_ingestion_status / search_evidence / get_evidence / get_document_outline / get_document_artifact / read_document_sections），附 Python 接口、YAML 契约导出与入参校验。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>上游：Agent（HTTP 或 stdio 子进程）。下游：与 REST 相同的应用服务；鉴权经 coclaw-empno / coclaw-token 请求头。</dd>
+        <dt>关键入口</dt><dd><code>server.py:run</code> 与各 *_tool 函数 · <code>contract.py</code>（导出 <code>doc/mcp-tools.yaml</code>）· <code>inputs.py / validation.py</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>工具输出是强类型 BaseModel（<code>_tool(name, output)</code> 包装）；Agent 侧仅见工具契约，不见库表与产物目录，收窄能力面。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>stdio 传输由 Agent 客户端作子进程启动；HTTP 独立部署（如 8002 端口）勿与主服务连同一库同跑后台任务；test/production 环境 HTTP 必须显式身份头。</dd>
+      </dl>
+    </div>
+
+    <div class="mcard"><div class="mh"><b>离线评测与 LLM Judge</b><span class="p">evaluation/ · dataset/ · reports/</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>黄金集加载/校验、检索指标（evidence 命中率/覆盖率）、Agent 真实模型评测、OpenAI 兼容 LLM 裁判聚合、RRF 权重消融。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>通过公开服务契约复用检索与问答能力，不进在线链路；输入 dataset 题集，输出 reports/ 下 JSON+Markdown 报告。</dd>
+        <dt>关键入口</dt><dd><code>cli.py / agent.py（命令行入口）· runner.py:OnlineEvaluationReport · judge.py:OpenAICompatibleJudge / aggregate_judgments · metrics.py · weight_sweep.py</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>评测不给 Agent 标准答案，裁判只看被引用 chunk 的工具证据；人工证据文本与运行时 Chunk 真值分开维护（evidence_review / evidence_map）。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>同模型裁判 + AI 复核证据的双重局限；runnable=false 跳过、Agent/裁判失败计入全量通过率分母；tuning 后须冻结提示词/配置再跑 test。</dd>
+      </dl>
+    </div>
+
+    <div class="mcard"><div class="mh"><b>外部适配与横切组件</b><span class="p">adapters/ · config.py · errors.py · observability.py · healthcheck.py</span></div>
+      <dl>
+        <dt>职责定位</dt><dd>MinerU / Elasticsearch / Xinference / SRM / ZTE SSO 客户端与统一健康探测；环境配置校验、统一应用错误与 FastAPI 错误处理器、结构化日志。</dd>
+        <dt class="t">上下游与 I/O</dt><dd>被服务层调用，封装全部外部协议；ES 索引模板在 <code>deployment/elasticsearch/index-template.json</code>。</dd>
+        <dt>关键入口</dt><dd><code>adapters/mineru.py · elasticsearch.py · xinference.py · srm.py · zte_sso.py · health.py</code> · 命令 <code>datasheet-agent-health</code></dd>
+        <dt class="t">设计意图与权衡</dt><dd>业务模块不自行创建外部连接（组合根统一注入）；SSO 仅 development 环境走本机 UDS 兜底。</dd>
+        <dt class="w">坑点 / 局限</dt><dd>ES 账号需管理员补模板管理权限或预装索引模板，否则索引写入受阻；健康探测覆盖项与依赖配置联动，见 <code>adapters/health.py</code>。</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 阅读导航 ============ -->
+<section id="s5">
+  <h2><span class="no">05</span>阅读导航</h2>
+  <div class="h-sub">人工提炼的三级优先级清单，非目录树——按此顺序读，不做无用功</div>
+
+  <div class="tier r"><div class="th">🔴 必读核心（建立全局心智模型，约 1~2 天）</div>
+    <table>
+      <tr><th style="width:38%">路径</th><th>是什么 / 为什么先读</th></tr>
+      <tr><td><code>README.md</code> L8-137「代码架构 / 核心数据流 / 源码目录」</td><td>官方架构图与两条数据流，10 分钟最准的全局图；其余章节按需回查。</td></tr>
+      <tr><td><code>src/datasheet_agent/main.py</code> → <code>create_app()</code></td><td>组合根：读懂装配顺序即读懂"哪些能力在什么配置下存在"。</td></tr>
+      <tr><td><code>src/datasheet_agent/agent/chat.py</code></td><td>/v1/ask 的 Agent 构建（langgraph.json 指向的 graph 就在这），Agent 只走 MCP 的关键约定在此落地。</td></tr>
+      <tr><td><code>src/datasheet_agent/agent/review.py</code></td><td>评审查证状态机（State / ReviewRuntime / build_graph），本项目的差异化亮点。</td></tr>
+      <tr><td><code>src/datasheet_agent/retrieval/hybrid.py</code></td><td>BM25+kNN+加权 RRF 的全部实现（含 effective_rrf_weights），检索质量的杠杆点。</td></tr>
+    </table>
+  </div>
+
+  <div class="tier a"><div class="th">🟡 按需查阅（改哪个模块先读哪个）</div>
+    <table>
+      <tr><th style="width:38%">路径</th><th>说明</th></tr>
+      <tr><td><code>src/datasheet_agent/mcp/server.py</code></td><td>8 个工具的实现与强类型输出契约；动 Agent 能力面必读。</td></tr>
+      <tr><td><code>src/datasheet_agent/ingestion/service.py</code> + <code>indexing/service.py</code></td><td>上传状态机与 DocumentPipeline 编排。</td></tr>
+      <tr><td><code>src/datasheet_agent/normalization/service.py</code></td><td>表格感知切块（值/标签单元格判定、表头识别），证据质量的源头。</td></tr>
+      <tr><td><code>src/datasheet_agent/reading/service.py</code> + <code>catalog.py</code></td><td>游标 / 指纹 / 章节树机制。</td></tr>
+      <tr><td><code>src/datasheet_agent/domain/models.py</code></td><td>Document / Chunk / Evidence / Answer 数据契约。</td></tr>
+      <tr><td><code>src/datasheet_agent/evaluation/runner.py</code> · <code>judge.py</code></td><td>评测报告结构与裁判聚合规则。</td></tr>
+      <tr><td><code>dataset/README.md</code> · <code>dataset/eval_20/</code></td><td>题集组织方式与 20 题多手册评测入口脚本。</td></tr>
+      <tr><td><code>tests/retrieval/</code> · <code>tests/ingestion/</code> · <code>tests/mcp/</code></td><td>对应模块的可执行行为说明（asyncio auto 模式，直接 pytest）。</td></tr>
+    </table>
+  </div>
+
+  <div class="tier s"><div class="th">⚪ 初期可忽略（用到再回来）</div>
+    <table>
+      <tr><th style="width:38%">路径</th><th>理由</th></tr>
+      <tr><td><code>src/datasheet_agent/adapters/</code></td><td>外部客户端协议细节，出连通性问题才需要。</td></tr>
+      <tr><td><code>reports/</code>（多为 MB 级 JSON）</td><td>历史实验结果存档，看结论读 <code>reports/agent/summary.md</code> 即可。</td></tr>
+      <tr><td><code>dataset/external/</code> · <code>dataset/sche_review_traj/</code></td><td>外部评测语料（体积大、gitignore）与轨迹样例。</td></tr>
+      <tr><td><code>doc/assets/</code> · <code>doc/规划/</code> · <code>doc/原理图评审场景/</code></td><td>设计图与历史方案文档，理解演进史时再看。</td></tr>
+      <tr><td><code>resources/pdfmanual-to-markdown/</code> · <code>ingestion/legacy.py</code></td><td>历史导入工具与迁移资源。</td></tr>
+    </table>
+  </div>
+
+  <div class="warn">⚠️ README 提及的 <code>dataset/golden/eval_golden.yaml</code> 等黄金集文件在当前工作区快照中未见对应目录，可能需按 <code>dataset/README.md</code> 的流程生成或另行获取 <b>[待结合代码确认]</b></div>
+</section>
+
+<!-- ============ 06 快速上手 ============ -->
+<section id="s6">
+  <h2><span class="no">06</span>快速上手</h2>
+  <div class="h-sub">最小跑通路径 + 新人推荐学习顺序</div>
+
+  <h3>最小启动与验证命令（本地开发形态）</h3>
+  <div class="cmd"><span class="c"># 1) 安装依赖（uv 管理，Python ≥3.10）</span>
+uv sync --dev
+
+<span class="c"># 2) 只启动依赖容器（PostgreSQL + Elasticsearch，--wait 等健康）</span>
+./start-base-service.sh   <span class="c"># 等价 docker compose -f docker-compose-base.yaml up -d --wait</span>
+
+<span class="c"># 3) 准备 .env（默认监听 127.0.0.1:8001）</span>
+cp .env.example .env
+<span class="c"># 编辑 .env：POSTGRES_PASSWORD、DATASHEET_DATABASE_URL、ES 地址，</span>
+<span class="c"># 以及 MinerU / Xinference / LLM 网关服务地址与 DATASHEET_AGENT_MCP_URL=http://127.0.0.1:8001/mcp</span>
+
+<span class="c"># 4) 启动主服务（REST + MCP 同进程；组合根见 main.py:create_app）</span>
+uv run datasheet-agent
+
+<span class="c"># 5) 验证</span>
+curl http://127.0.0.1:8001/health</div>
+
+  <h3>功能验证（依赖服务就绪后）</h3>
+  <div class="cmd"><span class="c"># 混合检索（响应含 BM25/向量/RRF/Rerank 排名与分数）</span>
+curl -X POST http://127.0.0.1:8001/v1/search -H 'Content-Type: application/json' \
+  -d '{"question":"document_id=&lt;id&gt; 的最大供电电压是多少？","mode":"hybrid","rerank":true,"limit":10}'
+
+<span class="c"># Agent 单轮问答（首次调用懒加载 Agent）</span>
+curl -X POST http://127.0.0.1:8001/v1/ask -H 'Content-Type: application/json' \
+  -d '{"question":"document_id=&lt;id&gt; 的最大供电电压是多少？"}'
+
+<span class="c"># 可选：LangGraph Server 形态的 Agent（默认端口 2024，带官方调试 UI）</span>
+./start_agent.sh
+
+<span class="c"># 可选：独立 stdio MCP（供 Agent 客户端作子进程启动）</span>
+uv run datasheet-agent-mcp</div>
+
+  <details>
+    <summary>PDF 入库 → 提问的完整演示路径</summary>
+    <div class="inner" style="font-size:13px;color:var(--ink-2)">
+      <code>POST /v1/documents</code> 上传 PDF → 轮询 <code>GET /v1/documents/{id}/ingestion</code>（状态接口名以 <code>api/documents.py</code> 实际路由为准 <b>[待结合代码确认]</b>）至 ready →
+      用返回的 document_id 调 <code>/v1/search</code>、<code>/v1/ask</code> → 再试 Evidence / outline / sections:read 三个读接口。
+      也可用器件代码走 SRM 自动获取：<code>POST /v1/datasheet-agent/ask</code>。
+    </div>
+  </details>
+
+  <details>
+    <summary>质量门与评测命令</summary>
+    <div class="inner">
+      <div class="cmd"><span class="c"># 提交前四件套（README「开发检查」）</span>
+uv run ruff format --check .
+uv run ruff check .
+uv run mypy
+uv run pytest
+
+<span class="c"># Agent 真实模型评测（tuning → 冻结 → test）</span>
+uv run datasheet-agent-evaluate-chat --split tuning --report reports/agent/tuning.json
+uv run datasheet-agent-evaluate-chat --split test --report reports/agent/test.json
+<span class="c"># 小范围检查支持 --case-ids；默认并发 2、单题超时 600s</span></div>
+    </div>
+  </details>
+
+  <h3>新人推荐学习顺序（5 步）</h3>
+  <ol class="learn">
+    <li><div><b>读 README「代码架构 + 核心数据流」</b><div class="note">10 分钟全局图；对照 Glossary（<code>GLOSSARY.md</code>）统一术语。</div></div></li>
+    <li><div><b>跟读 <code>main.py:create_app()</code> 装配顺序</b><div class="note">理解能力开关：为什么缺 MinerU 仍能启动、哪些接口会报不可用。</div></div></li>
+    <li><div><b>跑通摄取链</b><div class="note">上传一份 PDF 到 ready，观察 ingestion → normalization → indexing 的状态流转与产物（chunks.jsonl / ES 索引）。</div></div></li>
+    <li><div><b>跑通检索链</b><div class="note">同一问题分别用 bm25 / vector / hybrid 模式调 <code>/v1/search</code>，对照 RRF 分数理解 <code>retrieval/hybrid.py</code>。</div></div></li>
+    <li><div><b>跑通 Agent 链</b><div class="note"><code>/v1/ask</code> → MCP 工具轨迹（用 evaluate-chat 记录）→ 再读 <code>agent/review.py</code> 理解评审状态机与预算控制。</div></div></li>
+  </ol>
+</section>
+
+<p class="note" style="margin-top:40px">生成说明：本地图基于工作区实际扫描（README / pyproject / langgraph.json / 源码符号定义）提炼；端口、命令、指标均引自 README 与脚本原文。两处无法静态确认的信息已标注 [待结合代码确认]。</p>
+</main>
+</div>
+<script>
+(function(){
+  var links=document.querySelectorAll('#nav a');
+  var secs=[].map.call(links,function(a){return document.querySelector(a.getAttribute('href'))});
+  function spy(){
+    var y=window.scrollY+120, idx=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) idx=i; });
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', spy, {passive:true});
+  window.addEventListener('resize', spy);
+  spy();
+})();
+</script>
+</body>
+</html>

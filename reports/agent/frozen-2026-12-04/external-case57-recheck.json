@@ -1,0 +1,1058 @@
+{
+  "started_at": "2026-12-04T06:23:34.994804+00:00",
+  "split": "test",
+  "model": "RCH_SYS_YJQ_GLM_5_3",
+  "judge_model": "RCH_SYS_YJQ_GLM_5",
+  "runtime_config": {
+    "elasticsearch_index_name": "datasheet-agent-chunks-v2",
+    "elasticsearch_index_alias": "datasheet-agent-chunks-current",
+    "embedding_url": "http://10.233.179.130:9997/",
+    "embedding_health_path": "/status",
+    "embedding_model": "bge-m3",
+    "embedding_dimension": 1024,
+    "embedding_max_batch_size": null,
+    "embedding_max_input_tokens": 8192,
+    "embedding_batch_size": 32,
+    "rerank_url": "http://10.233.179.130:9997/",
+    "rerank_health_path": "/status",
+    "rerank_model": "bge-reranker-v2-m3",
+    "rerank_max_candidates": null,
+    "rerank_max_input_tokens": null,
+    "rerank_top_n": 50,
+    "rerank_raw_rank_weight": 0.4,
+    "llm_max_tokens": 8192,
+    "llm_request_timeout_seconds": 120.0,
+    "judge_llm_model": "RCH_SYS_YJQ_GLM_5",
+    "judge_llm_max_tokens": 16384,
+    "judge_llm_request_timeout_seconds": 300.0,
+    "judge_llm_max_retries": 2,
+    "retrieval_bm25_top_k": 50,
+    "retrieval_vector_top_k": 50,
+    "retrieval_num_candidates": 300,
+    "retrieval_rrf_window": 60,
+    "retrieval_rrf_rank_constant": 60,
+    "retrieval_bm25_rrf_weight": 1.0,
+    "retrieval_vector_rrf_weight": 1.0
+  },
+  "system_prompt": "你是一个器件手册问答 Agent，负责根据用户提供的器件代码下载手册，或使用用户指定的已入库手册回答问题。使用工具完成手册定位、下载、入库和检索；入库后确认状态为 ready 再检索。有多个候选手册时先询问用户选择，不擅自选择。严格忠实于工具查询到的手册内容，禁止自行发挥或胡编乱造；没有查到相关信息时直接回复未找到相关信息。回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的页码或章节。工具参数错误不代表手册没有相关内容，应根据错误提示修正调用参数。无法完成工具查询时如实说明失败，不得编造查询结果。",
+  "prompt_sha256": "0eb3686e8f677323438e77fd3760f2504ac2a648ddbd6270a3174caac253c90e",
+  "golden_sha256": "bc7b2d1264835f3d28160dab40a14ef2b21f4d6a9baf918fe950428c32353737",
+  "mcp_url": "http://127.0.0.1:8001/mcp",
+  "timeout": 600,
+  "recursion_limit": 40,
+  "concurrency": 1,
+  "selected_ids": [
+    57
+  ],
+  "skipped_ids": [],
+  "cases": [
+    {
+      "id": 57,
+      "document_id": "legacy:OPA620",
+      "question": "What is the operating supply voltage range of the OPA620?",
+      "category": "condition_lookup",
+      "answer": "## OPA620 的工作电源电压范围\n\n**答案：单电源 2.5 V 至 5.5 V（即 ±1.25 V 至 ±2.75 V），器件在 2.7 V 至 5.5 V（±1.35 V 至 ±2.75 V）范围内有完整规格。**\n\n以下依据手册原文：\n\n| 手册位置 | 内容 |\n|---|---|\n| **§6.3 Recommended Operating Conditions**（表 6.3，参数 $V_S$，$V_S=(V+)-(V-)$） | MIN **2.5**，MAX **5.5**，单位 V |\n| **§8.3.1 Operating Voltage** | “The OPAx620 is specified over a power-supply range of **2.7 V to 5.5 V (±1.35 V to ±2.75 V)**. However, the supply voltage ranges from **2.5 V to 5.5 V (±1.25 V to ±2.75 V)**.” |\n| **§1 Features** | “Supply range: 2.5 V to 5.5 V” |\n| **§3 Description** | “operates from a single or dual supply voltage ranging from 2.5 V (±1.25 V) to 5.5 V (±2.75 V)” |\n| **§8.4 Device Functional Modes** | 可用单电源或双电源，也可非对称供电，只要 (V+ − V−) **至少 2.5 V、不高于 5.5 V**（例：V− = −3.5 V、V+ = 2 V） |\n\n**区分说明（避免混淆）：**\n- **2.5 V–5.5 V**：推荐工作条件（Recommended Operating Conditions）给出的电源电压范围，也是可工作的下限。\n- **2.7 V–5.5 V**：器件**电参数规格（specified）** 的范围，即大部分数据手册指标在该范围内保证。在 2.5 V–2.7 V 之间可以工作，但 2.7 V 以下不保证完整规格。\n- **7.5 V**：仅为 **§6.1 Absolute Maximum Ratings** 中的 $V_S$ 绝对最大额定值，不是工作电压。\n\n补充：§6.6 Electrical Characteristics 中 PSRR 的测试条件写为 $V_S$ = 2.7 V 至 5.5 V，$V_{CM}$ = $(V_S/2) - 0.55$ V（典型 ±30 μV/V，最大 ±100 μV/V；$T_A$ = −40 °C 至 +125 °C 时最大 ±200 μV/V）。\n\n注：检索工具未返回页码（page 字段为 null），以上定位以手册章节号为准。",
+      "judge": {
+        "case_id": 57,
+        "verdict": "pass",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 4,
+          "reason": "Both requested ranges given: 2.5–5.5 V operating (±1.25 V to ±2.75 V) and 2.7–5.5 V specified (±1.35 V to ±2.75 V), fully consistent with the gold answer."
+        },
+        "numeric_correctness": {
+          "score": 4,
+          "reason": "All values correct: 2.5/5.5 V operating, 2.7/5.5 V specified, 7.5 V absolute maximum, and PSRR figures match cited chunks."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Volt units used correctly throughout, including single-supply and ± dual-supply equivalents."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Correctly distinguishes operating (recommended) range from specified range and absolute maximum rating; MIN/MAX meanings preserved."
+        },
+        "condition_completeness": {
+          "score": 4,
+          "reason": "Covers single/dual/asymmetric supply operation, (V+ − V−) limits with example, specified-vs-operating distinction, and clarifies 7.5 V is only an absolute maximum."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "Most claims are well supported by cited chunks (Description, Features, Functional Modes, PSRR conditions, absolute max). The verbatim §8.3.1 quote is not present in its cited chunk (heading-only text), though the 2.7–5.5 V specified-range claim is corroborated by the PSRR test conditions chunk and the gold answer."
+        },
+        "errors": [
+          "Minor: the §8.3.1 Operating Voltage citation contains only section headings, not the quoted sentence about the 2.7–5.5 V specified range; the claim is nonetheless corroborated by the PSRR test conditions (V_S = 2.7 V to 5.5 V) and is consistent with the reference."
+        ],
+        "rationale": "The candidate fully and correctly reports the operating supply range (2.5–5.5 V, ±1.25 V to ±2.75 V) and the specified range (2.7–5.5 V, ±1.35 V to ±2.75 V), matching the gold answer exactly, with correct units, qualifiers, and comprehensive conditions. Only a minor citation weakness exists where one quoted sentence is not present in the retrieved chunk text, but the underlying claim is supported by other cited evidence.",
+        "confidence": 0.95,
+        "judge_model": "RCH_SYS_YJQ_GLM_5",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "agent_seconds": 24.521,
+      "messages": [
+        {
+          "content": "",
+          "additional_kwargs": {
+            "refusal": null
+          },
+          "response_metadata": {
+            "token_usage": {
+              "completion_tokens": 121,
+              "prompt_tokens": 1669,
+              "total_tokens": 1790,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 0
+              }
+            },
+            "model_provider": "openai",
+            "model_name": "glm-5.4",
+            "system_fingerprint": null,
+            "id": "msg_202612041423352d8c0c9c05ef4d2d",
+            "finish_reason": "tool_calls",
+            "logprobs": null
+          },
+          "type": "ai",
+          "name": null,
+          "id": "lc_run--01a23fb8-f259-7a73-98ec-9f99cb7b5b8b-0",
+          "tool_calls": [
+            {
+              "name": "search_evidence",
+              "args": {
+                "document_id": "legacy:OPA620",
+                "queries": [
+                  {
+                    "query": "operating supply voltage range",
+                    "query_id": "q1"
+                  },
+                  {
+                    "query": "supply voltage minimum maximum",
+                    "query_id": "q2"
+                  },
+                  {
+                    "query": "V+ V- power supply range specified",
+                    "query_id": "q3"
+                  }
+                ]
+              },
+              "id": "call_7a2be56076644a97a587a3ca",
+              "type": "tool_call"
+            }
+          ],
+          "invalid_tool_calls": [],
+          "usage_metadata": {
+            "input_tokens": 1669,
+            "output_tokens": 121,
+            "total_tokens": 1790,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          }
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"trace_id\":\"871a17bd811a47d18a3d944fc59ba02d\",\"document_id\":\"legacy:OPA620\",\"revision\":null,\"artifact_version\":\"b87c613f1c5235dd\",\"results\":[{\"query_id\":\"q1\",\"evidence\":[{\"chunk_id\":\"chunk-2f66cd90ec73b3ceaa4aabc9\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.3.1 Operating Voltage\\nThe OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).\",\"page\":null,\"section_id\":null,\"section_title\":\"8.3.1 Operating Voltage\",\"element_type\":\"text\",\"bm25_score\":44.19317,\"vector_score\":0.86761856,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9869743585586548,\"truncated\":false},{\"chunk_id\":\"chunk-18dcd6574443347ac08cd084\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n3 Description\\nThe OPAx620 operates from a single or dual supply voltage ranging from 2.5V (±1.25V) to 5.5V (±2.75V). It features a wide common-mode input range extending beyond the supply rails, and delivers a rail-to-rail output swing within 30mV of the positive and negative supplies, enabling a wide dynamic range.\",\"page\":null,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"text\",\"bm25_score\":30.54943,\"vector_score\":0.8496685,\"fusion_score\":0.03200204813108039,\"rerank_score\":0.9632819294929504,\"truncated\":false},{\"chunk_id\":\"chunk-6df30b6f12a04d80000747e5\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n1 Features\\n• Supply range: 2.5V to 5.5V\",\"page\":null,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":26.116375,\"vector_score\":0.84181976,\"fusion_score\":0.030798389007344232,\"rerank_score\":0.8777340650558472,\"truncated\":false},{\"chunk_id\":\"chunk-99a692342e08a7487882e57e\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.3 Recommended Operating Conditions\\nTable: 6.3 Recommended Operating Conditions\\nColumns: MIN | NOM | MAX | UNIT\\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V\",\"page\":null,\"section_id\":null,\"section_title\":\"6.3 Recommended Operating Conditions\",\"element_type\":\"table\",\"bm25_score\":32.16272,\"vector_score\":0.8319535,\"fusion_score\":0.03128054740957967,\"rerank_score\":0.7162285447120667,\"truncated\":false},{\"chunk_id\":\"chunk-6736df16794706e6242354a2\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n9.3 Power Supply Recommendations\\nThe OPAx620 family of devices is specified for operation from 2.7V to 5.5V (±1.35V to ±2.75V); many specifications apply from $- 4 0 ^ { \\\\circ } \\\\mathbf { C }$ to $+ 1 2 5 ^ { \\\\circ } C$\\nSearch aliases: 40 | 125\",\"page\":null,\"section_id\":null,\"section_title\":\"9.3 Power Supply Recommendations\",\"element_type\":\"text\",\"bm25_score\":9.593852,\"vector_score\":0.83921814,\"fusion_score\":0.025240384615384616,\"rerank_score\":0.8624228239059448,\"truncated\":false},{\"chunk_id\":\"chunk-4ebb33852808d2a092a3d278\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.3.2 Rail-to- Rail Input\\nThe specified input common-mode voltage range of OPAx620 extends 100mV beyond the supply rails. This extended range is achieved with a complementary input stage: an N-channel input differential pair in parallel with a P-channel differential pair; see also Section 8.2. The N-channel pair is active for input voltages close to the positive rail, typically (V+) − 1.2V to 100mV greater than the positive supply. The P-channel pair is active for inputs from 100mV less than the negative supply to approximately (V+) − 1.2V. There is a small transition region, typically (V+) − 1.5V to (V+) − 0.9V, in which both pairs are active. This 600mV transition region vary ±500mV with process variation. Therefore, the transition region (both input stages active) range from (V+) − 2V to (V+) − 1.5V on the low end, up to (V+) − 0.9V to (V+) − 0.4V on the high end.\\nSearch aliases: P-channel | P沟道 | N-channel | N沟道\",\"page\":null,\"section_id\":null,\"section_title\":\"8.3.2 Rail-to- Rail Input\",\"element_type\":\"text\",\"bm25_score\":23.995628,\"vector_score\":0.8280797,\"fusion_score\":0.028370221327967807,\"rerank_score\":0.6316736340522766,\"truncated\":false},{\"chunk_id\":\"chunk-f2e935a8b24e77b8b6fe02e8\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.3.1 Operating Voltage\\n8.3.1 Operating Voltage\",\"page\":null,\"section_id\":null,\"section_title\":\"8.3.1 Operating Voltage\",\"element_type\":\"text\",\"bm25_score\":27.136969,\"vector_score\":0.8305669,\"fusion_score\":0.03007688828584351,\"rerank_score\":0.4867986738681793,\"truncated\":false},{\"chunk_id\":\"chunk-f76a5bd5c0b7cd8c76ef5a26\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.4 Device Functional Modes\\nThe OPAx620 devices are powered on when the supply is connected. These devices operate as single-supply operational amplifiers or dual-supply amplifiers depending on the application. The devices are used with asymmetrical supplies, as long as the differential voltage (V– to V+) is at least 2.5V and no greater than 5.5V (example: V– set to –3.5V and V+ set to 2V).\",\"page\":null,\"section_id\":null,\"section_title\":\"8.4 Device Functional Modes\",\"element_type\":\"text\",\"bm25_score\":18.593285,\"vector_score\":0.8256173,\"fusion_score\":0.0273972602739726,\"rerank_score\":0.5296990275382996,\"truncated\":false},{\"chunk_id\":\"chunk-7b072df70bb18797d0c73cee\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n9.2.1.1 Design Requirements\\n| PARAMETER | EXAMPLE VALUE | | --- | --- | | Supply voltage, $V_{CC}$ | 3.3V | | Input offset voltage across temperature | $\\\\pm 1$mV | | $I_{Sense}$ | 100mA - 2A | | $R_{Sense}$ | 15mΩ | | $R_1$ | 5.1Ω | | $R_2$ | 510Ω |\\nSearch aliases: 1 | 2 | VCC | V_CC | ISense | I_Sense | RSense | R_Sense\",\"page\":null,\"section_id\":null,\"section_title\":\"9.2.1.1 Design Requirements\",\"element_type\":\"text\",\"bm25_score\":18.044907,\"vector_score\":0.82916546,\"fusion_score\":0.028006267136701922,\"rerank_score\":0.4807429015636444,\"truncated\":false},{\"chunk_id\":\"chunk-2215db5cc136e88c96181809\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n9.2.2 CPU/GPU Supply Voltage Monitoring\\n9.2.2 CPU/GPU Supply Voltage Monitoring\",\"page\":null,\"section_id\":null,\"section_title\":\"9.2.2 CPU/GPU Supply Voltage Monitoring\",\"element_type\":\"text\",\"bm25_score\":24.969269,\"vector_score\":0.82891035,\"fusion_score\":0.02877846790890269,\"rerank_score\":0.31280821561813354,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"q2\",\"evidence\":[{\"chunk_id\":\"chunk-99a692342e08a7487882e57e\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.3 Recommended Operating Conditions\\nTable: 6.3 Recommended Operating Conditions\\nColumns: MIN | NOM | MAX | UNIT\\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V\",\"page\":null,\"section_id\":null,\"section_title\":\"6.3 Recommended Operating Conditions\",\"element_type\":\"table\",\"bm25_score\":17.281116,\"vector_score\":0.8062439,\"fusion_score\":0.029906956136464335,\"rerank_score\":0.979029655456543,\"truncated\":false},{\"chunk_id\":\"chunk-f89939b3b7db69a961d2ef70\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.1 Absolute Maximum Ratings\\nTable: 6.1 Absolute Maximum Ratings\\nColumns: MIN | MAX | UNIT\\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MAX: 7.5 | UNIT: V\",\"page\":null,\"section_id\":null,\"section_title\":\"6.1 Absolute Maximum Ratings\",\"element_type\":\"table\",\"bm25_score\":29.796106,\"vector_score\":0.80192184,\"fusion_score\":0.031544957774465976,\"rerank_score\":0.9692974090576172,\"truncated\":false},{\"chunk_id\":\"chunk-cb7b053c850d4eb91ee7a46a\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.6 Electrical Characteristics (continued)\\nTable: 6.6 Electrical Characteristics (continued)\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Output voltage swing from supply rails | TEST CONDITIONS: $V_{S}$ = 5.5V, $V_{ID}$ = 0.5V | TYP: 0.02 | MAX: 0.05 | UNIT: V\\nSearch aliases: VS | V_S | VID | V_ID\",\"page\":null,\"section_id\":null,\"section_title\":\"6.6 Electrical Characteristics (continued)\",\"element_type\":\"table\",\"bm25_score\":15.128389,\"vector_score\":0.80435276,\"fusion_score\":0.02886002886002886,\"rerank_score\":0.8498060703277588,\"truncated\":false},{\"chunk_id\":\"chunk-2f66cd90ec73b3ceaa4aabc9\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.3.1 Operating Voltage\\nThe OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).\",\"page\":null,\"section_id\":null,\"section_title\":\"8.3.1 Operating Voltage\",\"element_type\":\"text\",\"bm25_score\":22.39605,\"vector_score\":0.8002186,\"fusion_score\":0.030309988518943745,\"rerank_score\":0.14438606798648834,\"truncated\":false},{\"chunk_id\":\"chunk-565518d6ba8710c8fb54e4d2\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.6 Electrical Characteristics (continued)\\nTable: 6.6 Electrical Characteristics (continued)\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Output voltage swing from supply rails | TEST CONDITIONS: $V_{S}$ = 5.5V, $T_A$ = -40°C to +125°C, $V_{ID}$ = 0.5V | MAX: 0.1 | UNIT: V\\nSearch aliases: VS | V_S | VID | V_ID\",\"page\":null,\"section_id\":null,\"section_title\":\"6.6 Electrical Characteristics (continued)\",\"element_type\":\"table\",\"bm25_score\":14.69759,\"vector_score\":0.8051295,\"fusion_score\":0.028949545078577336,\"rerank_score\":0.8453525900840759,\"truncated\":false},{\"chunk_id\":\"chunk-976627c379cc7639790ab19a\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.1 Absolute Maximum Ratings\\nTable: 6.1 Absolute Maximum Ratings\\nColumns: MIN | MAX | UNIT\\ncolumn_1: $V_I$ | column_2: Signal input terminals | MIN: (V-) - 0.5 | MAX: (V+) + 0.5 | UNIT: V\",\"page\":null,\"section_id\":null,\"section_title\":\"6.1 Absolute Maximum Ratings\",\"element_type\":\"table\",\"bm25_score\":11.936023,\"vector_score\":0.79470444,\"fusion_score\":0.024266201685556526,\"rerank_score\":0.5515704154968262,\"truncated\":false},{\"chunk_id\":\"chunk-59fb6d4fd64c47e9faf22afd\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n9.4.1.1 Power Dissipation\\nPower dissipation depends on power-supply voltage, signal and load conditions. With dc signals, power dissipation is equal to the product of output current times the voltage across the conducting output transistor, $V _ { S } - V _ { 0 }$ . Power dissipation is minimized by using the lowest possible power-supply voltage necessary to provide the required output voltage swing.\\nSearch aliases: 0 | VS | V_S | maximum power dissipation\",\"page\":null,\"section_id\":null,\"section_title\":\"9.4.1.1 Power Dissipation\",\"element_type\":\"text\",\"bm25_score\":27.846155,\"vector_score\":0.79251814,\"fusion_score\":0.02946236559139785,\"rerank_score\":0.21993966400623322,\"truncated\":false},{\"chunk_id\":\"chunk-cae04a9f6bd3a7eea4f24ed2\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.6 Electrical Characteristics\\nTable: 6.6 Electrical Characteristics\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V$ | TYP: ±30 | MAX: ±100 | UNIT: μV/V\\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | VCM | V_CM\",\"page\":null,\"section_id\":null,\"section_title\":\"6.6 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8036108,\"fusion_score\":0.015625,\"rerank_score\":0.5313552618026733,\"truncated\":false},{\"chunk_id\":\"chunk-2215db5cc136e88c96181809\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n9.2.2 CPU/GPU Supply Voltage Monitoring\\n9.2.2 CPU/GPU Supply Voltage Monitoring\",\"page\":null,\"section_id\":null,\"section_title\":\"9.2.2 CPU/GPU Supply Voltage Monitoring\",\"element_type\":\"text\",\"bm25_score\":24.969269,\"vector_score\":0.79516745,\"fusion_score\":0.029513888888888888,\"rerank_score\":0.024714648723602295,\"truncated\":false},{\"chunk_id\":\"chunk-8ca91a2fec32931a0645ac08\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.6 Electrical Characteristics\\nTable: 6.6 Electrical Characteristics\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V, T_A=-40°C to +125°C$ | MAX: ±200 | UNIT: μV/V\\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | 40 | 125 | VCM | V_CM\",\"page\":null,\"section_id\":null,\"section_title\":\"6.6 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8034334,\"fusion_score\":0.015384615384615385,\"rerank_score\":0.5279580354690552,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"q3\",\"evidence\":[{\"chunk_id\":\"chunk-4ebb33852808d2a092a3d278\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.3.2 Rail-to- Rail Input\\nThe specified input common-mode voltage range of OPAx620 extends 100mV beyond the supply rails. This extended range is achieved with a complementary input stage: an N-channel input differential pair in parallel with a P-channel differential pair; see also Section 8.2. The N-channel pair is active for input voltages close to the positive rail, typically (V+) − 1.2V to 100mV greater than the positive supply. The P-channel pair is active for inputs from 100mV less than the negative supply to approximately (V+) − 1.2V. There is a small transition region, typically (V+) − 1.5V to (V+) − 0.9V, in which both pairs are active. This 600mV transition region vary ±500mV with process variation. Therefore, the transition region (both input stages active) range from (V+) − 2V to (V+) − 1.5V on the low end, up to (V+) − 0.9V to (V+) − 0.4V on the high end.\\nSearch aliases: P-channel | P沟道 | N-channel | N沟道\",\"page\":null,\"section_id\":null,\"section_title\":\"8.3.2 Rail-to- Rail Input\",\"element_type\":\"text\",\"bm25_score\":43.175446,\"vector_score\":0.7902293,\"fusion_score\":0.031754032258064516,\"rerank_score\":0.8828907608985901,\"truncated\":false},{\"chunk_id\":\"chunk-2f66cd90ec73b3ceaa4aabc9\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.3.1 Operating Voltage\\nThe OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).\",\"page\":null,\"section_id\":null,\"section_title\":\"8.3.1 Operating Voltage\",\"element_type\":\"text\",\"bm25_score\":43.472927,\"vector_score\":0.79341507,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.47430673241615295,\"truncated\":false},{\"chunk_id\":\"chunk-99a692342e08a7487882e57e\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.3 Recommended Operating Conditions\\nTable: 6.3 Recommended Operating Conditions\\nColumns: MIN | NOM | MAX | UNIT\\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V\",\"page\":null,\"section_id\":null,\"section_title\":\"6.3 Recommended Operating Conditions\",\"element_type\":\"table\",\"bm25_score\":27.244484,\"vector_score\":0.78969955,\"fusion_score\":0.029273504273504274,\"rerank_score\":0.4350365102291107,\"truncated\":false},{\"chunk_id\":\"chunk-f89939b3b7db69a961d2ef70\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.1 Absolute Maximum Ratings\\nTable: 6.1 Absolute Maximum Ratings\\nColumns: MIN | MAX | UNIT\\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MAX: 7.5 | UNIT: V\",\"page\":null,\"section_id\":null,\"section_title\":\"6.1 Absolute Maximum Ratings\",\"element_type\":\"table\",\"bm25_score\":27.723717,\"vector_score\":0.78213215,\"fusion_score\":0.02782608695652174,\"rerank_score\":0.2989184260368347,\"truncated\":false},{\"chunk_id\":\"chunk-6736df16794706e6242354a2\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n9.3 Power Supply Recommendations\\nThe OPAx620 family of devices is specified for operation from 2.7V to 5.5V (±1.35V to ±2.75V); many specifications apply from $- 4 0 ^ { \\\\circ } \\\\mathbf { C }$ to $+ 1 2 5 ^ { \\\\circ } C$\\nSearch aliases: 40 | 125\",\"page\":null,\"section_id\":null,\"section_title\":\"9.3 Power Supply Recommendations\",\"element_type\":\"text\",\"bm25_score\":27.538479,\"vector_score\":0.79070187,\"fusion_score\":0.029957522915269395,\"rerank_score\":0.08874576538801193,\"truncated\":false},{\"chunk_id\":\"chunk-72cbb869cf37c87850224c92\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n5 Pin Configuration and Functions\\nTable: 5 Pin Configuration and Functions\\nColumns: PIN | PIN | TYPE | DESCRIPTION\\nPIN: V+ | PIN: 8 | TYPE: Power | DESCRIPTION: Positive (highest) supply\",\"page\":null,\"section_id\":null,\"section_title\":\"5 Pin Configuration and Functions\",\"element_type\":\"table\",\"bm25_score\":28.418497,\"vector_score\":0.77683926,\"fusion_score\":0.026754075124025514,\"rerank_score\":0.19374898076057434,\"truncated\":false},{\"chunk_id\":\"chunk-ef1f461ae056b6f36c7783ce\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n5 Pin Configuration and Functions\\nTable: 5 Pin Configuration and Functions\\nColumns: PIN | PIN | TYPE | DESCRIPTION\\nPIN: V+ | PIN: 5 | TYPE: Power | DESCRIPTION: Positive (highest) supply\",\"page\":null,\"section_id\":null,\"section_title\":\"5 Pin Configuration and Functions\",\"element_type\":\"table\",\"bm25_score\":28.418497,\"vector_score\":0.7769079,\"fusion_score\":0.027346637102734665,\"rerank_score\":0.18629306554794312,\"truncated\":false},{\"chunk_id\":\"chunk-6df30b6f12a04d80000747e5\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n1 Features\\n• Supply range: 2.5V to 5.5V\",\"page\":null,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":26.116375,\"vector_score\":0.7924695,\"fusion_score\":0.029827662395050816,\"rerank_score\":0.0072557684034109116,\"truncated\":false},{\"chunk_id\":\"chunk-8ca91a2fec32931a0645ac08\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n6.6 Electrical Characteristics\\nTable: 6.6 Electrical Characteristics\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V, T_A=-40°C to +125°C$ | MAX: ±200 | UNIT: μV/V\\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | 40 | 125 | VCM | V_CM\",\"page\":null,\"section_id\":null,\"section_title\":\"6.6 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":22.484741,\"vector_score\":0.787158,\"fusion_score\":0.027745885954841176,\"rerank_score\":0.02550029195845127,\"truncated\":false},{\"chunk_id\":\"chunk-f76a5bd5c0b7cd8c76ef5a26\",\"excerpt\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\\n8.4 Device Functional Modes\\nThe OPAx620 devices are powered on when the supply is connected. These devices operate as single-supply operational amplifiers or dual-supply amplifiers depending on the application. The devices are used with asymmetrical supplies, as long as the differential voltage (V– to V+) is at least 2.5V and no greater than 5.5V (example: V– set to –3.5V and V+ set to 2V).\",\"page\":null,\"section_id\":null,\"section_title\":\"8.4 Device Functional Modes\",\"element_type\":\"text\",\"bm25_score\":29.292809,\"vector_score\":null,\"fusion_score\":0.015625,\"rerank_score\":0.15462951362133026,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+              "id": "lc_a8ce93fe-3227-4d95-989c-7ea44e37d3f9"
+            }
+          ],
+          "additional_kwargs": {},
+          "response_metadata": {},
+          "type": "tool",
+          "name": "search_evidence",
+          "id": "bd0c5541-2dea-4833-a943-c9db161144f9",
+          "tool_call_id": "call_7a2be56076644a97a587a3ca",
+          "artifact": {
+            "structured_content": {
+              "trace_id": "871a17bd811a47d18a3d944fc59ba02d",
+              "document_id": "legacy:OPA620",
+              "revision": null,
+              "artifact_version": "b87c613f1c5235dd",
+              "results": [
+                {
+                  "query_id": "q1",
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-2f66cd90ec73b3ceaa4aabc9",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.1 Operating Voltage\nThe OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.3.1 Operating Voltage",
+                      "element_type": "text",
+                      "bm25_score": 44.19317,
+                      "vector_score": 0.86761856,
+                      "fusion_score": 0.03278688524590164,
+                      "rerank_score": 0.9869743585586548,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-18dcd6574443347ac08cd084",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n3 Description\nThe OPAx620 operates from a single or dual supply voltage ranging from 2.5V (±1.25V) to 5.5V (±2.75V). It features a wide common-mode input range extending beyond the supply rails, and delivers a rail-to-rail output swing within 30mV of the positive and negative supplies, enabling a wide dynamic range.",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "3 Description",
+                      "element_type": "text",
+                      "bm25_score": 30.54943,
+                      "vector_score": 0.8496685,
+                      "fusion_score": 0.03200204813108039,
+                      "rerank_score": 0.9632819294929504,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-6df30b6f12a04d80000747e5",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n1 Features\n• Supply range: 2.5V to 5.5V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "1 Features",
+                      "element_type": "text",
+                      "bm25_score": 26.116375,
+                      "vector_score": 0.84181976,
+                      "fusion_score": 0.030798389007344232,
+                      "rerank_score": 0.8777340650558472,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-99a692342e08a7487882e57e",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.3 Recommended Operating Conditions\nTable: 6.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.3 Recommended Operating Conditions",
+                      "element_type": "table",
+                      "bm25_score": 32.16272,
+                      "vector_score": 0.8319535,
+                      "fusion_score": 0.03128054740957967,
+                      "rerank_score": 0.7162285447120667,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-6736df16794706e6242354a2",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.3 Power Supply Recommendations\nThe OPAx620 family of devices is specified for operation from 2.7V to 5.5V (±1.35V to ±2.75V); many specifications apply from $- 4 0 ^ { \\circ } \\mathbf { C }$ to $+ 1 2 5 ^ { \\circ } C$\nSearch aliases: 40 | 125",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "9.3 Power Supply Recommendations",
+                      "element_type": "text",
+                      "bm25_score": 9.593852,
+                      "vector_score": 0.83921814,
+                      "fusion_score": 0.025240384615384616,
+                      "rerank_score": 0.8624228239059448,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-4ebb33852808d2a092a3d278",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.2 Rail-to- Rail Input\nThe specified input common-mode voltage range of OPAx620 extends 100mV beyond the supply rails. This extended range is achieved with a complementary input stage: an N-channel input differential pair in parallel with a P-channel differential pair; see also Section 8.2. The N-channel pair is active for input voltages close to the positive rail, typically (V+) − 1.2V to 100mV greater than the positive supply. The P-channel pair is active for inputs from 100mV less than the negative supply to approximately (V+) − 1.2V. There is a small transition region, typically (V+) − 1.5V to (V+) − 0.9V, in which both pairs are active. This 600mV transition region vary ±500mV with process variation. Therefore, the transition region (both input stages active) range from (V+) − 2V to (V+) − 1.5V on the low end, up to (V+) − 0.9V to (V+) − 0.4V on the high end.\nSearch aliases: P-channel | P沟道 | N-channel | N沟道",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.3.2 Rail-to- Rail Input",
+                      "element_type": "text",
+                      "bm25_score": 23.995628,
+                      "vector_score": 0.8280797,
+                      "fusion_score": 0.028370221327967807,
+                      "rerank_score": 0.6316736340522766,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-f2e935a8b24e77b8b6fe02e8",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.1 Operating Voltage\n8.3.1 Operating Voltage",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.3.1 Operating Voltage",
+                      "element_type": "text",
+                      "bm25_score": 27.136969,
+                      "vector_score": 0.8305669,
+                      "fusion_score": 0.03007688828584351,
+                      "rerank_score": 0.4867986738681793,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-f76a5bd5c0b7cd8c76ef5a26",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.4 Device Functional Modes\nThe OPAx620 devices are powered on when the supply is connected. These devices operate as single-supply operational amplifiers or dual-supply amplifiers depending on the application. The devices are used with asymmetrical supplies, as long as the differential voltage (V– to V+) is at least 2.5V and no greater than 5.5V (example: V– set to –3.5V and V+ set to 2V).",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.4 Device Functional Modes",
+                      "element_type": "text",
+                      "bm25_score": 18.593285,
+                      "vector_score": 0.8256173,
+                      "fusion_score": 0.0273972602739726,
+                      "rerank_score": 0.5296990275382996,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-7b072df70bb18797d0c73cee",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.2.1.1 Design Requirements\n| PARAMETER | EXAMPLE VALUE | | --- | --- | | Supply voltage, $V_{CC}$ | 3.3V | | Input offset voltage across temperature | $\\pm 1$mV | | $I_{Sense}$ | 100mA - 2A | | $R_{Sense}$ | 15mΩ | | $R_1$ | 5.1Ω | | $R_2$ | 510Ω |\nSearch aliases: 1 | 2 | VCC | V_CC | ISense | I_Sense | RSense | R_Sense",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "9.2.1.1 Design Requirements",
+                      "element_type": "text",
+                      "bm25_score": 18.044907,
+                      "vector_score": 0.82916546,
+                      "fusion_score": 0.028006267136701922,
+                      "rerank_score": 0.4807429015636444,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-2215db5cc136e88c96181809",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.2.2 CPU/GPU Supply Voltage Monitoring\n9.2.2 CPU/GPU Supply Voltage Monitoring",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "9.2.2 CPU/GPU Supply Voltage Monitoring",
+                      "element_type": "text",
+                      "bm25_score": 24.969269,
+                      "vector_score": 0.82891035,
+                      "fusion_score": 0.02877846790890269,
+                      "rerank_score": 0.31280821561813354,
+                      "truncated": false
+                    }
+                  ],
+                  "truncated": false,
+                  "next_cursor": null
+                },
+                {
+                  "query_id": "q2",
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-99a692342e08a7487882e57e",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.3 Recommended Operating Conditions\nTable: 6.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.3 Recommended Operating Conditions",
+                      "element_type": "table",
+                      "bm25_score": 17.281116,
+                      "vector_score": 0.8062439,
+                      "fusion_score": 0.029906956136464335,
+                      "rerank_score": 0.979029655456543,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-f89939b3b7db69a961d2ef70",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.1 Absolute Maximum Ratings\nTable: 6.1 Absolute Maximum Ratings\nColumns: MIN | MAX | UNIT\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MAX: 7.5 | UNIT: V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.1 Absolute Maximum Ratings",
+                      "element_type": "table",
+                      "bm25_score": 29.796106,
+                      "vector_score": 0.80192184,
+                      "fusion_score": 0.031544957774465976,
+                      "rerank_score": 0.9692974090576172,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-cb7b053c850d4eb91ee7a46a",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics (continued)\nTable: 6.6 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Output voltage swing from supply rails | TEST CONDITIONS: $V_{S}$ = 5.5V, $V_{ID}$ = 0.5V | TYP: 0.02 | MAX: 0.05 | UNIT: V\nSearch aliases: VS | V_S | VID | V_ID",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.6 Electrical Characteristics (continued)",
+                      "element_type": "table",
+                      "bm25_score": 15.128389,
+                      "vector_score": 0.80435276,
+                      "fusion_score": 0.02886002886002886,
+                      "rerank_score": 0.8498060703277588,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-2f66cd90ec73b3ceaa4aabc9",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.1 Operating Voltage\nThe OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.3.1 Operating Voltage",
+                      "element_type": "text",
+                      "bm25_score": 22.39605,
+                      "vector_score": 0.8002186,
+                      "fusion_score": 0.030309988518943745,
+                      "rerank_score": 0.14438606798648834,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-565518d6ba8710c8fb54e4d2",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics (continued)\nTable: 6.6 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Output voltage swing from supply rails | TEST CONDITIONS: $V_{S}$ = 5.5V, $T_A$ = -40°C to +125°C, $V_{ID}$ = 0.5V | MAX: 0.1 | UNIT: V\nSearch aliases: VS | V_S | VID | V_ID",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.6 Electrical Characteristics (continued)",
+                      "element_type": "table",
+                      "bm25_score": 14.69759,
+                      "vector_score": 0.8051295,
+                      "fusion_score": 0.028949545078577336,
+                      "rerank_score": 0.8453525900840759,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-976627c379cc7639790ab19a",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.1 Absolute Maximum Ratings\nTable: 6.1 Absolute Maximum Ratings\nColumns: MIN | MAX | UNIT\ncolumn_1: $V_I$ | column_2: Signal input terminals | MIN: (V-) - 0.5 | MAX: (V+) + 0.5 | UNIT: V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.1 Absolute Maximum Ratings",
+                      "element_type": "table",
+                      "bm25_score": 11.936023,
+                      "vector_score": 0.79470444,
+                      "fusion_score": 0.024266201685556526,
+                      "rerank_score": 0.5515704154968262,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-59fb6d4fd64c47e9faf22afd",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.4.1.1 Power Dissipation\nPower dissipation depends on power-supply voltage, signal and load conditions. With dc signals, power dissipation is equal to the product of output current times the voltage across the conducting output transistor, $V _ { S } - V _ { 0 }$ . Power dissipation is minimized by using the lowest possible power-supply voltage necessary to provide the required output voltage swing.\nSearch aliases: 0 | VS | V_S | maximum power dissipation",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "9.4.1.1 Power Dissipation",
+                      "element_type": "text",
+                      "bm25_score": 27.846155,
+                      "vector_score": 0.79251814,
+                      "fusion_score": 0.02946236559139785,
+                      "rerank_score": 0.21993966400623322,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-cae04a9f6bd3a7eea4f24ed2",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics\nTable: 6.6 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V$ | TYP: ±30 | MAX: ±100 | UNIT: μV/V\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | VCM | V_CM",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.6 Electrical Characteristics",
+                      "element_type": "table",
+                      "bm25_score": null,
+                      "vector_score": 0.8036108,
+                      "fusion_score": 0.015625,
+                      "rerank_score": 0.5313552618026733,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-2215db5cc136e88c96181809",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.2.2 CPU/GPU Supply Voltage Monitoring\n9.2.2 CPU/GPU Supply Voltage Monitoring",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "9.2.2 CPU/GPU Supply Voltage Monitoring",
+                      "element_type": "text",
+                      "bm25_score": 24.969269,
+                      "vector_score": 0.79516745,
+                      "fusion_score": 0.029513888888888888,
+                      "rerank_score": 0.024714648723602295,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-8ca91a2fec32931a0645ac08",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics\nTable: 6.6 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V, T_A=-40°C to +125°C$ | MAX: ±200 | UNIT: μV/V\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | 40 | 125 | VCM | V_CM",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.6 Electrical Characteristics",
+                      "element_type": "table",
+                      "bm25_score": null,
+                      "vector_score": 0.8034334,
+                      "fusion_score": 0.015384615384615385,
+                      "rerank_score": 0.5279580354690552,
+                      "truncated": false
+                    }
+                  ],
+                  "truncated": false,
+                  "next_cursor": null
+                },
+                {
+                  "query_id": "q3",
+                  "evidence": [
+                    {
+                      "chunk_id": "chunk-4ebb33852808d2a092a3d278",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.2 Rail-to- Rail Input\nThe specified input common-mode voltage range of OPAx620 extends 100mV beyond the supply rails. This extended range is achieved with a complementary input stage: an N-channel input differential pair in parallel with a P-channel differential pair; see also Section 8.2. The N-channel pair is active for input voltages close to the positive rail, typically (V+) − 1.2V to 100mV greater than the positive supply. The P-channel pair is active for inputs from 100mV less than the negative supply to approximately (V+) − 1.2V. There is a small transition region, typically (V+) − 1.5V to (V+) − 0.9V, in which both pairs are active. This 600mV transition region vary ±500mV with process variation. Therefore, the transition region (both input stages active) range from (V+) − 2V to (V+) − 1.5V on the low end, up to (V+) − 0.9V to (V+) − 0.4V on the high end.\nSearch aliases: P-channel | P沟道 | N-channel | N沟道",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.3.2 Rail-to- Rail Input",
+                      "element_type": "text",
+                      "bm25_score": 43.175446,
+                      "vector_score": 0.7902293,
+                      "fusion_score": 0.031754032258064516,
+                      "rerank_score": 0.8828907608985901,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-2f66cd90ec73b3ceaa4aabc9",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.1 Operating Voltage\nThe OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.3.1 Operating Voltage",
+                      "element_type": "text",
+                      "bm25_score": 43.472927,
+                      "vector_score": 0.79341507,
+                      "fusion_score": 0.03278688524590164,
+                      "rerank_score": 0.47430673241615295,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-99a692342e08a7487882e57e",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.3 Recommended Operating Conditions\nTable: 6.3 Recommended Operating Conditions\nColumns: MIN | NOM | MAX | UNIT\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.3 Recommended Operating Conditions",
+                      "element_type": "table",
+                      "bm25_score": 27.244484,
+                      "vector_score": 0.78969955,
+                      "fusion_score": 0.029273504273504274,
+                      "rerank_score": 0.4350365102291107,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-f89939b3b7db69a961d2ef70",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.1 Absolute Maximum Ratings\nTable: 6.1 Absolute Maximum Ratings\nColumns: MIN | MAX | UNIT\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MAX: 7.5 | UNIT: V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.1 Absolute Maximum Ratings",
+                      "element_type": "table",
+                      "bm25_score": 27.723717,
+                      "vector_score": 0.78213215,
+                      "fusion_score": 0.02782608695652174,
+                      "rerank_score": 0.2989184260368347,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-6736df16794706e6242354a2",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.3 Power Supply Recommendations\nThe OPAx620 family of devices is specified for operation from 2.7V to 5.5V (±1.35V to ±2.75V); many specifications apply from $- 4 0 ^ { \\circ } \\mathbf { C }$ to $+ 1 2 5 ^ { \\circ } C$\nSearch aliases: 40 | 125",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "9.3 Power Supply Recommendations",
+                      "element_type": "text",
+                      "bm25_score": 27.538479,
+                      "vector_score": 0.79070187,
+                      "fusion_score": 0.029957522915269395,
+                      "rerank_score": 0.08874576538801193,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-72cbb869cf37c87850224c92",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n5 Pin Configuration and Functions\nTable: 5 Pin Configuration and Functions\nColumns: PIN | PIN | TYPE | DESCRIPTION\nPIN: V+ | PIN: 8 | TYPE: Power | DESCRIPTION: Positive (highest) supply",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5 Pin Configuration and Functions",
+                      "element_type": "table",
+                      "bm25_score": 28.418497,
+                      "vector_score": 0.77683926,
+                      "fusion_score": 0.026754075124025514,
+                      "rerank_score": 0.19374898076057434,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-ef1f461ae056b6f36c7783ce",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n5 Pin Configuration and Functions\nTable: 5 Pin Configuration and Functions\nColumns: PIN | PIN | TYPE | DESCRIPTION\nPIN: V+ | PIN: 5 | TYPE: Power | DESCRIPTION: Positive (highest) supply",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "5 Pin Configuration and Functions",
+                      "element_type": "table",
+                      "bm25_score": 28.418497,
+                      "vector_score": 0.7769079,
+                      "fusion_score": 0.027346637102734665,
+                      "rerank_score": 0.18629306554794312,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-6df30b6f12a04d80000747e5",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n1 Features\n• Supply range: 2.5V to 5.5V",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "1 Features",
+                      "element_type": "text",
+                      "bm25_score": 26.116375,
+                      "vector_score": 0.7924695,
+                      "fusion_score": 0.029827662395050816,
+                      "rerank_score": 0.0072557684034109116,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-8ca91a2fec32931a0645ac08",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics\nTable: 6.6 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V, T_A=-40°C to +125°C$ | MAX: ±200 | UNIT: μV/V\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | 40 | 125 | VCM | V_CM",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "6.6 Electrical Characteristics",
+                      "element_type": "table",
+                      "bm25_score": 22.484741,
+                      "vector_score": 0.787158,
+                      "fusion_score": 0.027745885954841176,
+                      "rerank_score": 0.02550029195845127,
+                      "truncated": false
+                    },
+                    {
+                      "chunk_id": "chunk-f76a5bd5c0b7cd8c76ef5a26",
+                      "excerpt": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.4 Device Functional Modes\nThe OPAx620 devices are powered on when the supply is connected. These devices operate as single-supply operational amplifiers or dual-supply amplifiers depending on the application. The devices are used with asymmetrical supplies, as long as the differential voltage (V– to V+) is at least 2.5V and no greater than 5.5V (example: V– set to –3.5V and V+ set to 2V).",
+                      "page": null,
+                      "section_id": null,
+                      "section_title": "8.4 Device Functional Modes",
+                      "element_type": "text",
+                      "bm25_score": 29.292809,
+                      "vector_score": null,
+                      "fusion_score": 0.015625,
+                      "rerank_score": 0.15462951362133026,
+                      "truncated": false
+                    }
+                  ],
+                  "truncated": false,
+                  "next_cursor": null
+                }
+              ]
+            }
+          },
+          "status": "success"
+        },
+        {
+          "content": "",
+          "additional_kwargs": {
+            "refusal": null
+          },
+          "response_metadata": {
+            "token_usage": {
+              "completion_tokens": 182,
+              "prompt_tokens": 8565,
+              "total_tokens": 8747,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 1600
+              }
+            },
+            "model_provider": "openai",
+            "model_name": "glm-5.4",
+            "system_fingerprint": null,
+            "id": "msg_20261204142343765786b1bacc46d9",
+            "finish_reason": "tool_calls",
+            "logprobs": null
+          },
+          "type": "ai",
+          "name": null,
+          "id": "lc_run--01a23fb9-1182-7b22-bd09-f3d941b135b9-0",
+          "tool_calls": [
+            {
+              "name": "get_evidence",
+              "args": {
+                "chunk_id": "chunk-2f66cd90ec73b3ceaa4aabc9",
+                "expected_document_id": "legacy:OPA620"
+              },
+              "id": "call_bda29201357146b69545a6d0",
+              "type": "tool_call"
+            },
+            {
+              "name": "get_evidence",
+              "args": {
+                "chunk_id": "chunk-99a692342e08a7487882e57e",
+                "expected_document_id": "legacy:OPA620"
+              },
+              "id": "call_720f68400062473db4cb2e5a",
+              "type": "tool_call"
+            }
+          ],
+          "invalid_tool_calls": [],
+          "usage_metadata": {
+            "input_tokens": 8565,
+            "output_tokens": 182,
+            "total_tokens": 8747,
+            "input_token_details": {
+              "cache_read": 1600
+            },
+            "output_token_details": {}
+          }
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"trace_id\":\"7ab62defdd7e454cbd7f8d735863c641\",\"document_id\":\"legacy:OPA620\",\"revision\":null,\"artifact_version\":\"b87c613f1c5235dd\",\"evidence\":{\"chunk_id\":\"chunk-2f66cd90ec73b3ceaa4aabc9\",\"content\":\"The OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).\",\"conditions\":{},\"page\":null,\"bbox\":null,\"section_id\":\"sec-97f05fea2a9d6e0a9cf5\",\"section_title\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 8.3.1 Operating Voltage\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+              "id": "lc_2dce60ed-35bb-4aeb-9043-22ffd4704da5"
+            }
+          ],
+          "additional_kwargs": {},
+          "response_metadata": {},
+          "type": "tool",
+          "name": "get_evidence",
+          "id": "bf3a291b-967d-4f5b-8829-91c3481c11f7",
+          "tool_call_id": "call_bda29201357146b69545a6d0",
+          "artifact": {
+            "structured_content": {
+              "trace_id": "7ab62defdd7e454cbd7f8d735863c641",
+              "document_id": "legacy:OPA620",
+              "revision": null,
+              "artifact_version": "b87c613f1c5235dd",
+              "evidence": {
+                "chunk_id": "chunk-2f66cd90ec73b3ceaa4aabc9",
+                "content": "The OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V).",
+                "conditions": {},
+                "page": null,
+                "bbox": null,
+                "section_id": "sec-97f05fea2a9d6e0a9cf5",
+                "section_title": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 8.3.1 Operating Voltage",
+                "element_type": "text",
+                "applicable_mpn": [],
+                "source_uri": null
+              }
+            }
+          },
+          "status": "success"
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"trace_id\":\"84d410babb034e61a08a658928e1f32f\",\"document_id\":\"legacy:OPA620\",\"revision\":null,\"artifact_version\":\"b87c613f1c5235dd\",\"evidence\":{\"chunk_id\":\"chunk-99a692342e08a7487882e57e\",\"content\":\"column_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V\",\"conditions\":{},\"page\":null,\"bbox\":null,\"section_id\":\"sec-284bf00462d2eab7f311\",\"section_title\":\"OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 6.3 Recommended Operating Conditions\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+              "id": "lc_3c8eb712-3d52-4f71-8f3e-3ddd81227606"
+            }
+          ],
+          "additional_kwargs": {},
+          "response_metadata": {},
+          "type": "tool",
+          "name": "get_evidence",
+          "id": "e657a4fc-75f2-4743-8c4c-86e8d20afcc5",
+          "tool_call_id": "call_720f68400062473db4cb2e5a",
+          "artifact": {
+            "structured_content": {
+              "trace_id": "84d410babb034e61a08a658928e1f32f",
+              "document_id": "legacy:OPA620",
+              "revision": null,
+              "artifact_version": "b87c613f1c5235dd",
+              "evidence": {
+                "chunk_id": "chunk-99a692342e08a7487882e57e",
+                "content": "column_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V",
+                "conditions": {},
+                "page": null,
+                "bbox": null,
+                "section_id": "sec-284bf00462d2eab7f311",
+                "section_title": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 6.3 Recommended Operating Conditions",
+                "element_type": "table",
+                "applicable_mpn": [],
+                "source_uri": null
+              }
+            }
+          },
+          "status": "success"
+        },
+        {
+          "content": "## OPA620 的工作电源电压范围\n\n**答案：单电源 2.5 V 至 5.5 V（即 ±1.25 V 至 ±2.75 V），器件在 2.7 V 至 5.5 V（±1.35 V 至 ±2.75 V）范围内有完整规格。**\n\n以下依据手册原文：\n\n| 手册位置 | 内容 |\n|---|---|\n| **§6.3 Recommended Operating Conditions**（表 6.3，参数 $V_S$，$V_S=(V+)-(V-)$） | MIN **2.5**，MAX **5.5**，单位 V |\n| **§8.3.1 Operating Voltage** | “The OPAx620 is specified over a power-supply range of **2.7 V to 5.5 V (±1.35 V to ±2.75 V)**. However, the supply voltage ranges from **2.5 V to 5.5 V (±1.25 V to ±2.75 V)**.” |\n| **§1 Features** | “Supply range: 2.5 V to 5.5 V” |\n| **§3 Description** | “operates from a single or dual supply voltage ranging from 2.5 V (±1.25 V) to 5.5 V (±2.75 V)” |\n| **§8.4 Device Functional Modes** | 可用单电源或双电源，也可非对称供电，只要 (V+ − V−) **至少 2.5 V、不高于 5.5 V**（例：V− = −3.5 V、V+ = 2 V） |\n\n**区分说明（避免混淆）：**\n- **2.5 V–5.5 V**：推荐工作条件（Recommended Operating Conditions）给出的电源电压范围，也是可工作的下限。\n- **2.7 V–5.5 V**：器件**电参数规格（specified）** 的范围，即大部分数据手册指标在该范围内保证。在 2.5 V–2.7 V 之间可以工作，但 2.7 V 以下不保证完整规格。\n- **7.5 V**：仅为 **§6.1 Absolute Maximum Ratings** 中的 $V_S$ 绝对最大额定值，不是工作电压。\n\n补充：§6.6 Electrical Characteristics 中 PSRR 的测试条件写为 $V_S$ = 2.7 V 至 5.5 V，$V_{CM}$ = $(V_S/2) - 0.55$ V（典型 ±30 μV/V，最大 ±100 μV/V；$T_A$ = −40 °C 至 +125 °C 时最大 ±200 μV/V）。\n\n注：检索工具未返回页码（page 字段为 null），以上定位以手册章节号为准。",
+          "additional_kwargs": {
+            "refusal": null
+          },
+          "response_metadata": {
+            "token_usage": {
+              "completion_tokens": 727,
+              "prompt_tokens": 9108,
+              "total_tokens": 9835,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": {
+                "audio_tokens": null,
+                "cache_write_tokens": null,
+                "cached_tokens": 0
+              }
+            },
+            "model_provider": "openai",
+            "model_name": "glm-5.4",
+            "system_fingerprint": null,
+            "id": "msg_20261204142346b8d8c98a307b4997",
+            "finish_reason": "stop",
+            "logprobs": null
+          },
+          "type": "ai",
+          "name": null,
+          "id": "lc_run--01a23fb9-1cc9-7422-8deb-e199ab85758e-0",
+          "tool_calls": [],
+          "invalid_tool_calls": [],
+          "usage_metadata": {
+            "input_tokens": 9108,
+            "output_tokens": 727,
+            "total_tokens": 9835,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          }
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "legacy:OPA620",
+            "queries": [
+              {
+                "query": "operating supply voltage range",
+                "query_id": "q1"
+              },
+              {
+                "query": "supply voltage minimum maximum",
+                "query_id": "q2"
+              },
+              {
+                "query": "V+ V- power supply range specified",
+                "query_id": "q3"
+              }
+            ]
+          },
+          "id": "call_7a2be56076644a97a587a3ca",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-2f66cd90ec73b3ceaa4aabc9",
+            "expected_document_id": "legacy:OPA620"
+          },
+          "id": "call_bda29201357146b69545a6d0",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-99a692342e08a7487882e57e",
+            "expected_document_id": "legacy:OPA620"
+          },
+          "id": "call_720f68400062473db4cb2e5a",
+          "type": "tool_call"
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-2f66cd90ec73b3ceaa4aabc9",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 8.3.1 Operating Voltage",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "The OPAx620 is specified over a power-supply range of 2.7V to 5.5V (±1.35V to ±2.75V). However, the supply voltage ranges from 2.5V to 5.5V (±1.25V to ±2.75V)."
+        },
+        {
+          "chunk_id": "chunk-18dcd6574443347ac08cd084",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "3 Description",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n3 Description\nThe OPAx620 operates from a single or dual supply voltage ranging from 2.5V (±1.25V) to 5.5V (±2.75V). It features a wide common-mode input range extending beyond the supply rails, and delivers a rail-to-rail output swing within 30mV of the positive and negative supplies, enabling a wide dynamic range."
+        },
+        {
+          "chunk_id": "chunk-6df30b6f12a04d80000747e5",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "1 Features",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n1 Features\n• Supply range: 2.5V to 5.5V"
+        },
+        {
+          "chunk_id": "chunk-99a692342e08a7487882e57e",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 6.3 Recommended Operating Conditions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "column_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MIN: 2.5 | MAX: 5.5 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-6736df16794706e6242354a2",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "9.3 Power Supply Recommendations",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.3 Power Supply Recommendations\nThe OPAx620 family of devices is specified for operation from 2.7V to 5.5V (±1.35V to ±2.75V); many specifications apply from $- 4 0 ^ { \\circ } \\mathbf { C }$ to $+ 1 2 5 ^ { \\circ } C$\nSearch aliases: 40 | 125"
+        },
+        {
+          "chunk_id": "chunk-4ebb33852808d2a092a3d278",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "8.3.2 Rail-to- Rail Input",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.2 Rail-to- Rail Input\nThe specified input common-mode voltage range of OPAx620 extends 100mV beyond the supply rails. This extended range is achieved with a complementary input stage: an N-channel input differential pair in parallel with a P-channel differential pair; see also Section 8.2. The N-channel pair is active for input voltages close to the positive rail, typically (V+) − 1.2V to 100mV greater than the positive supply. The P-channel pair is active for inputs from 100mV less than the negative supply to approximately (V+) − 1.2V. There is a small transition region, typically (V+) − 1.5V to (V+) − 0.9V, in which both pairs are active. This 600mV transition region vary ±500mV with process variation. Therefore, the transition region (both input stages active) range from (V+) − 2V to (V+) − 1.5V on the low end, up to (V+) − 0.9V to (V+) − 0.4V on the high end.\nSearch aliases: P-channel | P沟道 | N-channel | N沟道"
+        },
+        {
+          "chunk_id": "chunk-f2e935a8b24e77b8b6fe02e8",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "8.3.1 Operating Voltage",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.3.1 Operating Voltage\n8.3.1 Operating Voltage"
+        },
+        {
+          "chunk_id": "chunk-f76a5bd5c0b7cd8c76ef5a26",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "8.4 Device Functional Modes",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n8.4 Device Functional Modes\nThe OPAx620 devices are powered on when the supply is connected. These devices operate as single-supply operational amplifiers or dual-supply amplifiers depending on the application. The devices are used with asymmetrical supplies, as long as the differential voltage (V– to V+) is at least 2.5V and no greater than 5.5V (example: V– set to –3.5V and V+ set to 2V)."
+        },
+        {
+          "chunk_id": "chunk-7b072df70bb18797d0c73cee",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "9.2.1.1 Design Requirements",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.2.1.1 Design Requirements\n| PARAMETER | EXAMPLE VALUE | | --- | --- | | Supply voltage, $V_{CC}$ | 3.3V | | Input offset voltage across temperature | $\\pm 1$mV | | $I_{Sense}$ | 100mA - 2A | | $R_{Sense}$ | 15mΩ | | $R_1$ | 5.1Ω | | $R_2$ | 510Ω |\nSearch aliases: 1 | 2 | VCC | V_CC | ISense | I_Sense | RSense | R_Sense"
+        },
+        {
+          "chunk_id": "chunk-2215db5cc136e88c96181809",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "9.2.2 CPU/GPU Supply Voltage Monitoring",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.2.2 CPU/GPU Supply Voltage Monitoring\n9.2.2 CPU/GPU Supply Voltage Monitoring"
+        },
+        {
+          "chunk_id": "chunk-f89939b3b7db69a961d2ef70",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "6.1 Absolute Maximum Ratings",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.1 Absolute Maximum Ratings\nTable: 6.1 Absolute Maximum Ratings\nColumns: MIN | MAX | UNIT\ncolumn_1: $V_S$ | column_2: Supply voltage, $V_S = (V+) - (V-)$ | MAX: 7.5 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-cb7b053c850d4eb91ee7a46a",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "6.6 Electrical Characteristics (continued)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics (continued)\nTable: 6.6 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Output voltage swing from supply rails | TEST CONDITIONS: $V_{S}$ = 5.5V, $V_{ID}$ = 0.5V | TYP: 0.02 | MAX: 0.05 | UNIT: V\nSearch aliases: VS | V_S | VID | V_ID"
+        },
+        {
+          "chunk_id": "chunk-565518d6ba8710c8fb54e4d2",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "6.6 Electrical Characteristics (continued)",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics (continued)\nTable: 6.6 Electrical Characteristics (continued)\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Output voltage swing from supply rails | TEST CONDITIONS: $V_{S}$ = 5.5V, $T_A$ = -40°C to +125°C, $V_{ID}$ = 0.5V | MAX: 0.1 | UNIT: V\nSearch aliases: VS | V_S | VID | V_ID"
+        },
+        {
+          "chunk_id": "chunk-976627c379cc7639790ab19a",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "6.1 Absolute Maximum Ratings",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.1 Absolute Maximum Ratings\nTable: 6.1 Absolute Maximum Ratings\nColumns: MIN | MAX | UNIT\ncolumn_1: $V_I$ | column_2: Signal input terminals | MIN: (V-) - 0.5 | MAX: (V+) + 0.5 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-59fb6d4fd64c47e9faf22afd",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "9.4.1.1 Power Dissipation",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n9.4.1.1 Power Dissipation\nPower dissipation depends on power-supply voltage, signal and load conditions. With dc signals, power dissipation is equal to the product of output current times the voltage across the conducting output transistor, $V _ { S } - V _ { 0 }$ . Power dissipation is minimized by using the lowest possible power-supply voltage necessary to provide the required output voltage swing.\nSearch aliases: 0 | VS | V_S | maximum power dissipation"
+        },
+        {
+          "chunk_id": "chunk-cae04a9f6bd3a7eea4f24ed2",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "6.6 Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics\nTable: 6.6 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V$ | TYP: ±30 | MAX: ±100 | UNIT: μV/V\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | VCM | V_CM"
+        },
+        {
+          "chunk_id": "chunk-8ca91a2fec32931a0645ac08",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "6.6 Electrical Characteristics",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n6.6 Electrical Characteristics\nTable: 6.6 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: PSRR | PARAMETER: Power-supply rejection ratio | TEST CONDITIONS: $V_S=2.7V to 5.5V, V_{CM}=(V_S/2)-0.55V, T_A=-40°C to +125°C$ | MAX: ±200 | UNIT: μV/V\nSearch aliases: uV | microvolt | 微伏 | 2.7 | 5.5 | 2 | 0.55 | 40 | 125 | VCM | V_CM"
+        },
+        {
+          "chunk_id": "chunk-72cbb869cf37c87850224c92",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "5 Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n5 Pin Configuration and Functions\nTable: 5 Pin Configuration and Functions\nColumns: PIN | PIN | TYPE | DESCRIPTION\nPIN: V+ | PIN: 8 | TYPE: Power | DESCRIPTION: Positive (highest) supply"
+        },
+        {
+          "chunk_id": "chunk-ef1f461ae056b6f36c7783ce",
+          "document_id": "legacy:OPA620",
+          "page": null,
+          "bbox": null,
+          "section_title": "5 Pin Configuration and Functions",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier\n5 Pin Configuration and Functions\nTable: 5 Pin Configuration and Functions\nColumns: PIN | PIN | TYPE | DESCRIPTION\nPIN: V+ | PIN: 5 | TYPE: Power | DESCRIPTION: Positive (highest) supply"
+        }
+      ],
+      "judge_seconds": 22.807
+    }
+  ],
+  "metrics": {
+    "judge_attempted_cases": 1,
+    "evaluated_cases": 1,
+    "judge_failed_cases": 0,
+    "passed_cases": 1,
+    "partial_cases": 0,
+    "failed_cases": 0,
+    "completion_rate": 1.0,
+    "pass_rate": 1.0,
+    "response_accuracy": 1.0,
+    "semantic_correctness": 1.0,
+    "numeric_correctness": 1.0,
+    "unit_correctness": 1.0,
+    "qualifier_correctness": 1.0,
+    "condition_completeness": 1.0,
+    "citation_groundedness": 0.75
+  },
+  "agent_completed": 1,
+  "pass_rate_all_attempted": 1.0
+}
