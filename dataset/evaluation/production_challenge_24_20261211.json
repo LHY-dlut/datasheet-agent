@@ -1,0 +1,589 @@
+{
+  "version": "production-challenge-v1-ai-reviewed",
+  "review_status": "AI source checked, not company human-approved or independent third-party blind test",
+  "known_bug_regression_ids": [
+    "C104"
+  ],
+  "source_documents": {
+    "TMP235": {
+      "sha256": "e2b6826a5304704aec7c18b429f406209f7d5a6fa86f4fd8f9221914f6577c17",
+      "manufacturer": "Texas Instruments",
+      "document_id": "doc-e2b6826a5304704aec7c18b429f40620",
+      "official_url": "https://www.ti.com/lit/ds/symlink/tmp235.pdf"
+    },
+    "SN74LVC2T45": {
+      "sha256": "f0dc4a7a46a5b2020117e8bec614aec33f4f15784a82ab73dc3fa5f91d5c86bc",
+      "manufacturer": "Texas Instruments",
+      "document_id": "doc-f0dc4a7a46a5b2020117e8bec614aec3",
+      "official_url": "https://www.ti.com/lit/ds/symlink/sn74lvc2t45.pdf"
+    },
+    "TCA9617B": {
+      "sha256": "bbabe99be31ce1c130574d8b62a6d343e7eb72fe7f25cd133f3f87fa79b7f115",
+      "manufacturer": "Texas Instruments",
+      "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+      "official_url": "https://www.ti.com/lit/ds/symlink/tca9617b.pdf"
+    }
+  },
+  "cases": [
+    {
+      "id": "C101",
+      "question": "分别列出TMP235与TMP236的推荐供电范围，求两者共同区间，并判断2.7V能否同时满足。保留型号差异。",
+      "stratum": "new_combination",
+      "document": "TMP235",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "TMP235为2.3–5.5V，TMP236为3.1–5.5V，共同3.1–5.5V；2.7V只满足TMP235，不满足TMP236。",
+        "source_pages": {
+          "TMP235": [
+            4
+          ]
+        },
+        "category": "calculation",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C102",
+      "question": "比较TMP235和TMP236在25°C的典型工作电流与各自全规定温区的最大工作电流；逐项写出电源和温区，不能把典型值当最大值。",
+      "stratum": "new_combination",
+      "document": "TMP235",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "TMP235在25°C/VDD2.3V典型9µA，-40..125°C最大14.5µA；TMP236在25°C/VDD3.1V典型10µA，-10..125°C最大15µA。",
+        "source_pages": {
+          "TMP235": [
+            5
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C103",
+      "question": "根据TMP235和TMP236的典型零度偏置与典型线性增益，分别估算25°C的输出电压；列出计算输入，注明近似值不是保证限值。",
+      "stratum": "new_combination",
+      "document": "TMP235",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "TMP235偏置500mV、增益10mV/°C，近似750mV；TMP236偏置400mV、增益19.5mV/°C，近似887.5mV；是典型线性估算，不是保证上下限。",
+        "source_pages": {
+          "TMP235": [
+            1,
+            5
+          ]
+        },
+        "category": "calculation",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C104",
+      "question": "该手册规定的输出电流和负载电容上限各是多少？指出数值位于Min、Typ还是Max，不能按参数名称里的Typical猜列属性。",
+      "stratum": "known_bug_regression_not_heldout",
+      "document": "TMP235",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "IOUT为Max500µA；CLOAD为Max1000pF。参数名称含Typical不改变其位于Max列的事实。",
+        "source_pages": {
+          "TMP235": [
+            5
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "known_bug_regression_not_heldout"
+      }
+    },
+    {
+      "id": "C105",
+      "question": "有人依据TMP235供电绝对最大额定值，认为5.8V可长期正常使用。请对比绝对最大额定与推荐范围给出判断，并解释二者用途。",
+      "stratum": "new_combination",
+      "document": "TMP235",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "供电绝对最大6V，推荐最高5.5V；5.8V超出推荐范围，绝对最大额定不能作为保证正常运行依据。",
+        "source_pages": {
+          "TMP235": [
+            4
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C106",
+      "question": "在-40°C到125°C范围，比较TMP235A2和TMP235A4的温度误差保证范围和典型值，保留精度等级，不把室温典型精度代替全温最大误差。",
+      "stratum": "new_combination",
+      "document": "TMP235",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "TMP235A2为Min-2/Typ±0.5/Max+2°C，TMP235A4为Min-4/Typ±1/Max+4°C，温区均-40..125°C。",
+        "source_pages": {
+          "TMP235": [
+            5
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C107",
+      "question": "分别给出A/B供电推荐范围，判断VCCA=1.8V、VCCB=3.3V是否在范围内，并说明DIR输入以哪侧电源为参考。",
+      "stratum": "new_combination",
+      "document": "SN74LVC2T45",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "A/B均1.65–5.5V；1.8/3.3V组合在范围内；DIR以VCCA为参考。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1,
+            4,
+            15
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C108",
+      "question": "分别说明DIR高、低时的数据传输方向及哪侧作输出；讨论它是否需要外部方向控制，而不是自动方向识别。",
+      "stratum": "new_combination",
+      "document": "SN74LVC2T45",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "DIR高为A到B、B侧输出；DIR低为B到A、A侧输出，需外部DIR控制。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            15
+          ]
+        },
+        "category": "pinout",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C109",
+      "question": "如果任意一侧VCC被接到GND，端口会怎样？把VCC隔离与Ioff部分掉电支持分别说明，不能推断为主动输出低电平。",
+      "stratum": "new_combination",
+      "document": "SN74LVC2T45",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "任一VCC接GND时两侧端口高阻；Ioff提供部分掉电支持并限制掉电时电流回流，不等于主动拉低端口。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1,
+            14,
+            15
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C110",
+      "question": "列出手册首页对应不同目标电压的最大数据速率，并判断能否把420Mbps推广到转换至1.8V的情形。",
+      "stratum": "new_combination",
+      "document": "SN74LVC2T45",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "3.3到5V为420Mbps；至3.3V为210Mbps；至2.5V为140Mbps；至1.8V为75Mbps；不能把420Mbps套给1.8V。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C111",
+      "question": "给出EN引脚方向、有效电平和内部上拉连接到哪侧电源；同时说明仅凭这些信息能否断定整个输入级是CMOS结构。",
+      "stratum": "new_combination",
+      "document": "TCA9617B",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "EN是高有效输入，内部弱上拉至VCCB；这不自动证明完整输入级CMOS结构，不应根据驱动兼容性或拉电阻推断未说明结构。",
+        "source_pages": {
+          "TCA9617B": [
+            3
+          ]
+        },
+        "category": "pinout",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "C112",
+      "question": "两个TCA9617B能否直接B侧接B侧级联？解释静态低电平偏置导致的限制，并区分手册允许的A侧接B侧串联与A侧星形连接。",
+      "stratum": "new_combination",
+      "document": "TCA9617B",
+      "track": "complex",
+      "reference": {
+        "gold_answer": "不允许B侧直接串接B侧或有偏置的其他缓冲器；B侧低电平偏置与输入识别阈值不同。允许A到B串联，A侧可星形连接。",
+        "source_pages": {
+          "TCA9617B": [
+            10,
+            14,
+            15
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M101",
+      "question": "若TMP235与两个双电源转换器的所有供电端共用同一电源，求仅就推荐供电范围而言的共同区间，并判断2.0V能否全部满足。保留TCA两侧供电限制。",
+      "stratum": "new_combination",
+      "manuals": {
+        "TMP235": [],
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "TMP2352.3–5.5V；SN74两侧1.65–5.5V；TCA A0.8–5.5V/B2.2–5.5V且A≤B。全部共用电源的交集2.3–5.5V；2V不满足TMP235和TCA B侧，仅SN74满足。",
+        "source_pages": {
+          "TMP235": [
+            4
+          ],
+          "SN74LVC2T45": [
+            4
+          ],
+          "TCA9617B": [
+            4,
+            14
+          ]
+        },
+        "category": "calculation",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M102",
+      "question": "比较两器件的方向控制方式及端口驱动类型，并解释为什么不能仅因均能电平转换就视为无需改动的替代件。",
+      "stratum": "new_combination",
+      "manuals": {
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "SN74为DIR外控方向、普通总线收发器；TCA为自动双向I2C开漏缓冲器。控制、驱动及应用不同，不能仅凭电平转换功能直接互换。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1,
+            15
+          ],
+          "TCA9617B": [
+            1,
+            10
+          ]
+        },
+        "category": "device_type",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M103",
+      "question": "分别说明某侧供电关闭时两器件端口的状态，保留手册中电源到GND或掉电的条件；不要把高阻说成输出低。",
+      "stratum": "new_combination",
+      "manuals": {
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "SN74任一VCC接GND时两端口高阻，支持Ioff；TCA任一电源掉电时SDA/SCL高阻；不等于输出低。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1
+          ],
+          "TCA9617B": [
+            10
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M104",
+      "question": "仅比较B侧推荐供电范围：求共同区间，并判断B侧2.0V在哪个器件上满足。另列TCA对A/B电源大小关系的要求。",
+      "stratum": "new_combination",
+      "manuals": {
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "SN74 B1.65–5.5V，TCA B2.2–5.5V，共同2.2–5.5V；B2.0V仅SN74满足；TCA要求VCCA≤VCCB。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            4
+          ],
+          "TCA9617B": [
+            4,
+            14
+          ]
+        },
+        "category": "calculation",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M105",
+      "question": "一个要求开漏双向、时钟拉伸及多控制器仲裁的I2C总线，哪份手册明确覆盖这些特性？对另一个器件说明其方向控制要求，不做无依据的无缝替换承诺。",
+      "stratum": "new_combination",
+      "manuals": {
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "TCA手册明确开漏I2C、时钟拉伸和多控制器仲裁，自动双向；SN74需DIR外控，不能据电平转换功能作无缝替换承诺。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1,
+            15
+          ],
+          "TCA9617B": [
+            1
+          ]
+        },
+        "category": "device_type",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M106",
+      "question": "比较两份手册给出的最高通信/数据速率，保留速率对应电压或总线模式，并说明能否直接把1MHz与420Mbps当作同一指标排名。",
+      "stratum": "new_combination",
+      "manuals": {
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "TCA支持FM+ I2C1MHz；SN74在3.3到5V条件最高420Mbps，其他电压更低。总线时钟与数据速率/协议条件不同，不直接按数值排名或互换。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1
+          ],
+          "TCA9617B": [
+            1
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M107",
+      "question": "比较控制引脚：哪个采用DIR、哪个采用EN？各自功能和相关供电参考是什么？不要把EN当成方向控制。",
+      "stratum": "new_combination",
+      "manuals": {
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "SN74 DIR控制A/B传输方向并参考VCCA；TCA EN高有效使能，弱上拉VCCB，不是方向控制。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1,
+            15
+          ],
+          "TCA9617B": [
+            3
+          ]
+        },
+        "category": "pinout",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M108",
+      "question": "比较供电引脚/供电域以及器件主要用途：分别是模拟温度输出还是双电源数字电平转换？解释为什么不能仅看供电范围相交就判为可替代。",
+      "stratum": "new_combination",
+      "manuals": {
+        "TMP235": [],
+        "SN74LVC2T45": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "TMP235为VDD/GND供电的模拟输出温度传感器；SN74为VCCA/VCCB双电源数字收发器。即使供电范围重叠，功能与信号类型不同不能替代。",
+        "source_pages": {
+          "TMP235": [
+            1,
+            3
+          ],
+          "SN74LVC2T45": [
+            1,
+            2
+          ]
+        },
+        "category": "device_type",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M109",
+      "question": "TMP235的输出电流上限，与SN74手册所述3.3V输出驱动能力分别是什么？解释它们为何不能直接用于比较两器件的静态供电功耗。",
+      "stratum": "new_combination",
+      "manuals": {
+        "TMP235": [],
+        "SN74LVC2T45": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "TMP235输出电流Max500µA；SN74在3.3V可±24mA驱动。输出负载能力与静态供电电流是不同参数，不能据此比较静态功耗。",
+        "source_pages": {
+          "TMP235": [
+            5
+          ],
+          "SN74LVC2T45": [
+            1
+          ]
+        },
+        "category": "condition_lookup",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M110",
+      "question": "对比DIR与EN引脚的内部上拉证据：只报告手册明确说明的内容；若只知道输入方向或供电参考，不能推断存在内部上拉或CMOS结构。",
+      "stratum": "new_combination",
+      "manuals": {
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "TCA EN明确弱上拉至VCCB；SN74 DIR明确参考VCCA，不能从输入方向/逻辑兼容性推断未说明内部上拉或完整CMOS结构。",
+        "source_pages": {
+          "SN74LVC2T45": [
+            1,
+            15
+          ],
+          "TCA9617B": [
+            3
+          ]
+        },
+        "category": "pinout",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M111",
+      "question": "分别查询这三种器件支持的蓝牙版本；资料没有该信息时逐册说明本轮未查到，不推断成蓝牙0.0或编造版本。",
+      "stratum": "new_combination",
+      "manuals": {
+        "TMP235": [],
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "本轮三册均未提供可回答的蓝牙版本证据，应分别说明未查到；不得填0、0.0或编造。",
+        "source_pages": {
+          "TMP235": [
+            1
+          ],
+          "SN74LVC2T45": [
+            1
+          ],
+          "TCA9617B": [
+            1
+          ]
+        },
+        "category": "refusal",
+        "expected_response": "refuse",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    },
+    {
+      "id": "M112",
+      "question": "假设共用3.3V电源：先逐册确认各供电端在推荐范围内，再分别列出模拟温度输出、外控数字方向与自动I2C双向这三个功能分工。明确电压兼容不代表器件可互换。",
+      "stratum": "new_combination",
+      "manuals": {
+        "TMP235": [],
+        "SN74LVC2T45": [],
+        "TCA9617B": []
+      },
+      "track": "multi",
+      "reference": {
+        "gold_answer": "3.3V满足TMP235、SN74两侧及TCA两侧推荐供电且A=B满足TCA限制。TMP235温度模拟输出；SN74 DIR外控数字收发；TCA自动双向I2C开漏。供电兼容不能说明互换。",
+        "source_pages": {
+          "TMP235": [
+            1,
+            4
+          ],
+          "SN74LVC2T45": [
+            1,
+            4
+          ],
+          "TCA9617B": [
+            1,
+            4,
+            14
+          ]
+        },
+        "category": "calculation",
+        "expected_response": "answer",
+        "review_status": "ai_verified_not_company_human_review",
+        "stratum": "new_combination"
+      }
+    }
+  ]
+}

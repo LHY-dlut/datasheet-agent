@@ -1,0 +1,2225 @@
+{
+  "id": "C04",
+  "arm": "before",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+      "sha256": "b018e20dbe34b63a43e49365518b186ef0e0e8e899deeabc1c9f53a3a10c1add",
+      "chunk_count": 3168
+    }
+  ],
+  "question": "For STM32G474RE firmware, compare the allowed CPU clock in regulator Range 1 boost, Range 1 normal and Range 2. Give one ceiling per mode and identify whether 160 MHz fits the stated mode.",
+  "error": null,
+  "answer": "- Using only document_id=doc-b018e20dbe34b63a43e49365518b186e, verify that the documented CPU clock limits for the named regulator modes apply to STM32G474RE, including any relevant package qualification stated in the document.：已查证。Table 1 (p. 2) lists STM32G474RE under STM32G474xE [chunk-da89d0bd868f56dcfe16479b]. Table 2 (p. 16) identifies LQFP64 for STM32G474Rx [chunk-7594b56b5c8a8800d2cf6b74].；The CPU clock limits for Range 1 boost, Range 1 normal, and Range 2 in §3.11.3 (p. 24) apply to STM32G474RE; the limits are stated without a package-specific exception [chunk-da89d0bd868f56dcfe16479b] [chunk-f3ce398a6fbe1fd84e71f384].（条件：STM32G474RE (STM32G474xE), LQFP64 [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74].） [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74] [chunk-f3ce398a6fbe1fd84e71f384]\n- For regulator Range 1 boost mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.：未完成。模型未返回唯一的计划查询项，尚未完成查证。\n- For regulator Range 1 normal mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.：已查证。Maximum CPU clock: 150 MHz (§3.11.3, p. 24) [chunk-f3ce398a6fbe1fd84e71f384].；No. 160 MHz exceeds the Range 1 normal-mode limit [chunk-f3ce398a6fbe1fd84e71f384].（条件：Applies with the voltage regulator in Range 1 normal mode [chunk-f3ce398a6fbe1fd84e71f384].） [chunk-f3ce398a6fbe1fd84e71f384]\n- For regulator Range 2, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.：未完成。请求预算耗尽，本字段未启动。",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "part_scope",
+          "question": "Using only document_id=doc-b018e20dbe34b63a43e49365518b186e, verify that the documented CPU clock limits for the named regulator modes apply to STM32G474RE, including any relevant package qualification stated in the document.",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range1_boost",
+          "question": "For regulator Range 1 boost mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+          "depends_on": [
+            "part_scope"
+          ],
+          "activation_condition": "The document establishes applicability of the Range 1 boost CPU clock specification to STM32G474RE.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range1_normal",
+          "question": "For regulator Range 1 normal mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+          "depends_on": [
+            "part_scope"
+          ],
+          "activation_condition": "The document establishes applicability of the Range 1 normal CPU clock specification to STM32G474RE.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "range2",
+          "question": "For regulator Range 2, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+          "depends_on": [
+            "part_scope"
+          ],
+          "activation_condition": "The document establishes applicability of the Range 2 CPU clock specification to STM32G474RE.",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "part_scope",
+        "question": "Using only document_id=doc-b018e20dbe34b63a43e49365518b186e, verify that the documented CPU clock limits for the named regulator modes apply to STM32G474RE, including any relevant package qualification stated in the document.",
+        "status": "supported",
+        "fact": "Table 1 (p. 2) lists STM32G474RE under STM32G474xE [chunk-da89d0bd868f56dcfe16479b]. Table 2 (p. 16) identifies LQFP64 for STM32G474Rx [chunk-7594b56b5c8a8800d2cf6b74].",
+        "conclusion": "The CPU clock limits for Range 1 boost, Range 1 normal, and Range 2 in §3.11.3 (p. 24) apply to STM32G474RE; the limits are stated without a package-specific exception [chunk-da89d0bd868f56dcfe16479b] [chunk-f3ce398a6fbe1fd84e71f384].",
+        "conditions": [
+          "STM32G474RE (STM32G474xE), LQFP64 [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74]."
+        ],
+        "chunk_ids": [
+          "chunk-da89d0bd868f56dcfe16479b",
+          "chunk-7594b56b5c8a8800d2cf6b74",
+          "chunk-f3ce398a6fbe1fd84e71f384"
+        ]
+      },
+      {
+        "field_id": "range1_boost",
+        "question": "For regulator Range 1 boost mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "chunk_ids": []
+      },
+      {
+        "field_id": "range1_normal",
+        "question": "For regulator Range 1 normal mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+        "status": "supported",
+        "fact": "Maximum CPU clock: 150 MHz (§3.11.3, p. 24) [chunk-f3ce398a6fbe1fd84e71f384].",
+        "conclusion": "No. 160 MHz exceeds the Range 1 normal-mode limit [chunk-f3ce398a6fbe1fd84e71f384].",
+        "conditions": [
+          "Applies with the voltage regulator in Range 1 normal mode [chunk-f3ce398a6fbe1fd84e71f384]."
+        ],
+        "chunk_ids": [
+          "chunk-f3ce398a6fbe1fd84e71f384"
+        ]
+      },
+      {
+        "field_id": "range2",
+        "question": "For regulator Range 2, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "请求预算耗尽，本字段未启动。",
+        "conditions": [],
+        "chunk_ids": []
+      }
+    ],
+    "planned_fields": 4,
+    "supported_fields": 2,
+    "status": "partial",
+    "covered_fields": 2,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 12,
+      "model_calls": 13,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "part_scope",
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "supported",
+        "seconds": 62.578,
+        "reason": null,
+        "tool_calls": 5,
+        "model_calls": 4,
+        "tool_limit": 16,
+        "model_limit": 10
+      },
+      {
+        "field_id": "range1_boost",
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "failed",
+        "seconds": 69.395,
+        "reason": "本轮查证未完整结束：TimeoutError",
+        "tool_calls": 4,
+        "model_calls": 5,
+        "tool_limit": 12,
+        "model_limit": 7
+      },
+      {
+        "field_id": "range1_normal",
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "supported",
+        "seconds": 62.078,
+        "reason": null,
+        "tool_calls": 3,
+        "model_calls": 4,
+        "tool_limit": 12,
+        "model_limit": 7
+      },
+      {
+        "field_id": "range2",
+        "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+        "status": "failed",
+        "seconds": 0.0,
+        "reason": "budget_exhausted",
+        "tool_calls": 0,
+        "model_calls": 0,
+        "tool_limit": 28,
+        "model_limit": 11
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"part_scope\",\"question\":\"Using only document_id=doc-b018e20dbe34b63a43e49365518b186e, verify that the documented CPU clock limits for the named regulator modes apply to STM32G474RE, including any relevant package qualification stated in the document.\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"range1_boost\",\"question\":\"For regulator Range 1 boost mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.\",\"depends_on\":[\"part_scope\"],\"activation_condition\":\"The document establishes applicability of the Range 1 boost CPU clock specification to STM32G474RE.\",\"accept_not_found_dependency\":false},{\"id\":\"range1_normal\",\"question\":\"For regulator Range 1 normal mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.\",\"depends_on\":[\"part_scope\"],\"activation_condition\":\"The document establishes applicability of the Range 1 normal CPU clock specification to STM32G474RE.\",\"accept_not_found_dependency\":false},{\"id\":\"range2\",\"question\":\"For regulator Range 2, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.\",\"depends_on\":[\"part_scope\"],\"activation_condition\":\"The document establishes applicability of the Range 2 CPU clock specification to STM32G474RE.\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_6edae25a170b4b408bd252403bddead8",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_03cbf1ebbe2e2dc9006b193d1a02cc87d0a84654519e09ad2d",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03cbf1ebbe2e2dc9006b193d192de087d095fae94a289c2871",
+        "created_at": 1796816153.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03cbf1ebbe2e2dc9006b193d192de087d095fae94a289c2871",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "part_scope",
+                "question": "Using only document_id=doc-b018e20dbe34b63a43e49365518b186e, verify that the documented CPU clock limits for the named regulator modes apply to STM32G474RE, including any relevant package qualification stated in the document.",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range1_boost",
+                "question": "For regulator Range 1 boost mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+                "depends_on": [
+                  "part_scope"
+                ],
+                "activation_condition": "The document establishes applicability of the Range 1 boost CPU clock specification to STM32G474RE.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range1_normal",
+                "question": "For regulator Range 1 normal mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+                "depends_on": [
+                  "part_scope"
+                ],
+                "activation_condition": "The document establishes applicability of the Range 1 normal CPU clock specification to STM32G474RE.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "range2",
+                "question": "For regulator Range 2, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.",
+                "depends_on": [
+                  "part_scope"
+                ],
+                "activation_condition": "The document establishes applicability of the Range 2 CPU clock specification to STM32G474RE.",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_6edae25a170b4b408bd252403bddead8",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 674,
+        "output_tokens": 382,
+        "total_tokens": 1056,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='part_scope', question='Using only document_id=doc-b018e20dbe34b63a43e49365518b186e, verify that the documented CPU clock limits for the named regulator modes apply to STM32G474RE, including any relevant package qualification stated in the document.', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='range1_boost', question=\"For regulator Range 1 boost mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.\", depends_on=['part_scope'], activation_condition='The document establishes applicability of the Range 1 boost CPU clock specification to STM32G474RE.', accept_not_found_dependency=False), QuestionField(id='range1_normal', question=\"For regulator Range 1 normal mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.\", depends_on=['part_scope'], activation_condition='The document establishes applicability of the Range 1 normal CPU clock specification to STM32G474RE.', accept_not_found_dependency=False), QuestionField(id='range2', question=\"For regulator Range 2, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.\", depends_on=['part_scope'], activation_condition='The document establishes applicability of the Range 2 CPU clock specification to STM32G474RE.', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "9e184c55-2001-4ade-a3d3-d1b90c6b4179",
+      "tool_call_id": "call_6edae25a170b4b408bd252403bddead8",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"queries\":[{\"query_id\":\"scope\",\"query\":\"STM32G474RE STM32G474xE datasheet device summary packages ordering information R E LQFP64 UFQFPN64 WLCSP CPU clock regulator range applicability\",\"limit\":7},{\"query_id\":\"mode\",\"query\":\"CPU clock frequency Range 1 boost Range 1 normal Range 2 voltage regulator working conditions fCPU STM32G474 qualification device package\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_008710c88af34b4aa61c80dde0969309",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_053147061888772d006b193d2a44a087d2a362002e44b98f6d",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_053147061888772d006b193d25ba4487d288f1011caa49e205",
+        "created_at": 1796816165.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_053147061888772d006b193d25ba4487d288f1011caa49e205",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "queries": [
+              {
+                "query_id": "scope",
+                "query": "STM32G474RE STM32G474xE datasheet device summary packages ordering information R E LQFP64 UFQFPN64 WLCSP CPU clock regulator range applicability",
+                "limit": 7
+              },
+              {
+                "query_id": "mode",
+                "query": "CPU clock frequency Range 1 boost Range 1 normal Range 2 voltage regulator working conditions fCPU STM32G474 qualification device package",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_008710c88af34b4aa61c80dde0969309",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1930,
+        "output_tokens": 140,
+        "total_tokens": 2070,
+        "input_token_details": {
+          "cache_creation": 262,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c6d38766c5e54ddbb1d03d0e961f2363\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"results\":[{\"query_id\":\"scope\",\"evidence\":[{\"chunk_id\":\"chunk-da89d0bd868f56dcfe16479b\",\"excerpt\":\"Includes ST state-of-the-art patented technology\\nTable: Table 1. Device summary\\nColumns: Reference | Part number\\nReference: STM32G474xE | Part number: STM32G474CE, STM32G474ME, STM32G474RE, STM32G474VE, STM32G474QE, STM32G474PE\",\"page\":2,\"section_id\":null,\"section_title\":\"Includes ST state-of-the-art patented technology\",\"element_type\":\"table\",\"bm25_score\":103.24151,\"vector_score\":0.8546152,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9738718867301941,\"truncated\":false},{\"chunk_id\":\"chunk-6c741e7a4797d110bb648055\",\"excerpt\":\"Includes ST state-of-the-art patented technology\\nTable: Table 1. Device summary\\nColumns: Reference | Part number\\nReference: STM32G474xB | Part number: STM32G474CB, STM32G474MB, STM32G474RB, STM32G474VB, STM32G474QB, STM32G474PB\",\"page\":2,\"section_id\":null,\"section_title\":\"Includes ST state-of-the-art patented technology\",\"element_type\":\"table\",\"bm25_score\":34.19825,\"vector_score\":0.8374262,\"fusion_score\":0.021980676328502417,\"rerank_score\":0.9381771683692932,\"truncated\":false},{\"chunk_id\":\"chunk-0f1a784cfe23487f791beba3\",\"excerpt\":\"Includes ST state-of-the-art patented technology\\nTable: Table 1. Device summary\\nColumns: Reference | Part number\\nReference: STM32G474xC | Part number: STM32G474CC, STM32G474MC, STM32G474RC, STM32G474VC, STM32G474QC, STM32G474PC\",\"page\":2,\"section_id\":null,\"section_title\":\"Includes ST state-of-the-art patented technology\",\"element_type\":\"table\",\"bm25_score\":34.19825,\"vector_score\":0.8439965,\"fusion_score\":0.025678061306371368,\"rerank_score\":0.9345513582229614,\"truncated\":false},{\"chunk_id\":\"chunk-2aad8c44964d5cac9ee5bc21\",\"excerpt\":\"1 Introduction\\nThis datasheet provides the ordering information and mechanical device characteristics of the STM32G474xB/xC/xE microcontrollers.\",\"page\":13,\"section_id\":null,\"section_title\":\"1 Introduction\",\"element_type\":\"text\",\"bm25_score\":68.823265,\"vector_score\":0.85905933,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9196666479110718,\"truncated\":false},{\"chunk_id\":\"chunk-1e4ba4223b03374d2ef74d51\",\"excerpt\":\"2 Description\\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\\nPeripheral: Max. CPU frequency | STM32G474Qx: 170 MHz\\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.\",\"page\":16,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8503108,\"fusion_score\":0.015625,\"rerank_score\":0.9312310814857483,\"truncated\":false},{\"chunk_id\":\"chunk-7594b56b5c8a8800d2cf6b74\",\"excerpt\":\"2 Description\\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\\nPeripheral: Packages | STM32G474Cx: LQFP48/UFQFPN48 | STM32G474Rx: LQFP64 | STM32G474Mx: WLCSP81 LQFP80 | STM32G474Vx: LQFP100/TFBGA100 | STM32G474Px: UFBGA121 | STM32G474Qx: LQFP128\\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.\",\"page\":16,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8511343,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.9294851422309875,\"truncated\":false},{\"chunk_id\":\"chunk-f00d5a7afdf3c4e5012d8a4d\",\"excerpt\":\"2 Description\\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\\nPeripheral: Operating voltage | STM32G474Qx: 1.71 V to 3.6 V\\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.\",\"page\":16,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.84912014,\"fusion_score\":0.015384615384615385,\"rerank_score\":0.9161803722381592,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"mode\",\"evidence\":[{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"excerpt\":\"3.11.3 Voltage regulator\\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"section_id\":null,\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"bm25_score\":141.42534,\"vector_score\":0.8861513,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9882029891014099,\"truncated\":false},{\"chunk_id\":\"chunk-1e4ba4223b03374d2ef74d51\",\"excerpt\":\"2 Description\\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\\nPeripheral: Max. CPU frequency | STM32G474Qx: 170 MHz\\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.\",\"page\":16,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.81825066,\"fusion_score\":0.015384615384615385,\"rerank_score\":0.9307663440704346,\"truncated\":false},{\"chunk_id\":\"chunk-66544ab2e709d0ffccc681f4\",\"excerpt\":\"Typical and maximum current consumption\\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \\\"STM32G4 Series advanced $\\\\dot { \\\\mathsf { A r m } } ^ { \\\\textcircled { R } }$ based 32-bit MCUs\\\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\\\mathsf { < f _ { H C L K } \\\\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\\\mathsf { M H z } < \\\\mathsf { f } _ { \\\\mathsf { H C L K } } \\\\leq 1 5 0 \\\\; \\\\mathsf { M H z }$\\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK\",\"page\":88,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.83094835,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.8671542406082153,\"truncated\":false},{\"chunk_id\":\"chunk-f00d5a7afdf3c4e5012d8a4d\",\"excerpt\":\"2 Description\\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\\nPeripheral: Operating voltage | STM32G474Qx: 1.71 V to 3.6 V\\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.\",\"page\":16,\"section_id\":null,\"section_title\":\"2 Description\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8301053,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.794578492641449,\"truncated\":false},{\"chunk_id\":\"chunk-60646d16db03fee8a86c624b\",\"excerpt\":\"On-chip peripheral current consumption\\nTable: Table 35. Peripheral current consumption (continued)\\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\\nBus: Independent clock domain | Peripheral: ADC1/ADC2 | Peripheral: independent clock domain | Range 1 Boost mode: 0.72 | Range 1 Normal mode: 0.67 | Range 2: 0.53 | Low-power run and sleep: 0.63 | Unit: μA/MHz\\nSearch aliases: uA | microampere | 微安\",\"page\":113,\"section_id\":null,\"section_title\":\"On-chip peripheral current consumption\",\"element_type\":\"table\",\"bm25_score\":102.905396,\"vector_score\":null,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.2878565192222595,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_7c846c24-8c70-4290-ae51-06f9cd62c8dc"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "519fb22c-1adf-4286-b54e-69a80b04d30d",
+      "tool_call_id": "call_008710c88af34b4aa61c80dde0969309",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c6d38766c5e54ddbb1d03d0e961f2363",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "results": [
+            {
+              "query_id": "scope",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-da89d0bd868f56dcfe16479b",
+                  "excerpt": "Includes ST state-of-the-art patented technology\nTable: Table 1. Device summary\nColumns: Reference | Part number\nReference: STM32G474xE | Part number: STM32G474CE, STM32G474ME, STM32G474RE, STM32G474VE, STM32G474QE, STM32G474PE",
+                  "page": 2,
+                  "section_id": null,
+                  "section_title": "Includes ST state-of-the-art patented technology",
+                  "element_type": "table",
+                  "bm25_score": 103.24151,
+                  "vector_score": 0.8546152,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9738718867301941,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-6c741e7a4797d110bb648055",
+                  "excerpt": "Includes ST state-of-the-art patented technology\nTable: Table 1. Device summary\nColumns: Reference | Part number\nReference: STM32G474xB | Part number: STM32G474CB, STM32G474MB, STM32G474RB, STM32G474VB, STM32G474QB, STM32G474PB",
+                  "page": 2,
+                  "section_id": null,
+                  "section_title": "Includes ST state-of-the-art patented technology",
+                  "element_type": "table",
+                  "bm25_score": 34.19825,
+                  "vector_score": 0.8374262,
+                  "fusion_score": 0.021980676328502417,
+                  "rerank_score": 0.9381771683692932,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0f1a784cfe23487f791beba3",
+                  "excerpt": "Includes ST state-of-the-art patented technology\nTable: Table 1. Device summary\nColumns: Reference | Part number\nReference: STM32G474xC | Part number: STM32G474CC, STM32G474MC, STM32G474RC, STM32G474VC, STM32G474QC, STM32G474PC",
+                  "page": 2,
+                  "section_id": null,
+                  "section_title": "Includes ST state-of-the-art patented technology",
+                  "element_type": "table",
+                  "bm25_score": 34.19825,
+                  "vector_score": 0.8439965,
+                  "fusion_score": 0.025678061306371368,
+                  "rerank_score": 0.9345513582229614,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-2aad8c44964d5cac9ee5bc21",
+                  "excerpt": "1 Introduction\nThis datasheet provides the ordering information and mechanical device characteristics of the STM32G474xB/xC/xE microcontrollers.",
+                  "page": 13,
+                  "section_id": null,
+                  "section_title": "1 Introduction",
+                  "element_type": "text",
+                  "bm25_score": 68.823265,
+                  "vector_score": 0.85905933,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9196666479110718,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-1e4ba4223b03374d2ef74d51",
+                  "excerpt": "2 Description\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\nPeripheral: Max. CPU frequency | STM32G474Qx: 170 MHz\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8503108,
+                  "fusion_score": 0.015625,
+                  "rerank_score": 0.9312310814857483,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-7594b56b5c8a8800d2cf6b74",
+                  "excerpt": "2 Description\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\nPeripheral: Packages | STM32G474Cx: LQFP48/UFQFPN48 | STM32G474Rx: LQFP64 | STM32G474Mx: WLCSP81 LQFP80 | STM32G474Vx: LQFP100/TFBGA100 | STM32G474Px: UFBGA121 | STM32G474Qx: LQFP128\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8511343,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.9294851422309875,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f00d5a7afdf3c4e5012d8a4d",
+                  "excerpt": "2 Description\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\nPeripheral: Operating voltage | STM32G474Qx: 1.71 V to 3.6 V\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.84912014,
+                  "fusion_score": 0.015384615384615385,
+                  "rerank_score": 0.9161803722381592,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "mode",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+                  "excerpt": "3.11.3 Voltage regulator\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+                  "page": 24,
+                  "section_id": null,
+                  "section_title": "3.11.3 Voltage regulator",
+                  "element_type": "text",
+                  "bm25_score": 141.42534,
+                  "vector_score": 0.8861513,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9882029891014099,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-1e4ba4223b03374d2ef74d51",
+                  "excerpt": "2 Description\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\nPeripheral: Max. CPU frequency | STM32G474Qx: 170 MHz\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.81825066,
+                  "fusion_score": 0.015384615384615385,
+                  "rerank_score": 0.9307663440704346,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-66544ab2e709d0ffccc681f4",
+                  "excerpt": "Typical and maximum current consumption\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \"STM32G4 Series advanced $\\dot { \\mathsf { A r m } } ^ { \\textcircled { R } }$ based 32-bit MCUs\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\mathsf { < f _ { H C L K } \\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\mathsf { M H z } < \\mathsf { f } _ { \\mathsf { H C L K } } \\leq 1 5 0 \\; \\mathsf { M H z }$\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK",
+                  "page": 88,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.83094835,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.8671542406082153,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f00d5a7afdf3c4e5012d8a4d",
+                  "excerpt": "2 Description\nTable: Table 2. STM32G474xB/xC/xE features and peripheral counts (continued)\nColumns: Peripheral | STM32G474Cx | STM32G474Rx | STM32G474Mx | STM32G474Vx | STM32G474Px | STM32G474Qx\nPeripheral: Operating voltage | STM32G474Qx: 1.71 V to 3.6 V\nNotes: 1. For the LQFP100 package, only FMC bank1 and NAND bank are available. Bank1 can only support a multiplexed NOR/PSRAM memory using the NE1 chip select. 2. For the UFBGA121 package, only FMC bank1/bank4 and NAND bank are available. Bank1/Bank4 can only support a multiplexed NOR/PSRAM memory using the NE1/NE4 chip select. 3. The SPI2/3 interfaces can work in an exclusive way in either the SPI mode or the I2S audio mode.",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "2 Description",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8301053,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.794578492641449,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-60646d16db03fee8a86c624b",
+                  "excerpt": "On-chip peripheral current consumption\nTable: Table 35. Peripheral current consumption (continued)\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\nBus: Independent clock domain | Peripheral: ADC1/ADC2 | Peripheral: independent clock domain | Range 1 Boost mode: 0.72 | Range 1 Normal mode: 0.67 | Range 2: 0.53 | Low-power run and sleep: 0.63 | Unit: μA/MHz\nSearch aliases: uA | microampere | 微安",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "On-chip peripheral current consumption",
+                  "element_type": "table",
+                  "bm25_score": 102.905396,
+                  "vector_score": null,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.2878565192222595,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-da89d0bd868f56dcfe16479b\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_9atJG62ztO0ISC3rBXHYvePo",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_053147061888772d006b193d3c9cc087d29d715afd21a6544e",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-7594b56b5c8a8800d2cf6b74\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_3aJL73GdT6AmHsScXFVLwarG",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_053147061888772d006b193d3c9cdc87d2a6f4f14f2cd19cfe",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_lSUMXL2CjnWgQOz3JaVpIL2o",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_053147061888772d006b193d3c9ce887d29effe39ed42fdb30",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_053147061888772d006b193d35907c87d2b45117a4611f7b99",
+        "created_at": 1796816181.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_053147061888772d006b193d35907c87d2b45117a4611f7b99",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-da89d0bd868f56dcfe16479b",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_9atJG62ztO0ISC3rBXHYvePo",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-7594b56b5c8a8800d2cf6b74",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_3aJL73GdT6AmHsScXFVLwarG",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_lSUMXL2CjnWgQOz3JaVpIL2o",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 5122,
+        "output_tokens": 186,
+        "total_tokens": 5308,
+        "input_token_details": {
+          "cache_creation": 3192,
+          "cache_read": 1804
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b15507e6ced94796837992686a8aec8f\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"content\":\"Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"conditions\":{},\"page\":24,\"bbox\":[121.38,606.24,417.09499999999997,649.182],\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_0013ec32-fa99-468a-8b5a-07bcb628eafc"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "c091ce9b-e6cb-4024-8e1b-ddfce84f1d0a",
+      "tool_call_id": "call_lSUMXL2CjnWgQOz3JaVpIL2o",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b15507e6ced94796837992686a8aec8f",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "content": "Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+            "conditions": {},
+            "page": 24,
+            "bbox": [
+              121.38,
+              606.24,
+              417.09499999999997,
+              649.182
+            ],
+            "section_id": "sec-d3618a6521986ac1b7f2",
+            "section_title": "3.11.3 Voltage regulator",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"9d09b668c3d94d94a43b39fd4a69b36f\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-da89d0bd868f56dcfe16479b\",\"content\":\"Reference: STM32G474xE | Part number: STM32G474CE, STM32G474ME, STM32G474RE, STM32G474VE, STM32G474QE, STM32G474PE\",\"conditions\":{},\"page\":2,\"bbox\":[65.45,407.52799999999996,530.145,516.146],\"section_id\":\"sec-7f597b1366a881b53661\",\"section_title\":\"Includes ST state-of-the-art patented technology\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_7a48dc6a-cfc7-4510-82eb-e0bd50f1bf05"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "372bcc2e-8e31-44a2-ad31-8b6c8bc0e70b",
+      "tool_call_id": "call_9atJG62ztO0ISC3rBXHYvePo",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "9d09b668c3d94d94a43b39fd4a69b36f",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-da89d0bd868f56dcfe16479b",
+            "content": "Reference: STM32G474xE | Part number: STM32G474CE, STM32G474ME, STM32G474RE, STM32G474VE, STM32G474QE, STM32G474PE",
+            "conditions": {},
+            "page": 2,
+            "bbox": [
+              65.45,
+              407.52799999999996,
+              530.145,
+              516.146
+            ],
+            "section_id": "sec-7f597b1366a881b53661",
+            "section_title": "Includes ST state-of-the-art patented technology",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"131a8a04bc1c4fcdb3cf187ab92bcde4\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-7594b56b5c8a8800d2cf6b74\",\"content\":\"Peripheral: Packages | STM32G474Cx: LQFP48/UFQFPN48 | STM32G474Rx: LQFP64 | STM32G474Mx: WLCSP81 LQFP80 | STM32G474Vx: LQFP100/TFBGA100 | STM32G474Px: UFBGA121 | STM32G474Qx: LQFP128\",\"conditions\":{},\"page\":16,\"bbox\":[65.45,101.88199999999999,530.145,575.928],\"section_id\":\"sec-c09f36a1f86ba10285a4\",\"section_title\":\"2 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_c0487d69-54c2-4818-b911-298447ea5b86"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "9b456985-85e0-4771-9a27-c95bb3e36962",
+      "tool_call_id": "call_3aJL73GdT6AmHsScXFVLwarG",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "131a8a04bc1c4fcdb3cf187ab92bcde4",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-7594b56b5c8a8800d2cf6b74",
+            "content": "Peripheral: Packages | STM32G474Cx: LQFP48/UFQFPN48 | STM32G474Rx: LQFP64 | STM32G474Mx: WLCSP81 LQFP80 | STM32G474Vx: LQFP100/TFBGA100 | STM32G474Px: UFBGA121 | STM32G474Qx: LQFP128",
+            "conditions": {},
+            "page": 16,
+            "bbox": [
+              65.45,
+              101.88199999999999,
+              530.145,
+              575.928
+            ],
+            "section_id": "sec-c09f36a1f86ba10285a4",
+            "section_title": "2 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"section_ids\":[\"sec-d3618a6521986ac1b7f2\"],\"limit\":20}",
+          "call_id": "call_5JjzYAo98YQWvRR3msj65O0e",
+          "name": "read_document_sections",
+          "type": "function_call",
+          "id": "fc_053147061888772d006b193d4a349887d2a4e491c6a7cec894",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_053147061888772d006b193d43571887d29d62ac31230c2539",
+        "created_at": 1796816195.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_053147061888772d006b193d43571887d29d62ac31230c2539",
+      "tool_calls": [
+        {
+          "name": "read_document_sections",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "section_ids": [
+              "sec-d3618a6521986ac1b7f2"
+            ],
+            "limit": 20
+          },
+          "id": "call_5JjzYAo98YQWvRR3msj65O0e",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6001,
+        "output_tokens": 61,
+        "total_tokens": 6062,
+        "input_token_details": {
+          "cache_creation": 879,
+          "cache_read": 4996
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"f5d56cf7d19c4062a5e17d65675681be\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"blocks\":[{\"block_id\":\"chunk-3064ee3cc4002cd65ae37227\",\"chunk_id\":\"chunk-3064ee3cc4002cd65ae37227\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":422,\"element_type\":\"text\",\"content\":\"Two embedded linear voltage regulators, main regulator (MR) and low-power regulator (LPR), supply most of digital circuitry in the device. The MR is used in Run and Sleep modes. The LPR is used in Low-power run, Low-power sleep and Stop modes. In Standby and Shutdown modes, both regulators are powered down and their outputs set in highimpedance state, such as to bring their current consumption close to zero.\",\"page\":24,\"bbox\":[120.19000000000001,483.30799999999994,524.79,543.932]},{\"block_id\":\"chunk-771979bd82b223a501bf1015\",\"chunk_id\":\"chunk-771979bd82b223a501bf1015\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":423,\"element_type\":\"text\",\"content\":\"The device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.\",\"page\":24,\"bbox\":[120.19000000000001,548.984,526.575,586.8739999999999]},{\"block_id\":\"chunk-1e7e07e21fe6430393187cee\",\"chunk_id\":\"chunk-1e7e07e21fe6430393187cee\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":424,\"element_type\":\"text\",\"content\":\"The main regulator (MR) operates in the following ranges:\",\"page\":24,\"bbox\":[120.78500000000001,591.084,381.395,604.5559999999999]},{\"block_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":425,\"element_type\":\"text\",\"content\":\"Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"bbox\":[121.38,606.24,417.09499999999997,649.182]}],\"truncated\":false,\"next_cursor\":null}",
+          "id": "lc_0b76c76e-96c1-4358-aad3-e7433b9ac8cf"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "read_document_sections",
+      "id": "0adc95b8-393b-41e3-9af1-5bb8c8b037f8",
+      "tool_call_id": "call_5JjzYAo98YQWvRR3msj65O0e",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "f5d56cf7d19c4062a5e17d65675681be",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "blocks": [
+            {
+              "block_id": "chunk-3064ee3cc4002cd65ae37227",
+              "chunk_id": "chunk-3064ee3cc4002cd65ae37227",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 422,
+              "element_type": "text",
+              "content": "Two embedded linear voltage regulators, main regulator (MR) and low-power regulator (LPR), supply most of digital circuitry in the device. The MR is used in Run and Sleep modes. The LPR is used in Low-power run, Low-power sleep and Stop modes. In Standby and Shutdown modes, both regulators are powered down and their outputs set in highimpedance state, such as to bring their current consumption close to zero.",
+              "page": 24,
+              "bbox": [
+                120.19000000000001,
+                483.30799999999994,
+                524.79,
+                543.932
+              ]
+            },
+            {
+              "block_id": "chunk-771979bd82b223a501bf1015",
+              "chunk_id": "chunk-771979bd82b223a501bf1015",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 423,
+              "element_type": "text",
+              "content": "The device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.",
+              "page": 24,
+              "bbox": [
+                120.19000000000001,
+                548.984,
+                526.575,
+                586.8739999999999
+              ]
+            },
+            {
+              "block_id": "chunk-1e7e07e21fe6430393187cee",
+              "chunk_id": "chunk-1e7e07e21fe6430393187cee",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 424,
+              "element_type": "text",
+              "content": "The main regulator (MR) operates in the following ranges:",
+              "page": 24,
+              "bbox": [
+                120.78500000000001,
+                591.084,
+                381.395,
+                604.5559999999999
+              ]
+            },
+            {
+              "block_id": "chunk-f3ce398a6fbe1fd84e71f384",
+              "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 425,
+              "element_type": "text",
+              "content": "Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+              "page": 24,
+              "bbox": [
+                121.38,
+                606.24,
+                417.09499999999997,
+                649.182
+              ]
+            }
+          ],
+          "truncated": false,
+          "next_cursor": null
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"STM32G474RE regulator-mode applicability\",\"status\":\"supported\",\"fact\":\"Table 1 (p. 2) lists STM32G474RE under STM32G474xE [chunk-da89d0bd868f56dcfe16479b]. Table 2 (p. 16) identifies LQFP64 for STM32G474Rx [chunk-7594b56b5c8a8800d2cf6b74].\",\"conclusion\":\"The CPU clock limits for Range 1 boost, Range 1 normal, and Range 2 in §3.11.3 (p. 24) apply to STM32G474RE; the limits are stated without a package-specific exception [chunk-da89d0bd868f56dcfe16479b] [chunk-f3ce398a6fbe1fd84e71f384].\",\"conditions\":[\"STM32G474RE (STM32G474xE), LQFP64 [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74].\"],\"chunk_ids\":[\"chunk-da89d0bd868f56dcfe16479b\",\"chunk-7594b56b5c8a8800d2cf6b74\",\"chunk-f3ce398a6fbe1fd84e71f384\"],\"field_id\":\"part_scope\"}]}",
+          "call_id": "call_EK0g8obNFdRbFnxE5j6ge7M8",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_053147061888772d006b193d5738d087d2b25b73cf0b4bf135",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_053147061888772d006b193d524b6087d2a94540f1f646ece1",
+        "created_at": 1796816210.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_053147061888772d006b193d524b6087d2a94540f1f646ece1",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "STM32G474RE regulator-mode applicability",
+                "status": "supported",
+                "fact": "Table 1 (p. 2) lists STM32G474RE under STM32G474xE [chunk-da89d0bd868f56dcfe16479b]. Table 2 (p. 16) identifies LQFP64 for STM32G474Rx [chunk-7594b56b5c8a8800d2cf6b74].",
+                "conclusion": "The CPU clock limits for Range 1 boost, Range 1 normal, and Range 2 in §3.11.3 (p. 24) apply to STM32G474RE; the limits are stated without a package-specific exception [chunk-da89d0bd868f56dcfe16479b] [chunk-f3ce398a6fbe1fd84e71f384].",
+                "conditions": [
+                  "STM32G474RE (STM32G474xE), LQFP64 [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74]."
+                ],
+                "chunk_ids": [
+                  "chunk-da89d0bd868f56dcfe16479b",
+                  "chunk-7594b56b5c8a8800d2cf6b74",
+                  "chunk-f3ce398a6fbe1fd84e71f384"
+                ],
+                "field_id": "part_scope"
+              }
+            ]
+          },
+          "id": "call_EK0g8obNFdRbFnxE5j6ge7M8",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6740,
+        "output_tokens": 322,
+        "total_tokens": 7062,
+        "input_token_details": {
+          "cache_creation": 739,
+          "cache_read": 5875
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='STM32G474RE regulator-mode applicability', status='supported', fact='Table 1 (p. 2) lists STM32G474RE under STM32G474xE [chunk-da89d0bd868f56dcfe16479b]. Table 2 (p. 16) identifies LQFP64 for STM32G474Rx [chunk-7594b56b5c8a8800d2cf6b74].', conclusion='The CPU clock limits for Range 1 boost, Range 1 normal, and Range 2 in §3.11.3 (p. 24) apply to STM32G474RE; the limits are stated without a package-specific exception [chunk-da89d0bd868f56dcfe16479b] [chunk-f3ce398a6fbe1fd84e71f384].', conditions=['STM32G474RE (STM32G474xE), LQFP64 [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74].'], chunk_ids=['chunk-da89d0bd868f56dcfe16479b', 'chunk-7594b56b5c8a8800d2cf6b74', 'chunk-f3ce398a6fbe1fd84e71f384'], field_id='part_scope')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "a13d38d5-f8aa-4606-b173-8d7eff2f5fc4",
+      "tool_call_id": "call_EK0g8obNFdRbFnxE5j6ge7M8",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_2f8f82a5971f489cbe85191b734e9ba6",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0fdb6e5e3e5b2f01006b193d69a24887d0919231fdb14eeff7",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0fdb6e5e3e5b2f01006b193d637ae887d09e863d4ebf0277fa",
+        "created_at": 1796816227.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0fdb6e5e3e5b2f01006b193d637ae887d09e863d4ebf0277fa",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_2f8f82a5971f489cbe85191b734e9ba6",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2313,
+        "output_tokens": 59,
+        "total_tokens": 2372,
+        "input_token_details": {
+          "cache_creation": 645,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"fba732e9b28e4bc0bd44b22461b8459a\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"content\":\"Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"conditions\":{},\"page\":24,\"bbox\":[121.38,606.24,417.09499999999997,649.182],\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_a8a6cbae-796c-4f2f-9f08-b000a638d07f"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "5efff1fe-a2b6-44a4-a35d-e870c5461728",
+      "tool_call_id": "call_2f8f82a5971f489cbe85191b734e9ba6",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "fba732e9b28e4bc0bd44b22461b8459a",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "content": "Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+            "conditions": {},
+            "page": 24,
+            "bbox": [
+              121.38,
+              606.24,
+              417.09499999999997,
+              649.182
+            ],
+            "section_id": "sec-d3618a6521986ac1b7f2",
+            "section_title": "3.11.3 Voltage regulator",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"queries\":[{\"query_id\":\"boost\",\"query\":\"Range 1 boost maximum CPU clock fHCLK fSYSCLK voltage VDD conditions clock frequency flash latency\",\"limit\":7}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_gEwe1YtYdnJlitlYV0vuOoOq",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0fdb6e5e3e5b2f01006b193d75e3f087d0b120750c289e3842",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0fdb6e5e3e5b2f01006b193d700bfc87d0838725fe24f6ba38",
+        "created_at": 1796816240.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0fdb6e5e3e5b2f01006b193d700bfc87d0838725fe24f6ba38",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "queries": [
+              {
+                "query_id": "boost",
+                "query": "Range 1 boost maximum CPU clock fHCLK fSYSCLK voltage VDD conditions clock frequency flash latency",
+                "limit": 7
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_gEwe1YtYdnJlitlYV0vuOoOq",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2591,
+        "output_tokens": 85,
+        "total_tokens": 2676,
+        "input_token_details": {
+          "cache_creation": 278,
+          "cache_read": 2187
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"5fbcefad13f44307a898efe2c4864dcf\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"results\":[{\"query_id\":\"boost\",\"evidence\":[{\"chunk_id\":\"chunk-66544ab2e709d0ffccc681f4\",\"excerpt\":\"Typical and maximum current consumption\\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \\\"STM32G4 Series advanced $\\\\dot { \\\\mathsf { A r m } } ^ { \\\\textcircled { R } }$ based 32-bit MCUs\\\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\\\mathsf { < f _ { H C L K } \\\\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\\\mathsf { M H z } < \\\\mathsf { f } _ { \\\\mathsf { H C L K } } \\\\leq 1 5 0 \\\\; \\\\mathsf { M H z }$\\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK\",\"page\":88,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"text\",\"bm25_score\":74.731346,\"vector_score\":0.8527417,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.8532099723815918,\"truncated\":false},{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"excerpt\":\"3.11.3 Voltage regulator\\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"section_id\":null,\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"bm25_score\":83.89267,\"vector_score\":0.854228,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.8330128192901611,\"truncated\":false},{\"chunk_id\":\"chunk-e733e6edb58ae313bde0594b\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 Boost mode | fHCLK: 170 MHz | Typ: 29.50 | Typ: 30 | Typ: 31 | Typ: 32 | Typ: 34.5 | column_11: 31.0 | column_12: 35.0 | column_13: 42.0 | column_14: 48.0 | Max(1): 56.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.83630514,\"fusion_score\":0.015151515151515152,\"rerank_score\":0.7587358355522156,\"truncated\":false},{\"chunk_id\":\"chunk-36a99c75b1d91f7b31f80996\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 23. C u rrent cons u m ption i n Ru n and Low-power ru n modes code with data process i ng ru n n i ng from S RAM 1\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD(Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 Boost mode | fHCLK: 170 MHz | Typ: 26.00 | Typ: 26.5 | Typ: 27.5 | Typ: 28.5 | Typ: 30.5 | column_11: 28.0 | column_12: 32.0 | column_13: 39.0 | column_14: 45.0 | Max(1): 53.0(2) | Unit: mA\",\"page\":93,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.83669806,\"fusion_score\":0.015384615384615385,\"rerank_score\":0.7410717010498047,\"truncated\":false},{\"chunk_id\":\"chunk-586085be38f6a1f1412be4de\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 2 1 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from Flas h i n s i ng le Ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Condition | Condition | f_{HCLK} | Typ | Typ | Typ | Typ | Typ | Max | Max | Max | Max | Max | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Condition: f_{HCLK}=f_{HSE} up to 48 MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Condition: Range 1 Boost mode | f_{HCLK}: 170 MHz | Typ: 29.50 | Typ: 29.5 | Typ: 31 | Typ: 32 | Typ: 34.5 | Max: 31.0 | Max: 35.0 | Max: 42.0 | Max: 48.0 | Max: 56.0 | Unit: mA\",\"page\":89,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.84087086,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.6808742880821228,\"truncated\":false},{\"chunk_id\":\"chunk-c0707b11dc3294ae8ebc5e46\",\"excerpt\":\"5.3.29 QUADSPI characteristics\\nTable: Table 109. QUADSPI characteristics in DDR mode(1)\\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\\nSymbol: F(QCK) | Parameter: Quad SPI clock frequency | Conditions: 1.71 < VDD< 3.6 V, CLOAD = 15 pF Voltage Range 1 | Min: - | Typ: - | Max: 50 | Unit: MHz\",\"page\":197,\"section_id\":null,\"section_title\":\"5.3.29 QUADSPI characteristics\",\"element_type\":\"table\",\"bm25_score\":73.423965,\"vector_score\":0.8371124,\"fusion_score\":0.03149801587301587,\"rerank_score\":0.2323642522096634,\"truncated\":false},{\"chunk_id\":\"chunk-0d35f7a11e79aa8978caec3b\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 150 MHz | Typ: 24.50 | Typ: 24.5 | Typ: 25.5 | Typ: 26.5 | Typ: 28.5 | column_11: 26.0 | column_12: 28.0 | column_13: 34.0 | column_14: 44.0 | Max(1): 47.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.832427,\"fusion_score\":0.014285714285714285,\"rerank_score\":0.5831298828125,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_d523af9c-1762-4581-9951-ec629d2efc3a"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "d76ede8c-b44e-406e-a995-67393a33b597",
+      "tool_call_id": "call_gEwe1YtYdnJlitlYV0vuOoOq",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "5fbcefad13f44307a898efe2c4864dcf",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "results": [
+            {
+              "query_id": "boost",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-66544ab2e709d0ffccc681f4",
+                  "excerpt": "Typical and maximum current consumption\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \"STM32G4 Series advanced $\\dot { \\mathsf { A r m } } ^ { \\textcircled { R } }$ based 32-bit MCUs\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\mathsf { < f _ { H C L K } \\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\mathsf { M H z } < \\mathsf { f } _ { \\mathsf { H C L K } } \\leq 1 5 0 \\; \\mathsf { M H z }$\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK",
+                  "page": 88,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "text",
+                  "bm25_score": 74.731346,
+                  "vector_score": 0.8527417,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.8532099723815918,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+                  "excerpt": "3.11.3 Voltage regulator\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+                  "page": 24,
+                  "section_id": null,
+                  "section_title": "3.11.3 Voltage regulator",
+                  "element_type": "text",
+                  "bm25_score": 83.89267,
+                  "vector_score": 0.854228,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.8330128192901611,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e733e6edb58ae313bde0594b",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 Boost mode | fHCLK: 170 MHz | Typ: 29.50 | Typ: 30 | Typ: 31 | Typ: 32 | Typ: 34.5 | column_11: 31.0 | column_12: 35.0 | column_13: 42.0 | column_14: 48.0 | Max(1): 56.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.83630514,
+                  "fusion_score": 0.015151515151515152,
+                  "rerank_score": 0.7587358355522156,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-36a99c75b1d91f7b31f80996",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 23. C u rrent cons u m ption i n Ru n and Low-power ru n modes code with data process i ng ru n n i ng from S RAM 1\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD(Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 Boost mode | fHCLK: 170 MHz | Typ: 26.00 | Typ: 26.5 | Typ: 27.5 | Typ: 28.5 | Typ: 30.5 | column_11: 28.0 | column_12: 32.0 | column_13: 39.0 | column_14: 45.0 | Max(1): 53.0(2) | Unit: mA",
+                  "page": 93,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.83669806,
+                  "fusion_score": 0.015384615384615385,
+                  "rerank_score": 0.7410717010498047,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-586085be38f6a1f1412be4de",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 2 1 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from Flas h i n s i ng le Ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Condition | Condition | f_{HCLK} | Typ | Typ | Typ | Typ | Typ | Max | Max | Max | Max | Max | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Condition: f_{HCLK}=f_{HSE} up to 48 MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Condition: Range 1 Boost mode | f_{HCLK}: 170 MHz | Typ: 29.50 | Typ: 29.5 | Typ: 31 | Typ: 32 | Typ: 34.5 | Max: 31.0 | Max: 35.0 | Max: 42.0 | Max: 48.0 | Max: 56.0 | Unit: mA",
+                  "page": 89,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.84087086,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.6808742880821228,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-c0707b11dc3294ae8ebc5e46",
+                  "excerpt": "5.3.29 QUADSPI characteristics\nTable: Table 109. QUADSPI characteristics in DDR mode(1)\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\nSymbol: F(QCK) | Parameter: Quad SPI clock frequency | Conditions: 1.71 < VDD< 3.6 V, CLOAD = 15 pF Voltage Range 1 | Min: - | Typ: - | Max: 50 | Unit: MHz",
+                  "page": 197,
+                  "section_id": null,
+                  "section_title": "5.3.29 QUADSPI characteristics",
+                  "element_type": "table",
+                  "bm25_score": 73.423965,
+                  "vector_score": 0.8371124,
+                  "fusion_score": 0.03149801587301587,
+                  "rerank_score": 0.2323642522096634,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0d35f7a11e79aa8978caec3b",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 150 MHz | Typ: 24.50 | Typ: 24.5 | Typ: 25.5 | Typ: 26.5 | Typ: 28.5 | column_11: 26.0 | column_12: 28.0 | column_13: 34.0 | column_14: 44.0 | Max(1): 47.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.832427,
+                  "fusion_score": 0.014285714285714285,
+                  "rerank_score": 0.5831298828125,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"queries\":[{\"query_id\":\"op\",\"query\":\"General operating conditions Table CPU frequency internal AHB clock fHCLK fSYSCLK boost mode VDD junction temperature maximum\",\"limit\":8}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_QICOWCkZalgaOzKGRvrlzmWv",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0fdb6e5e3e5b2f01006b193d85dc5487d08cc5819138698aa6",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0fdb6e5e3e5b2f01006b193d80ac2487d0b717933ff023473d",
+        "created_at": 1796816256.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0fdb6e5e3e5b2f01006b193d80ac2487d0b717933ff023473d",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "queries": [
+              {
+                "query_id": "op",
+                "query": "General operating conditions Table CPU frequency internal AHB clock fHCLK fSYSCLK boost mode VDD junction temperature maximum",
+                "limit": 8
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_QICOWCkZalgaOzKGRvrlzmWv",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4803,
+        "output_tokens": 87,
+        "total_tokens": 4890,
+        "input_token_details": {
+          "cache_creation": 2212,
+          "cache_read": 2465
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"65b69494eabc4f0ab86740cad9bf42e7\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"results\":[{\"query_id\":\"op\",\"evidence\":[{\"chunk_id\":\"chunk-8464074c1e471bcd0bb1c0fb\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: T_{J} | Parameter: Junction temperature range | Conditions: Suffix 3 version | Min: -40 | Max: 130 | Unit: °C\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":67.30942,\"vector_score\":null,\"fusion_score\":0.014084507042253521,\"rerank_score\":0.9865919947624207,\"truncated\":false},{\"chunk_id\":\"chunk-f067db933f3d24c6d122021d\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{HCLK} | Parameter: Internal AHB clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":80.3847,\"vector_score\":0.8693633,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9834045767784119,\"truncated\":false},{\"chunk_id\":\"chunk-32aa3dc908030cc5d854f2de\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: T_{J} | Parameter: Junction temperature range | Conditions: Suffix 6 version | Min: -40 | Max: 105 | Unit: °C\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":67.30942,\"vector_score\":null,\"fusion_score\":0.014285714285714285,\"rerank_score\":0.9848372340202332,\"truncated\":false},{\"chunk_id\":\"chunk-587a0b292879a63de5ef91ea\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{PCLK1} | Parameter: Internal APB1 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":70.497154,\"vector_score\":0.8515806,\"fusion_score\":0.03200204813108039,\"rerank_score\":0.9146862030029297,\"truncated\":false},{\"chunk_id\":\"chunk-e3c13f994dfde2d1bfa7e4b5\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: P_{D} | Parameter: Power dissipation | Max: See Section 6.10: Thermal characteristics for application appropriate thermal resistance and package.Power dissipation is then calculated according ambient temperature ( T_{A} ) and maximum junction temperature ( T_{J} ) and selected thermal resistance. | Unit: mW\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Ther\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":68.02032,\"vector_score\":null,\"fusion_score\":0.014492753623188406,\"rerank_score\":0.9705078601837158,\"truncated\":true},{\"chunk_id\":\"chunk-326d3a84f178ed17f1ac86d2\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{PCLK2} | Parameter: Internal APB2 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":70.497154,\"vector_score\":0.85250187,\"fusion_score\":0.03200204813108039,\"rerank_score\":0.9100514650344849,\"truncated\":false},{\"chunk_id\":\"chunk-9bccee65fdb560a72d54829c\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: T_{A} | Parameter: Ambient temperature for the suffix 3 version | Conditions: Low-power dissipation ^{(4)} | Min: -40 | Max: 130 | Unit: °C\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":59.868427,\"vector_score\":null,\"fusion_score\":0.013157894736842105,\"rerank_score\":0.9661336541175842,\"truncated\":false},{\"chunk_id\":\"chunk-389e3b51e276c3444b153470\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: T_{A} | Parameter: Ambient temperature for the suffix 3 version | Conditions: Maximum power dissipation | Min: -40 | Max: 125 | Unit: °C\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":61.295845,\"vector_score\":null,\"fusion_score\":0.013513513513513514,\"rerank_score\":0.9647718071937561,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_8706a3e1-c960-4fce-bdab-39e8abafdeb8"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "77922836-7ed3-4874-91e3-822473e31906",
+      "tool_call_id": "call_QICOWCkZalgaOzKGRvrlzmWv",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "65b69494eabc4f0ab86740cad9bf42e7",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "results": [
+            {
+              "query_id": "op",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-8464074c1e471bcd0bb1c0fb",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: T_{J} | Parameter: Junction temperature range | Conditions: Suffix 3 version | Min: -40 | Max: 130 | Unit: °C\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 67.30942,
+                  "vector_score": null,
+                  "fusion_score": 0.014084507042253521,
+                  "rerank_score": 0.9865919947624207,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f067db933f3d24c6d122021d",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{HCLK} | Parameter: Internal AHB clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 80.3847,
+                  "vector_score": 0.8693633,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9834045767784119,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-32aa3dc908030cc5d854f2de",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: T_{J} | Parameter: Junction temperature range | Conditions: Suffix 6 version | Min: -40 | Max: 105 | Unit: °C\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 67.30942,
+                  "vector_score": null,
+                  "fusion_score": 0.014285714285714285,
+                  "rerank_score": 0.9848372340202332,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-587a0b292879a63de5ef91ea",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{PCLK1} | Parameter: Internal APB1 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 70.497154,
+                  "vector_score": 0.8515806,
+                  "fusion_score": 0.03200204813108039,
+                  "rerank_score": 0.9146862030029297,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e3c13f994dfde2d1bfa7e4b5",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: P_{D} | Parameter: Power dissipation | Max: See Section 6.10: Thermal characteristics for application appropriate thermal resistance and package.Power dissipation is then calculated according ambient temperature ( T_{A} ) and maximum junction temperature ( T_{J} ) and selected thermal resistance. | Unit: mW\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Ther",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 68.02032,
+                  "vector_score": null,
+                  "fusion_score": 0.014492753623188406,
+                  "rerank_score": 0.9705078601837158,
+                  "truncated": true
+                },
+                {
+                  "chunk_id": "chunk-326d3a84f178ed17f1ac86d2",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{PCLK2} | Parameter: Internal APB2 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 70.497154,
+                  "vector_score": 0.85250187,
+                  "fusion_score": 0.03200204813108039,
+                  "rerank_score": 0.9100514650344849,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9bccee65fdb560a72d54829c",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: T_{A} | Parameter: Ambient temperature for the suffix 3 version | Conditions: Low-power dissipation ^{(4)} | Min: -40 | Max: 130 | Unit: °C\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 59.868427,
+                  "vector_score": null,
+                  "fusion_score": 0.013157894736842105,
+                  "rerank_score": 0.9661336541175842,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-389e3b51e276c3444b153470",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: T_{A} | Parameter: Ambient temperature for the suffix 3 version | Conditions: Maximum power dissipation | Min: -40 | Max: 125 | Unit: °C\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 61.295845,
+                  "vector_score": null,
+                  "fusion_score": 0.013513513513513514,
+                  "rerank_score": 0.9647718071937561,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"section_ids\":[\"sec-d3618a6521986ac1b7f2\"],\"limit\":15}",
+          "call_id": "call_kwUFtCaB7vNSwdzqAxX41gIG",
+          "name": "read_document_sections",
+          "type": "function_call",
+          "id": "fc_0fdb6e5e3e5b2f01006b193d9146c487d0b27e2e001ca57ccd",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0fdb6e5e3e5b2f01006b193d90454087d0ba70baa4b72aa5db",
+        "created_at": 1796816272.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0fdb6e5e3e5b2f01006b193d90454087d0ba70baa4b72aa5db",
+      "tool_calls": [
+        {
+          "name": "read_document_sections",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "section_ids": [
+              "sec-d3618a6521986ac1b7f2"
+            ],
+            "limit": 15
+          },
+          "id": "call_kwUFtCaB7vNSwdzqAxX41gIG",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 8639,
+        "output_tokens": 61,
+        "total_tokens": 8700,
+        "input_token_details": {
+          "cache_creation": 3836,
+          "cache_read": 4677
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"74dcb06e46774d9497e7f303e8692737\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"blocks\":[{\"block_id\":\"chunk-3064ee3cc4002cd65ae37227\",\"chunk_id\":\"chunk-3064ee3cc4002cd65ae37227\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":422,\"element_type\":\"text\",\"content\":\"Two embedded linear voltage regulators, main regulator (MR) and low-power regulator (LPR), supply most of digital circuitry in the device. The MR is used in Run and Sleep modes. The LPR is used in Low-power run, Low-power sleep and Stop modes. In Standby and Shutdown modes, both regulators are powered down and their outputs set in highimpedance state, such as to bring their current consumption close to zero.\",\"page\":24,\"bbox\":[120.19000000000001,483.30799999999994,524.79,543.932]},{\"block_id\":\"chunk-771979bd82b223a501bf1015\",\"chunk_id\":\"chunk-771979bd82b223a501bf1015\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":423,\"element_type\":\"text\",\"content\":\"The device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.\",\"page\":24,\"bbox\":[120.19000000000001,548.984,526.575,586.8739999999999]},{\"block_id\":\"chunk-1e7e07e21fe6430393187cee\",\"chunk_id\":\"chunk-1e7e07e21fe6430393187cee\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":424,\"element_type\":\"text\",\"content\":\"The main regulator (MR) operates in the following ranges:\",\"page\":24,\"bbox\":[120.78500000000001,591.084,381.395,604.5559999999999]},{\"block_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"element_id\":null,\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"sequence\":425,\"element_type\":\"text\",\"content\":\"Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"bbox\":[121.38,606.24,417.09499999999997,649.182]}],\"truncated\":false,\"next_cursor\":null}",
+          "id": "lc_4263e081-46eb-4dc7-ac29-5cc50c4ac21b"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "read_document_sections",
+      "id": "a50d3628-bc1e-4b03-862e-006cae3b42b3",
+      "tool_call_id": "call_kwUFtCaB7vNSwdzqAxX41gIG",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "74dcb06e46774d9497e7f303e8692737",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "blocks": [
+            {
+              "block_id": "chunk-3064ee3cc4002cd65ae37227",
+              "chunk_id": "chunk-3064ee3cc4002cd65ae37227",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 422,
+              "element_type": "text",
+              "content": "Two embedded linear voltage regulators, main regulator (MR) and low-power regulator (LPR), supply most of digital circuitry in the device. The MR is used in Run and Sleep modes. The LPR is used in Low-power run, Low-power sleep and Stop modes. In Standby and Shutdown modes, both regulators are powered down and their outputs set in highimpedance state, such as to bring their current consumption close to zero.",
+              "page": 24,
+              "bbox": [
+                120.19000000000001,
+                483.30799999999994,
+                524.79,
+                543.932
+              ]
+            },
+            {
+              "block_id": "chunk-771979bd82b223a501bf1015",
+              "chunk_id": "chunk-771979bd82b223a501bf1015",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 423,
+              "element_type": "text",
+              "content": "The device supports dynamic voltage scaling to optimize its power consumption in Run mode. the voltage from the main regulator that supplies the logic (VCORE) can be adjusted according to the system’s maximum operating frequency.",
+              "page": 24,
+              "bbox": [
+                120.19000000000001,
+                548.984,
+                526.575,
+                586.8739999999999
+              ]
+            },
+            {
+              "block_id": "chunk-1e7e07e21fe6430393187cee",
+              "chunk_id": "chunk-1e7e07e21fe6430393187cee",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 424,
+              "element_type": "text",
+              "content": "The main regulator (MR) operates in the following ranges:",
+              "page": 24,
+              "bbox": [
+                120.78500000000001,
+                591.084,
+                381.395,
+                604.5559999999999
+              ]
+            },
+            {
+              "block_id": "chunk-f3ce398a6fbe1fd84e71f384",
+              "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+              "element_id": null,
+              "section_id": "sec-d3618a6521986ac1b7f2",
+              "sequence": 425,
+              "element_type": "text",
+              "content": "Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+              "page": 24,
+              "bbox": [
+                121.38,
+                606.24,
+                417.09499999999997,
+                649.182
+              ]
+            }
+          ],
+          "truncated": false,
+          "next_cursor": null
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"expected_document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\"}",
+          "call_id": "call_1fb5fa76b06b4a5aa4fe176bb8d0d487",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0886021c54d947f5006b193d68f08887d183c28d31e39a16fa",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0886021c54d947f5006b193d63b3f887d1908bf07150096b4f",
+        "created_at": 1796816227.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0886021c54d947f5006b193d63b3f887d1908bf07150096b4f",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "expected_document_id": "doc-b018e20dbe34b63a43e49365518b186e"
+          },
+          "id": "call_1fb5fa76b06b4a5aa4fe176bb8d0d487",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2312,
+        "output_tokens": 59,
+        "total_tokens": 2371,
+        "input_token_details": {
+          "cache_creation": 644,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"eb431d47540d4c1ebb80a35af86babe9\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"evidence\":{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"content\":\"Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"conditions\":{},\"page\":24,\"bbox\":[121.38,606.24,417.09499999999997,649.182],\"section_id\":\"sec-d3618a6521986ac1b7f2\",\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_2c885ff5-0f2f-4bac-8d9a-683a54d39adf"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "5358fda4-6c26-4299-952a-928f37c76463",
+      "tool_call_id": "call_1fb5fa76b06b4a5aa4fe176bb8d0d487",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "eb431d47540d4c1ebb80a35af86babe9",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "evidence": {
+            "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+            "content": "Range 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+            "conditions": {},
+            "page": 24,
+            "bbox": [
+              121.38,
+              606.24,
+              417.09499999999997,
+              649.182
+            ],
+            "section_id": "sec-d3618a6521986ac1b7f2",
+            "section_title": "3.11.3 Voltage regulator",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"queries\":[{\"query_id\":\"normal\",\"query\":\"general operating conditions fHCLK CPU clock maximum Range 1 normal mode voltage regulator temperature clock frequency table\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_W8lDVGlCnxqMk0ayRaTUOO8K",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0886021c54d947f5006b193d76731887d1ad1723976de0179f",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0886021c54d947f5006b193d6f66ac87d1b7c4653f77c328de",
+        "created_at": 1796816239.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0886021c54d947f5006b193d6f66ac87d1b7c4653f77c328de",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "queries": [
+              {
+                "query_id": "normal",
+                "query": "general operating conditions fHCLK CPU clock maximum Range 1 normal mode voltage regulator temperature clock frequency table",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_W8lDVGlCnxqMk0ayRaTUOO8K",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2588,
+        "output_tokens": 84,
+        "total_tokens": 2672,
+        "input_token_details": {
+          "cache_creation": 276,
+          "cache_read": 2186
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"0c88de1497984566902460d15667aa00\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"results\":[{\"query_id\":\"normal\",\"evidence\":[{\"chunk_id\":\"chunk-0d35f7a11e79aa8978caec3b\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 150 MHz | Typ: 24.50 | Typ: 24.5 | Typ: 25.5 | Typ: 26.5 | Typ: 28.5 | column_11: 26.0 | column_12: 28.0 | column_13: 34.0 | column_14: 44.0 | Max(1): 47.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8432212,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.9366353154182434,\"truncated\":false},{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"excerpt\":\"3.11.3 Voltage regulator\\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"section_id\":null,\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"bm25_score\":108.33413,\"vector_score\":0.8657975,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.8591236472129822,\"truncated\":false},{\"chunk_id\":\"chunk-cdc4e34f8fa314b17871b33e\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 16 MHz | Typ: 2.85 | Typ: 3.15 | Typ: 3.8 | Typ: 4.75 | Typ: 6.35 | column_11: 4.30 | column_12: 6.40 | column_13: 12.0 | column_14: 18.0 | Max(1): 26.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8401017,\"fusion_score\":0.0136986301369863,\"rerank_score\":0.9352947473526001,\"truncated\":false},{\"chunk_id\":\"chunk-eb76b32bb111580d796fcd74\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 32 MHz | Typ: 5.40 | Typ: 5.7 | Typ: 6.45 | Typ: 7.25 | Typ: 8.9 | column_11: 6.50 | column_12: 9.60 | column_13: 15.0 | column_14: 21.0 | Max(1): 29.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8420501,\"fusion_score\":0.015151515151515152,\"rerank_score\":0.9340169429779053,\"truncated\":false},{\"chunk_id\":\"chunk-c0707b11dc3294ae8ebc5e46\",\"excerpt\":\"5.3.29 QUADSPI characteristics\\nTable: Table 109. QUADSPI characteristics in DDR mode(1)\\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\\nSymbol: F(QCK) | Parameter: Quad SPI clock frequency | Conditions: 1.71 < VDD< 3.6 V, CLOAD = 15 pF Voltage Range 1 | Min: - | Typ: - | Max: 50 | Unit: MHz\",\"page\":197,\"section_id\":null,\"section_title\":\"5.3.29 QUADSPI characteristics\",\"element_type\":\"table\",\"bm25_score\":63.89219,\"vector_score\":0.83414316,\"fusion_score\":0.021243291592128802,\"rerank_score\":0.11338537931442261,\"truncated\":false},{\"chunk_id\":\"chunk-125ce29399fa2d5e77110328\",\"excerpt\":\"Typical and maximum current consumption\\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 72 MHz | Typ: 12.00 | Typ: 12.5 | Typ: 13 | Typ: 14 | Typ: 15.5 | column_11: 13.0 | column_12: 16.0 | column_13: 23.0 | column_14: 29.0 | Max(1): 36.0 | Unit: mA\",\"page\":91,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8421998,\"fusion_score\":0.015384615384615385,\"rerank_score\":0.9331589341163635,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_10576373-85b5-4ed1-bd8d-f249fa902458"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "035c4905-e62d-462b-9b9e-089caa623c2c",
+      "tool_call_id": "call_W8lDVGlCnxqMk0ayRaTUOO8K",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "0c88de1497984566902460d15667aa00",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "results": [
+            {
+              "query_id": "normal",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-0d35f7a11e79aa8978caec3b",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 150 MHz | Typ: 24.50 | Typ: 24.5 | Typ: 25.5 | Typ: 26.5 | Typ: 28.5 | column_11: 26.0 | column_12: 28.0 | column_13: 34.0 | column_14: 44.0 | Max(1): 47.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8432212,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.9366353154182434,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+                  "excerpt": "3.11.3 Voltage regulator\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+                  "page": 24,
+                  "section_id": null,
+                  "section_title": "3.11.3 Voltage regulator",
+                  "element_type": "text",
+                  "bm25_score": 108.33413,
+                  "vector_score": 0.8657975,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.8591236472129822,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-cdc4e34f8fa314b17871b33e",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 16 MHz | Typ: 2.85 | Typ: 3.15 | Typ: 3.8 | Typ: 4.75 | Typ: 6.35 | column_11: 4.30 | column_12: 6.40 | column_13: 12.0 | column_14: 18.0 | Max(1): 26.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8401017,
+                  "fusion_score": 0.0136986301369863,
+                  "rerank_score": 0.9352947473526001,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-eb76b32bb111580d796fcd74",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 32 MHz | Typ: 5.40 | Typ: 5.7 | Typ: 6.45 | Typ: 7.25 | Typ: 8.9 | column_11: 6.50 | column_12: 9.60 | column_13: 15.0 | column_14: 21.0 | Max(1): 29.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8420501,
+                  "fusion_score": 0.015151515151515152,
+                  "rerank_score": 0.9340169429779053,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-c0707b11dc3294ae8ebc5e46",
+                  "excerpt": "5.3.29 QUADSPI characteristics\nTable: Table 109. QUADSPI characteristics in DDR mode(1)\nColumns: Symbol | Parameter | Conditions | Min | Typ | Max | Unit\nSymbol: F(QCK) | Parameter: Quad SPI clock frequency | Conditions: 1.71 < VDD< 3.6 V, CLOAD = 15 pF Voltage Range 1 | Min: - | Typ: - | Max: 50 | Unit: MHz",
+                  "page": 197,
+                  "section_id": null,
+                  "section_title": "5.3.29 QUADSPI characteristics",
+                  "element_type": "table",
+                  "bm25_score": 63.89219,
+                  "vector_score": 0.83414316,
+                  "fusion_score": 0.021243291592128802,
+                  "rerank_score": 0.11338537931442261,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-125ce29399fa2d5e77110328",
+                  "excerpt": "Typical and maximum current consumption\nTable: Table 22 . C u rrent cons u m ption i n Ru n and Low-power ru n modes, code with data process i ng ru n n i ng from F las h i n d ual ban k, ART enable (Cache ON Prefetch OF F)\nColumns: Symbol | Parameter | Conditions | Conditions | fHCLK | Typ | Typ | Typ | Typ | Typ | Max(1) | Unit\nSymbol: IDD (Run) | Parameter: Supply current in Run mode | Conditions: fHCLK = fHSE up to 48MHz included, bypass mode PLL ON above 48 MHz all peripherals disable | Conditions: Range 1 | fHCLK: 72 MHz | Typ: 12.00 | Typ: 12.5 | Typ: 13 | Typ: 14 | Typ: 15.5 | column_11: 13.0 | column_12: 16.0 | column_13: 23.0 | column_14: 29.0 | Max(1): 36.0 | Unit: mA",
+                  "page": 91,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8421998,
+                  "fusion_score": 0.015384615384615385,
+                  "rerank_score": 0.9331589341163635,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"queries\":[{\"query_id\":\"operating\",\"query\":\"\\\"General operating conditions\\\" \\\"Internal AHB clock frequency\\\" fHCLK fSYSCLK\",\"limit\":7},{\"query_id\":\"mode\",\"query\":\"\\\"range 1 normal\\\" \\\"frequency\\\" \\\"voltage\\\" CPU clock\",\"limit\":5}],\"mode\":\"bm25\",\"rerank\":true}",
+          "call_id": "call_iN64xVNEvirMP8KQLiXjmISz",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0886021c54d947f5006b193d84890087d1be37333f9058253c",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0886021c54d947f5006b193d7efddc87d1819440b2c2d5347e",
+        "created_at": 1796816255.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0886021c54d947f5006b193d7efddc87d1819440b2c2d5347e",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+            "queries": [
+              {
+                "query_id": "operating",
+                "query": "\"General operating conditions\" \"Internal AHB clock frequency\" fHCLK fSYSCLK",
+                "limit": 7
+              },
+              {
+                "query_id": "mode",
+                "query": "\"range 1 normal\" \"frequency\" \"voltage\" CPU clock",
+                "limit": 5
+              }
+            ],
+            "mode": "bm25",
+            "rerank": true
+          },
+          "id": "call_iN64xVNEvirMP8KQLiXjmISz",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4425,
+        "output_tokens": 110,
+        "total_tokens": 4535,
+        "input_token_details": {
+          "cache_creation": 1837,
+          "cache_read": 2462
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c02030aace274fcb91e597aa0c917d37\",\"document_id\":\"doc-b018e20dbe34b63a43e49365518b186e\",\"revision\":null,\"artifact_version\":\"a386380ef89cd391\",\"results\":[{\"query_id\":\"operating\",\"evidence\":[{\"chunk_id\":\"chunk-f067db933f3d24c6d122021d\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{HCLK} | Parameter: Internal AHB clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":54.689884,\"vector_score\":null,\"fusion_score\":54.689884,\"rerank_score\":0.990748941898346,\"truncated\":false},{\"chunk_id\":\"chunk-587a0b292879a63de5ef91ea\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{PCLK1} | Parameter: Internal APB1 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":44.80234,\"vector_score\":null,\"fusion_score\":44.80234,\"rerank_score\":0.8057844638824463,\"truncated\":false},{\"chunk_id\":\"chunk-e9f03908653a99345fdc283a\",\"excerpt\":\"5.3.1 General operating conditions\\n5.3.1 General operating conditions\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"text\",\"bm25_score\":46.98074,\"vector_score\":null,\"fusion_score\":46.98074,\"rerank_score\":0.5846710205078125,\"truncated\":false},{\"chunk_id\":\"chunk-326d3a84f178ed17f1ac86d2\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: f_{PCLK2} | Parameter: Internal APB2 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":44.80234,\"vector_score\":null,\"fusion_score\":44.80234,\"rerank_score\":0.7999835014343262,\"truncated\":false},{\"chunk_id\":\"chunk-17f0ae0363949ff376cdc133\",\"excerpt\":\"5.3.8 Internal clock source characteristics\\nThe parameters given in Table 43 are derived from tests performed under ambient temperature and supply voltage conditions summarized in Table 17: General operating conditions. The provided curves are characterization results, not tested in production.\",\"page\":120,\"section_id\":null,\"section_title\":\"5.3.8 Internal clock source characteristics\",\"element_type\":\"text\",\"bm25_score\":51.837566,\"vector_score\":null,\"fusion_score\":51.837566,\"rerank_score\":0.4510398209095001,\"truncated\":false},{\"chunk_id\":\"chunk-0d39719b40f67313da94c4c2\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: V_{IN} | Parameter: I/O input voltage | Conditions: TT_xx | Min: -0.3 | Max: V_{DD}+0.3 | Unit: V\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":30.285564,\"vector_score\":null,\"fusion_score\":30.285564,\"rerank_score\":0.5086435675621033,\"truncated\":false},{\"chunk_id\":\"chunk-86063424f1ae118b5bc10163\",\"excerpt\":\"5.3.1 General operating conditions\\nTable: Table 17. General operating conditions\\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\\nSymbol: V_{DD} | Parameter: Standard operating voltage | Conditions: - | Min: 1.71^{(1)} | Max: 3.6 | Unit: V\\nNotes: 1. When RESET is released functionality is guaranteed down to $\\\\mathsf { V } _ { \\\\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\\\mathsf { V _ { D D } } , \\\\mathsf { V _ { D D A } } ) + 0 . 3 \\\\; \\\\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\\\mathsf { T } _ { \\\\mathsf { A } }$ can be extended to this range as long as $\\\\mathsf { T } _ { \\\\mathsf { J } }$ does not exceed $\\\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up\",\"page\":84,\"section_id\":null,\"section_title\":\"5.3.1 General operating conditions\",\"element_type\":\"table\",\"bm25_score\":34.00343,\"vector_score\":null,\"fusion_score\":34.00343,\"rerank_score\":0.5073156356811523,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"mode\",\"evidence\":[{\"chunk_id\":\"chunk-f3ce398a6fbe1fd84e71f384\",\"excerpt\":\"3.11.3 Voltage regulator\\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.\",\"page\":24,\"section_id\":null,\"section_title\":\"3.11.3 Voltage regulator\",\"element_type\":\"text\",\"bm25_score\":77.99432,\"vector_score\":null,\"fusion_score\":77.99432,\"rerank_score\":0.986011266708374,\"truncated\":false},{\"chunk_id\":\"chunk-66544ab2e709d0ffccc681f4\",\"excerpt\":\"Typical and maximum current consumption\\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \\\"STM32G4 Series advanced $\\\\dot { \\\\mathsf { A r m } } ^ { \\\\textcircled { R } }$ based 32-bit MCUs\\\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\\\mathsf { < f _ { H C L K } \\\\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\\\mathsf { M H z } < \\\\mathsf { f } _ { \\\\mathsf { H C L K } } \\\\leq 1 5 0 \\\\; \\\\mathsf { M H z }$\\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK\",\"page\":88,\"section_id\":null,\"section_title\":\"Typical and maximum current consumption\",\"element_type\":\"text\",\"bm25_score\":55.07377,\"vector_score\":null,\"fusion_score\":55.07377,\"rerank_score\":0.9118757843971252,\"truncated\":false},{\"chunk_id\":\"chunk-d80b466dd8980839056e082d\",\"excerpt\":\"On-chip peripheral current consumption\\nTable: Table 35. Peripheral current consumption (continued)\\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\\nBus: Independent clock domain | Peripheral: LPTIM1 | Peripheral: independent clock domain | Range 1 Boost mode: 4.00 | Range 1 Normal mode: 3.71 | Range 2: 3.08 | Low-power run and sleep: 3.57 | Unit: μA/MHz\\nSearch aliases: uA | microampere | 微安\",\"page\":113,\"section_id\":null,\"section_title\":\"On-chip peripheral current consumption\",\"element_type\":\"table\",\"bm25_score\":48.57107,\"vector_score\":null,\"fusion_score\":48.57107,\"rerank_score\":0.35524818301200867,\"truncated\":false},{\"chunk_id\":\"chunk-1d97d83b23fb2e39cacfdd4c\",\"excerpt\":\"On-chip peripheral current consumption\\nTable: Table 35. Peripheral current consumption (continued)\\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\\nBus: Independent clock domain | Peripheral: USART1 | Peripheral: independent clock domain | Range 1 Boost mode: 7.62 | Range 1 Normal mode: 7.12 | Range 2: 5.89 | Low-power run and sleep: 6.90 | Unit: μA/MHz\\nSearch aliases: uA | microampere | 微安\",\"page\":113,\"section_id\":null,\"section_title\":\"On-chip peripheral current consumption\",\"element_type\":\"table\",\"bm25_score\":48.57107,\"vector_score\":null,\"fusion_score\":48.57107,\"rerank_score\":0.35403165221214294,\"truncated\":false},{\"chunk_id\":\"chunk-1769351479d34f728c742257\",\"excerpt\":\"On-chip peripheral current consumption\\nTable: Table 35. Peripheral current consumption (continued)\\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\\nBus: Independent clock domain | Peripheral: I2C3 | Peripheral: independent clock domain | Range 1 Boost mode: 2.72 | Range 1 Normal mode: 2.55 | Range 2: 2.11 | Low-power run and sleep: 2.65 | Unit: μA/MHz\\nSearch aliases: uA | microampere | 微安\",\"page\":113,\"section_id\":null,\"section_title\":\"On-chip peripheral current consumption\",\"element_type\":\"table\",\"bm25_score\":48.57107,\"vector_score\":null,\"fusion_score\":48.57107,\"rerank_score\":0.3473147451877594,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_7dee02fb-5434-4a3f-ad12-f5586745cf26"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "034b8d48-ab18-48f2-b13d-2382af7bbd43",
+      "tool_call_id": "call_iN64xVNEvirMP8KQLiXjmISz",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c02030aace274fcb91e597aa0c917d37",
+          "document_id": "doc-b018e20dbe34b63a43e49365518b186e",
+          "revision": null,
+          "artifact_version": "a386380ef89cd391",
+          "results": [
+            {
+              "query_id": "operating",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-f067db933f3d24c6d122021d",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{HCLK} | Parameter: Internal AHB clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 54.689884,
+                  "vector_score": null,
+                  "fusion_score": 54.689884,
+                  "rerank_score": 0.990748941898346,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-587a0b292879a63de5ef91ea",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{PCLK1} | Parameter: Internal APB1 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 44.80234,
+                  "vector_score": null,
+                  "fusion_score": 44.80234,
+                  "rerank_score": 0.8057844638824463,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e9f03908653a99345fdc283a",
+                  "excerpt": "5.3.1 General operating conditions\n5.3.1 General operating conditions",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "text",
+                  "bm25_score": 46.98074,
+                  "vector_score": null,
+                  "fusion_score": 46.98074,
+                  "rerank_score": 0.5846710205078125,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-326d3a84f178ed17f1ac86d2",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: f_{PCLK2} | Parameter: Internal APB2 clock frequency | Conditions: - | Min: 0 | Max: 170 | Unit: MHz\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 44.80234,
+                  "vector_score": null,
+                  "fusion_score": 44.80234,
+                  "rerank_score": 0.7999835014343262,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-17f0ae0363949ff376cdc133",
+                  "excerpt": "5.3.8 Internal clock source characteristics\nThe parameters given in Table 43 are derived from tests performed under ambient temperature and supply voltage conditions summarized in Table 17: General operating conditions. The provided curves are characterization results, not tested in production.",
+                  "page": 120,
+                  "section_id": null,
+                  "section_title": "5.3.8 Internal clock source characteristics",
+                  "element_type": "text",
+                  "bm25_score": 51.837566,
+                  "vector_score": null,
+                  "fusion_score": 51.837566,
+                  "rerank_score": 0.4510398209095001,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0d39719b40f67313da94c4c2",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: V_{IN} | Parameter: I/O input voltage | Conditions: TT_xx | Min: -0.3 | Max: V_{DD}+0.3 | Unit: V\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 30.285564,
+                  "vector_score": null,
+                  "fusion_score": 30.285564,
+                  "rerank_score": 0.5086435675621033,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-86063424f1ae118b5bc10163",
+                  "excerpt": "5.3.1 General operating conditions\nTable: Table 17. General operating conditions\nColumns: Symbol | Parameter | Conditions | Min | Max | Unit\nSymbol: V_{DD} | Parameter: Standard operating voltage | Conditions: - | Min: 1.71^{(1)} | Max: 3.6 | Unit: V\nNotes: 1. When RESET is released functionality is guaranteed down to $\\mathsf { V } _ { \\mathsf { B O R 0 } }$ Min. 2. This formula has to be applied only on the power supplies related to the IO structure described by the pin definition table. Maximum I/O input voltage is the smallest value between MIN(VDD, VDDA)+3.6 V and 5.5V. 3. For operation with voltage higher than Min $( \\mathsf { V _ { D D } } , \\mathsf { V _ { D D A } } ) + 0 . 3 \\; \\mathsf { V } ,$ the internal Pull-up and Pull-Down resistors must be disabled. 4. In low-power dissipation state, $\\mathsf { T } _ { \\mathsf { A } }$ can be extended to this range as long as $\\mathsf { T } _ { \\mathsf { J } }$ does not exceed $\\mathsf { T _ { J m a x } }$ (see Section 6.10: Thermal characteristics).\nSearch aliases: 上拉 | 下拉 | 0 | 0.3 | VDD | V_DD | VDDA | V_DDA | TA | T_A | TJ | T_J | TJmax | T_Jmax | maximum power dissipation | pull-up",
+                  "page": 84,
+                  "section_id": null,
+                  "section_title": "5.3.1 General operating conditions",
+                  "element_type": "table",
+                  "bm25_score": 34.00343,
+                  "vector_score": null,
+                  "fusion_score": 34.00343,
+                  "rerank_score": 0.5073156356811523,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "mode",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-f3ce398a6fbe1fd84e71f384",
+                  "excerpt": "3.11.3 Voltage regulator\nRange 1 boost mode with the CPU running at up to 170 MHz. Range 1 normal mode with CPU running at up to 150 MHz. Range 2 with a maximum CPU frequency of 26 MHz.",
+                  "page": 24,
+                  "section_id": null,
+                  "section_title": "3.11.3 Voltage regulator",
+                  "element_type": "text",
+                  "bm25_score": 77.99432,
+                  "vector_score": null,
+                  "fusion_score": 77.99432,
+                  "rerank_score": 0.986011266708374,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-66544ab2e709d0ffccc681f4",
+                  "excerpt": "Typical and maximum current consumption\nAll I/O pins are in analog input mode All peripherals are disabled except when explicitly mentioned The Flash memory access time is adjusted with the minimum wait states number, depending on the $f _ { H C L K }$ frequency (refer to the table “number of wait states according to CPU clock (HCLK) frequency” available in the reference manual RM0440 \"STM32G4 Series advanced $\\dot { \\mathsf { A r m } } ^ { \\textcircled { R } }$ based 32-bit MCUs\"). • When the peripherals are enabled $f _ { P C L K } = f _ { H C L K }$ The voltage scaling Range 1 is adjusted to $f _ { H C L K }$ frequency as follows: Voltage Range 1 Boost mode for 150 MHz $\\mathsf { < f _ { H C L K } \\leq 1 7 0 M H z }$ 一 Voltage Range 1 Normal mode for 26 $\\mathsf { M H z } < \\mathsf { f } _ { \\mathsf { H C L K } } \\leq 1 5 0 \\; \\mathsf { M H z }$\nSearch aliases: 170 | 150 | fHCLK | f_HCLK | fPCLK | f_PCLK",
+                  "page": 88,
+                  "section_id": null,
+                  "section_title": "Typical and maximum current consumption",
+                  "element_type": "text",
+                  "bm25_score": 55.07377,
+                  "vector_score": null,
+                  "fusion_score": 55.07377,
+                  "rerank_score": 0.9118757843971252,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d80b466dd8980839056e082d",
+                  "excerpt": "On-chip peripheral current consumption\nTable: Table 35. Peripheral current consumption (continued)\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\nBus: Independent clock domain | Peripheral: LPTIM1 | Peripheral: independent clock domain | Range 1 Boost mode: 4.00 | Range 1 Normal mode: 3.71 | Range 2: 3.08 | Low-power run and sleep: 3.57 | Unit: μA/MHz\nSearch aliases: uA | microampere | 微安",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "On-chip peripheral current consumption",
+                  "element_type": "table",
+                  "bm25_score": 48.57107,
+                  "vector_score": null,
+                  "fusion_score": 48.57107,
+                  "rerank_score": 0.35524818301200867,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-1d97d83b23fb2e39cacfdd4c",
+                  "excerpt": "On-chip peripheral current consumption\nTable: Table 35. Peripheral current consumption (continued)\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\nBus: Independent clock domain | Peripheral: USART1 | Peripheral: independent clock domain | Range 1 Boost mode: 7.62 | Range 1 Normal mode: 7.12 | Range 2: 5.89 | Low-power run and sleep: 6.90 | Unit: μA/MHz\nSearch aliases: uA | microampere | 微安",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "On-chip peripheral current consumption",
+                  "element_type": "table",
+                  "bm25_score": 48.57107,
+                  "vector_score": null,
+                  "fusion_score": 48.57107,
+                  "rerank_score": 0.35403165221214294,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-1769351479d34f728c742257",
+                  "excerpt": "On-chip peripheral current consumption\nTable: Table 35. Peripheral current consumption (continued)\nColumns: Bus | Peripheral | Peripheral | Range 1 Boost mode | Range 1 Normal mode | Range 2 | Low-power run and sleep | Unit\nBus: Independent clock domain | Peripheral: I2C3 | Peripheral: independent clock domain | Range 1 Boost mode: 2.72 | Range 1 Normal mode: 2.55 | Range 2: 2.11 | Low-power run and sleep: 2.65 | Unit: μA/MHz\nSearch aliases: uA | microampere | 微安",
+                  "page": 113,
+                  "section_id": null,
+                  "section_title": "On-chip peripheral current consumption",
+                  "element_type": "table",
+                  "bm25_score": 48.57107,
+                  "vector_score": null,
+                  "fusion_score": 48.57107,
+                  "rerank_score": 0.3473147451877594,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Range 1 normal CPU clock ceiling\",\"status\":\"supported\",\"fact\":\"Maximum CPU clock: 150 MHz (§3.11.3, p. 24) [chunk-f3ce398a6fbe1fd84e71f384].\",\"conclusion\":\"No. 160 MHz exceeds the Range 1 normal-mode limit [chunk-f3ce398a6fbe1fd84e71f384].\",\"conditions\":[\"Applies with the voltage regulator in Range 1 normal mode [chunk-f3ce398a6fbe1fd84e71f384].\"],\"chunk_ids\":[\"chunk-f3ce398a6fbe1fd84e71f384\"],\"field_id\":\"range1_normal\"}]}",
+          "call_id": "call_Jbb0w4ek1KB1XXQfzRWLn3qu",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0886021c54d947f5006b193d96139c87d1a28486a0374ee82d",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0886021c54d947f5006b193d8f30e887d1a676700f8f26024c",
+        "created_at": 1796816271.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0886021c54d947f5006b193d8f30e887d1a676700f8f26024c",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Range 1 normal CPU clock ceiling",
+                "status": "supported",
+                "fact": "Maximum CPU clock: 150 MHz (§3.11.3, p. 24) [chunk-f3ce398a6fbe1fd84e71f384].",
+                "conclusion": "No. 160 MHz exceeds the Range 1 normal-mode limit [chunk-f3ce398a6fbe1fd84e71f384].",
+                "conditions": [
+                  "Applies with the voltage regulator in Range 1 normal mode [chunk-f3ce398a6fbe1fd84e71f384]."
+                ],
+                "chunk_ids": [
+                  "chunk-f3ce398a6fbe1fd84e71f384"
+                ],
+                "field_id": "range1_normal"
+              }
+            ]
+          },
+          "id": "call_Jbb0w4ek1KB1XXQfzRWLn3qu",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 8316,
+        "output_tokens": 169,
+        "total_tokens": 8485,
+        "input_token_details": {
+          "cache_creation": 3891,
+          "cache_read": 4299
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Range 1 normal CPU clock ceiling', status='supported', fact='Maximum CPU clock: 150 MHz (§3.11.3, p. 24) [chunk-f3ce398a6fbe1fd84e71f384].', conclusion='No. 160 MHz exceeds the Range 1 normal-mode limit [chunk-f3ce398a6fbe1fd84e71f384].', conditions=['Applies with the voltage regulator in Range 1 normal mode [chunk-f3ce398a6fbe1fd84e71f384].'], chunk_ids=['chunk-f3ce398a6fbe1fd84e71f384'], field_id='range1_normal')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "dd59ce16-220f-4d68-8379-f2c467a46c48",
+      "tool_call_id": "call_Jbb0w4ek1KB1XXQfzRWLn3qu",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-b018e20dbe34b63a43e49365518b186e, verify that the documented CPU clock limits for the named regulator modes apply to STM32G474RE, including any relevant package qualification stated in the document.：已查证。Table 1 (p. 2) lists STM32G474RE under STM32G474xE [chunk-da89d0bd868f56dcfe16479b]. Table 2 (p. 16) identifies LQFP64 for STM32G474Rx [chunk-7594b56b5c8a8800d2cf6b74].；The CPU clock limits for Range 1 boost, Range 1 normal, and Range 2 in §3.11.3 (p. 24) apply to STM32G474RE; the limits are stated without a package-specific exception [chunk-da89d0bd868f56dcfe16479b] [chunk-f3ce398a6fbe1fd84e71f384].（条件：STM32G474RE (STM32G474xE), LQFP64 [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74].） [chunk-da89d0bd868f56dcfe16479b] [chunk-7594b56b5c8a8800d2cf6b74] [chunk-f3ce398a6fbe1fd84e71f384]\n- For regulator Range 1 boost mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.：未完成。模型未返回唯一的计划查询项，尚未完成查证。\n- For regulator Range 1 normal mode, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.：已查证。Maximum CPU clock: 150 MHz (§3.11.3, p. 24) [chunk-f3ce398a6fbe1fd84e71f384].；No. 160 MHz exceeds the Range 1 normal-mode limit [chunk-f3ce398a6fbe1fd84e71f384].（条件：Applies with the voltage regulator in Range 1 normal mode [chunk-f3ce398a6fbe1fd84e71f384].） [chunk-f3ce398a6fbe1fd84e71f384]\n- For regulator Range 2, what is the single maximum allowed CPU clock in MHz under the applicable documented conditions, and is 160 MHz within that mode's limit? Include any condition that qualifies the ceiling or the 160 MHz judgment.：未完成。请求预算耗尽，本字段未启动。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "2fc72220-e701-4df9-b9c2-ac4d6f1a5866",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-da89d0bd868f56dcfe16479b",
+      "chunk-7594b56b5c8a8800d2cf6b74",
+      "chunk-f3ce398a6fbe1fd84e71f384"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 145.305,
+  "model_calls": 14,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "read_document_sections",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "read_document_sections"
+  ],
+  "usage": []
+}

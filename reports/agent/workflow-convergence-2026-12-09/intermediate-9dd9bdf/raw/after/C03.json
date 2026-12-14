@@ -1,0 +1,725 @@
+{
+  "id": "C03",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "9dd9bdf0b2bf010f65e32f6668193486664e74e8",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+      "sha256": "6637cd500dda3c1c951ce29bed7fe909f11f9a3bef64b096dbb486827add9f11",
+      "chunk_count": 412
+    }
+  ],
+  "question": "I have three TJA1051 variants, TJA1051T/E, TJA1051T/3 and unqualified TJA1051T. Resolve pin 5 for each. State whether it is a logic control input, a supply pin or unconnected. Keep variants separate.",
+  "error": null,
+  "answer": "- For TJA1051T/E, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.：已查证。EN — enable control input (page 4, §6.2, Table 3). [chunk-49482facfdcb3272375dc0c6]；Logic control input. [chunk-49482facfdcb3272375dc0c6] [chunk-49482facfdcb3272375dc0c6]\n- For TJA1051T/3, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.：已查证。V_IO — supply voltage for the I/O level adapter (page 4, §6.2, Table 3). [chunk-a6d118d5074df70b26a9ac24]；Supply pin. [chunk-a6d118d5074df70b26a9ac24] [chunk-a6d118d5074df70b26a9ac24]\n- For unqualified TJA1051T (no suffix), identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.：已查证。n.c. — not connected (page 4, §6.2, Table 3). [chunk-f4fdd3a268ecc6c5339cce11]；Unconnected. [chunk-f4fdd3a268ecc6c5339cce11] [chunk-f4fdd3a268ecc6c5339cce11]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "pin5_te",
+          "question": "For TJA1051T/E, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+          "evidence_group": "pin_description",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "pin5_t3",
+          "question": "For TJA1051T/3, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+          "evidence_group": "pin_description",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "pin5_t",
+          "question": "For unqualified TJA1051T (no suffix), identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+          "evidence_group": "pin_description",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "pin5_te",
+        "question": "For TJA1051T/E, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+        "status": "supported",
+        "fact": "EN — enable control input (page 4, §6.2, Table 3). [chunk-49482facfdcb3272375dc0c6]",
+        "conclusion": "Logic control input. [chunk-49482facfdcb3272375dc0c6]",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-49482facfdcb3272375dc0c6"
+        ]
+      },
+      {
+        "field_id": "pin5_t3",
+        "question": "For TJA1051T/3, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+        "status": "supported",
+        "fact": "V_IO — supply voltage for the I/O level adapter (page 4, §6.2, Table 3). [chunk-a6d118d5074df70b26a9ac24]",
+        "conclusion": "Supply pin. [chunk-a6d118d5074df70b26a9ac24]",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-a6d118d5074df70b26a9ac24"
+        ]
+      },
+      {
+        "field_id": "pin5_t",
+        "question": "For unqualified TJA1051T (no suffix), identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+        "status": "supported",
+        "fact": "n.c. — not connected (page 4, §6.2, Table 3). [chunk-f4fdd3a268ecc6c5339cce11]",
+        "conclusion": "Unconnected. [chunk-f4fdd3a268ecc6c5339cce11]",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-f4fdd3a268ecc6c5339cce11"
+        ]
+      }
+    ],
+    "planned_fields": 3,
+    "supported_fields": 3,
+    "status": "answered",
+    "covered_fields": 3,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 4,
+      "model_calls": 3,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "pin5_te",
+        "field_ids": [
+          "pin5_te",
+          "pin5_t3",
+          "pin5_t"
+        ],
+        "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+        "status": "supported",
+        "seconds": 48.904,
+        "reason": null,
+        "tool_calls": 4,
+        "model_calls": 3,
+        "tool_limit": 40,
+        "model_limit": 24
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"pin5_te\",\"question\":\"For TJA1051T/E, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.\",\"evidence_group\":\"pin_description\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"pin5_t3\",\"question\":\"For TJA1051T/3, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.\",\"evidence_group\":\"pin_description\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"pin5_t\",\"question\":\"For unqualified TJA1051T (no suffix), identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.\",\"evidence_group\":\"pin_description\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_63604a9d715f4017a4dab69424898c19",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_01ce404297a901fd006b193c97bb8c87d19bcddad31f5cbb14",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01ce404297a901fd006b193c97266c87d1b4db3942cc8f40f3",
+        "created_at": 1796816023.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01ce404297a901fd006b193c97266c87d1b4db3942cc8f40f3",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "pin5_te",
+                "question": "For TJA1051T/E, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+                "evidence_group": "pin_description",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "pin5_t3",
+                "question": "For TJA1051T/3, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+                "evidence_group": "pin_description",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "pin5_t",
+                "question": "For unqualified TJA1051T (no suffix), identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.",
+                "evidence_group": "pin_description",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_63604a9d715f4017a4dab69424898c19",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 877,
+        "output_tokens": 228,
+        "total_tokens": 1105,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='pin5_te', question='For TJA1051T/E, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.', evidence_group='pin_description', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='pin5_t3', question='For TJA1051T/3, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.', evidence_group='pin_description', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='pin5_t', question='For unqualified TJA1051T (no suffix), identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.', evidence_group='pin_description', depends_on=[], activation_condition='', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "0a5607f3-54b3-4e15-a474-79224f4538a1",
+      "tool_call_id": "call_63604a9d715f4017a4dab69424898c19",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"queries\":[{\"query_id\":\"pin_description\",\"query\":\"Pin description Table 3 pin 5 TJA1051T/E EN enable input TJA1051T/3 VIO supply TJA1051T n.c. not connected\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_3081eba3c83f4bd7a8a2dd92ed95df7c",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0df94dd2c1f89832006b193ca77d9487d08c32ead248f6c091",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0df94dd2c1f89832006b193ca1b7e087d0922e1ac304aeb147",
+        "created_at": 1796816033.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0df94dd2c1f89832006b193ca1b7e087d0922e1ac304aeb147",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+            "queries": [
+              {
+                "query_id": "pin_description",
+                "query": "Pin description Table 3 pin 5 TJA1051T/E EN enable input TJA1051T/3 VIO supply TJA1051T n.c. not connected",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_3081eba3c83f4bd7a8a2dd92ed95df7c",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2109,
+        "output_tokens": 101,
+        "total_tokens": 2210,
+        "input_token_details": {
+          "cache_creation": 441,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"d75fb5448bc84a84a705542c0c3267e3\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"results\":[{\"query_id\":\"pin_description\",\"evidence\":[{\"chunk_id\":\"chunk-f4fdd3a268ecc6c5339cce11\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":187.27449,\"vector_score\":0.83018684,\"fusion_score\":0.027425373134328357,\"rerank_score\":0.9964105486869812,\"truncated\":false},{\"chunk_id\":\"chunk-df5a321d568dbe54e417af4d\",\"excerpt\":\"7.3  $V_{IO}$  supply pin\\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO\",\"page\":6,\"section_id\":null,\"section_title\":\"7.3  $V_{IO}$  supply pin\",\"element_type\":\"text\",\"bm25_score\":211.8118,\"vector_score\":0.92840004,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9630478620529175,\"truncated\":false},{\"chunk_id\":\"chunk-49482facfdcb3272375dc0c6\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":192.30693,\"vector_score\":0.82997704,\"fusion_score\":0.02749719416386083,\"rerank_score\":0.9889214038848877,\"truncated\":false},{\"chunk_id\":\"chunk-be5dabb1551263b2ef6baeaf\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: Type number | Package: Name | Package: Description | Package: Version\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":203.186,\"vector_score\":0.8645663,\"fusion_score\":0.03149801587301587,\"rerank_score\":0.9023445248603821,\"truncated\":false},{\"chunk_id\":\"chunk-a6d118d5074df70b26a9ac24\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":149.48848,\"vector_score\":0.8472457,\"fusion_score\":0.026875901875901876,\"rerank_score\":0.9750873446464539,\"truncated\":false},{\"chunk_id\":\"chunk-8d14034c97e7044cdc9200e0\",\"excerpt\":\"13. Test information\\n(1) For versions with a $V_{IO}$ pin (TJA1051T/3 and TJA1051TK/3) or an EN pin (TJA1051T/E), these inputs are connected to pin $V_{CC}$ . Fig 7. Timing test circuit for CAN transceiver +5 V 47 µF 100 nF VIO/EN(1) TXD TJA1051 VCC CANH RXD CANL GND S 15 pF RL 100 pF 015aaa040 ![image](images/page_12_image_9.jpg)\\nSearch aliases: uF | microfarad | 微法 | VIO | V_IO | VCC | V_CC\",\"page\":13,\"section_id\":null,\"section_title\":\"13. Test information\",\"element_type\":\"image\",\"bm25_score\":208.99393,\"vector_score\":0.8628783,\"fusion_score\":0.031054405392392875,\"rerank_score\":0.8374484181404114,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_1885306e-efca-475e-abeb-a23bb2d34517"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "559579eb-1ab5-4d69-8354-2ffc0bb7f941",
+      "tool_call_id": "call_3081eba3c83f4bd7a8a2dd92ed95df7c",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "d75fb5448bc84a84a705542c0c3267e3",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "results": [
+            {
+              "query_id": "pin_description",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-f4fdd3a268ecc6c5339cce11",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 187.27449,
+                  "vector_score": 0.83018684,
+                  "fusion_score": 0.027425373134328357,
+                  "rerank_score": 0.9964105486869812,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-df5a321d568dbe54e417af4d",
+                  "excerpt": "7.3  $V_{IO}$  supply pin\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "7.3  $V_{IO}$  supply pin",
+                  "element_type": "text",
+                  "bm25_score": 211.8118,
+                  "vector_score": 0.92840004,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9630478620529175,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-49482facfdcb3272375dc0c6",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 192.30693,
+                  "vector_score": 0.82997704,
+                  "fusion_score": 0.02749719416386083,
+                  "rerank_score": 0.9889214038848877,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-be5dabb1551263b2ef6baeaf",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: Type number | Package: Name | Package: Description | Package: Version\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 203.186,
+                  "vector_score": 0.8645663,
+                  "fusion_score": 0.03149801587301587,
+                  "rerank_score": 0.9023445248603821,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a6d118d5074df70b26a9ac24",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 149.48848,
+                  "vector_score": 0.8472457,
+                  "fusion_score": 0.026875901875901876,
+                  "rerank_score": 0.9750873446464539,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-8d14034c97e7044cdc9200e0",
+                  "excerpt": "13. Test information\n(1) For versions with a $V_{IO}$ pin (TJA1051T/3 and TJA1051TK/3) or an EN pin (TJA1051T/E), these inputs are connected to pin $V_{CC}$ . Fig 7. Timing test circuit for CAN transceiver +5 V 47 µF 100 nF VIO/EN(1) TXD TJA1051 VCC CANH RXD CANL GND S 15 pF RL 100 pF 015aaa040 ![image](images/page_12_image_9.jpg)\nSearch aliases: uF | microfarad | 微法 | VIO | V_IO | VCC | V_CC",
+                  "page": 13,
+                  "section_id": null,
+                  "section_title": "13. Test information",
+                  "element_type": "image",
+                  "bm25_score": 208.99393,
+                  "vector_score": 0.8628783,
+                  "fusion_score": 0.031054405392392875,
+                  "rerank_score": 0.8374484181404114,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-49482facfdcb3272375dc0c6\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_JrwEJycRhMm1PtBo5Mx3PzZ1",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0df94dd2c1f89832006b193cb885ec87d09ffaaa7b25def163",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-a6d118d5074df70b26a9ac24\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_SWp1TmTwBzuSnPftSSkzFz2q",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0df94dd2c1f89832006b193cb8860487d089dcd27951b4e583",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f4fdd3a268ecc6c5339cce11\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_JEYNNF0YcE2FBOb4DuHg6vrk",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0df94dd2c1f89832006b193cb8861887d0a8c240f2507ba614",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0df94dd2c1f89832006b193cb1f10c87d0830a2fd4c69b4bca",
+        "created_at": 1796816050.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0df94dd2c1f89832006b193cb1f10c87d0830a2fd4c69b4bca",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-49482facfdcb3272375dc0c6",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_JrwEJycRhMm1PtBo5Mx3PzZ1",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-a6d118d5074df70b26a9ac24",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_SWp1TmTwBzuSnPftSSkzFz2q",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f4fdd3a268ecc6c5339cce11",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_JEYNNF0YcE2FBOb4DuHg6vrk",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3536,
+        "output_tokens": 180,
+        "total_tokens": 3716,
+        "input_token_details": {
+          "cache_creation": 1427,
+          "cache_read": 1983
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"452f0535086441629fb65180f62c945f\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-49482facfdcb3272375dc0c6\",\"content\":\"Symbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\",\"conditions\":{},\"page\":4,\"bbox\":[148.80499267578125,500.14799999999997,545.8167131347657,667.706],\"section_id\":\"sec-78e66d765552d253a85a\",\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_c4c18b36-dab2-4fff-b645-ba1673f34c4f"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "a9f3d932-2e19-4135-bd7e-9d61bc30aeba",
+      "tool_call_id": "call_JrwEJycRhMm1PtBo5Mx3PzZ1",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "452f0535086441629fb65180f62c945f",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-49482facfdcb3272375dc0c6",
+            "content": "Symbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              148.80499267578125,
+              500.14799999999997,
+              545.8167131347657,
+              667.706
+            ],
+            "section_id": "sec-78e66d765552d253a85a",
+            "section_title": "6.2 Pin description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"741414a270dc4875a29bf4b68b10e768\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-a6d118d5074df70b26a9ac24\",\"content\":\"Symbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\",\"conditions\":{},\"page\":4,\"bbox\":[148.80499267578125,500.14799999999997,545.8167131347657,667.706],\"section_id\":\"sec-78e66d765552d253a85a\",\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_4aa7a37e-b4d1-465e-b054-e9a728fbd418"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "16a9f379-a1be-43b1-a740-f6c01afc3af7",
+      "tool_call_id": "call_SWp1TmTwBzuSnPftSSkzFz2q",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "741414a270dc4875a29bf4b68b10e768",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-a6d118d5074df70b26a9ac24",
+            "content": "Symbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              148.80499267578125,
+              500.14799999999997,
+              545.8167131347657,
+              667.706
+            ],
+            "section_id": "sec-78e66d765552d253a85a",
+            "section_title": "6.2 Pin description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"f462f4c871914e4b9f3e5192d48727f6\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-f4fdd3a268ecc6c5339cce11\",\"content\":\"Symbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version\",\"conditions\":{},\"page\":4,\"bbox\":[148.80499267578125,500.14799999999997,545.8167131347657,667.706],\"section_id\":\"sec-78e66d765552d253a85a\",\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_f070b1f2-c5ef-4001-b66a-bf4be12b1a4b"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "188ada2a-f6e4-4f49-a3fd-a4e889bea7de",
+      "tool_call_id": "call_JEYNNF0YcE2FBOb4DuHg6vrk",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "f462f4c871914e4b9f3e5192d48727f6",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-f4fdd3a268ecc6c5339cce11",
+            "content": "Symbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              148.80499267578125,
+              500.14799999999997,
+              545.8167131347657,
+              667.706
+            ],
+            "section_id": "sec-78e66d765552d253a85a",
+            "section_title": "6.2 Pin description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"TJA1051T/E pin 5\",\"status\":\"supported\",\"fact\":\"EN — enable control input (page 4, §6.2, Table 3). [chunk-49482facfdcb3272375dc0c6]\",\"conclusion\":\"Logic control input. [chunk-49482facfdcb3272375dc0c6]\",\"conditions\":[],\"chunk_ids\":[\"chunk-49482facfdcb3272375dc0c6\"],\"field_id\":\"pin5_te\"},{\"question\":\"TJA1051T/3 pin 5\",\"status\":\"supported\",\"fact\":\"V_IO — supply voltage for the I/O level adapter (page 4, §6.2, Table 3). [chunk-a6d118d5074df70b26a9ac24]\",\"conclusion\":\"Supply pin. [chunk-a6d118d5074df70b26a9ac24]\",\"conditions\":[],\"chunk_ids\":[\"chunk-a6d118d5074df70b26a9ac24\"],\"field_id\":\"pin5_t3\"},{\"question\":\"TJA1051T (no suffix) pin 5\",\"status\":\"supported\",\"fact\":\"n.c. — not connected (page 4, §6.2, Table 3). [chunk-f4fdd3a268ecc6c5339cce11]\",\"conclusion\":\"Unconnected. [chunk-f4fdd3a268ecc6c5339cce11]\",\"conditions\":[],\"chunk_ids\":[\"chunk-f4fdd3a268ecc6c5339cce11\"],\"field_id\":\"pin5_t\"}]}",
+          "call_id": "call_qKkej9aE7YX1Pv0jYRDBEWw3",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0df94dd2c1f89832006b193cc5b0b887d0b758c3302053164a",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0df94dd2c1f89832006b193cbfaf9487d0b769866bb2e099bf",
+        "created_at": 1796816063.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0df94dd2c1f89832006b193cbfaf9487d0b769866bb2e099bf",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TJA1051T/E pin 5",
+                "status": "supported",
+                "fact": "EN — enable control input (page 4, §6.2, Table 3). [chunk-49482facfdcb3272375dc0c6]",
+                "conclusion": "Logic control input. [chunk-49482facfdcb3272375dc0c6]",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-49482facfdcb3272375dc0c6"
+                ],
+                "field_id": "pin5_te"
+              },
+              {
+                "question": "TJA1051T/3 pin 5",
+                "status": "supported",
+                "fact": "V_IO — supply voltage for the I/O level adapter (page 4, §6.2, Table 3). [chunk-a6d118d5074df70b26a9ac24]",
+                "conclusion": "Supply pin. [chunk-a6d118d5074df70b26a9ac24]",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-a6d118d5074df70b26a9ac24"
+                ],
+                "field_id": "pin5_t3"
+              },
+              {
+                "question": "TJA1051T (no suffix) pin 5",
+                "status": "supported",
+                "fact": "n.c. — not connected (page 4, §6.2, Table 3). [chunk-f4fdd3a268ecc6c5339cce11]",
+                "conclusion": "Unconnected. [chunk-f4fdd3a268ecc6c5339cce11]",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-f4fdd3a268ecc6c5339cce11"
+                ],
+                "field_id": "pin5_t"
+              }
+            ]
+          },
+          "id": "call_qKkej9aE7YX1Pv0jYRDBEWw3",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4329,
+        "output_tokens": 361,
+        "total_tokens": 4690,
+        "input_token_details": {
+          "cache_creation": 793,
+          "cache_read": 3410
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='TJA1051T/E pin 5', status='supported', fact='EN — enable control input (page 4, §6.2, Table 3). [chunk-49482facfdcb3272375dc0c6]', conclusion='Logic control input. [chunk-49482facfdcb3272375dc0c6]', conditions=[], chunk_ids=['chunk-49482facfdcb3272375dc0c6'], field_id='pin5_te'), FieldFinding(question='TJA1051T/3 pin 5', status='supported', fact='V_IO — supply voltage for the I/O level adapter (page 4, §6.2, Table 3). [chunk-a6d118d5074df70b26a9ac24]', conclusion='Supply pin. [chunk-a6d118d5074df70b26a9ac24]', conditions=[], chunk_ids=['chunk-a6d118d5074df70b26a9ac24'], field_id='pin5_t3'), FieldFinding(question='TJA1051T (no suffix) pin 5', status='supported', fact='n.c. — not connected (page 4, §6.2, Table 3). [chunk-f4fdd3a268ecc6c5339cce11]', conclusion='Unconnected. [chunk-f4fdd3a268ecc6c5339cce11]', conditions=[], chunk_ids=['chunk-f4fdd3a268ecc6c5339cce11'], field_id='pin5_t')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "20a94d08-e5ec-4e83-81ad-50fab65702e1",
+      "tool_call_id": "call_qKkej9aE7YX1Pv0jYRDBEWw3",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- For TJA1051T/E, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.：已查证。EN — enable control input (page 4, §6.2, Table 3). [chunk-49482facfdcb3272375dc0c6]；Logic control input. [chunk-49482facfdcb3272375dc0c6] [chunk-49482facfdcb3272375dc0c6]\n- For TJA1051T/3, identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.：已查证。V_IO — supply voltage for the I/O level adapter (page 4, §6.2, Table 3). [chunk-a6d118d5074df70b26a9ac24]；Supply pin. [chunk-a6d118d5074df70b26a9ac24] [chunk-a6d118d5074df70b26a9ac24]\n- For unqualified TJA1051T (no suffix), identify pin 5 by its documented name and function, and classify it as a logic control input, a supply pin, or unconnected.：已查证。n.c. — not connected (page 4, §6.2, Table 3). [chunk-f4fdd3a268ecc6c5339cce11]；Unconnected. [chunk-f4fdd3a268ecc6c5339cce11] [chunk-f4fdd3a268ecc6c5339cce11]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "560dc972-b401-4ab5-800f-fff20a0370ee",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-49482facfdcb3272375dc0c6",
+      "chunk-a6d118d5074df70b26a9ac24",
+      "chunk-f4fdd3a268ecc6c5339cce11"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 59.405,
+  "model_calls": 4,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

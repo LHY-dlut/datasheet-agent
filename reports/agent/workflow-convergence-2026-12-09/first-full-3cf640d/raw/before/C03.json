@@ -1,0 +1,2335 @@
+{
+  "id": "C03",
+  "arm": "before",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+      "sha256": "6637cd500dda3c1c951ce29bed7fe909f11f9a3bef64b096dbb486827add9f11",
+      "chunk_count": 412
+    }
+  ],
+  "question": "I have three TJA1051 variants, TJA1051T/E, TJA1051T/3 and unqualified TJA1051T. Resolve pin 5 for each. State whether it is a logic control input, a supply pin or unconnected. Keep variants separate.",
+  "error": null,
+  "answer": "- Using only document_id=doc-6637cd500dda3c1c951ce29bed7fe909, confirm the exact TJA1051T/E variant and the package to which its pin numbering applies.：已查证。The exact type number is TJA1051T/E. Its pin numbering applies to the SO8 package, version SOT96-1: a plastic small-outline package with 8 leads and a 3.9 mm body width (p. 3, §4, Table 2). [chunk-21b45386920e49ae18d67611] [chunk-21b45386920e49ae18d67611]\n- Using only the specified document, confirm the exact TJA1051T/3 variant and the package to which its pin numbering applies.：已查证。The exact type number is TJA1051T/3. Its pin numbering applies to the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width (§4, Table 2, p. 3). [chunk-fc3f853a2f3b67b0f0803923] [chunk-fc3f853a2f3b67b0f0803923]\n- Using only the specified document, confirm the unsuffixed TJA1051T as a distinct variant and the package to which its pin numbering applies.：已查证。Table 2 lists the unsuffixed TJA1051T as its own type number in the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width.；The applicable pin numbering is for SO8 (SOT96-1).（条件：Applies to the exact unsuffixed type number TJA1051T; Table 2, §4, p. 2.） [chunk-3aa9872974c4ba6b6a64101f]\n- For TJA1051T/E, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.：已查证。Pin 5 is EN, the enable control input (direction: input), per p. 4, §6.2, Table 3. [chunk-49482facfdcb3272375dc0c6]；Logic control input. [chunk-49482facfdcb3272375dc0c6]（条件：Applies to TJA1051T/E only.） [chunk-49482facfdcb3272375dc0c6]\n- For TJA1051T/3, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.：已查证。Pin 5 is V_IO, the supply voltage pin for the I/O level adapter (§6.2, Table 3, p. 4). [chunk-a6d118d5074df70b26a9ac24]；Supply pin, not a logic control input or an unconnected pin. Logic-signal direction does not apply. [chunk-a6d118d5074df70b26a9ac24]（条件：TJA1051T/3, SO8 (SOT96-1), as confirmed by the supplied dependency.） [chunk-a6d118d5074df70b26a9ac24]\n- For unsuffixed TJA1051T, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.：已查证。Pin 5 is designated n.c. (not connected). [chunk-f4fdd3a268ecc6c5339cce11]；Unconnected, not a logic control input or a supply pin; logic direction is not applicable. [chunk-f4fdd3a268ecc6c5339cce11]（条件：Exact unsuffixed TJA1051T; Table 3, §6.2, p. 4.） [chunk-f4fdd3a268ecc6c5339cce11]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "te_applicability",
+          "question": "Using only document_id=doc-6637cd500dda3c1c951ce29bed7fe909, confirm the exact TJA1051T/E variant and the package to which its pin numbering applies.",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "t3_applicability",
+          "question": "Using only the specified document, confirm the exact TJA1051T/3 variant and the package to which its pin numbering applies.",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "t_applicability",
+          "question": "Using only the specified document, confirm the unsuffixed TJA1051T as a distinct variant and the package to which its pin numbering applies.",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "te_pin5",
+          "question": "For TJA1051T/E, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+          "depends_on": [
+            "te_applicability"
+          ],
+          "activation_condition": "The exact TJA1051T/E variant and applicable pinout are confirmed.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "t3_pin5",
+          "question": "For TJA1051T/3, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+          "depends_on": [
+            "t3_applicability"
+          ],
+          "activation_condition": "The exact TJA1051T/3 variant and applicable pinout are confirmed.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "t_pin5",
+          "question": "For unsuffixed TJA1051T, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+          "depends_on": [
+            "t_applicability"
+          ],
+          "activation_condition": "The exact unsuffixed TJA1051T variant and applicable pinout are confirmed.",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "te_applicability",
+        "question": "Using only document_id=doc-6637cd500dda3c1c951ce29bed7fe909, confirm the exact TJA1051T/E variant and the package to which its pin numbering applies.",
+        "status": "supported",
+        "fact": "The exact type number is TJA1051T/E. Its pin numbering applies to the SO8 package, version SOT96-1: a plastic small-outline package with 8 leads and a 3.9 mm body width (p. 3, §4, Table 2). [chunk-21b45386920e49ae18d67611]",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-21b45386920e49ae18d67611"
+        ]
+      },
+      {
+        "field_id": "t3_applicability",
+        "question": "Using only the specified document, confirm the exact TJA1051T/3 variant and the package to which its pin numbering applies.",
+        "status": "supported",
+        "fact": "The exact type number is TJA1051T/3. Its pin numbering applies to the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width (§4, Table 2, p. 3). [chunk-fc3f853a2f3b67b0f0803923]",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-fc3f853a2f3b67b0f0803923"
+        ]
+      },
+      {
+        "field_id": "t_applicability",
+        "question": "Using only the specified document, confirm the unsuffixed TJA1051T as a distinct variant and the package to which its pin numbering applies.",
+        "status": "supported",
+        "fact": "Table 2 lists the unsuffixed TJA1051T as its own type number in the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width.",
+        "conclusion": "The applicable pin numbering is for SO8 (SOT96-1).",
+        "conditions": [
+          "Applies to the exact unsuffixed type number TJA1051T; Table 2, §4, p. 2."
+        ],
+        "chunk_ids": [
+          "chunk-3aa9872974c4ba6b6a64101f"
+        ]
+      },
+      {
+        "field_id": "te_pin5",
+        "question": "For TJA1051T/E, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+        "status": "supported",
+        "fact": "Pin 5 is EN, the enable control input (direction: input), per p. 4, §6.2, Table 3. [chunk-49482facfdcb3272375dc0c6]",
+        "conclusion": "Logic control input. [chunk-49482facfdcb3272375dc0c6]",
+        "conditions": [
+          "Applies to TJA1051T/E only."
+        ],
+        "chunk_ids": [
+          "chunk-49482facfdcb3272375dc0c6"
+        ]
+      },
+      {
+        "field_id": "t3_pin5",
+        "question": "For TJA1051T/3, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+        "status": "supported",
+        "fact": "Pin 5 is V_IO, the supply voltage pin for the I/O level adapter (§6.2, Table 3, p. 4). [chunk-a6d118d5074df70b26a9ac24]",
+        "conclusion": "Supply pin, not a logic control input or an unconnected pin. Logic-signal direction does not apply. [chunk-a6d118d5074df70b26a9ac24]",
+        "conditions": [
+          "TJA1051T/3, SO8 (SOT96-1), as confirmed by the supplied dependency."
+        ],
+        "chunk_ids": [
+          "chunk-a6d118d5074df70b26a9ac24"
+        ]
+      },
+      {
+        "field_id": "t_pin5",
+        "question": "For unsuffixed TJA1051T, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+        "status": "supported",
+        "fact": "Pin 5 is designated n.c. (not connected). [chunk-f4fdd3a268ecc6c5339cce11]",
+        "conclusion": "Unconnected, not a logic control input or a supply pin; logic direction is not applicable. [chunk-f4fdd3a268ecc6c5339cce11]",
+        "conditions": [
+          "Exact unsuffixed TJA1051T; Table 3, §6.2, p. 4."
+        ],
+        "chunk_ids": [
+          "chunk-f4fdd3a268ecc6c5339cce11"
+        ]
+      }
+    ],
+    "planned_fields": 6,
+    "supported_fields": 6,
+    "status": "answered",
+    "covered_fields": 6,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 12,
+      "model_calls": 18,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "te_applicability",
+        "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+        "status": "supported",
+        "seconds": 43.71,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 9,
+        "model_limit": 6
+      },
+      {
+        "field_id": "t3_applicability",
+        "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+        "status": "supported",
+        "seconds": 36.329,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 9,
+        "model_limit": 6
+      },
+      {
+        "field_id": "t_applicability",
+        "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+        "status": "supported",
+        "seconds": 36.178,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 15,
+        "model_limit": 8
+      },
+      {
+        "field_id": "te_pin5",
+        "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+        "status": "supported",
+        "seconds": 40.384,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 8,
+        "model_limit": 4
+      },
+      {
+        "field_id": "t3_pin5",
+        "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+        "status": "supported",
+        "seconds": 46.781,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 16,
+        "model_limit": 6
+      },
+      {
+        "field_id": "t_pin5",
+        "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+        "status": "supported",
+        "seconds": 45.239,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 16,
+        "model_limit": 6
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "id": "rs_06e03edd00312984006b193c030e4487d0bbf2cd2004cae028",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGTwD2QnhmLBjTs0sBeyi5quyj3t8SzQQ_IWVny7mgUoXblY1SP-Dkwp5F2Cs8nm5Dq6cmw_zO4ZLyZUPR2xtTd3Z46GGLUGk1Yv_DC_ZPxy3-UwWs82tmbWQSCoc04QWNQ4NIrDq_2Nc8YPzR0iXJj1XssWsXQFh3pMvOdmXFF2x6l9kA9MqATrT6EglLaG79hmFFBcewA43UZR3Tdv-v3WxPLpmT8Y73GV1XIN2ZYJRzBgjEwmSOYUt6lNTpwNMSSvb8YmEdl0DmkV8Qx0ACXTuRihCFdEEBgmMpNeIXBqRPQW0r4SjSDGzCfPGbiIOKVPtKrhkfkuR4R8FgooKWXB0wKf173T5EBqNYUq-rZ5TsBe_AOi7bUzxsjXzsGHb_4F8Axwd9OSr1-3_MmTzJCeUbLhu6dDiLmwlYk-iLqpxM-ZC3C51-L0T5lMPEPzF6qXj9XCroAcjhWboTVkVuJO2LgeaLGa7O0ssAlS3UzWCvomxHgBiRqkYl6L2ycY6VjZBTrxylIsQiC88yzcA9USzWdr4iVmjtrbMzYEVQTAcMXzGKZyOaGeeMkkDC_hkZIrFt61IrxwYfsIxT6cdmfVwogWlMT-H9OlGBDAQdG8SYSi1r7KJkqGxf_Jf4mzuo2FPUA8ChGuE62ccjoIzVsmciYBmOFTLHGaoMnkwYQcJgwmNM092Xkf5nxjbn0HoskJKPMGTdWiPLcIREXSLrmQNdeqlRZCQTKq47KrgjSFt8BkyY-j4sjxWhWqOuFS3kluG7Qz7CNnEV_abvg6--p0HbRsf_p8Ojgk5NQmM6iL1bwtBYV0fBBmnKxczfIbB8jHJa0Sa3TVlYLo3AlOv8Dkf22zm2bwFJkk4p6_Ovl7dJIVcURfROseUbBI4Y9tkeDX452TozG3CWVJpcHJxfjYy0LmYw2k3RmMC29mZbpxQFi2tSEIDVji6TQN_T7422TNkIViGQ6QMyIeKi9X9vjmTd7TJx8fFfWqfFHCIYDbndZTrJpKj7YTB5VLSiKaOXfESrTT9drB9Iezru7XjGqPV-LqoDG9lZ33wdd4G1Vne3rsaEHwTn-RihuiRC2pUFxg636HkHbSa-HYPv-B3AbZsKhWZSyQNuArEkkQsa9VZF6TrygiusBhP9h4FnKm9Cxla45eu5HhIFTQJlE49jPlROmLnxWUKu-S_khSGlAbDw6_i3cZEM6a-7JWqQmUrCiyK73jvY8E2gJSr8YeK18RUf8tTCVYsdjKrqFvJ3_rar6b_gyznDaZJYjYG0DrMxEXl_aUDRoHd0eo-u5YaMMnUBu017q4Nc442OQefyQNhIAZqXDa4V3Esfr_qVXcfSzV_0UZFQ-wdfCtkIndqXy7rs6ztqd5ragLvK_hc-n3MS0Jjagl6S4IipOyRuBXNIFlZz7AKMvomEmlK1UtRdvUwmXsOHHyc1Gz1kPIfT432ClbFkMNkJVLuf5s9NhxmtAeD1yG8VbcPhf6XXz1V28_GGQZz74Qfk0GZmNsj0WMC4SwUWrmms82Q6OiBj9O3EDjP5h6oDiGOjSipWFO0G0-EY_RoVKgOTxiO_Nb_1vfqsgBn0VXGqdwjrHml5rIv7uMdPgTRAaU-SJEDJSO-w7WOZg9xWlQilOuBMMPF_HY8EVhvttmNNOlo5ggbis40Q6CuXhSMSmxeuWAKv3DgPEEdMH5Nz1R27El4ZPdY7f3l3vEGAIsA-EonAbzPI08RXvb4JBelkcPNpuXHrMPv2mWxoYoNPVwJyAKtoTtg1yXd1S_lSKVji20-2UWzBjBFQTBXtclDHm2TtrSdmyMyJqi9L5amsrwTzh6i80HywNN1HRgrV7xs7IwQjK65f0VAeOGcgm3XO0BezSLY0oee7sL7oJudLCgInzY0ue_d2J8HLLTK_BYATA-Qc72cKU-qK8X30bPSntHCtn0hKkbQL9r-PJ3DVbOH_k7Jxvz6yzLlFA8s4crhVwvnGic5r3QqKOGlNatNoTQRZkk8cyDl7FYzQdOZOXAN5JgqYV60zT9elWoleJ74T3f7R-KfSGxkFRC6wasDaBXsXGwwxg9vMON-F9wQx-E0vf1nwAqN4MSp7Xqe22hSOPMaoQ8PJsK9P6mapXpy-XsfuU0XsPWFY3_itYfBXznq8dth5MSY-RjKTnYNgUKyjv9hdgVzo4Ru1YtZCffo8YYWCNqxsfXDJQHwRRXSGqoplwNjneEPrAfY49ovysyxHPa71HpTJGJwjCNoIsV7YGAn0bxaaOJtCoKugaoKrUf8m6OSEUWMtGfe0qULsiqTC0O0WseQAZDkUDzgJiKNtCUNywdMJvHgq0PqLBZ3IiLQ2ICdCfMu34GDPcwighGX7dELLUMntWLCXPTe7VZacKbszNcPaNaW8kPQYuX6wXZFSMtOcl1ObBYR234m93RjbM6RoeV3tYc8sdsGW9_A0OwZyaEto7dhdPv7RVjtiSf73D-84L5mH4ePRotqs7LMB_vt8mzO_MPPqUIl2VOTlAT7dK5JFOG9xMnD-jLfG-fq45nanbTIg3lQvLF2bdp6ol6ako9OKi6t6fqARvKl4FmamnB9xX9Pt8b9afr1BdVJ_mmpny4WWefU3K2_1-Hn0u4HYaaDBOzOfBS08XCoAz1_GzO1y5bn70XJGRNzS2QkrfUKRd9WxkmLu3CqhDHsxz1OIzKuVkHQ53xyIFH54YnZfv3b-97roU_LYh-s-AoPjUc0coH4DgZVkTF3N5-Vomziy49237u8o8xuUvnNsgOgqS2rDo42RxIrnxCZEk-dmJEaSp1LXU7LPE2Uerf8hkeLVOjEtONUblBN8sozFEKwzuvroydJtdaHuPPGHs2vwiWu8bi_CTy0EuA4G0Y6ZQlZf8WqoI8b7yVCSRq1Dmy5Ue238lAh7QhWUSDhDyAAv7eUg1iYwpNcVpy-efksgTDxW5rSKSqS2zzlZa_9urUReTpJfnBhzN9uVpr4kMf7CHU1mhrDmYHJZdnWA__q3SE8wC5csVc288yGTKsCMWx1hD2IEntXEbyzFJdqMs2Naso-1RLFAzFEHGXAbS2eey9ogHgJRJl1u-xTv6T03cTX9qskvGPvMqRfXXoX8GNTiLCxS9ur6B4nYUZFSw2ypUoZEJVqZ44tvewi-4lG0g3ZE8DNDAqXcn60D8PKKi463rAUmf4AWD13LR6if-6eUbVKyhgikH5hzGRoNWk6qKnMNLTT77qAs7h8kHwp8eOk-ihb7Swqi1m3_BJ1B2MnfRbfkzWlnbg9fbKtUfmjnqyh23y-fKtwnoyvsdWVMSwWbO4fdgT2kgFbdsYchtBBZSfZvZ9-0XcpdqG8hL3B6ZfmB-qRszI7jHuFQ2sLR1IivNs0B1GQ8D0EEBM="
+        },
+        {
+          "arguments": "{\"fields\":[{\"id\":\"te_applicability\",\"question\":\"Using only document_id=doc-6637cd500dda3c1c951ce29bed7fe909, confirm the exact TJA1051T/E variant and the package to which its pin numbering applies.\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"t3_applicability\",\"question\":\"Using only the specified document, confirm the exact TJA1051T/3 variant and the package to which its pin numbering applies.\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"t_applicability\",\"question\":\"Using only the specified document, confirm the unsuffixed TJA1051T as a distinct variant and the package to which its pin numbering applies.\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"te_pin5\",\"question\":\"For TJA1051T/E, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.\",\"depends_on\":[\"te_applicability\"],\"activation_condition\":\"The exact TJA1051T/E variant and applicable pinout are confirmed.\",\"accept_not_found_dependency\":false},{\"id\":\"t3_pin5\",\"question\":\"For TJA1051T/3, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.\",\"depends_on\":[\"t3_applicability\"],\"activation_condition\":\"The exact TJA1051T/3 variant and applicable pinout are confirmed.\",\"accept_not_found_dependency\":false},{\"id\":\"t_pin5\",\"question\":\"For unsuffixed TJA1051T, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.\",\"depends_on\":[\"t_applicability\"],\"activation_condition\":\"The exact unsuffixed TJA1051T variant and applicable pinout are confirmed.\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_629ca5024eb343cb8ab78a4c4ad240e0",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_06e03edd00312984006b193c03295487d089faebe5a9c65642",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_06e03edd00312984006b193c01eb6c87d099ea06716197a0d7",
+        "created_at": 1796815874.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_06e03edd00312984006b193c01eb6c87d099ea06716197a0d7",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "te_applicability",
+                "question": "Using only document_id=doc-6637cd500dda3c1c951ce29bed7fe909, confirm the exact TJA1051T/E variant and the package to which its pin numbering applies.",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "t3_applicability",
+                "question": "Using only the specified document, confirm the exact TJA1051T/3 variant and the package to which its pin numbering applies.",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "t_applicability",
+                "question": "Using only the specified document, confirm the unsuffixed TJA1051T as a distinct variant and the package to which its pin numbering applies.",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "te_pin5",
+                "question": "For TJA1051T/E, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+                "depends_on": [
+                  "te_applicability"
+                ],
+                "activation_condition": "The exact TJA1051T/E variant and applicable pinout are confirmed.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "t3_pin5",
+                "question": "For TJA1051T/3, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+                "depends_on": [
+                  "t3_applicability"
+                ],
+                "activation_condition": "The exact TJA1051T/3 variant and applicable pinout are confirmed.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "t_pin5",
+                "question": "For unsuffixed TJA1051T, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.",
+                "depends_on": [
+                  "t_applicability"
+                ],
+                "activation_condition": "The exact unsuffixed TJA1051T variant and applicable pinout are confirmed.",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_629ca5024eb343cb8ab78a4c4ad240e0",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 687,
+        "output_tokens": 541,
+        "total_tokens": 1228,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 66
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='te_applicability', question='Using only document_id=doc-6637cd500dda3c1c951ce29bed7fe909, confirm the exact TJA1051T/E variant and the package to which its pin numbering applies.', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='t3_applicability', question='Using only the specified document, confirm the exact TJA1051T/3 variant and the package to which its pin numbering applies.', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='t_applicability', question='Using only the specified document, confirm the unsuffixed TJA1051T as a distinct variant and the package to which its pin numbering applies.', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='te_pin5', question='For TJA1051T/E, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.', depends_on=['te_applicability'], activation_condition='The exact TJA1051T/E variant and applicable pinout are confirmed.', accept_not_found_dependency=False), QuestionField(id='t3_pin5', question='For TJA1051T/3, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.', depends_on=['t3_applicability'], activation_condition='The exact TJA1051T/3 variant and applicable pinout are confirmed.', accept_not_found_dependency=False), QuestionField(id='t_pin5', question='For unsuffixed TJA1051T, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.', depends_on=['t_applicability'], activation_condition='The exact unsuffixed TJA1051T variant and applicable pinout are confirmed.', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "16981cea-8b19-409e-917a-c5eefcebe0d2",
+      "tool_call_id": "call_629ca5024eb343cb8ab78a4c4ad240e0",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"queries\":[{\"query_id\":\"te\",\"query\":\"TJA1051T/E exact type number ordering information package SO8 SOT96-1 pin configuration numbering TJA1051T/E Table 2\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_dffc8f5520fa4d969d8f54e30b6bce34",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0184978ee7f54354006b193c1363c087d28276282a4757cde0",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0184978ee7f54354006b193c0e33b487d2a81f6bc5c40d48a9",
+        "created_at": 1796815886.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0184978ee7f54354006b193c0e33b487d2a81f6bc5c40d48a9",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+            "queries": [
+              {
+                "query_id": "te",
+                "query": "TJA1051T/E exact type number ordering information package SO8 SOT96-1 pin configuration numbering TJA1051T/E Table 2",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_dffc8f5520fa4d969d8f54e30b6bce34",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1933,
+        "output_tokens": 94,
+        "total_tokens": 2027,
+        "input_token_details": {
+          "cache_creation": 265,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"83eb83a9cfd64145b0cea462bba4b3c3\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"results\":[{\"query_id\":\"te\",\"evidence\":[{\"chunk_id\":\"chunk-21b45386920e49ae18d67611\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":220.94208,\"vector_score\":0.883574,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9976131916046143,\"truncated\":false},{\"chunk_id\":\"chunk-fc3f853a2f3b67b0f0803923\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":214.3752,\"vector_score\":0.87763405,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.9966238737106323,\"truncated\":false},{\"chunk_id\":\"chunk-3aa9872974c4ba6b6a64101f\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\",\"page\":2,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":187.79788,\"vector_score\":0.8760991,\"fusion_score\":0.031746031746031744,\"rerank_score\":0.9963710308074951,\"truncated\":false},{\"chunk_id\":\"chunk-511d65fee056cf67d2523a6d\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051TK/3[1] | Package: HVSON8 | Package: plastic thermal enhanced very thin small outline package; no leads; 8 terminals; body 3 × 3 × 0.85 mm | Package: SOT782-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":154.05115,\"vector_score\":0.8493204,\"fusion_score\":0.030309988518943745,\"rerank_score\":0.9874178171157837,\"truncated\":false},{\"chunk_id\":\"chunk-be5dabb1551263b2ef6baeaf\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: Type number | Package: Name | Package: Description | Package: Version\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":167.15746,\"vector_score\":0.8493142,\"fusion_score\":0.030330882352941176,\"rerank_score\":0.9821850657463074,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_2aafa7fc-90b4-4850-8dc8-b2e775050dfe"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "0be71e41-459d-48a6-b57a-9c70c084f653",
+      "tool_call_id": "call_dffc8f5520fa4d969d8f54e30b6bce34",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "83eb83a9cfd64145b0cea462bba4b3c3",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "results": [
+            {
+              "query_id": "te",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-21b45386920e49ae18d67611",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 220.94208,
+                  "vector_score": 0.883574,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9976131916046143,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-fc3f853a2f3b67b0f0803923",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 214.3752,
+                  "vector_score": 0.87763405,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.9966238737106323,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-3aa9872974c4ba6b6a64101f",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information\nColumns: Type number | Package | Package | Package\nType number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1",
+                  "page": 2,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 187.79788,
+                  "vector_score": 0.8760991,
+                  "fusion_score": 0.031746031746031744,
+                  "rerank_score": 0.9963710308074951,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-511d65fee056cf67d2523a6d",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051TK/3[1] | Package: HVSON8 | Package: plastic thermal enhanced very thin small outline package; no leads; 8 terminals; body 3 × 3 × 0.85 mm | Package: SOT782-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 154.05115,
+                  "vector_score": 0.8493204,
+                  "fusion_score": 0.030309988518943745,
+                  "rerank_score": 0.9874178171157837,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-be5dabb1551263b2ef6baeaf",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: Type number | Package: Name | Package: Description | Package: Version\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 167.15746,
+                  "vector_score": 0.8493142,
+                  "fusion_score": 0.030330882352941176,
+                  "rerank_score": 0.9821850657463074,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-21b45386920e49ae18d67611\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_sjRiTuhl3ThVvaHk1o2Dt7ZM",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0184978ee7f54354006b193c24c60487d2a2b7a48518fa9459",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0184978ee7f54354006b193c1ea53887d29d33c584e5c879de",
+        "created_at": 1796815902.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0184978ee7f54354006b193c1ea53887d29d33c584e5c879de",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-21b45386920e49ae18d67611",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_sjRiTuhl3ThVvaHk1o2Dt7ZM",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3117,
+        "output_tokens": 56,
+        "total_tokens": 3173,
+        "input_token_details": {
+          "cache_creation": 1184,
+          "cache_read": 1807
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"7f20e9ef89344a5abfdfaab63630abe2\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-21b45386920e49ae18d67611\",\"content\":\"Type number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\",\"conditions\":{},\"page\":3,\"bbox\":[48.80803759765625,128.826,545.8167131347657,218.078],\"section_id\":\"sec-04b0020130afc58a8162\",\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_1d341626-893a-46d3-92f5-b0dbb7b3b6a3"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "88b85d73-b62d-4262-aa51-4ffb906a94f1",
+      "tool_call_id": "call_sjRiTuhl3ThVvaHk1o2Dt7ZM",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "7f20e9ef89344a5abfdfaab63630abe2",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-21b45386920e49ae18d67611",
+            "content": "Type number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              48.80803759765625,
+              128.826,
+              545.8167131347657,
+              218.078
+            ],
+            "section_id": "sec-04b0020130afc58a8162",
+            "section_title": "4. Ordering information",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"TJA1051T/E variant and pin-numbering package\",\"status\":\"supported\",\"fact\":\"The exact type number is TJA1051T/E. Its pin numbering applies to the SO8 package, version SOT96-1: a plastic small-outline package with 8 leads and a 3.9 mm body width (p. 3, §4, Table 2). [chunk-21b45386920e49ae18d67611]\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-21b45386920e49ae18d67611\"],\"field_id\":\"te_applicability\"}]}",
+          "call_id": "call_hls7D7mrpwraswyeK7hpqCxR",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0184978ee7f54354006b193c3191b887d28d470dcce7d72917",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0184978ee7f54354006b193c2bec0087d28d7352e818e8551c",
+        "created_at": 1796815916.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0184978ee7f54354006b193c2bec0087d28d7352e818e8551c",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TJA1051T/E variant and pin-numbering package",
+                "status": "supported",
+                "fact": "The exact type number is TJA1051T/E. Its pin numbering applies to the SO8 package, version SOT96-1: a plastic small-outline package with 8 leads and a 3.9 mm body width (p. 3, §4, Table 2). [chunk-21b45386920e49ae18d67611]",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-21b45386920e49ae18d67611"
+                ],
+                "field_id": "te_applicability"
+              }
+            ]
+          },
+          "id": "call_hls7D7mrpwraswyeK7hpqCxR",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3389,
+        "output_tokens": 149,
+        "total_tokens": 3538,
+        "input_token_details": {
+          "cache_creation": 272,
+          "cache_read": 2991
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='TJA1051T/E variant and pin-numbering package', status='supported', fact='The exact type number is TJA1051T/E. Its pin numbering applies to the SO8 package, version SOT96-1: a plastic small-outline package with 8 leads and a 3.9 mm body width (p. 3, §4, Table 2). [chunk-21b45386920e49ae18d67611]', conclusion='', conditions=[], chunk_ids=['chunk-21b45386920e49ae18d67611'], field_id='te_applicability')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "df1c3443-9401-4bea-80c9-0f2fd8080f3e",
+      "tool_call_id": "call_hls7D7mrpwraswyeK7hpqCxR",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"queries\":[{\"query_id\":\"variant\",\"query\":\"TJA1051T/3 ordering information package SO8 SOT96-1 pinning pin configuration TJA1051T/3\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_c7207e9579b246f78fa4bda8ebc6cff1",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_080c33ba9628c772006b193c1295cc87d0bf4696ec2e1eefa4",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_080c33ba9628c772006b193c0e272487d09060a0e928d66ed6",
+        "created_at": 1796815886.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_080c33ba9628c772006b193c0e272487d09060a0e928d66ed6",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+            "queries": [
+              {
+                "query_id": "variant",
+                "query": "TJA1051T/3 ordering information package SO8 SOT96-1 pinning pin configuration TJA1051T/3",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_c7207e9579b246f78fa4bda8ebc6cff1",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1917,
+        "output_tokens": 91,
+        "total_tokens": 2008,
+        "input_token_details": {
+          "cache_creation": 249,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b282f8a8735446eea4ae5961d30f27f5\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"results\":[{\"query_id\":\"variant\",\"evidence\":[{\"chunk_id\":\"chunk-fc3f853a2f3b67b0f0803923\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":181.0756,\"vector_score\":0.8747659,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9963465332984924,\"truncated\":false},{\"chunk_id\":\"chunk-21b45386920e49ae18d67611\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":179.36266,\"vector_score\":0.8672066,\"fusion_score\":0.03200204813108039,\"rerank_score\":0.9949066042900085,\"truncated\":false},{\"chunk_id\":\"chunk-3aa9872974c4ba6b6a64101f\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\",\"page\":2,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":155.20378,\"vector_score\":0.85493755,\"fusion_score\":0.03125763125763126,\"rerank_score\":0.9916982650756836,\"truncated\":false},{\"chunk_id\":\"chunk-651eadd5cad52800daf8fbbd\",\"excerpt\":\"6.1 Pinning\\nc. TJA1051T/3: SO8 TJA1051T/3 TXD 1 GND 2 VCC 3 RXD 4 8 S 7 CANH 6 CANL 5 VIO 015aaa224 ![image](images/page_3_image_9.jpg)\",\"page\":4,\"section_id\":null,\"section_title\":\"6.1 Pinning\",\"element_type\":\"image\",\"bm25_score\":144.67119,\"vector_score\":0.87060976,\"fusion_score\":0.031754032258064516,\"rerank_score\":0.8946729898452759,\"truncated\":false},{\"chunk_id\":\"chunk-511d65fee056cf67d2523a6d\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051TK/3[1] | Package: HVSON8 | Package: plastic thermal enhanced very thin small outline package; no leads; 8 terminals; body 3 × 3 × 0.85 mm | Package: SOT782-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":123.34285,\"vector_score\":0.84664106,\"fusion_score\":0.029631255487269532,\"rerank_score\":0.9805034399032593,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_d3caf165-0ea1-4e9e-9fa4-286a1f91e61f"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "0273fc6e-e90d-4f02-a9f5-bcf8a763ea97",
+      "tool_call_id": "call_c7207e9579b246f78fa4bda8ebc6cff1",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b282f8a8735446eea4ae5961d30f27f5",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "results": [
+            {
+              "query_id": "variant",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-fc3f853a2f3b67b0f0803923",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 181.0756,
+                  "vector_score": 0.8747659,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9963465332984924,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-21b45386920e49ae18d67611",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 179.36266,
+                  "vector_score": 0.8672066,
+                  "fusion_score": 0.03200204813108039,
+                  "rerank_score": 0.9949066042900085,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-3aa9872974c4ba6b6a64101f",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information\nColumns: Type number | Package | Package | Package\nType number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1",
+                  "page": 2,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 155.20378,
+                  "vector_score": 0.85493755,
+                  "fusion_score": 0.03125763125763126,
+                  "rerank_score": 0.9916982650756836,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-651eadd5cad52800daf8fbbd",
+                  "excerpt": "6.1 Pinning\nc. TJA1051T/3: SO8 TJA1051T/3 TXD 1 GND 2 VCC 3 RXD 4 8 S 7 CANH 6 CANL 5 VIO 015aaa224 ![image](images/page_3_image_9.jpg)",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.1 Pinning",
+                  "element_type": "image",
+                  "bm25_score": 144.67119,
+                  "vector_score": 0.87060976,
+                  "fusion_score": 0.031754032258064516,
+                  "rerank_score": 0.8946729898452759,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-511d65fee056cf67d2523a6d",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051TK/3[1] | Package: HVSON8 | Package: plastic thermal enhanced very thin small outline package; no leads; 8 terminals; body 3 × 3 × 0.85 mm | Package: SOT782-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 123.34285,
+                  "vector_score": 0.84664106,
+                  "fusion_score": 0.029631255487269532,
+                  "rerank_score": 0.9805034399032593,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-fc3f853a2f3b67b0f0803923\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_Pe9rc81CMOpwK2QcS7cMKmkR",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_080c33ba9628c772006b193c1f10ac87d088da0aaa637253bb",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_080c33ba9628c772006b193c1b0ec887d083f88e73c3009492",
+        "created_at": 1796815899.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_080c33ba9628c772006b193c1b0ec887d083f88e73c3009492",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-fc3f853a2f3b67b0f0803923",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_Pe9rc81CMOpwK2QcS7cMKmkR",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3081,
+        "output_tokens": 60,
+        "total_tokens": 3141,
+        "input_token_details": {
+          "cache_creation": 1164,
+          "cache_read": 1791
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"4de5520cea194cc0aa4211c9583c7cb4\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-fc3f853a2f3b67b0f0803923\",\"content\":\"Type number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\",\"conditions\":{},\"page\":3,\"bbox\":[48.80803759765625,128.826,545.8167131347657,218.078],\"section_id\":\"sec-04b0020130afc58a8162\",\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_1d9376f9-e113-4b6c-83fd-4d929f3d3c5a"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "51a6703c-820b-4781-93dd-0953c9ac9420",
+      "tool_call_id": "call_Pe9rc81CMOpwK2QcS7cMKmkR",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "4de5520cea194cc0aa4211c9583c7cb4",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-fc3f853a2f3b67b0f0803923",
+            "content": "Type number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              48.80803759765625,
+              128.826,
+              545.8167131347657,
+              218.078
+            ],
+            "section_id": "sec-04b0020130afc58a8162",
+            "section_title": "4. Ordering information",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"TJA1051T/3 variant and applicable package\",\"status\":\"supported\",\"fact\":\"The exact type number is TJA1051T/3. Its pin numbering applies to the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width (§4, Table 2, p. 3). [chunk-fc3f853a2f3b67b0f0803923]\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-fc3f853a2f3b67b0f0803923\"],\"field_id\":\"t3_applicability\"}]}",
+          "call_id": "call_V9ollm1jQOnpqJDQQ7ZRKGTG",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_080c33ba9628c772006b193c2a2a8487d0819638ecd63bf123",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_080c33ba9628c772006b193c24fb7887d091ec7c3355666f7a",
+        "created_at": 1796815909.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_080c33ba9628c772006b193c24fb7887d091ec7c3355666f7a",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TJA1051T/3 variant and applicable package",
+                "status": "supported",
+                "fact": "The exact type number is TJA1051T/3. Its pin numbering applies to the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width (§4, Table 2, p. 3). [chunk-fc3f853a2f3b67b0f0803923]",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-fc3f853a2f3b67b0f0803923"
+                ],
+                "field_id": "t3_applicability"
+              }
+            ]
+          },
+          "id": "call_V9ollm1jQOnpqJDQQ7ZRKGTG",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3362,
+        "output_tokens": 156,
+        "total_tokens": 3518,
+        "input_token_details": {
+          "cache_creation": 281,
+          "cache_read": 2955
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='TJA1051T/3 variant and applicable package', status='supported', fact='The exact type number is TJA1051T/3. Its pin numbering applies to the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width (§4, Table 2, p. 3). [chunk-fc3f853a2f3b67b0f0803923]', conclusion='', conditions=[], chunk_ids=['chunk-fc3f853a2f3b67b0f0803923'], field_id='t3_applicability')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "f3c3e564-ff81-4ad7-ae89-a16343a9e292",
+      "tool_call_id": "call_V9ollm1jQOnpqJDQQ7ZRKGTG",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"queries\":[{\"query_id\":\"t_applicability\",\"query\":\"TJA1051T TJA1051T/E TJA1051T/3 ordering information type number package SO8 SOT96-1 unsuffixed pin configuration\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_2893195a77514751bedbb1630acf7dcc",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_02e13ac42efa488d006b193c3e964887d2838d23ec87e15046",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_02e13ac42efa488d006b193c39b43c87d299ac05c6a19c0bd6",
+        "created_at": 1796815929.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_02e13ac42efa488d006b193c39b43c87d299ac05c6a19c0bd6",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+            "queries": [
+              {
+                "query_id": "t_applicability",
+                "query": "TJA1051T TJA1051T/E TJA1051T/3 ordering information type number package SO8 SOT96-1 unsuffixed pin configuration",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_2893195a77514751bedbb1630acf7dcc",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1919,
+        "output_tokens": 101,
+        "total_tokens": 2020,
+        "input_token_details": {
+          "cache_creation": 251,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"e5118dd916614e04aeae007eacc2d5d0\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"results\":[{\"query_id\":\"t_applicability\",\"evidence\":[{\"chunk_id\":\"chunk-3aa9872974c4ba6b6a64101f\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\",\"page\":2,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":206.63028,\"vector_score\":0.86709785,\"fusion_score\":0.031746031746031744,\"rerank_score\":0.9929441809654236,\"truncated\":false},{\"chunk_id\":\"chunk-21b45386920e49ae18d67611\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":241.7582,\"vector_score\":0.8786907,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9833396673202515,\"truncated\":false},{\"chunk_id\":\"chunk-fc3f853a2f3b67b0f0803923\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":239.33124,\"vector_score\":0.8801217,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9851651191711426,\"truncated\":false},{\"chunk_id\":\"chunk-511d65fee056cf67d2523a6d\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051TK/3[1] | Package: HVSON8 | Package: plastic thermal enhanced very thin small outline package; no leads; 8 terminals; body 3 × 3 × 0.85 mm | Package: SOT782-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":175.91566,\"vector_score\":0.8580384,\"fusion_score\":0.03076923076923077,\"rerank_score\":0.9481995105743408,\"truncated\":false},{\"chunk_id\":\"chunk-be5dabb1551263b2ef6baeaf\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: Type number | Package: Name | Package: Description | Package: Version\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":188.26164,\"vector_score\":0.84284973,\"fusion_score\":0.030330882352941176,\"rerank_score\":0.9556838870048523,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_c71da8f2-0f77-4dfb-b557-b1ff913cf22b"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "0a303cc1-6845-4eea-89cd-955fde680402",
+      "tool_call_id": "call_2893195a77514751bedbb1630acf7dcc",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "e5118dd916614e04aeae007eacc2d5d0",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "results": [
+            {
+              "query_id": "t_applicability",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-3aa9872974c4ba6b6a64101f",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information\nColumns: Type number | Package | Package | Package\nType number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1",
+                  "page": 2,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 206.63028,
+                  "vector_score": 0.86709785,
+                  "fusion_score": 0.031746031746031744,
+                  "rerank_score": 0.9929441809654236,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-21b45386920e49ae18d67611",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 241.7582,
+                  "vector_score": 0.8786907,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9833396673202515,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-fc3f853a2f3b67b0f0803923",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 239.33124,
+                  "vector_score": 0.8801217,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9851651191711426,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-511d65fee056cf67d2523a6d",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051TK/3[1] | Package: HVSON8 | Package: plastic thermal enhanced very thin small outline package; no leads; 8 terminals; body 3 × 3 × 0.85 mm | Package: SOT782-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 175.91566,
+                  "vector_score": 0.8580384,
+                  "fusion_score": 0.03076923076923077,
+                  "rerank_score": 0.9481995105743408,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-be5dabb1551263b2ef6baeaf",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: Type number | Package: Name | Package: Description | Package: Version\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 188.26164,
+                  "vector_score": 0.84284973,
+                  "fusion_score": 0.030330882352941176,
+                  "rerank_score": 0.9556838870048523,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-3aa9872974c4ba6b6a64101f\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_kbIBXGbWP5TdOEYDbSzwe5mZ",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_02e13ac42efa488d006b193c4b205487d296ee622a8f300c47",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_02e13ac42efa488d006b193c47878487d28922f29aa82f9f68",
+        "created_at": 1796815943.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_02e13ac42efa488d006b193c47878487d28922f29aa82f9f68",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-3aa9872974c4ba6b6a64101f",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_kbIBXGbWP5TdOEYDbSzwe5mZ",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3112,
+        "output_tokens": 59,
+        "total_tokens": 3171,
+        "input_token_details": {
+          "cache_creation": 1193,
+          "cache_read": 1793
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"dfa9b8b8db8f43928b2c3052cbbf23b9\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-3aa9872974c4ba6b6a64101f\",\"content\":\"Type number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\",\"conditions\":{},\"page\":2,\"bbox\":[48.80803759765625,665.1800000000001,546.4119331054687,714.016],\"section_id\":\"sec-04b0020130afc58a8162\",\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_dd5aadea-faff-4e6d-9619-d05479a178bf"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "f61c116e-68c9-4cc0-a221-476e47303a8e",
+      "tool_call_id": "call_kbIBXGbWP5TdOEYDbSzwe5mZ",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "dfa9b8b8db8f43928b2c3052cbbf23b9",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-3aa9872974c4ba6b6a64101f",
+            "content": "Type number: TJA1051T | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1",
+            "conditions": {},
+            "page": 2,
+            "bbox": [
+              48.80803759765625,
+              665.1800000000001,
+              546.4119331054687,
+              714.016
+            ],
+            "section_id": "sec-04b0020130afc58a8162",
+            "section_title": "4. Ordering information",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Unsuffixed TJA1051T variant and package\",\"status\":\"supported\",\"fact\":\"Table 2 lists the unsuffixed TJA1051T as its own type number in the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width.\",\"conclusion\":\"The applicable pin numbering is for SO8 (SOT96-1).\",\"conditions\":[\"Applies to the exact unsuffixed type number TJA1051T; Table 2, §4, p. 2.\"],\"chunk_ids\":[\"chunk-3aa9872974c4ba6b6a64101f\"],\"field_id\":\"t_applicability\"}]}",
+          "call_id": "call_AuGFPG716XfM1IDTxniOQTS4",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_02e13ac42efa488d006b193c54d43087d2b7f9dee541f83579",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_02e13ac42efa488d006b193c51994087d2b24196f098acea0c",
+        "created_at": 1796815953.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_02e13ac42efa488d006b193c51994087d2b24196f098acea0c",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Unsuffixed TJA1051T variant and package",
+                "status": "supported",
+                "fact": "Table 2 lists the unsuffixed TJA1051T as its own type number in the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width.",
+                "conclusion": "The applicable pin numbering is for SO8 (SOT96-1).",
+                "conditions": [
+                  "Applies to the exact unsuffixed type number TJA1051T; Table 2, §4, p. 2."
+                ],
+                "chunk_ids": [
+                  "chunk-3aa9872974c4ba6b6a64101f"
+                ],
+                "field_id": "t_applicability"
+              }
+            ]
+          },
+          "id": "call_AuGFPG716XfM1IDTxniOQTS4",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3394,
+        "output_tokens": 167,
+        "total_tokens": 3561,
+        "input_token_details": {
+          "cache_creation": 282,
+          "cache_read": 2986
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Unsuffixed TJA1051T variant and package', status='supported', fact='Table 2 lists the unsuffixed TJA1051T as its own type number in the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width.', conclusion='The applicable pin numbering is for SO8 (SOT96-1).', conditions=['Applies to the exact unsuffixed type number TJA1051T; Table 2, §4, p. 2.'], chunk_ids=['chunk-3aa9872974c4ba6b6a64101f'], field_id='t_applicability')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "e7ae2170-6014-43a4-b6af-6956c9af0de4",
+      "tool_call_id": "call_AuGFPG716XfM1IDTxniOQTS4",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"queries\":[{\"query_id\":\"te5\",\"query\":\"TJA1051T/E pin 5 EN enable input Table pin description SO8\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_160416669fd441de8a4c5dd7619faf35",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_00cac29af8fbd181006b193c3eccbc87d2a5498590948fcbfa",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_00cac29af8fbd181006b193c39c96087d28f9babffabced85f",
+        "created_at": 1796815929.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_00cac29af8fbd181006b193c39c96087d28f9babffabced85f",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+            "queries": [
+              {
+                "query_id": "te5",
+                "query": "TJA1051T/E pin 5 EN enable input Table pin description SO8",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_160416669fd441de8a4c5dd7619faf35",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2128,
+        "output_tokens": 81,
+        "total_tokens": 2209,
+        "input_token_details": {
+          "cache_creation": 460,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"2a59bfbad9ce490f99c4204d5e8238f4\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"results\":[{\"query_id\":\"te5\",\"evidence\":[{\"chunk_id\":\"chunk-49482facfdcb3272375dc0c6\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":123.064255,\"vector_score\":0.8303051,\"fusion_score\":0.02976190476190476,\"rerank_score\":0.9791725873947144,\"truncated\":false},{\"chunk_id\":\"chunk-df5a321d568dbe54e417af4d\",\"excerpt\":\"7.3  $V_{IO}$  supply pin\\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO\",\"page\":6,\"section_id\":null,\"section_title\":\"7.3  $V_{IO}$  supply pin\",\"element_type\":\"text\",\"bm25_score\":157.46222,\"vector_score\":0.886117,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.9112840294837952,\"truncated\":false},{\"chunk_id\":\"chunk-21b45386920e49ae18d67611\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":122.658035,\"vector_score\":0.85146856,\"fusion_score\":0.030776515151515152,\"rerank_score\":0.9270058870315552,\"truncated\":false},{\"chunk_id\":\"chunk-fa02ecee966d33f3784b012f\",\"excerpt\":\"7. Functional description\\nThe TJA1051 is available in three versions, distinguished only by the function of pin 5:\\nSearch aliases: pin 5 | 引脚5 | P5\",\"page\":5,\"section_id\":null,\"section_title\":\"7. Functional description\",\"element_type\":\"text\",\"bm25_score\":137.21817,\"vector_score\":0.8901801,\"fusion_score\":0.03252247488101534,\"rerank_score\":0.7188054919242859,\"truncated\":false},{\"chunk_id\":\"chunk-fc3f853a2f3b67b0f0803923\",\"excerpt\":\"4. Ordering information\\nTable: Table 2. Ordering information ...continued\\nColumns: Type number | Package | Package | Package\\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\\nSearch aliases: VIO | V_IO\",\"page\":3,\"section_id\":null,\"section_title\":\"4. Ordering information\",\"element_type\":\"table\",\"bm25_score\":119.374596,\"vector_score\":0.8429041,\"fusion_score\":0.029877369007803793,\"rerank_score\":0.904829204082489,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_cb5b07b3-f49f-4ba4-baa2-9a70eb3f0fb9"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "44bc5379-59f3-4c08-9c11-9055a1c175ca",
+      "tool_call_id": "call_160416669fd441de8a4c5dd7619faf35",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "2a59bfbad9ce490f99c4204d5e8238f4",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "results": [
+            {
+              "query_id": "te5",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-49482facfdcb3272375dc0c6",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 123.064255,
+                  "vector_score": 0.8303051,
+                  "fusion_score": 0.02976190476190476,
+                  "rerank_score": 0.9791725873947144,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-df5a321d568dbe54e417af4d",
+                  "excerpt": "7.3  $V_{IO}$  supply pin\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "7.3  $V_{IO}$  supply pin",
+                  "element_type": "text",
+                  "bm25_score": 157.46222,
+                  "vector_score": 0.886117,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.9112840294837952,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-21b45386920e49ae18d67611",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/E[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 122.658035,
+                  "vector_score": 0.85146856,
+                  "fusion_score": 0.030776515151515152,
+                  "rerank_score": 0.9270058870315552,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-fa02ecee966d33f3784b012f",
+                  "excerpt": "7. Functional description\nThe TJA1051 is available in three versions, distinguished only by the function of pin 5:\nSearch aliases: pin 5 | 引脚5 | P5",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "7. Functional description",
+                  "element_type": "text",
+                  "bm25_score": 137.21817,
+                  "vector_score": 0.8901801,
+                  "fusion_score": 0.03252247488101534,
+                  "rerank_score": 0.7188054919242859,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-fc3f853a2f3b67b0f0803923",
+                  "excerpt": "4. Ordering information\nTable: Table 2. Ordering information ...continued\nColumns: Type number | Package | Package | Package\nType number: TJA1051T/3[1] | Package: SO8 | Package: plastic small outline package; 8 leads; body width 3.9 mm | Package: SOT96-1\nNotes: [1] TJA1051T/3 and TJA1051TK/3 with $V_{IO}$ pin; TJA1051T/E with EN pin.\nSearch aliases: VIO | V_IO",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "4. Ordering information",
+                  "element_type": "table",
+                  "bm25_score": 119.374596,
+                  "vector_score": 0.8429041,
+                  "fusion_score": 0.029877369007803793,
+                  "rerank_score": 0.904829204082489,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-49482facfdcb3272375dc0c6\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_chAExpx9zR6BpZ3aX9JUQm89",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_00cac29af8fbd181006b193c4dd89887d2b2d6481434a555a6",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_00cac29af8fbd181006b193c47c5e487d2a99e7991fb849415",
+        "created_at": 1796815944.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_00cac29af8fbd181006b193c47c5e487d2a99e7991fb849415",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-49482facfdcb3272375dc0c6",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_chAExpx9zR6BpZ3aX9JUQm89",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3243,
+        "output_tokens": 56,
+        "total_tokens": 3299,
+        "input_token_details": {
+          "cache_creation": 1115,
+          "cache_read": 2002
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"5fd2017cdcbd4f5e800b94e9d631f752\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-49482facfdcb3272375dc0c6\",\"content\":\"Symbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\",\"conditions\":{},\"page\":4,\"bbox\":[148.80499267578125,500.14799999999997,545.8167131347657,667.706],\"section_id\":\"sec-78e66d765552d253a85a\",\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_0fba941e-689f-47a1-b7e7-701a7d3cc6d6"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "4f2ba089-9fee-4e00-9146-a17173fe7bd6",
+      "tool_call_id": "call_chAExpx9zR6BpZ3aX9JUQm89",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "5fd2017cdcbd4f5e800b94e9d631f752",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-49482facfdcb3272375dc0c6",
+            "content": "Symbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              148.80499267578125,
+              500.14799999999997,
+              545.8167131347657,
+              667.706
+            ],
+            "section_id": "sec-78e66d765552d253a85a",
+            "section_title": "6.2 Pin description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"TJA1051T/E pin 5\",\"status\":\"supported\",\"fact\":\"Pin 5 is EN, the enable control input (direction: input), per p. 4, §6.2, Table 3. [chunk-49482facfdcb3272375dc0c6]\",\"conclusion\":\"Logic control input. [chunk-49482facfdcb3272375dc0c6]\",\"conditions\":[\"Applies to TJA1051T/E only.\"],\"chunk_ids\":[\"chunk-49482facfdcb3272375dc0c6\"],\"field_id\":\"te_pin5\"}]}",
+          "call_id": "call_xmtFxYBfYlMQpo2P7DMh5y4o",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_00cac29af8fbd181006b193c59d58887d2b15efab56af1cd1e",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_00cac29af8fbd181006b193c552cec87d2bf1621065769d570",
+        "created_at": 1796815957.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_00cac29af8fbd181006b193c552cec87d2bf1621065769d570",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TJA1051T/E pin 5",
+                "status": "supported",
+                "fact": "Pin 5 is EN, the enable control input (direction: input), per p. 4, §6.2, Table 3. [chunk-49482facfdcb3272375dc0c6]",
+                "conclusion": "Logic control input. [chunk-49482facfdcb3272375dc0c6]",
+                "conditions": [
+                  "Applies to TJA1051T/E only."
+                ],
+                "chunk_ids": [
+                  "chunk-49482facfdcb3272375dc0c6"
+                ],
+                "field_id": "te_pin5"
+              }
+            ]
+          },
+          "id": "call_xmtFxYBfYlMQpo2P7DMh5y4o",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3499,
+        "output_tokens": 147,
+        "total_tokens": 3646,
+        "input_token_details": {
+          "cache_creation": 256,
+          "cache_read": 3117
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='TJA1051T/E pin 5', status='supported', fact='Pin 5 is EN, the enable control input (direction: input), per p. 4, §6.2, Table 3. [chunk-49482facfdcb3272375dc0c6]', conclusion='Logic control input. [chunk-49482facfdcb3272375dc0c6]', conditions=['Applies to TJA1051T/E only.'], chunk_ids=['chunk-49482facfdcb3272375dc0c6'], field_id='te_pin5')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "efc8f457-c6dc-47d2-ad78-b9fbf3fecac6",
+      "tool_call_id": "call_xmtFxYBfYlMQpo2P7DMh5y4o",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"queries\":[{\"query_id\":\"pin5\",\"query\":\"TJA1051T/3 pin 5 pin description VIO supply voltage Table pinning\",\"limit\":4}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_9d8268c1dc424ceaa10ca398b576f1c4",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_07fd23079d5a6a5a006b193c69b17c87d19c8e55eb66cdf20a",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_07fd23079d5a6a5a006b193c659e4487d1bc8110273f591581",
+        "created_at": 1796815973.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_07fd23079d5a6a5a006b193c659e4487d1bc8110273f591581",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+            "queries": [
+              {
+                "query_id": "pin5",
+                "query": "TJA1051T/3 pin 5 pin description VIO supply voltage Table pinning",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_9d8268c1dc424ceaa10ca398b576f1c4",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2123,
+        "output_tokens": 83,
+        "total_tokens": 2206,
+        "input_token_details": {
+          "cache_creation": 455,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"2190c5f77e08469abeea3f31a03ddf6a\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"results\":[{\"query_id\":\"pin5\",\"evidence\":[{\"chunk_id\":\"chunk-a6d118d5074df70b26a9ac24\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":97.44094,\"vector_score\":0.8539362,\"fusion_score\":0.029411764705882353,\"rerank_score\":0.9811841249465942,\"truncated\":false},{\"chunk_id\":\"chunk-df5a321d568dbe54e417af4d\",\"excerpt\":\"7.3  $V_{IO}$  supply pin\\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO\",\"page\":6,\"section_id\":null,\"section_title\":\"7.3  $V_{IO}$  supply pin\",\"element_type\":\"text\",\"bm25_score\":148.95444,\"vector_score\":0.9115863,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.8720336556434631,\"truncated\":false},{\"chunk_id\":\"chunk-6bce16fbfdde6c8d2087d28b\",\"excerpt\":\"7.3  $V_{IO}$  supply pin\\nPin $V_{IO}$ on the TJA1051T/3 and TJA1051TK/3 should be connected to the microcontroller supply voltage (see Figure 6). This will adjust the signal levels of pins TXD, RXD and S to the I/O levels of the microcontroller. For versions of the TJA1051 without a $V_{IO}$ pin, the $V_{IO}$ input is internally connected to $V_{CC}$ . This sets the signal levels of pins TXD, RXD and S to levels compatible with 5 V microcontrollers.\\nSearch aliases: VIO | V_IO | VCC | V_CC\",\"page\":6,\"section_id\":null,\"section_title\":\"7.3  $V_{IO}$  supply pin\",\"element_type\":\"text\",\"bm25_score\":97.81568,\"vector_score\":0.8584037,\"fusion_score\":0.03007688828584351,\"rerank_score\":0.9282946586608887,\"truncated\":false},{\"chunk_id\":\"chunk-20bd53cdf59f5034e066db56\",\"excerpt\":\"1. General description\\n- Ideal passive behavior to the CAN bus when the supply voltage is off - TJA1051T/3 and TJA1051TK/3 can be interfaced directly to microcontrollers with supply voltages from 3 V to 5 V\",\"page\":1,\"section_id\":null,\"section_title\":\"1. General description\",\"element_type\":\"text\",\"bm25_score\":76.86413,\"vector_score\":0.8164649,\"fusion_score\":0.02188995215311005,\"rerank_score\":0.9208572506904602,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_3f2fe479-bd37-453b-aeec-0cea728d3b6d"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "35e9e9fa-9620-46aa-aff6-c548d3bbaab6",
+      "tool_call_id": "call_9d8268c1dc424ceaa10ca398b576f1c4",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "2190c5f77e08469abeea3f31a03ddf6a",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "results": [
+            {
+              "query_id": "pin5",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-a6d118d5074df70b26a9ac24",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 97.44094,
+                  "vector_score": 0.8539362,
+                  "fusion_score": 0.029411764705882353,
+                  "rerank_score": 0.9811841249465942,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-df5a321d568dbe54e417af4d",
+                  "excerpt": "7.3  $V_{IO}$  supply pin\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "7.3  $V_{IO}$  supply pin",
+                  "element_type": "text",
+                  "bm25_score": 148.95444,
+                  "vector_score": 0.9115863,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.8720336556434631,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-6bce16fbfdde6c8d2087d28b",
+                  "excerpt": "7.3  $V_{IO}$  supply pin\nPin $V_{IO}$ on the TJA1051T/3 and TJA1051TK/3 should be connected to the microcontroller supply voltage (see Figure 6). This will adjust the signal levels of pins TXD, RXD and S to the I/O levels of the microcontroller. For versions of the TJA1051 without a $V_{IO}$ pin, the $V_{IO}$ input is internally connected to $V_{CC}$ . This sets the signal levels of pins TXD, RXD and S to levels compatible with 5 V microcontrollers.\nSearch aliases: VIO | V_IO | VCC | V_CC",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "7.3  $V_{IO}$  supply pin",
+                  "element_type": "text",
+                  "bm25_score": 97.81568,
+                  "vector_score": 0.8584037,
+                  "fusion_score": 0.03007688828584351,
+                  "rerank_score": 0.9282946586608887,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-20bd53cdf59f5034e066db56",
+                  "excerpt": "1. General description\n- Ideal passive behavior to the CAN bus when the supply voltage is off - TJA1051T/3 and TJA1051TK/3 can be interfaced directly to microcontrollers with supply voltages from 3 V to 5 V",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "1. General description",
+                  "element_type": "text",
+                  "bm25_score": 76.86413,
+                  "vector_score": 0.8164649,
+                  "fusion_score": 0.02188995215311005,
+                  "rerank_score": 0.9208572506904602,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-a6d118d5074df70b26a9ac24\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_uXJ7EUwMvfJ0Qf5axbt3kjcF",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_07fd23079d5a6a5a006b193c78179c87d19b7d329b4b87d653",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_07fd23079d5a6a5a006b193c72d5ec87d1ad413daad513f713",
+        "created_at": 1796815986.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_07fd23079d5a6a5a006b193c72d5ec87d1ad413daad513f713",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-a6d118d5074df70b26a9ac24",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_uXJ7EUwMvfJ0Qf5axbt3kjcF",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3101,
+        "output_tokens": 58,
+        "total_tokens": 3159,
+        "input_token_details": {
+          "cache_creation": 978,
+          "cache_read": 1997
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"18f66bfd34ab48cc99ad089e0735bffc\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-a6d118d5074df70b26a9ac24\",\"content\":\"Symbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\",\"conditions\":{},\"page\":4,\"bbox\":[148.80499267578125,500.14799999999997,545.8167131347657,667.706],\"section_id\":\"sec-78e66d765552d253a85a\",\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_d1216328-e997-4b28-9a45-f53c6b820b5a"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "b5e7bebc-421f-41c6-9337-3a8d3d093215",
+      "tool_call_id": "call_uXJ7EUwMvfJ0Qf5axbt3kjcF",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "18f66bfd34ab48cc99ad089e0735bffc",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-a6d118d5074df70b26a9ac24",
+            "content": "Symbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              148.80499267578125,
+              500.14799999999997,
+              545.8167131347657,
+              667.706
+            ],
+            "section_id": "sec-78e66d765552d253a85a",
+            "section_title": "6.2 Pin description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"TJA1051T/3 pin 5\",\"status\":\"supported\",\"fact\":\"Pin 5 is V_IO, the supply voltage pin for the I/O level adapter (§6.2, Table 3, p. 4). [chunk-a6d118d5074df70b26a9ac24]\",\"conclusion\":\"Supply pin, not a logic control input or an unconnected pin. Logic-signal direction does not apply. [chunk-a6d118d5074df70b26a9ac24]\",\"conditions\":[\"TJA1051T/3, SO8 (SOT96-1), as confirmed by the supplied dependency.\"],\"chunk_ids\":[\"chunk-a6d118d5074df70b26a9ac24\"],\"field_id\":\"t3_pin5\"}]}",
+          "call_id": "call_gjC8LsgQG2apu61LsQzJvIZM",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_07fd23079d5a6a5a006b193c8811ec87d196801f02256a95cd",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_07fd23079d5a6a5a006b193c84007487d1b40d3d135c2dc549",
+        "created_at": 1796816004.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_07fd23079d5a6a5a006b193c84007487d1b40d3d135c2dc549",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TJA1051T/3 pin 5",
+                "status": "supported",
+                "fact": "Pin 5 is V_IO, the supply voltage pin for the I/O level adapter (§6.2, Table 3, p. 4). [chunk-a6d118d5074df70b26a9ac24]",
+                "conclusion": "Supply pin, not a logic control input or an unconnected pin. Logic-signal direction does not apply. [chunk-a6d118d5074df70b26a9ac24]",
+                "conditions": [
+                  "TJA1051T/3, SO8 (SOT96-1), as confirmed by the supplied dependency."
+                ],
+                "chunk_ids": [
+                  "chunk-a6d118d5074df70b26a9ac24"
+                ],
+                "field_id": "t3_pin5"
+              }
+            ]
+          },
+          "id": "call_gjC8LsgQG2apu61LsQzJvIZM",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3374,
+        "output_tokens": 187,
+        "total_tokens": 3561,
+        "input_token_details": {
+          "cache_creation": 273,
+          "cache_read": 2975
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='TJA1051T/3 pin 5', status='supported', fact='Pin 5 is V_IO, the supply voltage pin for the I/O level adapter (§6.2, Table 3, p. 4). [chunk-a6d118d5074df70b26a9ac24]', conclusion='Supply pin, not a logic control input or an unconnected pin. Logic-signal direction does not apply. [chunk-a6d118d5074df70b26a9ac24]', conditions=['TJA1051T/3, SO8 (SOT96-1), as confirmed by the supplied dependency.'], chunk_ids=['chunk-a6d118d5074df70b26a9ac24'], field_id='t3_pin5')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "5881d5b5-cbfd-4f64-a7e5-053a1d60d5f6",
+      "tool_call_id": "call_gjC8LsgQG2apu61LsQzJvIZM",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"queries\":[{\"query_id\":\"pin5\",\"query\":\"Table 3 Pin description TJA1051T pin 5 unsuffixed pin configuration SO8 pin 5 designation function\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_38e91ba7cb7a4a6a90ce6eb2bd1cd66b",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_056bf9188851805a006b193c67497c87d0a286afba58348602",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_056bf9188851805a006b193c6389dc87d08a0a100148dbdfc6",
+        "created_at": 1796815971.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_056bf9188851805a006b193c6389dc87d08a0a100148dbdfc6",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+            "queries": [
+              {
+                "query_id": "pin5",
+                "query": "Table 3 Pin description TJA1051T pin 5 unsuffixed pin configuration SO8 pin 5 designation function",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_38e91ba7cb7a4a6a90ce6eb2bd1cd66b",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2139,
+        "output_tokens": 89,
+        "total_tokens": 2228,
+        "input_token_details": {
+          "cache_creation": 471,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"1b9da3d8bd764e6b9797a58253a5b010\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"results\":[{\"query_id\":\"pin5\",\"evidence\":[{\"chunk_id\":\"chunk-49482facfdcb3272375dc0c6\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":106.29877,\"vector_score\":0.80272245,\"fusion_score\":0.027745885954841176,\"rerank_score\":0.9438855051994324,\"truncated\":false},{\"chunk_id\":\"chunk-fa02ecee966d33f3784b012f\",\"excerpt\":\"7. Functional description\\nThe TJA1051 is available in three versions, distinguished only by the function of pin 5:\\nSearch aliases: pin 5 | 引脚5 | P5\",\"page\":5,\"section_id\":null,\"section_title\":\"7. Functional description\",\"element_type\":\"text\",\"bm25_score\":176.08447,\"vector_score\":0.9197521,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.716162919998169,\"truncated\":false},{\"chunk_id\":\"chunk-df5a321d568dbe54e417af4d\",\"excerpt\":\"7.3  $V_{IO}$  supply pin\\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO\",\"page\":6,\"section_id\":null,\"section_title\":\"7.3  $V_{IO}$  supply pin\",\"element_type\":\"text\",\"bm25_score\":154.38759,\"vector_score\":0.8781915,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.7168734669685364,\"truncated\":false},{\"chunk_id\":\"chunk-a6d118d5074df70b26a9ac24\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":105.95918,\"vector_score\":0.82106876,\"fusion_score\":0.02821939586645469,\"rerank_score\":0.9152431488037109,\"truncated\":false},{\"chunk_id\":\"chunk-f4fdd3a268ecc6c5339cce11\",\"excerpt\":\"6.2 Pin description\\nTable: Table 3. Pin description\\nColumns: Symbol | Pin | Description\\nSymbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version\\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.\",\"page\":4,\"section_id\":null,\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"bm25_score\":106.29877,\"vector_score\":0.8078866,\"fusion_score\":0.02813852813852814,\"rerank_score\":0.8786625266075134,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_efe279da-ad25-49bb-bb04-00a8b0b38d33"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "0a4210f2-604b-4c94-8c0e-b63c35e5a878",
+      "tool_call_id": "call_38e91ba7cb7a4a6a90ce6eb2bd1cd66b",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "1b9da3d8bd764e6b9797a58253a5b010",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "results": [
+            {
+              "query_id": "pin5",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-49482facfdcb3272375dc0c6",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: EN | Pin: 5 | Description: enable control input; TJA1051T/E only\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 106.29877,
+                  "vector_score": 0.80272245,
+                  "fusion_score": 0.027745885954841176,
+                  "rerank_score": 0.9438855051994324,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-fa02ecee966d33f3784b012f",
+                  "excerpt": "7. Functional description\nThe TJA1051 is available in three versions, distinguished only by the function of pin 5:\nSearch aliases: pin 5 | 引脚5 | P5",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "7. Functional description",
+                  "element_type": "text",
+                  "bm25_score": 176.08447,
+                  "vector_score": 0.9197521,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.716162919998169,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-df5a321d568dbe54e417af4d",
+                  "excerpt": "7.3  $V_{IO}$  supply pin\nThere are three versions of the TJA1051 available, only differing in the function of a single pin. Pin 5 is either an enable control input (EN), a $V_{IO}$ supply pin or is not connected.\nSearch aliases: pin 5 | 引脚5 | P5 | VIO | V_IO",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "7.3  $V_{IO}$  supply pin",
+                  "element_type": "text",
+                  "bm25_score": 154.38759,
+                  "vector_score": 0.8781915,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.7168734669685364,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a6d118d5074df70b26a9ac24",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: V_{IO} | Pin: 5 | Description: supply voltage for I/O level adapter; TJA1051T/3 and TJA1051TK/3 only\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 105.95918,
+                  "vector_score": 0.82106876,
+                  "fusion_score": 0.02821939586645469,
+                  "rerank_score": 0.9152431488037109,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f4fdd3a268ecc6c5339cce11",
+                  "excerpt": "6.2 Pin description\nTable: Table 3. Pin description\nColumns: Symbol | Pin | Description\nSymbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version\nNotes: [1] HVSON8 package die supply ground is connected to both the GND pin and the exposed center pad. The GND pin must be soldered to board ground. For enhanced thermal and electrical performance, it is recommended that the exposed center pad also be soldered to board ground.",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "6.2 Pin description",
+                  "element_type": "table",
+                  "bm25_score": 106.29877,
+                  "vector_score": 0.8078866,
+                  "fusion_score": 0.02813852813852814,
+                  "rerank_score": 0.8786625266075134,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f4fdd3a268ecc6c5339cce11\",\"expected_document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\"}",
+          "call_id": "call_51rNv9c80RuHX6YZoPQsvDiN",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_056bf9188851805a006b193c76aee487d09aa8f64c75713b11",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_056bf9188851805a006b193c70dd8087d0beb8afb1275b2a25",
+        "created_at": 1796815985.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_056bf9188851805a006b193c70dd8087d0beb8afb1275b2a25",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f4fdd3a268ecc6c5339cce11",
+            "expected_document_id": "doc-6637cd500dda3c1c951ce29bed7fe909"
+          },
+          "id": "call_51rNv9c80RuHX6YZoPQsvDiN",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3255,
+        "output_tokens": 58,
+        "total_tokens": 3313,
+        "input_token_details": {
+          "cache_creation": 1116,
+          "cache_read": 2013
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"94c3285601544a11b59fe27776a25ab0\",\"document_id\":\"doc-6637cd500dda3c1c951ce29bed7fe909\",\"revision\":null,\"artifact_version\":\"833dd9133351b71e\",\"evidence\":{\"chunk_id\":\"chunk-f4fdd3a268ecc6c5339cce11\",\"content\":\"Symbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version\",\"conditions\":{},\"page\":4,\"bbox\":[148.80499267578125,500.14799999999997,545.8167131347657,667.706],\"section_id\":\"sec-78e66d765552d253a85a\",\"section_title\":\"6.2 Pin description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_eab2114e-29bf-4231-a34b-2a8da370d2f1"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "3353d1ef-a749-4c25-bda1-452f16c92893",
+      "tool_call_id": "call_51rNv9c80RuHX6YZoPQsvDiN",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "94c3285601544a11b59fe27776a25ab0",
+          "document_id": "doc-6637cd500dda3c1c951ce29bed7fe909",
+          "revision": null,
+          "artifact_version": "833dd9133351b71e",
+          "evidence": {
+            "chunk_id": "chunk-f4fdd3a268ecc6c5339cce11",
+            "content": "Symbol: n.c. | Pin: 5 | Description: not connected; in TJA1051T version",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              148.80499267578125,
+              500.14799999999997,
+              545.8167131347657,
+              667.706
+            ],
+            "section_id": "sec-78e66d765552d253a85a",
+            "section_title": "6.2 Pin description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Unsuffixed TJA1051T pin 5\",\"status\":\"supported\",\"fact\":\"Pin 5 is designated n.c. (not connected). [chunk-f4fdd3a268ecc6c5339cce11]\",\"conclusion\":\"Unconnected, not a logic control input or a supply pin; logic direction is not applicable. [chunk-f4fdd3a268ecc6c5339cce11]\",\"conditions\":[\"Exact unsuffixed TJA1051T; Table 3, §6.2, p. 4.\"],\"chunk_ids\":[\"chunk-f4fdd3a268ecc6c5339cce11\"],\"field_id\":\"t_pin5\"}]}",
+          "call_id": "call_40AvTGCQP2UdeMJZrKl2nKMS",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_056bf9188851805a006b193c873a6487d08451fed24bdf6ed8",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_056bf9188851805a006b193c8195b087d0800ffe6087e84735",
+        "created_at": 1796816001.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_056bf9188851805a006b193c8195b087d0800ffe6087e84735",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Unsuffixed TJA1051T pin 5",
+                "status": "supported",
+                "fact": "Pin 5 is designated n.c. (not connected). [chunk-f4fdd3a268ecc6c5339cce11]",
+                "conclusion": "Unconnected, not a logic control input or a supply pin; logic direction is not applicable. [chunk-f4fdd3a268ecc6c5339cce11]",
+                "conditions": [
+                  "Exact unsuffixed TJA1051T; Table 3, §6.2, p. 4."
+                ],
+                "chunk_ids": [
+                  "chunk-f4fdd3a268ecc6c5339cce11"
+                ],
+                "field_id": "t_pin5"
+              }
+            ]
+          },
+          "id": "call_40AvTGCQP2UdeMJZrKl2nKMS",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3514,
+        "output_tokens": 165,
+        "total_tokens": 3679,
+        "input_token_details": {
+          "cache_creation": 259,
+          "cache_read": 3129
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Unsuffixed TJA1051T pin 5', status='supported', fact='Pin 5 is designated n.c. (not connected). [chunk-f4fdd3a268ecc6c5339cce11]', conclusion='Unconnected, not a logic control input or a supply pin; logic direction is not applicable. [chunk-f4fdd3a268ecc6c5339cce11]', conditions=['Exact unsuffixed TJA1051T; Table 3, §6.2, p. 4.'], chunk_ids=['chunk-f4fdd3a268ecc6c5339cce11'], field_id='t_pin5')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "9ba7e4f4-a595-4eea-8ed5-43afeba71691",
+      "tool_call_id": "call_40AvTGCQP2UdeMJZrKl2nKMS",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-6637cd500dda3c1c951ce29bed7fe909, confirm the exact TJA1051T/E variant and the package to which its pin numbering applies.：已查证。The exact type number is TJA1051T/E. Its pin numbering applies to the SO8 package, version SOT96-1: a plastic small-outline package with 8 leads and a 3.9 mm body width (p. 3, §4, Table 2). [chunk-21b45386920e49ae18d67611] [chunk-21b45386920e49ae18d67611]\n- Using only the specified document, confirm the exact TJA1051T/3 variant and the package to which its pin numbering applies.：已查证。The exact type number is TJA1051T/3. Its pin numbering applies to the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width (§4, Table 2, p. 3). [chunk-fc3f853a2f3b67b0f0803923] [chunk-fc3f853a2f3b67b0f0803923]\n- Using only the specified document, confirm the unsuffixed TJA1051T as a distinct variant and the package to which its pin numbering applies.：已查证。Table 2 lists the unsuffixed TJA1051T as its own type number in the SO8 package (SOT96-1), an 8-lead plastic small-outline package with a 3.9 mm body width.；The applicable pin numbering is for SO8 (SOT96-1).（条件：Applies to the exact unsuffixed type number TJA1051T; Table 2, §4, p. 2.） [chunk-3aa9872974c4ba6b6a64101f]\n- For TJA1051T/E, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.：已查证。Pin 5 is EN, the enable control input (direction: input), per p. 4, §6.2, Table 3. [chunk-49482facfdcb3272375dc0c6]；Logic control input. [chunk-49482facfdcb3272375dc0c6]（条件：Applies to TJA1051T/E only.） [chunk-49482facfdcb3272375dc0c6]\n- For TJA1051T/3, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.：已查证。Pin 5 is V_IO, the supply voltage pin for the I/O level adapter (§6.2, Table 3, p. 4). [chunk-a6d118d5074df70b26a9ac24]；Supply pin, not a logic control input or an unconnected pin. Logic-signal direction does not apply. [chunk-a6d118d5074df70b26a9ac24]（条件：TJA1051T/3, SO8 (SOT96-1), as confirmed by the supplied dependency.） [chunk-a6d118d5074df70b26a9ac24]\n- For unsuffixed TJA1051T, identify the documented pin 5 designation and function, verify its direction if it is a logic pin, and state whether it is a logic control input, a supply pin, or unconnected.：已查证。Pin 5 is designated n.c. (not connected). [chunk-f4fdd3a268ecc6c5339cce11]；Unconnected, not a logic control input or a supply pin; logic direction is not applicable. [chunk-f4fdd3a268ecc6c5339cce11]（条件：Exact unsuffixed TJA1051T; Table 3, §6.2, p. 4.） [chunk-f4fdd3a268ecc6c5339cce11]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "202a8763-9d0a-4582-bd5e-f97e487aa6bd",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-21b45386920e49ae18d67611",
+      "chunk-fc3f853a2f3b67b0f0803923",
+      "chunk-3aa9872974c4ba6b6a64101f",
+      "chunk-49482facfdcb3272375dc0c6",
+      "chunk-a6d118d5074df70b26a9ac24",
+      "chunk-f4fdd3a268ecc6c5339cce11"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 144.672,
+  "model_calls": 19,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

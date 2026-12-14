@@ -1,0 +1,1584 @@
+{
+  "id": "C01",
+  "arm": "before",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+      "sha256": "4049ea552aa35cf3759e72aed568f44ba897553b7dbb0ae95c76e1445791f985",
+      "chunk_count": 777
+    }
+  ],
+  "question": "Set up a MCP3421 reading at exactly 60 SPS. First determine the resolution associated with this setting, then give the internal reference and the nominal differential input span at gain 1. Label each result.",
+  "error": null,
+  "answer": "- 确认手册中的采样率与分辨率、内部基准及差分输入范围规格是否适用于 MCP3421。：已查证。手册第 1 页 Description 明确将可配置的采样率、ADC 分辨率、内部基准及差分输入范围归于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]；这些规格适用于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec] [chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]\n- 先查证 MCP3421 是否支持恰好 60 SPS；若支持，标注「分辨率」并给出该速率对应的位数，不以邻近速率替代。：已查证。MCP3421 支持恰好 60 SPS，对应分辨率为 14 位（第 16 页）。[chunk-9a8dd5c5f5a7dcbb45266eb6]（条件：采样率选择位 S1:S0 = 01。[chunk-9a8dd5c5f5a7dcbb45266eb6]） [chunk-9a8dd5c5f5a7dcbb45266eb6]\n- 随后标注「内部基准」，给出 MCP3421 在该 60 SPS 设置下适用的内部基准电压。：未完成。模型未返回唯一的计划查询项，尚未完成查证。\n- 标注「标称差分输入范围（增益 1）」，给出 MCP3421 在 60 SPS、增益 1 时适用的标称差分输入电压上下限。：待确认。前置查证未确认，本字段待确认。",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "model_applicability",
+          "question": "确认手册中的采样率与分辨率、内部基准及差分输入范围规格是否适用于 MCP3421。",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "resolution",
+          "question": "先查证 MCP3421 是否支持恰好 60 SPS；若支持，标注「分辨率」并给出该速率对应的位数，不以邻近速率替代。",
+          "depends_on": [
+            "model_applicability"
+          ],
+          "activation_condition": "确认相关规格适用于 MCP3421。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "reference",
+          "question": "随后标注「内部基准」，给出 MCP3421 在该 60 SPS 设置下适用的内部基准电压。",
+          "depends_on": [
+            "resolution"
+          ],
+          "activation_condition": "确认 60 SPS 是 MCP3421 支持的设置。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "input_span",
+          "question": "标注「标称差分输入范围（增益 1）」，给出 MCP3421 在 60 SPS、增益 1 时适用的标称差分输入电压上下限。",
+          "depends_on": [
+            "resolution",
+            "reference"
+          ],
+          "activation_condition": "确认 60 SPS 是 MCP3421 支持的设置。",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "model_applicability",
+        "question": "确认手册中的采样率与分辨率、内部基准及差分输入范围规格是否适用于 MCP3421。",
+        "status": "supported",
+        "fact": "手册第 1 页 Description 明确将可配置的采样率、ADC 分辨率、内部基准及差分输入范围归于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]",
+        "conclusion": "这些规格适用于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-d0c0843071053e68c6861c11",
+          "chunk-88344856f14580a1015f2fec"
+        ]
+      },
+      {
+        "field_id": "resolution",
+        "question": "先查证 MCP3421 是否支持恰好 60 SPS；若支持，标注「分辨率」并给出该速率对应的位数，不以邻近速率替代。",
+        "status": "supported",
+        "fact": "MCP3421 支持恰好 60 SPS，对应分辨率为 14 位（第 16 页）。[chunk-9a8dd5c5f5a7dcbb45266eb6]",
+        "conclusion": "",
+        "conditions": [
+          "采样率选择位 S1:S0 = 01。[chunk-9a8dd5c5f5a7dcbb45266eb6]"
+        ],
+        "chunk_ids": [
+          "chunk-9a8dd5c5f5a7dcbb45266eb6"
+        ]
+      },
+      {
+        "field_id": "reference",
+        "question": "随后标注「内部基准」，给出 MCP3421 在该 60 SPS 设置下适用的内部基准电压。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "chunk_ids": []
+      },
+      {
+        "field_id": "input_span",
+        "question": "标注「标称差分输入范围（增益 1）」，给出 MCP3421 在 60 SPS、增益 1 时适用的标称差分输入电压上下限。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "chunk_ids": []
+      }
+    ],
+    "planned_fields": 4,
+    "supported_fields": 2,
+    "status": "partial",
+    "covered_fields": 2,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 9,
+      "model_calls": 11,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "model_applicability",
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "status": "supported",
+        "seconds": 63.299,
+        "reason": null,
+        "tool_calls": 5,
+        "model_calls": 5,
+        "tool_limit": 12,
+        "model_limit": 7
+      },
+      {
+        "field_id": "resolution",
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "status": "supported",
+        "seconds": 32.056,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 14,
+        "model_limit": 8
+      },
+      {
+        "field_id": "reference",
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "status": "failed",
+        "seconds": 37.188,
+        "reason": "本轮查证未完整结束：TimeoutError",
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 22,
+        "model_limit": 11
+      },
+      {
+        "field_id": "input_span",
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "status": "ambiguous",
+        "seconds": 0.0,
+        "reason": "dependency_unresolved",
+        "tool_calls": 0,
+        "model_calls": 0,
+        "tool_limit": 31,
+        "model_limit": 13
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"model_applicability\",\"question\":\"确认手册中的采样率与分辨率、内部基准及差分输入范围规格是否适用于 MCP3421。\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"resolution\",\"question\":\"先查证 MCP3421 是否支持恰好 60 SPS；若支持，标注「分辨率」并给出该速率对应的位数，不以邻近速率替代。\",\"depends_on\":[\"model_applicability\"],\"activation_condition\":\"确认相关规格适用于 MCP3421。\",\"accept_not_found_dependency\":false},{\"id\":\"reference\",\"question\":\"随后标注「内部基准」，给出 MCP3421 在该 60 SPS 设置下适用的内部基准电压。\",\"depends_on\":[\"resolution\"],\"activation_condition\":\"确认 60 SPS 是 MCP3421 支持的设置。\",\"accept_not_found_dependency\":false},{\"id\":\"input_span\",\"question\":\"标注「标称差分输入范围（增益 1）」，给出 MCP3421 在 60 SPS、增益 1 时适用的标称差分输入电压上下限。\",\"depends_on\":[\"resolution\",\"reference\"],\"activation_condition\":\"确认 60 SPS 是 MCP3421 支持的设置。\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_f5deef8ea5e4428ca354d89d88fe5c5a",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_068bf85ede086eb9006b193a4581d887d2a5855740bbc0c204",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_068bf85ede086eb9006b193a44d70487d2a2a7a2ffec7d7d2f",
+        "created_at": 1796815429.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_068bf85ede086eb9006b193a44d70487d2a2a7a2ffec7d7d2f",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "model_applicability",
+                "question": "确认手册中的采样率与分辨率、内部基准及差分输入范围规格是否适用于 MCP3421。",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "resolution",
+                "question": "先查证 MCP3421 是否支持恰好 60 SPS；若支持，标注「分辨率」并给出该速率对应的位数，不以邻近速率替代。",
+                "depends_on": [
+                  "model_applicability"
+                ],
+                "activation_condition": "确认相关规格适用于 MCP3421。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "reference",
+                "question": "随后标注「内部基准」，给出 MCP3421 在该 60 SPS 设置下适用的内部基准电压。",
+                "depends_on": [
+                  "resolution"
+                ],
+                "activation_condition": "确认 60 SPS 是 MCP3421 支持的设置。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "input_span",
+                "question": "标注「标称差分输入范围（增益 1）」，给出 MCP3421 在 60 SPS、增益 1 时适用的标称差分输入电压上下限。",
+                "depends_on": [
+                  "resolution",
+                  "reference"
+                ],
+                "activation_condition": "确认 60 SPS 是 MCP3421 支持的设置。",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_f5deef8ea5e4428ca354d89d88fe5c5a",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 670,
+        "output_tokens": 309,
+        "total_tokens": 979,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='model_applicability', question='确认手册中的采样率与分辨率、内部基准及差分输入范围规格是否适用于 MCP3421。', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='resolution', question='先查证 MCP3421 是否支持恰好 60 SPS；若支持，标注「分辨率」并给出该速率对应的位数，不以邻近速率替代。', depends_on=['model_applicability'], activation_condition='确认相关规格适用于 MCP3421。', accept_not_found_dependency=False), QuestionField(id='reference', question='随后标注「内部基准」，给出 MCP3421 在该 60 SPS 设置下适用的内部基准电压。', depends_on=['resolution'], activation_condition='确认 60 SPS 是 MCP3421 支持的设置。', accept_not_found_dependency=False), QuestionField(id='input_span', question='标注「标称差分输入范围（增益 1）」，给出 MCP3421 在 60 SPS、增益 1 时适用的标称差分输入电压上下限。', depends_on=['resolution', 'reference'], activation_condition='确认 60 SPS 是 MCP3421 支持的设置。', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "983ee245-adc6-4a95-8dd3-e947ba905402",
+      "tool_call_id": "call_f5deef8ea5e4428ca354d89d88fe5c5a",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"app\",\"query\":\"MCP3421 electrical characteristics DC accuracy output data rate resolution internal voltage reference differential input voltage range MCP3421\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_0401b38c11ed4a73ae1ef45724c703ec",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0de3cb0e5a94337e006b193a53302487d0891219c4c1ced440",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0de3cb0e5a94337e006b193a4e0ae887d09621aa73ea5480d7",
+        "created_at": 1796815438.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0de3cb0e5a94337e006b193a4e0ae887d09621aa73ea5480d7",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "app",
+                "query": "MCP3421 electrical characteristics DC accuracy output data rate resolution internal voltage reference differential input voltage range MCP3421",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_0401b38c11ed4a73ae1ef45724c703ec",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1901,
+        "output_tokens": 85,
+        "total_tokens": 1986,
+        "input_token_details": {
+          "cache_creation": 1775,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"e1795cd01f88497aa149221b53c72b0a\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"app\",\"evidence\":[{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\\nSearch aliases: 2\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":101.43168,\"vector_score\":0.8540492,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9954889416694641,\"truncated\":false},{\"chunk_id\":\"chunk-52710283d327c2bb20f10937\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.1 General Overview\\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\\nSearch aliases: 2\",\"page\":11,\"section_id\":null,\"section_title\":\"4.1 General Overview\",\"element_type\":\"text\",\"bm25_score\":66.14906,\"vector_score\":0.8192563,\"fusion_score\":0.026553280111072546,\"rerank_score\":0.9640142321586609,\"truncated\":false},{\"chunk_id\":\"chunk-57add7827e19c460f3ffab6c\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n6.2.1 VOLTAGE MEASUREMENT\\nThe MCP3421 device can be used in a broad range of sensor and data acquisition applications.\\nSearch aliases: 2\",\"page\":29,\"section_id\":null,\"section_title\":\"6.2.1 VOLTAGE MEASUREMENT\",\"element_type\":\"text\",\"bm25_score\":87.01029,\"vector_score\":0.83606863,\"fusion_score\":0.03149801587301587,\"rerank_score\":0.7515593767166138,\"truncated\":false},{\"chunk_id\":\"chunk-0fb5e4fc07336cb759b22fef\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n3.1 Analog Inputs $( \\\\mathsf { V } _ { | \\\\mathsf { N } } + , \\\\mathsf { V } _ { | \\\\mathsf { N } } - )$\\n$\\\\mathsf { V } _ { \\\\mathsf { I N } ^ { + } }$ and $\\\\nabla _ { \\\\mathbb { W } }$ are differential signal input pins. The MCP3421 device accepts a fully differential analog input signal which is connected on the $\\\\nabla _ { \\\\mathbb { W } ^ { + } }$ and $\\\\nabla _ { \\\\mathbb { W } } -$ input pins. The differential voltage that is converted is defined by $V _ { | N } = ( V _ { | N } + - V _ { | N } - )$ where $\\\\mathsf { V } _ { \\\\mathsf { I N } } +$ is the voltage applied at the $\\\\mathsf { V } _ { \\\\mathsf { I N } ^ { + } }$ pin and $\\\\nabla _ { \\\\mathbb { W } }$ is the voltage applied at the $\\\\nabla _ { \\\\mathbb { W } } -$ pin. The user can also connect $\\\\nabla _ { \\\\mathbb { M } } \\\\vec { \\\\mathbf { \\\\Lambda } }$ pin to $\\\\nabla _ { \\\\mathrm { S S } }$ for a single-ended operation. See Figure 6-4 for differential and single-ended connection examples.\\nSearch aliases: 2 | VIN | V_IN\",\"page\":9,\"section_id\":null,\"section_title\":\"3.1 Analog Inputs $( \\\\mathsf { V } _ { | \\\\mathsf { N } } + , \\\\mathsf { V } _ { | \\\\mathsf { N } } - )$\",\"element_type\":\"text\",\"bm25_score\":71.583984,\"vector_score\":0.8324194,\"fusion_score\":0.0288981288981289,\"rerank_score\":0.9294112920761108,\"truncated\":false},{\"chunk_id\":\"chunk-e7dc10bbff36e9d6d6afdf03\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 device can be used for various high accuracy analog-to-digital data conversion applications where design simplicity, low power, and small footprint are major considerations.\\nSearch aliases: 2\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":71.499695,\"vector_score\":0.843163,\"fusion_score\":0.02946236559139785,\"rerank_score\":0.909482479095459,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_6a67a06b-2a9f-4f0e-aadd-579f08dd3ebc"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "31fd636d-95bf-4db5-b81e-5404280e5ced",
+      "tool_call_id": "call_0401b38c11ed4a73ae1ef45724c703ec",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "e1795cd01f88497aa149221b53c72b0a",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "app",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-88344856f14580a1015f2fec",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\nSearch aliases: 2",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 101.43168,
+                  "vector_score": 0.8540492,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9954889416694641,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-52710283d327c2bb20f10937",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.1 General Overview\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\nSearch aliases: 2",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "4.1 General Overview",
+                  "element_type": "text",
+                  "bm25_score": 66.14906,
+                  "vector_score": 0.8192563,
+                  "fusion_score": 0.026553280111072546,
+                  "rerank_score": 0.9640142321586609,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-57add7827e19c460f3ffab6c",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n6.2.1 VOLTAGE MEASUREMENT\nThe MCP3421 device can be used in a broad range of sensor and data acquisition applications.\nSearch aliases: 2",
+                  "page": 29,
+                  "section_id": null,
+                  "section_title": "6.2.1 VOLTAGE MEASUREMENT",
+                  "element_type": "text",
+                  "bm25_score": 87.01029,
+                  "vector_score": 0.83606863,
+                  "fusion_score": 0.03149801587301587,
+                  "rerank_score": 0.7515593767166138,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0fb5e4fc07336cb759b22fef",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n3.1 Analog Inputs $( \\mathsf { V } _ { | \\mathsf { N } } + , \\mathsf { V } _ { | \\mathsf { N } } - )$\n$\\mathsf { V } _ { \\mathsf { I N } ^ { + } }$ and $\\nabla _ { \\mathbb { W } }$ are differential signal input pins. The MCP3421 device accepts a fully differential analog input signal which is connected on the $\\nabla _ { \\mathbb { W } ^ { + } }$ and $\\nabla _ { \\mathbb { W } } -$ input pins. The differential voltage that is converted is defined by $V _ { | N } = ( V _ { | N } + - V _ { | N } - )$ where $\\mathsf { V } _ { \\mathsf { I N } } +$ is the voltage applied at the $\\mathsf { V } _ { \\mathsf { I N } ^ { + } }$ pin and $\\nabla _ { \\mathbb { W } }$ is the voltage applied at the $\\nabla _ { \\mathbb { W } } -$ pin. The user can also connect $\\nabla _ { \\mathbb { M } } \\vec { \\mathbf { \\Lambda } }$ pin to $\\nabla _ { \\mathrm { S S } }$ for a single-ended operation. See Figure 6-4 for differential and single-ended connection examples.\nSearch aliases: 2 | VIN | V_IN",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "3.1 Analog Inputs $( \\mathsf { V } _ { | \\mathsf { N } } + , \\mathsf { V } _ { | \\mathsf { N } } - )$",
+                  "element_type": "text",
+                  "bm25_score": 71.583984,
+                  "vector_score": 0.8324194,
+                  "fusion_score": 0.0288981288981289,
+                  "rerank_score": 0.9294112920761108,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e7dc10bbff36e9d6d6afdf03",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 device can be used for various high accuracy analog-to-digital data conversion applications where design simplicity, low power, and small footprint are major considerations.\nSearch aliases: 2",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 71.499695,
+                  "vector_score": 0.843163,
+                  "fusion_score": 0.02946236559139785,
+                  "rerank_score": 0.909482479095459,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"rate\",\"query\":\"MCP3421 selectable output data rate corresponding resolution samples per second configuration bits sample rate\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_V1whF6mjxKnbiRWQIaBFKocQ",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0de3cb0e5a94337e006b193a5ef0b087d0ba4f279da3470440",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0de3cb0e5a94337e006b193a5af1dc87d0b1aa067109cf318d",
+        "created_at": 1796815451.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0de3cb0e5a94337e006b193a5af1dc87d0b1aa067109cf318d",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "rate",
+                "query": "MCP3421 selectable output data rate corresponding resolution samples per second configuration bits sample rate",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_V1whF6mjxKnbiRWQIaBFKocQ",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3365,
+        "output_tokens": 80,
+        "total_tokens": 3445,
+        "input_token_details": {
+          "cache_creation": 1464,
+          "cache_read": 1775
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"ef1c7ef0741c4262b594aa6db2f23045\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"rate\",\"evidence\":[{\"chunk_id\":\"chunk-d0c0843071053e68c6861c11\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\\\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\\nSearch aliases: 2 | 1\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":72.327126,\"vector_score\":0.8249407,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9979865550994873,\"truncated\":false},{\"chunk_id\":\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nbit 3-2 S1-S0: Sample Rate Selection Bit\\n00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\\nSearch aliases: 2\",\"page\":16,\"section_id\":null,\"section_title\":\"bit 3-2 S1-S0: Sample Rate Selection Bit\",\"element_type\":\"text\",\"bm25_score\":61.403187,\"vector_score\":0.8059244,\"fusion_score\":0.031054405392392875,\"rerank_score\":0.4613010287284851,\"truncated\":false},{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\\nSearch aliases: 2\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":38.729534,\"vector_score\":0.8038955,\"fusion_score\":0.026494565217391304,\"rerank_score\":0.771915853023529,\"truncated\":false},{\"chunk_id\":\"chunk-52710283d327c2bb20f10937\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.1 General Overview\\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\\nSearch aliases: 2\",\"page\":11,\"section_id\":null,\"section_title\":\"4.1 General Overview\",\"element_type\":\"text\",\"bm25_score\":41.05918,\"vector_score\":0.7756953,\"fusion_score\":0.021988643228222787,\"rerank_score\":0.5753437280654907,\"truncated\":false},{\"chunk_id\":\"chunk-0dbd6b33f2f15dce373e9433\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\\nFIGURE 5-1: MCP3421 Address Byte. SCL 1 9 1 9 SDA 1 1 0 1 A2 A1 A0 Start Bit by Master R/W ACK by MCP3421 C1 C0 RDY O/C S1 S0 G1 G0 ACK by MCP3421 Stop Bit by Master 1st Byte: MCP3421 Address Byte with Write command 2nd Byte: Configuration Byte Note: – Stop bit can be issued any time during writing. – MCP3421 device code is 1101. – Address Bits A2- A0 = 000 are programmed at factory unless customer requests different codes. ![image](images/page_17_image_7.jpg)\\nSearch aliases: 2\",\"page\":18,\"section_id\":null,\"section_title\":\"5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\",\"element_type\":\"image\",\"bm25_score\":53.82906,\"vector_score\":0.79858255,\"fusion_score\":0.029437229437229435,\"rerank_score\":0.3082031011581421,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_766ab2a3-b4d4-4ec8-a831-8971f95ab31d"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "790486a2-1ace-425c-b98c-1546dcf728ef",
+      "tool_call_id": "call_V1whF6mjxKnbiRWQIaBFKocQ",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "ef1c7ef0741c4262b594aa6db2f23045",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "rate",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-d0c0843071053e68c6861c11",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\nSearch aliases: 2 | 1",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 72.327126,
+                  "vector_score": 0.8249407,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9979865550994873,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nbit 3-2 S1-S0: Sample Rate Selection Bit\n00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\nSearch aliases: 2",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "bit 3-2 S1-S0: Sample Rate Selection Bit",
+                  "element_type": "text",
+                  "bm25_score": 61.403187,
+                  "vector_score": 0.8059244,
+                  "fusion_score": 0.031054405392392875,
+                  "rerank_score": 0.4613010287284851,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-88344856f14580a1015f2fec",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\nSearch aliases: 2",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 38.729534,
+                  "vector_score": 0.8038955,
+                  "fusion_score": 0.026494565217391304,
+                  "rerank_score": 0.771915853023529,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-52710283d327c2bb20f10937",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.1 General Overview\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\nSearch aliases: 2",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "4.1 General Overview",
+                  "element_type": "text",
+                  "bm25_score": 41.05918,
+                  "vector_score": 0.7756953,
+                  "fusion_score": 0.021988643228222787,
+                  "rerank_score": 0.5753437280654907,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0dbd6b33f2f15dce373e9433",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\nFIGURE 5-1: MCP3421 Address Byte. SCL 1 9 1 9 SDA 1 1 0 1 A2 A1 A0 Start Bit by Master R/W ACK by MCP3421 C1 C0 RDY O/C S1 S0 G1 G0 ACK by MCP3421 Stop Bit by Master 1st Byte: MCP3421 Address Byte with Write command 2nd Byte: Configuration Byte Note: – Stop bit can be issued any time during writing. – MCP3421 device code is 1101. – Address Bits A2- A0 = 000 are programmed at factory unless customer requests different codes. ![image](images/page_17_image_7.jpg)\nSearch aliases: 2",
+                  "page": 18,
+                  "section_id": null,
+                  "section_title": "5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE",
+                  "element_type": "image",
+                  "bm25_score": 53.82906,
+                  "vector_score": 0.79858255,
+                  "fusion_score": 0.029437229437229435,
+                  "rerank_score": 0.3082031011581421,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"direct\",\"query\":\"MCP3421 features programmable data rate resolution samples per second internal voltage reference full scale differential input range PGA gain 1\",\"limit\":4}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_uOUV3GfBPWzzz0fcY3GFAfTO",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0de3cb0e5a94337e006b193a6a4cc887d0a4b62ca717e1482b",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0de3cb0e5a94337e006b193a6698a887d0b9f1f855ae5d1a78",
+        "created_at": 1796815462.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0de3cb0e5a94337e006b193a6698a887d0b9f1f855ae5d1a78",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "direct",
+                "query": "MCP3421 features programmable data rate resolution samples per second internal voltage reference full scale differential input range PGA gain 1",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_uOUV3GfBPWzzz0fcY3GFAfTO",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4806,
+        "output_tokens": 87,
+        "total_tokens": 4893,
+        "input_token_details": {
+          "cache_creation": 1441,
+          "cache_read": 3239
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"2a2576353abe4327ab4164b2aeb4f0ea\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"direct\",\"evidence\":[{\"chunk_id\":\"chunk-d0c0843071053e68c6861c11\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\\\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\\nSearch aliases: 2 | 1\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":112.82315,\"vector_score\":0.87767506,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9934658408164978,\"truncated\":false},{\"chunk_id\":\"chunk-52710283d327c2bb20f10937\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.1 General Overview\\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\\nSearch aliases: 2\",\"page\":11,\"section_id\":null,\"section_title\":\"4.1 General Overview\",\"element_type\":\"text\",\"bm25_score\":78.29098,\"vector_score\":0.8534789,\"fusion_score\":0.03125763125763126,\"rerank_score\":0.9841637015342712,\"truncated\":false},{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\\nSearch aliases: 2\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":68.49706,\"vector_score\":0.8590026,\"fusion_score\":0.02654569892473118,\"rerank_score\":0.9681641459465027,\"truncated\":false},{\"chunk_id\":\"chunk-3abf86e65610945fc18ab82f\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\\nThe device performs conversions using its internal reference voltage $(V_{REF} = 2.048V)$ Therefore, the absolute value of the differential input voltage $( \\\\mathsf { V } _ { | \\\\mathsf { N } } ) ,$ with PGA setting is included, needs to be less than the internal reference voltage. The device will output saturated output codes (all 0s or all 1s except sign bit) if the absolute value of the input voltage $( \\\\mathbb { V } _ { \\\\mathbb { W } } )$ , with PGA setting is included, is greater than the internal reference voltage $(V_{REF} = 2.048V)$ . The input full-scale voltage range is given by:\\nSearch aliases: 2 | 2.048 | VREF | V_REF\",\"page\":12,\"section_id\":null,\"section_title\":\"4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\",\"element_type\":\"text\",\"bm25_score\":101.35714,\"vector_score\":0.82127666,\"fusion_score\":0.030621785881252923,\"rerank_score\":0.6910967826843262,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_63a31cc5-3df7-43c1-a690-9fffaf79371e"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "10aaef24-8c0a-420b-9aaf-bf5761c76f2c",
+      "tool_call_id": "call_uOUV3GfBPWzzz0fcY3GFAfTO",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "2a2576353abe4327ab4164b2aeb4f0ea",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "direct",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-d0c0843071053e68c6861c11",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\nSearch aliases: 2 | 1",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 112.82315,
+                  "vector_score": 0.87767506,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9934658408164978,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-52710283d327c2bb20f10937",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.1 General Overview\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\nSearch aliases: 2",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "4.1 General Overview",
+                  "element_type": "text",
+                  "bm25_score": 78.29098,
+                  "vector_score": 0.8534789,
+                  "fusion_score": 0.03125763125763126,
+                  "rerank_score": 0.9841637015342712,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-88344856f14580a1015f2fec",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\nSearch aliases: 2",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 68.49706,
+                  "vector_score": 0.8590026,
+                  "fusion_score": 0.02654569892473118,
+                  "rerank_score": 0.9681641459465027,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-3abf86e65610945fc18ab82f",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\nThe device performs conversions using its internal reference voltage $(V_{REF} = 2.048V)$ Therefore, the absolute value of the differential input voltage $( \\mathsf { V } _ { | \\mathsf { N } } ) ,$ with PGA setting is included, needs to be less than the internal reference voltage. The device will output saturated output codes (all 0s or all 1s except sign bit) if the absolute value of the input voltage $( \\mathbb { V } _ { \\mathbb { W } } )$ , with PGA setting is included, is greater than the internal reference voltage $(V_{REF} = 2.048V)$ . The input full-scale voltage range is given by:\nSearch aliases: 2 | 2.048 | VREF | V_REF",
+                  "page": 12,
+                  "section_id": null,
+                  "section_title": "4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE",
+                  "element_type": "text",
+                  "bm25_score": 101.35714,
+                  "vector_score": 0.82127666,
+                  "fusion_score": 0.030621785881252923,
+                  "rerank_score": 0.6910967826843262,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-d0c0843071053e68c6861c11\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_2ReV72W99sXwFNev0jWtIaoL",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0de3cb0e5a94337e006b193a79d45087d0bfb11764c2f8b0c4",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_mSLQLvIRZ4vAfPxbkvRRk2kF",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0de3cb0e5a94337e006b193a79d46087d091c191a08113f623",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0de3cb0e5a94337e006b193a72a7cc87d0b5965b168c72c2bc",
+        "created_at": 1796815474.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0de3cb0e5a94337e006b193a72a7cc87d0b5965b168c72c2bc",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-d0c0843071053e68c6861c11",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_2ReV72W99sXwFNev0jWtIaoL",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-88344856f14580a1015f2fec",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_mSLQLvIRZ4vAfPxbkvRRk2kF",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6053,
+        "output_tokens": 125,
+        "total_tokens": 6178,
+        "input_token_details": {
+          "cache_creation": 1247,
+          "cache_read": 4680
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"bf6eeb0d55cf44259334400e5bbb9a88\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-d0c0843071053e68c6861c11\",\"content\":\"The MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\\\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,287.496,550.188,442.72800000000007],\"section_id\":\"sec-50a014fe498ed1bf3413\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_b7e9fc97-bb6d-4b31-adae-953048b31ca2"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "f834d315-5de3-4498-89ae-7dd7496e7d24",
+      "tool_call_id": "call_2ReV72W99sXwFNev0jWtIaoL",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "bf6eeb0d55cf44259334400e5bbb9a88",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-d0c0843071053e68c6861c11",
+            "content": "The MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              287.496,
+              550.188,
+              442.72800000000007
+            ],
+            "section_id": "sec-50a014fe498ed1bf3413",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b4de6d9efa2c4341af3d87468920220e\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"content\":\"The MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,195.624,549.576,284.328],\"section_id\":\"sec-50a014fe498ed1bf3413\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_72b00014-3ff6-4363-b3aa-cee6649377fb"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "c9f8d873-71db-41e2-a2d4-d7fcfeaeeb45",
+      "tool_call_id": "call_mSLQLvIRZ4vAfPxbkvRRk2kF",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b4de6d9efa2c4341af3d87468920220e",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-88344856f14580a1015f2fec",
+            "content": "The MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              195.624,
+              549.576,
+              284.328
+            ],
+            "section_id": "sec-50a014fe498ed1bf3413",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"MCP3421 规格适用性\",\"status\":\"supported\",\"fact\":\"手册第 1 页 Description 明确将可配置的采样率、ADC 分辨率、内部基准及差分输入范围归于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]\",\"conclusion\":\"这些规格适用于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]\",\"conditions\":[],\"chunk_ids\":[\"chunk-d0c0843071053e68c6861c11\",\"chunk-88344856f14580a1015f2fec\"],\"field_id\":\"model_applicability\"}]}",
+          "call_id": "call_6LiAGUdIl0gTGOvfd38rRViO",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0de3cb0e5a94337e006b193a85328087d09f352fc28fa252c6",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0de3cb0e5a94337e006b193a7fff2487d0a476075ef51fe53e",
+        "created_at": 1796815488.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0de3cb0e5a94337e006b193a7fff2487d0a476075ef51fe53e",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "MCP3421 规格适用性",
+                "status": "supported",
+                "fact": "手册第 1 页 Description 明确将可配置的采样率、ADC 分辨率、内部基准及差分输入范围归于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]",
+                "conclusion": "这些规格适用于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-d0c0843071053e68c6861c11",
+                  "chunk-88344856f14580a1015f2fec"
+                ],
+                "field_id": "model_applicability"
+              }
+            ]
+          },
+          "id": "call_6LiAGUdIl0gTGOvfd38rRViO",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6845,
+        "output_tokens": 195,
+        "total_tokens": 7040,
+        "input_token_details": {
+          "cache_creation": 792,
+          "cache_read": 5927
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='MCP3421 规格适用性', status='supported', fact='手册第 1 页 Description 明确将可配置的采样率、ADC 分辨率、内部基准及差分输入范围归于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]', conclusion='这些规格适用于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]', conditions=[], chunk_ids=['chunk-d0c0843071053e68c6861c11', 'chunk-88344856f14580a1015f2fec'], field_id='model_applicability')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "f9412107-5687-4d99-b1dc-29b7c0a3017b",
+      "tool_call_id": "call_6LiAGUdIl0gTGOvfd38rRViO",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"resolution\",\"query\":\"MCP3421 samples per second SPS data rate ADC resolution configuration S1 S0 bits\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_d6301d7c952c4f9abc998f30a5f74975",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0546ba98b48eb6c1006b193a91376087d0a943de210e80c2a7",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0546ba98b48eb6c1006b193a8d819087d08d4252125bdb45aa",
+        "created_at": 1796815501.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0546ba98b48eb6c1006b193a8d819087d08d4252125bdb45aa",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "resolution",
+                "query": "MCP3421 samples per second SPS data rate ADC resolution configuration S1 S0 bits",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_d6301d7c952c4f9abc998f30a5f74975",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2136,
+        "output_tokens": 81,
+        "total_tokens": 2217,
+        "input_token_details": {
+          "cache_creation": 468,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c45048392616431f9deec4eba5f0f362\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"resolution\",\"evidence\":[{\"chunk_id\":\"chunk-d0c0843071053e68c6861c11\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\\\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\\nSearch aliases: 2 | 1\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":85.73083,\"vector_score\":0.8388252,\"fusion_score\":0.030834914611005692,\"rerank_score\":0.9966713786125183,\"truncated\":false},{\"chunk_id\":\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nbit 3-2 S1-S0: Sample Rate Selection Bit\\n00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\\nSearch aliases: 2\",\"page\":16,\"section_id\":null,\"section_title\":\"bit 3-2 S1-S0: Sample Rate Selection Bit\",\"element_type\":\"text\",\"bm25_score\":121.335625,\"vector_score\":0.8396826,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.7660633325576782,\"truncated\":false},{\"chunk_id\":\"chunk-0dbd6b33f2f15dce373e9433\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\\nFIGURE 5-1: MCP3421 Address Byte. SCL 1 9 1 9 SDA 1 1 0 1 A2 A1 A0 Start Bit by Master R/W ACK by MCP3421 C1 C0 RDY O/C S1 S0 G1 G0 ACK by MCP3421 Stop Bit by Master 1st Byte: MCP3421 Address Byte with Write command 2nd Byte: Configuration Byte Note: – Stop bit can be issued any time during writing. – MCP3421 device code is 1101. – Address Bits A2- A0 = 000 are programmed at factory unless customer requests different codes. ![image](images/page_17_image_7.jpg)\\nSearch aliases: 2\",\"page\":18,\"section_id\":null,\"section_title\":\"5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\",\"element_type\":\"image\",\"bm25_score\":92.73279,\"vector_score\":0.8221202,\"fusion_score\":0.03055037313432836,\"rerank_score\":0.9158986806869507,\"truncated\":false},{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\\nSearch aliases: 2\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":38.729534,\"vector_score\":0.8292804,\"fusion_score\":0.02607709750566893,\"rerank_score\":0.8127733469009399,\"truncated\":false},{\"chunk_id\":\"chunk-52710283d327c2bb20f10937\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.1 General Overview\\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\\nSearch aliases: 2\",\"page\":11,\"section_id\":null,\"section_title\":\"4.1 General Overview\",\"element_type\":\"text\",\"bm25_score\":41.05918,\"vector_score\":0.7880616,\"fusion_score\":0.02197802197802198,\"rerank_score\":0.743431806564331,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_6a6f89fb-86ba-45bc-8b09-4987c7787930"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "b7ad9ebc-1035-4d02-b985-ad27f3eb49db",
+      "tool_call_id": "call_d6301d7c952c4f9abc998f30a5f74975",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c45048392616431f9deec4eba5f0f362",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "resolution",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-d0c0843071053e68c6861c11",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\nSearch aliases: 2 | 1",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 85.73083,
+                  "vector_score": 0.8388252,
+                  "fusion_score": 0.030834914611005692,
+                  "rerank_score": 0.9966713786125183,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nbit 3-2 S1-S0: Sample Rate Selection Bit\n00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\nSearch aliases: 2",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "bit 3-2 S1-S0: Sample Rate Selection Bit",
+                  "element_type": "text",
+                  "bm25_score": 121.335625,
+                  "vector_score": 0.8396826,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.7660633325576782,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0dbd6b33f2f15dce373e9433",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\nFIGURE 5-1: MCP3421 Address Byte. SCL 1 9 1 9 SDA 1 1 0 1 A2 A1 A0 Start Bit by Master R/W ACK by MCP3421 C1 C0 RDY O/C S1 S0 G1 G0 ACK by MCP3421 Stop Bit by Master 1st Byte: MCP3421 Address Byte with Write command 2nd Byte: Configuration Byte Note: – Stop bit can be issued any time during writing. – MCP3421 device code is 1101. – Address Bits A2- A0 = 000 are programmed at factory unless customer requests different codes. ![image](images/page_17_image_7.jpg)\nSearch aliases: 2",
+                  "page": 18,
+                  "section_id": null,
+                  "section_title": "5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE",
+                  "element_type": "image",
+                  "bm25_score": 92.73279,
+                  "vector_score": 0.8221202,
+                  "fusion_score": 0.03055037313432836,
+                  "rerank_score": 0.9158986806869507,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-88344856f14580a1015f2fec",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\nSearch aliases: 2",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 38.729534,
+                  "vector_score": 0.8292804,
+                  "fusion_score": 0.02607709750566893,
+                  "rerank_score": 0.8127733469009399,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-52710283d327c2bb20f10937",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.1 General Overview\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\nSearch aliases: 2",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "4.1 General Overview",
+                  "element_type": "text",
+                  "bm25_score": 41.05918,
+                  "vector_score": 0.7880616,
+                  "fusion_score": 0.02197802197802198,
+                  "rerank_score": 0.743431806564331,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_Oaz4fDolliJNxF9NlVSPfzlS",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0546ba98b48eb6c1006b193a9c284c87d0be08258006c0ddbc",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0546ba98b48eb6c1006b193a98454c87d0a3d3b70140ed7b8e",
+        "created_at": 1796815512.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0546ba98b48eb6c1006b193a98454c87d0a3d3b70140ed7b8e",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_Oaz4fDolliJNxF9NlVSPfzlS",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3576,
+        "output_tokens": 61,
+        "total_tokens": 3637,
+        "input_token_details": {
+          "cache_creation": 1440,
+          "cache_read": 2010
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"45f7e83487064deb8a4953a63c0e6820\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"content\":\"00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\",\"conditions\":{},\"page\":16,\"bbox\":[126.684,551.232,274.176,595.584],\"section_id\":\"sec-509d9782a10d142510e9\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > bit 3-2 S1-S0: Sample Rate Selection Bit\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_b6b233bc-a185-4f9d-86ff-c23a9000cc14"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "37f6a857-3d20-41ff-ac4b-56b9beed6a88",
+      "tool_call_id": "call_Oaz4fDolliJNxF9NlVSPfzlS",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "45f7e83487064deb8a4953a63c0e6820",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+            "content": "00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)",
+            "conditions": {},
+            "page": 16,
+            "bbox": [
+              126.684,
+              551.232,
+              274.176,
+              595.584
+            ],
+            "section_id": "sec-509d9782a10d142510e9",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > bit 3-2 S1-S0: Sample Rate Selection Bit",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"分辨率\",\"status\":\"supported\",\"fact\":\"MCP3421 支持恰好 60 SPS，对应分辨率为 14 位（第 16 页）。[chunk-9a8dd5c5f5a7dcbb45266eb6]\",\"conclusion\":\"\",\"conditions\":[\"采样率选择位 S1:S0 = 01。[chunk-9a8dd5c5f5a7dcbb45266eb6]\"],\"chunk_ids\":[\"chunk-9a8dd5c5f5a7dcbb45266eb6\"],\"field_id\":\"resolution\"}]}",
+          "call_id": "call_sjY30ECU8FrAoQoE8rnUYz3K",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0546ba98b48eb6c1006b193aa6392887d09d1a4010a02121d3",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0546ba98b48eb6c1006b193aa354ac87d09869afb0ddcc0148",
+        "created_at": 1796815523.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0546ba98b48eb6c1006b193aa354ac87d09869afb0ddcc0148",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "分辨率",
+                "status": "supported",
+                "fact": "MCP3421 支持恰好 60 SPS，对应分辨率为 14 位（第 16 页）。[chunk-9a8dd5c5f5a7dcbb45266eb6]",
+                "conclusion": "",
+                "conditions": [
+                  "采样率选择位 S1:S0 = 01。[chunk-9a8dd5c5f5a7dcbb45266eb6]"
+                ],
+                "chunk_ids": [
+                  "chunk-9a8dd5c5f5a7dcbb45266eb6"
+                ],
+                "field_id": "resolution"
+              }
+            ]
+          },
+          "id": "call_sjY30ECU8FrAoQoE8rnUYz3K",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3897,
+        "output_tokens": 148,
+        "total_tokens": 4045,
+        "input_token_details": {
+          "cache_creation": 321,
+          "cache_read": 3450
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='分辨率', status='supported', fact='MCP3421 支持恰好 60 SPS，对应分辨率为 14 位（第 16 页）。[chunk-9a8dd5c5f5a7dcbb45266eb6]', conclusion='', conditions=['采样率选择位 S1:S0 = 01。[chunk-9a8dd5c5f5a7dcbb45266eb6]'], chunk_ids=['chunk-9a8dd5c5f5a7dcbb45266eb6'], field_id='resolution')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "3f2f9bd6-2b9e-450a-9e00-fa9c5830fe85",
+      "tool_call_id": "call_sjY30ECU8FrAoQoE8rnUYz3K",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"reference\",\"query\":\"MCP3421 internal voltage reference VREF internal reference voltage 60 SPS 14 bit electrical characteristics\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_4bbd6e13c3f648758fe6bd1b5f2b221c",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_09816b4dd197b9dd006b193ab3b42087d08c8d6ba5cd93fbdc",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_09816b4dd197b9dd006b193aaf60fc87d094c5dfb48302e8af",
+        "created_at": 1796815535.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_09816b4dd197b9dd006b193aaf60fc87d094c5dfb48302e8af",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "reference",
+                "query": "MCP3421 internal voltage reference VREF internal reference voltage 60 SPS 14 bit electrical characteristics",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_4bbd6e13c3f648758fe6bd1b5f2b221c",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2097,
+        "output_tokens": 83,
+        "total_tokens": 2180,
+        "input_token_details": {
+          "cache_creation": 429,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"487f6b0940ca44738e34c5dc01bfa19b\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"reference\",\"evidence\":[{\"chunk_id\":\"chunk-52710283d327c2bb20f10937\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.1 General Overview\\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\\nSearch aliases: 2\",\"page\":11,\"section_id\":null,\"section_title\":\"4.1 General Overview\",\"element_type\":\"text\",\"bm25_score\":67.875946,\"vector_score\":null,\"fusion_score\":0.014285714285714285,\"rerank_score\":0.9110321402549744,\"truncated\":false},{\"chunk_id\":\"chunk-b96549e4ec825461c9c0a2d4\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS\\ncolumn_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V\\nSearch aliases: 2\",\"page\":3,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":86.516556,\"vector_score\":0.8228669,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.5847055912017822,\"truncated\":false},{\"chunk_id\":\"chunk-42a604ecc25dc91f743e5327\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":52.106564,\"vector_score\":0.8192358,\"fusion_score\":0.026881720430107527,\"rerank_score\":0.8791444301605225,\"truncated\":false},{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\\nSearch aliases: 2\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":50.896442,\"vector_score\":0.7933378,\"fusion_score\":0.024527186761229315,\"rerank_score\":0.847463071346283,\"truncated\":false},{\"chunk_id\":\"chunk-3abf86e65610945fc18ab82f\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\\nThe device performs conversions using its internal reference voltage $(V_{REF} = 2.048V)$ Therefore, the absolute value of the differential input voltage $( \\\\mathsf { V } _ { | \\\\mathsf { N } } ) ,$ with PGA setting is included, needs to be less than the internal reference voltage. The device will output saturated output codes (all 0s or all 1s except sign bit) if the absolute value of the input voltage $( \\\\mathbb { V } _ { \\\\mathbb { W } } )$ , with PGA setting is included, is greater than the internal reference voltage $(V_{REF} = 2.048V)$ . The input full-scale voltage range is given by:\\nSearch aliases: 2 | 2.048 | VREF | V_REF\",\"page\":12,\"section_id\":null,\"section_title\":\"4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\",\"element_type\":\"text\",\"bm25_score\":74.53447,\"vector_score\":0.8104472,\"fusion_score\":0.030776515151515152,\"rerank_score\":0.5324819684028625,\"truncated\":false},{\"chunk_id\":\"chunk-79065cb15f68d7455b246007\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_1: Gain Error (Note 5) | column_3: — | column_4: 0.05 | column_5: 0.35 | column_6: % | column_7: PGA = 1, DR = 3.75 SPS\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":58.330387,\"vector_score\":0.7832594,\"fusion_score\":0.023822791864028976,\"rerank_score\":0.8275583386421204,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_1913513e-4a33-4fa5-922c-44248b74468c"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "5ce93722-3193-4739-90e7-19c9091336d1",
+      "tool_call_id": "call_4bbd6e13c3f648758fe6bd1b5f2b221c",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "487f6b0940ca44738e34c5dc01bfa19b",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "reference",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-52710283d327c2bb20f10937",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.1 General Overview\nThe MCP3421 is a low-power, 18-Bit Delta-Sigma A/D converter with an I2C serial interface. The device contains an on-board voltage reference (2.048V), programmable gain amplifier (PGA), and internal oscillator. When the device powers up (POR is set), it automatically resets the configuration bits to default settings.\nSearch aliases: 2",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "4.1 General Overview",
+                  "element_type": "text",
+                  "bm25_score": 67.875946,
+                  "vector_score": null,
+                  "fusion_score": 0.014285714285714285,
+                  "rerank_score": 0.9110321402549744,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-b96549e4ec825461c9c0a2d4",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS\ncolumn_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V\nSearch aliases: 2",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 86.516556,
+                  "vector_score": 0.8228669,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.5847055912017822,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-42a604ecc25dc91f743e5327",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 52.106564,
+                  "vector_score": 0.8192358,
+                  "fusion_score": 0.026881720430107527,
+                  "rerank_score": 0.8791444301605225,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-88344856f14580a1015f2fec",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\nSearch aliases: 2",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 50.896442,
+                  "vector_score": 0.7933378,
+                  "fusion_score": 0.024527186761229315,
+                  "rerank_score": 0.847463071346283,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-3abf86e65610945fc18ab82f",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\nThe device performs conversions using its internal reference voltage $(V_{REF} = 2.048V)$ Therefore, the absolute value of the differential input voltage $( \\mathsf { V } _ { | \\mathsf { N } } ) ,$ with PGA setting is included, needs to be less than the internal reference voltage. The device will output saturated output codes (all 0s or all 1s except sign bit) if the absolute value of the input voltage $( \\mathbb { V } _ { \\mathbb { W } } )$ , with PGA setting is included, is greater than the internal reference voltage $(V_{REF} = 2.048V)$ . The input full-scale voltage range is given by:\nSearch aliases: 2 | 2.048 | VREF | V_REF",
+                  "page": 12,
+                  "section_id": null,
+                  "section_title": "4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE",
+                  "element_type": "text",
+                  "bm25_score": 74.53447,
+                  "vector_score": 0.8104472,
+                  "fusion_score": 0.030776515151515152,
+                  "rerank_score": 0.5324819684028625,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-79065cb15f68d7455b246007",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_1: Gain Error (Note 5) | column_3: — | column_4: 0.05 | column_5: 0.35 | column_6: % | column_7: PGA = 1, DR = 3.75 SPS\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 58.330387,
+                  "vector_score": 0.7832594,
+                  "fusion_score": 0.023822791864028976,
+                  "rerank_score": 0.8275583386421204,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-b96549e4ec825461c9c0a2d4\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_HgjObxmjESNaMOKo5fJF9OaX",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_09816b4dd197b9dd006b193ac3014487d0a3008185216394c2",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_09816b4dd197b9dd006b193abe1cec87d0aac33fd96fd92760",
+        "created_at": 1796815550.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_09816b4dd197b9dd006b193abe1cec87d0aac33fd96fd92760",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-b96549e4ec825461c9c0a2d4",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_HgjObxmjESNaMOKo5fJF9OaX",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4079,
+        "output_tokens": 59,
+        "total_tokens": 4138,
+        "input_token_details": {
+          "cache_creation": 1982,
+          "cache_read": 1971
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"d28b57de46994db58acfd7fa5acff13b\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-b96549e4ec825461c9c0a2d4\",\"content\":\"column_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V\",\"conditions\":{},\"page\":3,\"bbox\":[78.94800000000001,303.336,549.576,618.552],\"section_id\":\"sec-ab29ced5681b657c248c\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_e48c051f-a099-442b-a4f8-0c8d79c23be7"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "32e24358-e970-44ef-a2e2-eec9821e767d",
+      "tool_call_id": "call_HgjObxmjESNaMOKo5fJF9OaX",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "d28b57de46994db58acfd7fa5acff13b",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-b96549e4ec825461c9c0a2d4",
+            "content": "column_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              78.94800000000001,
+              303.336,
+              549.576,
+              618.552
+            ],
+            "section_id": "sec-ab29ced5681b657c248c",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": "- 确认手册中的采样率与分辨率、内部基准及差分输入范围规格是否适用于 MCP3421。：已查证。手册第 1 页 Description 明确将可配置的采样率、ADC 分辨率、内部基准及差分输入范围归于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]；这些规格适用于 MCP3421。[chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec] [chunk-d0c0843071053e68c6861c11] [chunk-88344856f14580a1015f2fec]\n- 先查证 MCP3421 是否支持恰好 60 SPS；若支持，标注「分辨率」并给出该速率对应的位数，不以邻近速率替代。：已查证。MCP3421 支持恰好 60 SPS，对应分辨率为 14 位（第 16 页）。[chunk-9a8dd5c5f5a7dcbb45266eb6]（条件：采样率选择位 S1:S0 = 01。[chunk-9a8dd5c5f5a7dcbb45266eb6]） [chunk-9a8dd5c5f5a7dcbb45266eb6]\n- 随后标注「内部基准」，给出 MCP3421 在该 60 SPS 设置下适用的内部基准电压。：未完成。模型未返回唯一的计划查询项，尚未完成查证。\n- 标注「标称差分输入范围（增益 1）」，给出 MCP3421 在 60 SPS、增益 1 时适用的标称差分输入电压上下限。：待确认。前置查证未确认，本字段待确认。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "642b5556-b60a-431c-a6c9-34109fbb6076",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-d0c0843071053e68c6861c11",
+      "chunk-88344856f14580a1015f2fec",
+      "chunk-9a8dd5c5f5a7dcbb45266eb6"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 145.639,
+  "model_calls": 12,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

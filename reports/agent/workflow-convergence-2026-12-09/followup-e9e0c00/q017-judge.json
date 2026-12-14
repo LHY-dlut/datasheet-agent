@@ -1,0 +1,53 @@
+{
+  "run_type": "judge_followup_answer",
+  "gold_sha256": "54a85f9ba372b5f9f0b1d7ec1fa22293ce3cbedc05dac95d0d47f85365f0d376",
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "evidence_window": 24,
+  "model": "gpt-6.2-sol",
+  "rows": [
+    {
+      "arm": "followup",
+      "answer_sha256": "1f3eb69eceb51f4d09e39f68917c65f76ac79cc75f42c786cd5e790def5a0fe5",
+      "judge": {
+        "case_id": 14,
+        "verdict": "fail",
+        "response_correct": false,
+        "semantic_correctness": {
+          "score": 0,
+          "reason": "候选答案仅报告查证未完成，未回答四个问题中的任何一项。"
+        },
+        "numeric_correctness": {
+          "score": 0,
+          "reason": "未给出信号引脚编号、VIL、VIH 或 VOL，也未说明手册未规定 VOH 数值。"
+        },
+        "unit_correctness": {
+          "score": 0,
+          "reason": "未提供所要求的带单位电压规格。"
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "未给出最小值、典型值或最大值等规格限定。"
+        },
+        "condition_completeness": {
+          "score": 0,
+          "reason": "未提供各型号的封装对应关系，也未提供电气规格适用的供电、温度或负载条件。"
+        },
+        "citation_groundedness": {
+          "score": 0,
+          "reason": "未引用任何数据手册证据。"
+        },
+        "errors": [
+          "未确认该器件是双向 I²C/SMBus 电平转换与中继器件。",
+          "遗漏双向信号引脚及各型号的电压规格，未说明 VOH 无数值规格。",
+          "未确认支持开漏输出，也未说明转换方向由内部电压阈值判别，EN 仅用于使能，无需外部 DIR 控制。"
+        ],
+        "rationale": "所给证据足以回答问题，但候选答案仅复述问题并报告超时，未提供实质答案或依据。",
+        "confidence": 1.0,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": []
+    }
+  ]
+}

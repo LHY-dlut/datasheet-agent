@@ -1,0 +1,1007 @@
+{
+  "id": "C05",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "f7c174eff22318ca0ec5102d13b89244eb78a766",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+      "sha256": "2415597a36a2108b8c03c6170f5080957d0c2cdab99c691723ad8e3db12e991f",
+      "chunk_count": 625
+    }
+  ],
+  "question": "Read the OPA211 gain-bandwidth product at closed-loop gains G=1 and G=100. For comparison of the tabulated gain-bandwidth figures only, identify which reported GBP clears a 60 MHz threshold. Do not present GBP as closed-loop bandwidth.",
+  "error": null,
+  "answer": "- Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=1? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.：已查证。OPA211 gain-bandwidth product: 45 MHz (Typ), §6.7, p. 11.；The reported GBP does not clear 60 MHz.（条件：Closed-loop gain G = 1；T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.） [chunk-5ad454157458567e262bc19b] [chunk-5612728ce1d032911255280b]\n- Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=100? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.：已查证。OPA211 gain-bandwidth product: 80 MHz (Typ), §6.7, p. 11.；The reported GBP clears 60 MHz.（条件：Closed-loop gain G = 100；T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.） [chunk-f8f3f7ade81caedff94bbc38] [chunk-5612728ce1d032911255280b]\n- Which of the two reported OPA211 GBP figures exceeds 60 MHz? Compare only the tabulated GBP figures; do not calculate or imply closed-loop bandwidth.：已查证。The OPA211 table reports GBP of 45 MHz (Typ) at G = 1 and 80 MHz (Typ) at G = 100 (p. 11).；Only the tabulated GBP at G = 100 exceeds 60 MHz. This comparison is of GBP, not closed-loop bandwidth.（条件：T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.） [chunk-5ad454157458567e262bc19b] [chunk-f8f3f7ade81caedff94bbc38] [chunk-5612728ce1d032911255280b]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "gbp_g1",
+          "question": "Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=1? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.",
+          "evidence_group": "opa211_gbp_table",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "gbp_g100",
+          "question": "Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=100? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.",
+          "evidence_group": "opa211_gbp_table",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "gbp_threshold",
+          "question": "Which of the two reported OPA211 GBP figures exceeds 60 MHz? Compare only the tabulated GBP figures; do not calculate or imply closed-loop bandwidth.",
+          "evidence_group": "opa211_gbp_table",
+          "depends_on": [
+            "gbp_g1",
+            "gbp_g100"
+          ],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "f7885f97e6c095fde6fc192374d34511e9309b48a0fa6379abf3f013be3d324c"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "gbp_g1",
+        "question": "Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=1? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.",
+        "status": "supported",
+        "fact": "OPA211 gain-bandwidth product: 45 MHz (Typ), §6.7, p. 11.",
+        "conclusion": "The reported GBP does not clear 60 MHz.",
+        "conditions": [
+          "Closed-loop gain G = 1",
+          "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+        ],
+        "chunk_ids": [
+          "chunk-5ad454157458567e262bc19b",
+          "chunk-5612728ce1d032911255280b"
+        ]
+      },
+      {
+        "field_id": "gbp_g100",
+        "question": "Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=100? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.",
+        "status": "supported",
+        "fact": "OPA211 gain-bandwidth product: 80 MHz (Typ), §6.7, p. 11.",
+        "conclusion": "The reported GBP clears 60 MHz.",
+        "conditions": [
+          "Closed-loop gain G = 100",
+          "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+        ],
+        "chunk_ids": [
+          "chunk-f8f3f7ade81caedff94bbc38",
+          "chunk-5612728ce1d032911255280b"
+        ]
+      },
+      {
+        "field_id": "gbp_threshold",
+        "question": "Which of the two reported OPA211 GBP figures exceeds 60 MHz? Compare only the tabulated GBP figures; do not calculate or imply closed-loop bandwidth.",
+        "status": "supported",
+        "fact": "The OPA211 table reports GBP of 45 MHz (Typ) at G = 1 and 80 MHz (Typ) at G = 100 (p. 11).",
+        "conclusion": "Only the tabulated GBP at G = 100 exceeds 60 MHz. This comparison is of GBP, not closed-loop bandwidth.",
+        "conditions": [
+          "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+        ],
+        "chunk_ids": [
+          "chunk-5ad454157458567e262bc19b",
+          "chunk-f8f3f7ade81caedff94bbc38",
+          "chunk-5612728ce1d032911255280b"
+        ]
+      }
+    ],
+    "planned_fields": 3,
+    "supported_fields": 3,
+    "status": "answered",
+    "covered_fields": 3,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 5,
+      "model_calls": 5,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "gbp_g1",
+        "field_ids": [
+          "gbp_g1",
+          "gbp_g100"
+        ],
+        "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+        "status": "supported",
+        "seconds": 34.786,
+        "reason": null,
+        "tool_calls": 5,
+        "model_calls": 4,
+        "tool_limit": 32,
+        "model_limit": 20,
+        "finalization_reserved_seconds": 12
+      },
+      {
+        "field_id": "gbp_threshold",
+        "field_ids": [
+          "gbp_threshold"
+        ],
+        "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+        "status": "supported",
+        "seconds": 13.606,
+        "reason": "模型返回计划外字段，未计入完整性或最终答案。",
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 35,
+        "model_limit": 20,
+        "finalization_reserved_seconds": 12
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"gbp_g1\",\"question\":\"Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=1? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.\",\"evidence_group\":\"opa211_gbp_table\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"gbp_g100\",\"question\":\"Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=100? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.\",\"evidence_group\":\"opa211_gbp_table\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"gbp_threshold\",\"question\":\"Which of the two reported OPA211 GBP figures exceeds 60 MHz? Compare only the tabulated GBP figures; do not calculate or imply closed-loop bandwidth.\",\"evidence_group\":\"opa211_gbp_table\",\"depends_on\":[\"gbp_g1\",\"gbp_g100\"],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_b0e21ce4c1bc42f9b9ab2c8796021bd8",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_04146a7cfd0b9354006b196af76e8487d0a7b06c234b911c84",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_04146a7cfd0b9354006b196af6ec4087d0aa7eff74df117042",
+        "created_at": 1796827895.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_04146a7cfd0b9354006b196af6ec4087d0aa7eff74df117042",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "gbp_g1",
+                "question": "Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=1? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.",
+                "evidence_group": "opa211_gbp_table",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "gbp_g100",
+                "question": "Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=100? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.",
+                "evidence_group": "opa211_gbp_table",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "gbp_threshold",
+                "question": "Which of the two reported OPA211 GBP figures exceeds 60 MHz? Compare only the tabulated GBP figures; do not calculate or imply closed-loop bandwidth.",
+                "evidence_group": "opa211_gbp_table",
+                "depends_on": [
+                  "gbp_g1",
+                  "gbp_g100"
+                ],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_b0e21ce4c1bc42f9b9ab2c8796021bd8",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 873,
+        "output_tokens": 323,
+        "total_tokens": 1196,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='gbp_g1', question='Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=1? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.', evidence_group='opa211_gbp_table', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='gbp_g100', question='Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=100? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.', evidence_group='opa211_gbp_table', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='gbp_threshold', question='Which of the two reported OPA211 GBP figures exceeds 60 MHz? Compare only the tabulated GBP figures; do not calculate or imply closed-loop bandwidth.', evidence_group='opa211_gbp_table', depends_on=['gbp_g1', 'gbp_g100'], activation_condition='', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "b974d82a-21b4-4f1d-8ace-8302fb6dc54b",
+      "tool_call_id": "call_b0e21ce4c1bc42f9b9ab2c8796021bd8",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-2415597a36a2108b8c03c6170f508095\",\"queries\":[{\"query_id\":\"gbp\",\"query\":\"OPA211 electrical characteristics gain-bandwidth product GBP G = 1 G = 100 table typical test conditions\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_6e3160109ebc4ec2ba20fd9243a4a9e8",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_077706f700962c85006b196b0017d087d0b51067d87d26d226",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_077706f700962c85006b196aff161c87d0bacee1bc232e4a84",
+        "created_at": 1796827903.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_077706f700962c85006b196aff161c87d0bacee1bc232e4a84",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "queries": [
+              {
+                "query_id": "gbp",
+                "query": "OPA211 electrical characteristics gain-bandwidth product GBP G = 1 G = 100 table typical test conditions",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_6e3160109ebc4ec2ba20fd9243a4a9e8",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2162,
+        "output_tokens": 87,
+        "total_tokens": 2249,
+        "input_token_details": {
+          "cache_creation": 450,
+          "cache_read": 1586
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"4b3728fac8044fb0bbdcb3f0f4c5717a\",\"document_id\":\"doc-2415597a36a2108b8c03c6170f508095\",\"revision\":null,\"artifact_version\":\"9a49e1f5e1aef014\",\"results\":[{\"query_id\":\"gbp\",\"evidence\":[{\"chunk_id\":\"chunk-f8f3f7ade81caedff94bbc38\",\"excerpt\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\\nTable: Electrical Characteristics: High-Grade OPAx211 (continued)\\nTable group: FREQUENCY RESPONSE\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 100 | TYP: 80 | UNIT: MHz\\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态\",\"page\":11,\"section_id\":null,\"section_title\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\",\"element_type\":\"table\",\"bm25_score\":111.44915,\"vector_score\":0.8733468,\"fusion_score\":0.030017921146953404,\"rerank_score\":0.995639443397522,\"truncated\":false},{\"chunk_id\":\"chunk-613d7ddcf9430b9f06463b82\",\"excerpt\":\"Electrical Characteristics: Standard Grade OPAx211A (continued)\\nTable: Electrical Characteristics: Standard Grade OPAx211A (continued)\\nTable group: FREQUENCY RESPONSE\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 100 | TYP: 80 | UNIT: MHz\\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态\",\"page\":9,\"section_id\":null,\"section_title\":\"Electrical Characteristics: Standard Grade OPAx211A (continued)\",\"element_type\":\"table\",\"bm25_score\":111.44915,\"vector_score\":0.87952614,\"fusion_score\":0.031544957774465976,\"rerank_score\":0.9911884069442749,\"truncated\":false},{\"chunk_id\":\"chunk-5ad454157458567e262bc19b\",\"excerpt\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\\nTable: Electrical Characteristics: High-Grade OPAx211 (continued)\\nTable group: FREQUENCY RESPONSE\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 1 | TYP: 45 | UNIT: MHz\\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态\",\"page\":11,\"section_id\":null,\"section_title\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\",\"element_type\":\"table\",\"bm25_score\":103.45848,\"vector_score\":0.86950874,\"fusion_score\":0.029138513513513514,\"rerank_score\":0.9952693581581116,\"truncated\":false},{\"chunk_id\":\"chunk-e5dcce060823b369b3ef4df5\",\"excerpt\":\"Electrical Characteristics: Standard Grade OPAx211A (continued)\\nTable: Electrical Characteristics: Standard Grade OPAx211A (continued)\\nTable group: FREQUENCY RESPONSE\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 1 | TYP: 45 | UNIT: MHz\\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态\",\"page\":9,\"section_id\":null,\"section_title\":\"Electrical Characteristics: Standard Grade OPAx211A (continued)\",\"element_type\":\"table\",\"bm25_score\":103.45848,\"vector_score\":0.87585974,\"fusion_score\":0.029957522915269395,\"rerank_score\":0.9902365803718567,\"truncated\":false},{\"chunk_id\":\"chunk-85abe155dbe917ab679ba6d0\",\"excerpt\":\"6.7 Electrical Characteristics: High-Grade OPAx211\\nTable: 6.7 Electrical Characteristics: High-Grade OPAx211\\nTable group: OPEN-LOOP GAIN\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: A_{OL} | PARAMETER: Open-loop voltage gain | TEST CONDITIONS: OPA211:(V-) + 0.6 V ≤ V_O ≤ (V+) - 0.6 V, I_O ≤ 15 mA, T_A = -40°C to +125°C | MIN: 110 | UNIT: dB\",\"page\":10,\"section_id\":null,\"section_title\":\"6.7 Electrical Characteristics: High-Grade OPAx211\",\"element_type\":\"table\",\"bm25_score\":70.19074,\"vector_score\":0.87859344,\"fusion_score\":0.028438886647841874,\"rerank_score\":0.9661136269569397,\"truncated\":false},{\"chunk_id\":\"chunk-3d9736b28ec23134a60f30a5\",\"excerpt\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\\nTable: Electrical Characteristics: High-Grade OPAx211 (continued)\\nTable group: FREQUENCY RESPONSE\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: THD+N | PARAMETER: Total harmonic distortion + noise | TEST CONDITIONS: G=1,f=1 kHz, V_O =3 V_{RMS} , R_L =600 Ω | TYP: 0.000015%\\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态\",\"page\":11,\"section_id\":null,\"section_title\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\",\"element_type\":\"table\",\"bm25_score\":62.54136,\"vector_score\":null,\"fusion_score\":0.012345679012345678,\"rerank_score\":0.9816117882728577,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_44b3766c-a2a4-4f29-a08a-043580338ab4"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "2486cf1f-bee8-44ff-8a8c-6539bb62e033",
+      "tool_call_id": "call_6e3160109ebc4ec2ba20fd9243a4a9e8",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "4b3728fac8044fb0bbdcb3f0f4c5717a",
+          "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+          "revision": null,
+          "artifact_version": "9a49e1f5e1aef014",
+          "results": [
+            {
+              "query_id": "gbp",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-f8f3f7ade81caedff94bbc38",
+                  "excerpt": "Electrical Characteristics: High-Grade OPAx211 (continued)\nTable: Electrical Characteristics: High-Grade OPAx211 (continued)\nTable group: FREQUENCY RESPONSE\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 100 | TYP: 80 | UNIT: MHz\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "Electrical Characteristics: High-Grade OPAx211 (continued)",
+                  "element_type": "table",
+                  "bm25_score": 111.44915,
+                  "vector_score": 0.8733468,
+                  "fusion_score": 0.030017921146953404,
+                  "rerank_score": 0.995639443397522,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-613d7ddcf9430b9f06463b82",
+                  "excerpt": "Electrical Characteristics: Standard Grade OPAx211A (continued)\nTable: Electrical Characteristics: Standard Grade OPAx211A (continued)\nTable group: FREQUENCY RESPONSE\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 100 | TYP: 80 | UNIT: MHz\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "Electrical Characteristics: Standard Grade OPAx211A (continued)",
+                  "element_type": "table",
+                  "bm25_score": 111.44915,
+                  "vector_score": 0.87952614,
+                  "fusion_score": 0.031544957774465976,
+                  "rerank_score": 0.9911884069442749,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5ad454157458567e262bc19b",
+                  "excerpt": "Electrical Characteristics: High-Grade OPAx211 (continued)\nTable: Electrical Characteristics: High-Grade OPAx211 (continued)\nTable group: FREQUENCY RESPONSE\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 1 | TYP: 45 | UNIT: MHz\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "Electrical Characteristics: High-Grade OPAx211 (continued)",
+                  "element_type": "table",
+                  "bm25_score": 103.45848,
+                  "vector_score": 0.86950874,
+                  "fusion_score": 0.029138513513513514,
+                  "rerank_score": 0.9952693581581116,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e5dcce060823b369b3ef4df5",
+                  "excerpt": "Electrical Characteristics: Standard Grade OPAx211A (continued)\nTable: Electrical Characteristics: Standard Grade OPAx211A (continued)\nTable group: FREQUENCY RESPONSE\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 1 | TYP: 45 | UNIT: MHz\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态",
+                  "page": 9,
+                  "section_id": null,
+                  "section_title": "Electrical Characteristics: Standard Grade OPAx211A (continued)",
+                  "element_type": "table",
+                  "bm25_score": 103.45848,
+                  "vector_score": 0.87585974,
+                  "fusion_score": 0.029957522915269395,
+                  "rerank_score": 0.9902365803718567,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-85abe155dbe917ab679ba6d0",
+                  "excerpt": "6.7 Electrical Characteristics: High-Grade OPAx211\nTable: 6.7 Electrical Characteristics: High-Grade OPAx211\nTable group: OPEN-LOOP GAIN\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: A_{OL} | PARAMETER: Open-loop voltage gain | TEST CONDITIONS: OPA211:(V-) + 0.6 V ≤ V_O ≤ (V+) - 0.6 V, I_O ≤ 15 mA, T_A = -40°C to +125°C | MIN: 110 | UNIT: dB",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "6.7 Electrical Characteristics: High-Grade OPAx211",
+                  "element_type": "table",
+                  "bm25_score": 70.19074,
+                  "vector_score": 0.87859344,
+                  "fusion_score": 0.028438886647841874,
+                  "rerank_score": 0.9661136269569397,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-3d9736b28ec23134a60f30a5",
+                  "excerpt": "Electrical Characteristics: High-Grade OPAx211 (continued)\nTable: Electrical Characteristics: High-Grade OPAx211 (continued)\nTable group: FREQUENCY RESPONSE\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: THD+N | PARAMETER: Total harmonic distortion + noise | TEST CONDITIONS: G=1,f=1 kHz, V_O =3 V_{RMS} , R_L =600 Ω | TYP: 0.000015%\nNotes: (1) When disabled, the output assumes a high-impedance state. (2) See Typical Characteristics curves (Figure 39 through Figure 41).\nSearch aliases: tri-state | 3-state | high-impedance | Hi-Z | 三态 | 高阻态",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "Electrical Characteristics: High-Grade OPAx211 (continued)",
+                  "element_type": "table",
+                  "bm25_score": 62.54136,
+                  "vector_score": null,
+                  "fusion_score": 0.012345679012345678,
+                  "rerank_score": 0.9816117882728577,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-5ad454157458567e262bc19b\",\"expected_document_id\":\"doc-2415597a36a2108b8c03c6170f508095\"}",
+          "call_id": "call_hIKybQeHOdx1jbrY62AZQXI2",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_077706f700962c85006b196b0b429887d0932b09cca9b18a8f",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-f8f3f7ade81caedff94bbc38\",\"expected_document_id\":\"doc-2415597a36a2108b8c03c6170f508095\"}",
+          "call_id": "call_lycUfOf6Bw1ntgauArOxF9WM",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_077706f700962c85006b196b0b42a887d0b051ab8c09aa4718",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-2415597a36a2108b8c03c6170f508095\",\"queries\":[{\"query_id\":\"header\",\"query\":\"6.7 Electrical Characteristics High-Grade OPAx211 at TA unless otherwise noted VS RL table header\",\"limit\":4}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_w3VwcngcAfymdMxB8S5fyVqd",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_077706f700962c85006b196b0b42b087d0b90e41b4a2313561",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_077706f700962c85006b196b0659bc87d0a7c9302dc956997e",
+        "created_at": 1796827910.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_077706f700962c85006b196b0659bc87d0a7c9302dc956997e",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-5ad454157458567e262bc19b",
+            "expected_document_id": "doc-2415597a36a2108b8c03c6170f508095"
+          },
+          "id": "call_hIKybQeHOdx1jbrY62AZQXI2",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-f8f3f7ade81caedff94bbc38",
+            "expected_document_id": "doc-2415597a36a2108b8c03c6170f508095"
+          },
+          "id": "call_lycUfOf6Bw1ntgauArOxF9WM",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+            "queries": [
+              {
+                "query_id": "header",
+                "query": "6.7 Electrical Characteristics High-Grade OPAx211 at TA unless otherwise noted VS RL table header",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_w3VwcngcAfymdMxB8S5fyVqd",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3874,
+        "output_tokens": 210,
+        "total_tokens": 4084,
+        "input_token_details": {
+          "cache_creation": 1712,
+          "cache_read": 2036
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b74c370a62d149ec94d966e7cfed2d36\",\"document_id\":\"doc-2415597a36a2108b8c03c6170f508095\",\"revision\":null,\"artifact_version\":\"9a49e1f5e1aef014\",\"evidence\":{\"chunk_id\":\"chunk-5ad454157458567e262bc19b\",\"content\":\"PARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 1 | TYP: 45 | UNIT: MHz\",\"conditions\":{},\"page\":11,\"bbox\":[52.632,105.33600000000001,558.756,544.896],\"section_id\":\"sec-605ffc3d1affceb422de\",\"section_title\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_d15b2bf7-a03e-4a37-8313-088f67afe7f7"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "5598a080-4710-479d-a9b9-7823f4b54ee5",
+      "tool_call_id": "call_hIKybQeHOdx1jbrY62AZQXI2",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b74c370a62d149ec94d966e7cfed2d36",
+          "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+          "revision": null,
+          "artifact_version": "9a49e1f5e1aef014",
+          "evidence": {
+            "chunk_id": "chunk-5ad454157458567e262bc19b",
+            "content": "PARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 1 | TYP: 45 | UNIT: MHz",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              52.632,
+              105.33600000000001,
+              558.756,
+              544.896
+            ],
+            "section_id": "sec-605ffc3d1affceb422de",
+            "section_title": "Electrical Characteristics: High-Grade OPAx211 (continued)",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"29368fda8d6b43e2a6cd6473b0b0b362\",\"document_id\":\"doc-2415597a36a2108b8c03c6170f508095\",\"revision\":null,\"artifact_version\":\"9a49e1f5e1aef014\",\"evidence\":{\"chunk_id\":\"chunk-f8f3f7ade81caedff94bbc38\",\"content\":\"PARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 100 | TYP: 80 | UNIT: MHz\",\"conditions\":{},\"page\":11,\"bbox\":[52.632,105.33600000000001,558.756,544.896],\"section_id\":\"sec-605ffc3d1affceb422de\",\"section_title\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_7b432b01-7afe-4091-9681-e1636218800a"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "9558aec1-fa20-459c-ab2b-8a79c58b6d6e",
+      "tool_call_id": "call_lycUfOf6Bw1ntgauArOxF9WM",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "29368fda8d6b43e2a6cd6473b0b0b362",
+          "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+          "revision": null,
+          "artifact_version": "9a49e1f5e1aef014",
+          "evidence": {
+            "chunk_id": "chunk-f8f3f7ade81caedff94bbc38",
+            "content": "PARAMETER: GBW | PARAMETER: Gain-bandwidth product | TEST CONDITIONS: G = 100 | TYP: 80 | UNIT: MHz",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              52.632,
+              105.33600000000001,
+              558.756,
+              544.896
+            ],
+            "section_id": "sec-605ffc3d1affceb422de",
+            "section_title": "Electrical Characteristics: High-Grade OPAx211 (continued)",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"ccb1e795d1834d7084c06022220b0b26\",\"document_id\":\"doc-2415597a36a2108b8c03c6170f508095\",\"revision\":null,\"artifact_version\":\"9a49e1f5e1aef014\",\"results\":[{\"query_id\":\"header\",\"evidence\":[{\"chunk_id\":\"chunk-5209e0cf9279d851447bb81c\",\"excerpt\":\"6.7 Electrical Characteristics: High-Grade OPAx211\\n6.7 Electrical Characteristics: High-Grade OPAx211\",\"page\":10,\"section_id\":null,\"section_title\":\"6.7 Electrical Characteristics: High-Grade OPAx211\",\"element_type\":\"text\",\"bm25_score\":110.29575,\"vector_score\":0.910522,\"fusion_score\":0.032266458495966696,\"rerank_score\":0.9919079542160034,\"truncated\":false},{\"chunk_id\":\"chunk-9f803aa908c03008dfb040ca\",\"excerpt\":\"6.7 Electrical Characteristics: High-Grade OPAx211\\nat $\\\\mathsf{T_A = 25^\\\\circ C, V_S = \\\\pm 2.25 to \\\\pm 18 V, R_L = 10}$ kΩ connected to midsupply, and $V_{CM}=V_{OUT}=$ midsupply (unless otherwise noted)\\nSearch aliases: 25 | 2.25 | 18 | 10 | VCM | V_CM | VOUT | V_OUT\",\"page\":10,\"section_id\":null,\"section_title\":\"6.7 Electrical Characteristics: High-Grade OPAx211\",\"element_type\":\"text\",\"bm25_score\":119.92955,\"vector_score\":null,\"fusion_score\":0.016129032258064516,\"rerank_score\":0.9904292821884155,\"truncated\":false},{\"chunk_id\":\"chunk-308f6fd42f546ff0820ed7a4\",\"excerpt\":\"6.7 Electrical Characteristics: High-Grade OPAx211\\nTable: 6.7 Electrical Characteristics: High-Grade OPAx211\\nTable group: INPUT VOLTAGE\\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: Common-mode | TYP: 10 || 2 | UNIT: GΩ || pF\",\"page\":10,\"section_id\":null,\"section_title\":\"6.7 Electrical Characteristics: High-Grade OPAx211\",\"element_type\":\"table\",\"bm25_score\":100.98993,\"vector_score\":0.87413645,\"fusion_score\":0.030834914611005692,\"rerank_score\":0.5738088488578796,\"truncated\":false},{\"chunk_id\":\"chunk-5612728ce1d032911255280b\",\"excerpt\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\\nat $\\\\mathsf { T } _ { \\\\mathsf { A } } = 2 5 ^ { \\\\circ } \\\\mathsf { C }$ $V _ { \\\\mathrm { S } } = \\\\pm 2 . 2 5$ to ±18 V, $R _ { \\\\mathrm { L } } = 1 0$ kΩ connected to midsupply, and $V _ { \\\\mathsf { C M } } = V _ { \\\\mathsf { O U T } }$ = midsupply (unless otherwise noted)\\nSearch aliases: 25 | 2.25 | 10 | TA | T_A | VS | V_S | RL | R_L | VCM | V_CM | VOUT | V_OUT\",\"page\":11,\"section_id\":null,\"section_title\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\",\"element_type\":\"text\",\"bm25_score\":128.56099,\"vector_score\":null,\"fusion_score\":0.01639344262295082,\"rerank_score\":0.9688443541526794,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_2343ed25-01bc-4fab-969e-4b36e3475d07"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "1d93c95e-44b6-4b8e-a162-558a9997dc18",
+      "tool_call_id": "call_w3VwcngcAfymdMxB8S5fyVqd",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "ccb1e795d1834d7084c06022220b0b26",
+          "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+          "revision": null,
+          "artifact_version": "9a49e1f5e1aef014",
+          "results": [
+            {
+              "query_id": "header",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-5209e0cf9279d851447bb81c",
+                  "excerpt": "6.7 Electrical Characteristics: High-Grade OPAx211\n6.7 Electrical Characteristics: High-Grade OPAx211",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "6.7 Electrical Characteristics: High-Grade OPAx211",
+                  "element_type": "text",
+                  "bm25_score": 110.29575,
+                  "vector_score": 0.910522,
+                  "fusion_score": 0.032266458495966696,
+                  "rerank_score": 0.9919079542160034,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9f803aa908c03008dfb040ca",
+                  "excerpt": "6.7 Electrical Characteristics: High-Grade OPAx211\nat $\\mathsf{T_A = 25^\\circ C, V_S = \\pm 2.25 to \\pm 18 V, R_L = 10}$ kΩ connected to midsupply, and $V_{CM}=V_{OUT}=$ midsupply (unless otherwise noted)\nSearch aliases: 25 | 2.25 | 18 | 10 | VCM | V_CM | VOUT | V_OUT",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "6.7 Electrical Characteristics: High-Grade OPAx211",
+                  "element_type": "text",
+                  "bm25_score": 119.92955,
+                  "vector_score": null,
+                  "fusion_score": 0.016129032258064516,
+                  "rerank_score": 0.9904292821884155,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-308f6fd42f546ff0820ed7a4",
+                  "excerpt": "6.7 Electrical Characteristics: High-Grade OPAx211\nTable: 6.7 Electrical Characteristics: High-Grade OPAx211\nTable group: INPUT VOLTAGE\nColumns: PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: Common-mode | TYP: 10 || 2 | UNIT: GΩ || pF",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "6.7 Electrical Characteristics: High-Grade OPAx211",
+                  "element_type": "table",
+                  "bm25_score": 100.98993,
+                  "vector_score": 0.87413645,
+                  "fusion_score": 0.030834914611005692,
+                  "rerank_score": 0.5738088488578796,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5612728ce1d032911255280b",
+                  "excerpt": "Electrical Characteristics: High-Grade OPAx211 (continued)\nat $\\mathsf { T } _ { \\mathsf { A } } = 2 5 ^ { \\circ } \\mathsf { C }$ $V _ { \\mathrm { S } } = \\pm 2 . 2 5$ to ±18 V, $R _ { \\mathrm { L } } = 1 0$ kΩ connected to midsupply, and $V _ { \\mathsf { C M } } = V _ { \\mathsf { O U T } }$ = midsupply (unless otherwise noted)\nSearch aliases: 25 | 2.25 | 10 | TA | T_A | VS | V_S | RL | R_L | VCM | V_CM | VOUT | V_OUT",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "Electrical Characteristics: High-Grade OPAx211 (continued)",
+                  "element_type": "text",
+                  "bm25_score": 128.56099,
+                  "vector_score": null,
+                  "fusion_score": 0.01639344262295082,
+                  "rerank_score": 0.9688443541526794,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-5612728ce1d032911255280b\",\"expected_document_id\":\"doc-2415597a36a2108b8c03c6170f508095\"}",
+          "call_id": "call_FgFSWVv41qJlJRkQTAWm4myf",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_077706f700962c85006b196b12156487d0a82ab5e6e533a486",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_077706f700962c85006b196b10ef8087d0bdeeb81c363166c0",
+        "created_at": 1796827921.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_077706f700962c85006b196b10ef8087d0bdeeb81c363166c0",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-5612728ce1d032911255280b",
+            "expected_document_id": "doc-2415597a36a2108b8c03c6170f508095"
+          },
+          "id": "call_FgFSWVv41qJlJRkQTAWm4myf",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 5391,
+        "output_tokens": 57,
+        "total_tokens": 5448,
+        "input_token_details": {
+          "cache_creation": 1517,
+          "cache_read": 3748
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"d7b09962a8c349e9997b3618f142b96b\",\"document_id\":\"doc-2415597a36a2108b8c03c6170f508095\",\"revision\":null,\"artifact_version\":\"9a49e1f5e1aef014\",\"evidence\":{\"chunk_id\":\"chunk-5612728ce1d032911255280b\",\"content\":\"at $\\\\mathsf { T } _ { \\\\mathsf { A } } = 2 5 ^ { \\\\circ } \\\\mathsf { C }$ $V _ { \\\\mathrm { S } } = \\\\pm 2 . 2 5$ to ±18 V, $R _ { \\\\mathrm { L } } = 1 0$ kΩ connected to midsupply, and $V _ { \\\\mathsf { C M } } = V _ { \\\\mathsf { O U T } }$ = midsupply (unless otherwise noted)\",\"conditions\":{},\"page\":11,\"bbox\":[51.408,93.45599999999999,556.9200000000001,104.54400000000001],\"section_id\":\"sec-605ffc3d1affceb422de\",\"section_title\":\"Electrical Characteristics: High-Grade OPAx211 (continued)\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_2a61ccfd-e243-45de-9903-8c38740b9b2c"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "3a53827a-6e46-4bec-b7a6-478300f9e8d4",
+      "tool_call_id": "call_FgFSWVv41qJlJRkQTAWm4myf",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "d7b09962a8c349e9997b3618f142b96b",
+          "document_id": "doc-2415597a36a2108b8c03c6170f508095",
+          "revision": null,
+          "artifact_version": "9a49e1f5e1aef014",
+          "evidence": {
+            "chunk_id": "chunk-5612728ce1d032911255280b",
+            "content": "at $\\mathsf { T } _ { \\mathsf { A } } = 2 5 ^ { \\circ } \\mathsf { C }$ $V _ { \\mathrm { S } } = \\pm 2 . 2 5$ to ±18 V, $R _ { \\mathrm { L } } = 1 0$ kΩ connected to midsupply, and $V _ { \\mathsf { C M } } = V _ { \\mathsf { O U T } }$ = midsupply (unless otherwise noted)",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              51.408,
+              93.45599999999999,
+              556.9200000000001,
+              104.54400000000001
+            ],
+            "section_id": "sec-605ffc3d1affceb422de",
+            "section_title": "Electrical Characteristics: High-Grade OPAx211 (continued)",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"\",\"status\":\"supported\",\"fact\":\"OPA211 gain-bandwidth product: 45 MHz (Typ), §6.7, p. 11.\",\"conclusion\":\"The reported GBP does not clear 60 MHz.\",\"conditions\":[\"Closed-loop gain G = 1\",\"T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.\"],\"chunk_ids\":[\"chunk-5ad454157458567e262bc19b\",\"chunk-5612728ce1d032911255280b\"],\"field_id\":\"gbp_g1\"},{\"question\":\"\",\"status\":\"supported\",\"fact\":\"OPA211 gain-bandwidth product: 80 MHz (Typ), §6.7, p. 11.\",\"conclusion\":\"The reported GBP clears 60 MHz.\",\"conditions\":[\"Closed-loop gain G = 100\",\"T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.\"],\"chunk_ids\":[\"chunk-f8f3f7ade81caedff94bbc38\",\"chunk-5612728ce1d032911255280b\"],\"field_id\":\"gbp_g100\"}]}",
+          "call_id": "call_QnFD6LBmMhzKLx8cPUEbY646",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_077706f700962c85006b196b1969b087d099a9ffd2c4d60c4a",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_077706f700962c85006b196b17de2487d08e40c760d339ad38",
+        "created_at": 1796827928.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_077706f700962c85006b196b17de2487d08e40c760d339ad38",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "OPA211 gain-bandwidth product: 45 MHz (Typ), §6.7, p. 11.",
+                "conclusion": "The reported GBP does not clear 60 MHz.",
+                "conditions": [
+                  "Closed-loop gain G = 1",
+                  "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+                ],
+                "chunk_ids": [
+                  "chunk-5ad454157458567e262bc19b",
+                  "chunk-5612728ce1d032911255280b"
+                ],
+                "field_id": "gbp_g1"
+              },
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "OPA211 gain-bandwidth product: 80 MHz (Typ), §6.7, p. 11.",
+                "conclusion": "The reported GBP clears 60 MHz.",
+                "conditions": [
+                  "Closed-loop gain G = 100",
+                  "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+                ],
+                "chunk_ids": [
+                  "chunk-f8f3f7ade81caedff94bbc38",
+                  "chunk-5612728ce1d032911255280b"
+                ],
+                "field_id": "gbp_g100"
+              }
+            ]
+          },
+          "id": "call_QnFD6LBmMhzKLx8cPUEbY646",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 5756,
+        "output_tokens": 290,
+        "total_tokens": 6046,
+        "input_token_details": {
+          "cache_creation": 365,
+          "cache_read": 5265
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='', status='supported', fact='OPA211 gain-bandwidth product: 45 MHz (Typ), §6.7, p. 11.', conclusion='The reported GBP does not clear 60 MHz.', conditions=['Closed-loop gain G = 1', 'T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.'], chunk_ids=['chunk-5ad454157458567e262bc19b', 'chunk-5612728ce1d032911255280b'], field_id='gbp_g1'), FieldFinding(question='', status='supported', fact='OPA211 gain-bandwidth product: 80 MHz (Typ), §6.7, p. 11.', conclusion='The reported GBP clears 60 MHz.', conditions=['Closed-loop gain G = 100', 'T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.'], chunk_ids=['chunk-f8f3f7ade81caedff94bbc38', 'chunk-5612728ce1d032911255280b'], field_id='gbp_g100')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "c4970471-2b89-42e3-9ca0-a170b1b3ecee",
+      "tool_call_id": "call_QnFD6LBmMhzKLx8cPUEbY646",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"\",\"status\":\"supported\",\"fact\":\"OPA211 gain-bandwidth product: 45 MHz (Typ), p. 11.\",\"conclusion\":\"\",\"conditions\":[\"Closed-loop gain G = 1.\",\"T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.\"],\"chunk_ids\":[\"chunk-5ad454157458567e262bc19b\",\"chunk-5612728ce1d032911255280b\"],\"field_id\":\"gbp_g1\"},{\"question\":\"\",\"status\":\"supported\",\"fact\":\"OPA211 gain-bandwidth product: 80 MHz (Typ), p. 11.\",\"conclusion\":\"\",\"conditions\":[\"Closed-loop gain G = 100.\",\"T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.\"],\"chunk_ids\":[\"chunk-f8f3f7ade81caedff94bbc38\",\"chunk-5612728ce1d032911255280b\"],\"field_id\":\"gbp_g100\"},{\"question\":\"\",\"status\":\"supported\",\"fact\":\"The OPA211 table reports GBP of 45 MHz (Typ) at G = 1 and 80 MHz (Typ) at G = 100 (p. 11).\",\"conclusion\":\"Only the tabulated GBP at G = 100 exceeds 60 MHz. This comparison is of GBP, not closed-loop bandwidth.\",\"conditions\":[\"T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.\"],\"chunk_ids\":[\"chunk-5ad454157458567e262bc19b\",\"chunk-f8f3f7ade81caedff94bbc38\",\"chunk-5612728ce1d032911255280b\"],\"field_id\":\"gbp_threshold\"}]}",
+          "call_id": "call_d5105d8086a8463c845e9a6330d0c37a",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0db3edc3863b1c61006b196b2338f887d0bf9a433f40d4b1fd",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0db3edc3863b1c61006b196b226de087d08f929144b9d64173",
+        "created_at": 1796827938.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0db3edc3863b1c61006b196b226de087d08f929144b9d64173",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "OPA211 gain-bandwidth product: 45 MHz (Typ), p. 11.",
+                "conclusion": "",
+                "conditions": [
+                  "Closed-loop gain G = 1.",
+                  "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+                ],
+                "chunk_ids": [
+                  "chunk-5ad454157458567e262bc19b",
+                  "chunk-5612728ce1d032911255280b"
+                ],
+                "field_id": "gbp_g1"
+              },
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "OPA211 gain-bandwidth product: 80 MHz (Typ), p. 11.",
+                "conclusion": "",
+                "conditions": [
+                  "Closed-loop gain G = 100.",
+                  "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+                ],
+                "chunk_ids": [
+                  "chunk-f8f3f7ade81caedff94bbc38",
+                  "chunk-5612728ce1d032911255280b"
+                ],
+                "field_id": "gbp_g100"
+              },
+              {
+                "question": "",
+                "status": "supported",
+                "fact": "The OPA211 table reports GBP of 45 MHz (Typ) at G = 1 and 80 MHz (Typ) at G = 100 (p. 11).",
+                "conclusion": "Only the tabulated GBP at G = 100 exceeds 60 MHz. This comparison is of GBP, not closed-loop bandwidth.",
+                "conditions": [
+                  "T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply."
+                ],
+                "chunk_ids": [
+                  "chunk-5ad454157458567e262bc19b",
+                  "chunk-f8f3f7ade81caedff94bbc38",
+                  "chunk-5612728ce1d032911255280b"
+                ],
+                "field_id": "gbp_threshold"
+              }
+            ]
+          },
+          "id": "call_d5105d8086a8463c845e9a6330d0c37a",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3374,
+        "output_tokens": 436,
+        "total_tokens": 3810,
+        "input_token_details": {
+          "cache_creation": 1662,
+          "cache_read": 1586
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='', status='supported', fact='OPA211 gain-bandwidth product: 45 MHz (Typ), p. 11.', conclusion='', conditions=['Closed-loop gain G = 1.', 'T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.'], chunk_ids=['chunk-5ad454157458567e262bc19b', 'chunk-5612728ce1d032911255280b'], field_id='gbp_g1'), FieldFinding(question='', status='supported', fact='OPA211 gain-bandwidth product: 80 MHz (Typ), p. 11.', conclusion='', conditions=['Closed-loop gain G = 100.', 'T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.'], chunk_ids=['chunk-f8f3f7ade81caedff94bbc38', 'chunk-5612728ce1d032911255280b'], field_id='gbp_g100'), FieldFinding(question='', status='supported', fact='The OPA211 table reports GBP of 45 MHz (Typ) at G = 1 and 80 MHz (Typ) at G = 100 (p. 11).', conclusion='Only the tabulated GBP at G = 100 exceeds 60 MHz. This comparison is of GBP, not closed-loop bandwidth.', conditions=['T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.'], chunk_ids=['chunk-5ad454157458567e262bc19b', 'chunk-f8f3f7ade81caedff94bbc38', 'chunk-5612728ce1d032911255280b'], field_id='gbp_threshold')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "e48151a9-3555-4798-a5d1-b7963a7cace6",
+      "tool_call_id": "call_d5105d8086a8463c845e9a6330d0c37a",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=1? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.：已查证。OPA211 gain-bandwidth product: 45 MHz (Typ), §6.7, p. 11.；The reported GBP does not clear 60 MHz.（条件：Closed-loop gain G = 1；T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.） [chunk-5ad454157458567e262bc19b] [chunk-5612728ce1d032911255280b]\n- Using only document_id=doc-2415597a36a2108b8c03c6170f508095, what gain-bandwidth product (GBP) does the OPA211 table report at closed-loop gain G=100? Preserve the unit, the stated Min/Typ/Max designation, and any applicable tabulated conditions. Do not present GBP as closed-loop bandwidth.：已查证。OPA211 gain-bandwidth product: 80 MHz (Typ), §6.7, p. 11.；The reported GBP clears 60 MHz.（条件：Closed-loop gain G = 100；T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.） [chunk-f8f3f7ade81caedff94bbc38] [chunk-5612728ce1d032911255280b]\n- Which of the two reported OPA211 GBP figures exceeds 60 MHz? Compare only the tabulated GBP figures; do not calculate or imply closed-loop bandwidth.：已查证。The OPA211 table reports GBP of 45 MHz (Typ) at G = 1 and 80 MHz (Typ) at G = 100 (p. 11).；Only the tabulated GBP at G = 100 exceeds 60 MHz. This comparison is of GBP, not closed-loop bandwidth.（条件：T_A = 25 °C; V_S = ±2.25 to ±18 V; R_L = 10 kΩ connected to midsupply; V_CM = V_OUT = midsupply.） [chunk-5ad454157458567e262bc19b] [chunk-f8f3f7ade81caedff94bbc38] [chunk-5612728ce1d032911255280b]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "82916786-98b6-4b18-bc0f-eab8ef598c9f",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-5ad454157458567e262bc19b",
+      "chunk-5612728ce1d032911255280b",
+      "chunk-f8f3f7ade81caedff94bbc38"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 58.225,
+  "model_calls": 6,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

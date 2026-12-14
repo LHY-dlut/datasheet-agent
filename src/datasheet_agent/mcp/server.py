@@ -26,11 +26,18 @@ from datasheet_agent.api.documents import response_for
 from datasheet_agent.datasheets import ingest_datasheet, resolve_datasheet
 from datasheet_agent.domain import ElementType
 from datasheet_agent.errors import AppError, ErrorCode
+from datasheet_agent.extraction.models import (
+    ParameterDimension,
+    ParameterSpec,
+    SectionDomain,
+)
+from datasheet_agent.extraction.service import ExtractionService
 from datasheet_agent.ingestion.repository import DocumentRepository
 from datasheet_agent.mcp.models import (
     DocumentArtifactResult,
     DocumentOutlineResult,
     EvidenceDetailResult,
+    ExtractDatasheetParametersResult,
     IngestDatasheetResult,
     IngestionStatusResult,
     ResolveDatasheetResult,
@@ -43,7 +50,7 @@ from datasheet_agent.reading.service import section_title_for
 from datasheet_agent.retrieval import RetrievalMode
 from datasheet_agent.retrieval.service import SearchBatchQuery
 
-from .inputs import EvidenceQueryInput
+from .inputs import CustomParameterInput, EvidenceQueryInput
 from .metadata import TOOL_METADATA
 from .validation import ContractValidation
 
@@ -85,6 +92,39 @@ def _bbox(value: Any) -> list[float] | None:
 
 def _repository(state: Any) -> DocumentRepository:
     return cast(DocumentRepository, state.repository)
+
+
+def _extraction_service(state: Any) -> ExtractionService:
+    service = getattr(state, "extraction_service", None)
+    if service is None:
+        raise AppError(
+            code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+            message="parameter extraction service is not configured",
+            status_code=503,
+        )
+    return cast(ExtractionService, service)
+
+
+def _to_parameter_specs(
+    custom_parameters: list[CustomParameterInput] | None,
+) -> list[ParameterSpec] | None:
+    if not custom_parameters:
+        return None
+    return [
+        ParameterSpec(
+            key=item.key,
+            display_name=item.display_name,
+            symbols=list(item.symbols or []),
+            aliases=list(item.aliases or []),
+            allowed_domains=[SectionDomain(d) for d in (item.allowed_domains or [])],
+            excluded_domains=[SectionDomain(d) for d in (item.excluded_domains or [])],
+            dimension=ParameterDimension(item.dimension),
+            canonical_unit=item.canonical_unit,
+            key_conditions=list(item.key_conditions or []),
+            description=item.description,
+        )
+        for item in custom_parameters
+    ]
 
 
 async def _auth(state: Any, headers: Any | None = None) -> SRMAuth:
@@ -298,8 +338,6 @@ async def search_evidence_tool(
     headers = _headers()
     trace_id = _trace_id(headers)
     reading = state.reading_service
-    if any(query.filters or query.cursor for query in queries):
-        raise ReadingError(kind="invalid", message="search filters and cursors are not implemented")
     page = await asyncio.to_thread(reading.get_outline, document_id, limit=1)
     batch_queries = [SearchBatchQuery(q.query_id, q.query, q.limit) for q in queries]
     if state.retrieval_service is None:
@@ -314,11 +352,18 @@ async def search_evidence_tool(
         mode=RetrievalMode(mode),
         rerank=rerank,
     )
+    sections = await asyncio.to_thread(
+        reading.locate_sections,
+        document_id,
+        [node.node.node_id for nodes in ranked for node in nodes],
+        artifact_version=page.artifact_version,
+    )
     results = []
     for query, nodes in zip(batch_queries, ranked, strict=True):
         evidence = []
         for node in nodes:
             metadata = node.node.metadata
+            section = sections.get(node.node.node_id)
             text = node.node.get_content()
             excerpt = text[:1200]
             evidence.append(
@@ -326,8 +371,10 @@ async def search_evidence_tool(
                     "chunk_id": node.node.node_id,
                     "excerpt": excerpt,
                     "page": metadata.get("page"),
-                    "section_id": metadata.get("section_id"),
-                    "section_title": (metadata.get("heading_path") or [None])[-1],
+                    "section_id": section.section_id if section else None,
+                    "section_title": section.title
+                    if section
+                    else (metadata.get("heading_path") or [None])[-1],
                     "element_type": element_block_kind(
                         ElementType(metadata.get("element_type", "paragraph"))
                     ),
@@ -381,6 +428,7 @@ async def get_evidence_tool(
         "evidence": {
             "chunk_id": chunk.chunk_id,
             "content": chunk.text,
+            "footnotes": chunk.footnotes,
             "conditions": {str(i): value for i, value in enumerate(chunk.conditions)},
             "page": chunk.page,
             "bbox": _bbox(chunk.bbox),
@@ -409,7 +457,7 @@ async def get_document_outline_tool(
     page = await asyncio.to_thread(
         reading.get_outline,
         document_id,
-        cursor=cursor,
+        cursor=cursor or None,
         limit=limit,
     )
     return {
@@ -463,7 +511,7 @@ async def read_document_sections_tool(
         document_id,
         section_ids=section_ids,
         element_types=element_types,
-        cursor=cursor,
+        cursor=cursor or None,
         limit=limit,
     )
     return {
@@ -480,6 +528,7 @@ async def read_document_sections_tool(
                 "sequence": b.entry.seq,
                 "element_type": element_block_kind(b.chunk.element_type),
                 "content": b.chunk.text,
+                "footnotes": b.chunk.footnotes,
                 "page": b.chunk.page,
                 "bbox": _bbox(b.chunk.bbox),
             }
@@ -524,6 +573,72 @@ async def get_document_artifact_tool(
             "sha256": digest,
             "expires_at": None,
         },
+    }
+
+
+@_tool("extract_datasheet_parameters", ExtractDatasheetParametersResult)
+async def extract_datasheet_parameters_tool(
+    *,
+    job_id: Annotated[str, Field(min_length=1, max_length=64)] = None,  # type: ignore[assignment]
+    document_ids: Annotated[
+        list[Annotated[str, Field(min_length=1)]],
+        Field(min_length=1, max_length=20, json_schema_extra={"uniqueItems": True}),
+    ] = None,  # type: ignore[assignment]
+    component_code: Annotated[str, Field(pattern="^[0-9]{12}$")] = None,  # type: ignore[assignment]
+    profile_id: Annotated[str, Field(min_length=1, max_length=64)] = None,  # type: ignore[assignment]
+    parameter_keys: Annotated[
+        list[Annotated[str, Field(min_length=1, max_length=128)]],
+        Field(min_length=1, max_length=50, json_schema_extra={"uniqueItems": True}),
+    ] = None,  # type: ignore[assignment]
+    parameter_names: Annotated[
+        list[Annotated[str, Field(min_length=1, max_length=128)]],
+        Field(min_length=1, max_length=50, json_schema_extra={"uniqueItems": True}),
+    ] = None,  # type: ignore[assignment]
+    custom_parameters: Annotated[
+        list[CustomParameterInput],
+        Field(min_length=1, max_length=30),
+    ] = None,  # type: ignore[assignment]
+    target_mpn: Annotated[str, Field(min_length=1, max_length=128)] = None,  # type: ignore[assignment]
+    force_refresh: bool = False,
+    wait_timeout_seconds: Annotated[float, Field(gt=0, le=300)] = 60.0,
+    ctx: Context,
+) -> dict[str, Any]:
+    """对指定一份或多份已就绪手册抽取结构化参数，支持按模板、标准参数 key、自由参数名或自定义参数定义抽取，优先复用同版本缓存。传入 job_id 时改为查询已有任务状态与结果。"""  # noqa: E501
+    state = ctx.lifespan_context["state"]
+    trace_id = _trace_id(_headers())
+    service = _extraction_service(state)
+    if job_id is not None:
+        job = await service.get_job(job_id)
+        if job is None:
+            raise AppError(
+                code=ErrorCode.NOT_FOUND,
+                message="parameter extraction job not found",
+                status_code=404,
+                details={"job_id": job_id},
+            )
+    else:
+        job = await service.start_extraction(
+            document_ids=document_ids,
+            component_code=component_code,
+            profile_id=profile_id,
+            parameter_keys=parameter_keys,
+            parameter_names=parameter_names,
+            custom_parameters=_to_parameter_specs(custom_parameters),
+            target_mpn=target_mpn,
+            force_refresh=force_refresh,
+            wait=True,
+            wait_timeout_seconds=wait_timeout_seconds,
+        )
+    return {
+        "trace_id": trace_id,
+        "job_id": job.job_id,
+        "status": job.status.value,
+        "document_ids": job.document_ids,
+        "profile_id": job.profile_id,
+        "parameter_keys": job.parameter_keys,
+        "results": [item.model_dump(mode="json") for item in job.results],
+        "warnings": job.warnings,
+        "error": job.error,
     }
 
 

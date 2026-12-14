@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import re
 from dataclasses import dataclass
@@ -15,6 +16,11 @@ from llama_index.core.schema import TextNode
 
 from datasheet_agent.domain import BoundingBox, Chunk, Document, DocumentStatus, ElementType
 from datasheet_agent.normalization.artifacts import validate_artifacts
+from datasheet_agent.normalization.pdf_columns import (
+    PageWords,
+    pdf_page_words,
+    recover_table_columns,
+)
 from datasheet_agent.normalization.retrieval_text import enrich_retrieval_text
 from datasheet_agent.normalization.tables import (
     clip_head_tail,
@@ -26,6 +32,7 @@ _WHITESPACE = re.compile(r"\s+")
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?;])\s+")
 _MARKDOWN_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 _HTML_TAG = re.compile(r"<[^>]+>")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -134,6 +141,7 @@ class DatasheetNormalizer:
         headings: list[tuple[int, str]] = []
         chunks: list[Chunk] = []
         previous_table_title: str | None = None
+        pdf_words: dict[int, PageWords | None] = {}
 
         for ordinal, record in enumerate(records):
             raw_type = str(record.get("type", "")).lower()
@@ -166,6 +174,34 @@ class DatasheetNormalizer:
                 raw_bbox = record.get("bbox")
                 html = table_html.get((page_index, tuple(raw_bbox))) if raw_bbox else None
                 table = self._parse_native_table(html or text)
+                raw_html = html or text
+                if (
+                    "colspan" in raw_html.lower()
+                    and "<table" in raw_html.lower()
+                    and raw_bbox
+                    and document.source_type == "application/pdf"
+                    and document.source_path.is_file()
+                ):
+                    # 缓存仅在本次文档归一化内；同页多个表不重复起进程，不影响冻结产物。
+                    if page_index not in pdf_words:
+                        pdf_words[page_index] = pdf_page_words(document.source_path, page_index + 1)
+                    coords = pdf_words[page_index]
+                    if coords:
+                        corrected = recover_table_columns(raw_html, table, raw_bbox, coords)
+                        if corrected != table:
+                            logger.info(
+                                "Recovered merged numeric columns document=%s page=%s",
+                                document.document_id,
+                                page,
+                            )
+                        table = corrected
+                    else:
+                        logger.warning(
+                            "PDF column coordinates unavailable document=%s page=%s; "
+                            "original table heuristic retained",
+                            document.document_id,
+                            page,
+                        )
                 caption = self._joined(record.get("captions")) or previous_table_title
                 footnotes = self._as_text_list(record.get("footnotes"))
                 chunks.extend(
@@ -289,6 +325,18 @@ class DatasheetNormalizer:
 
     @staticmethod
     def _append_heading(headings: list[tuple[int, str]], level: int, text: str) -> None:
+        # 同主题的相邻编号章节可能因字体差异被MinerU分别识别成doc_title/paragraph_title。
+        # 仅对有明确证据的平级版本章节校正层级，避免新版本继承旧版本祖先；不猜版本或补文本。
+        incoming = re.match(r"^(\d{1,2})\s+(.+)$", text)
+        if incoming:
+            stem = re.sub(r"[（(][^）)]*[）)]", "", incoming[2]).strip().casefold()
+            for parent_level, parent_text in headings:
+                parent = re.match(r"^(\d{1,2})\s+(.+)$", parent_text)
+                if parent and int(incoming[1]) == int(parent[1]) + 1:
+                    parent_stem = re.sub(r"[（(][^）)]*[）)]", "", parent[2]).strip().casefold()
+                    if stem == parent_stem:
+                        level = min(level, parent_level)
+                        break
         while headings and headings[-1][0] >= level:
             headings.pop()
         headings.append((level, text))
@@ -312,15 +360,37 @@ class DatasheetNormalizer:
         context_headers = retrieval_column_headers(headers)
         result: list[Chunk] = []
         parent_id = self._section_id(document.document_id, headings, page)
-        for row_index, row in enumerate(data_rows):
-            row_text = clip_head_tail(
-                self._row_text(headers, row), self.max_table_row_chars
+        table_group: str | None = None
+        characteristic_columns = (
+            sum(
+                bool(re.fullmatch(r"(?:min|typ|max)\.?", header.strip(), re.IGNORECASE))
+                for header in headers
             )
+            >= 2
+        )
+        for row_index, row in enumerate(data_rows):
+            # 电气特性表的全宽分组标题只作为下方参数的上下文，不能伪装成 Min/Typ/Max 值。
+            # 保留原始行号和原表；普通枚举表、重复数值行仍正常入库。
+            cells = [cell.strip() for cell in row]
+            if (
+                characteristic_columns
+                and len(cells) == len(headers)
+                and len(cells) > 1
+                and len(set(cells)) == 1
+                and cells[0]
+                and re.search(r"[A-Za-z\u4e00-\u9fff]", cells[0])
+                and not re.search(r"\d", cells[0])
+            ):
+                table_group = cells[0]
+                continue
+            row_text = clip_head_tail(self._row_text(headers, row), self.max_table_row_chars)
             if not row_text:
                 continue
             parts = [*self._heading_path(headings)]
             if title:
                 parts.append(f"Table: {title}")
+            if table_group:
+                parts.append(f"Table group: {table_group}")
             if context_headers:
                 columns = clip_head_tail(" | ".join(context_headers), self.max_columns_chars)
                 parts.append("Columns: " + columns)

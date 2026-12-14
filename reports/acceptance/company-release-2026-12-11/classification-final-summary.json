@@ -1,0 +1,86 @@
+{
+  "source_commit": "6910468",
+  "run_type": "rerun_agent",
+  "completed": 49,
+  "verdicts": {
+    "partial": 21,
+    "pass": 28
+  },
+  "agent_errors": 0,
+  "judge_errors": 0,
+  "formal_benchmark": false,
+  "reference_version_unchanged": true,
+  "raw_sha256": "1fa071877a5c7c585977f356080092d1ca52387c359e3f029b9016fbcb0b3cd3",
+  "subsets": {
+    "False": {
+      "partial": 15,
+      "pass": 25
+    },
+    "True": {
+      "pass": 3,
+      "partial": 6
+    }
+  },
+  "targeted_regressions": [
+    {
+      "id": 53,
+      "answer": "**SN74CB3Q3257DBQR 的引脚 1（S）按题设归为 e 类：其他输入管脚。** [chunk-92d3c63c17635ff35c1f40ec] [chunk-015de437c6731537e16b85a1] [chunk-5979f48d949b3785727208da]\n\n手册第 16 页确认该型号采用 DBQ（SSOP）封装；第 3 页图 4-1 和表 4-1 将引脚 1 标为 **S（选择输入）**，类型为 **I（输入）**。[chunk-92d3c63c17635ff35c1f40ec] [chunk-015de437c6731537e16b85a1] [chunk-5979f48d949b3785727208da]\n\n本册未查到 S 的具体输入级结构，也无法确认是否有内部上拉或下拉。第 11 页 §7.3 所述的 TTL/CMOS 输出可驱动该输入，只说明驱动兼容性，不能据此判为 c 类。[chunk-9da7468b5ec2df03ce14cb38]",
+      "judge": {
+        "case_id": 53,
+        "verdict": "pass",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 4,
+          "reason": "正确识别引脚 1 为 S（选择输入），并归为 e 类（其他输入管脚）。"
+        },
+        "numeric_correctness": null,
+        "unit_correctness": null,
+        "qualifier_correctness": null,
+        "condition_completeness": {
+          "score": 4,
+          "reason": "适用于指定的 DBQ 封装，并明确说明手册未确认输入级结构或内部上下拉。"
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "封装表、引脚图和引脚功能表支持型号与引脚识别；驱动兼容性说明未被误用为输入结构证据。"
+        },
+        "errors": [],
+        "rationale": "分类与参考答案一致，且正确区分了 TTL/CMOS 驱动兼容性与输入级结构。",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "reference_held": false
+    },
+    {
+      "id": 54,
+      "answer": "按指定手册的 **TPW3257 系列**规格，引脚 1 归为 **e 类：其他输入管脚（输入级结构未知）**。第 4 页表 1 将引脚 1 标为 **S**，方向为 **I（输入）**，功能为选择输入。[chunk-a656068a9db1b6a9d52ce555]\n\n手册中的功能框图和控制输入漏电规格不足以确认 S 的具体输入级结构或内部上下拉，也不能据此判断它是否会拉低信号。因此，按题设归入 e 类，不代表它没有内部上下拉。[chunk-aad9aec03efcdd53a8e649de] [chunk-2f2b1dce6ee344ffcc54875e]\n\n**适用性限制：**第 18 页订货表列出的是 **TPW3257-SS3R（QSOP16）**；目标型号 **TPW3257-SS3R-S** 的额外 `-S` 后缀未获本册确认。上述判断是系列级结论，不是对该后缀版本的单独验证。[chunk-76e1cfbf9009afdc42aa22fe]",
+      "judge": {
+        "case_id": 54,
+        "verdict": "pass",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 4,
+          "reason": "正确识别引脚 1 为 S（选择输入），归入 e 类，并说明手册未明确输入级结构或内部上下拉。"
+        },
+        "numeric_correctness": null,
+        "unit_correctness": null,
+        "qualifier_correctness": null,
+        "condition_completeness": {
+          "score": 4,
+          "reason": "仅依据指定手册作答，并区分了系列引脚定义与未获订货表确认的 -S 后缀。"
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "引脚表直接支持引脚身份与功能；框图和漏电规格不足以确定输入级结构；订货表支持后缀限制。"
+        },
+        "errors": [],
+        "rationale": "分类与参考答案一致，且没有把手册未说明的内部结构误判为不存在。",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "reference_held": false
+    }
+  ]
+}

@@ -1,0 +1,580 @@
+{
+  "id": "M04",
+  "arm": "followup",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "e9e0c007b579a7699b2970339e9162c00361a4ea",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+      "sha256": "25d64dad417c4cdeb72eb5493ccfc109bda0f346245d8b59da9b5fcdd3b8421a",
+      "chunk_count": 359
+    },
+    {
+      "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+      "sha256": "827309a37ff4847f27ac898aaee2dbc1287934481e784ec9364297b5b3822b81",
+      "chunk_count": 390
+    },
+    {
+      "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+      "chunk_count": 933
+    }
+  ],
+  "question": "Give the datasheet headline slew rate for OPA620, OPA2591 and TLV9062. Identify each model. Preserve any test context that accompanies the cited value, and keep headline slew rate distinct from gain bandwidth.",
+  "error": null,
+  "response": {
+    "status": "answered",
+    "answer": "### How does the datasheet identify the target model (device type and channel configuration, if stated)?\n- **OPA620 · How does the datasheet identify the target model (device type and channel configuration, if stated)?** Single-channel precision rail-to-rail input/output CMOS operational amplifier.；来源 OPA620.pdf，第 1 页\n- **OPA2591 · How does the datasheet identify the target model (device type and channel configuration, if stated)?** OPA2591 is a dual-channel operational amplifier.；来源 OPA2591.pdf，第 1 页\n- **TLV9062 · How does the datasheet identify the target model (device type and channel configuration, if stated)?** TLV9062 is a dual-channel, low-voltage operational amplifier with rail-to-rail input and output.；来源 TLV9061.pdf，第 1 页\n\n### What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.\n- **OPA620 · What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.** 190 V/µs (typical), highlighted as “High slew rate.”；条件 V_S = 5.5 V, G = +1, 4 V step.；Electrical characteristics table defaults: T_A = 25 °C, R_F = 0 Ω, R_L = 1 kΩ connected to V_S/2, unless otherwise noted.；来源 OPA620.pdf，第 1 页；OPA620.pdf，第 7 页\n- **OPA2591 · What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.** OPA2591: 100 V/µs (Typ).；条件 G = ±1; V_O = 70 V step.；Electrical-characteristics defaults unless otherwise noted: V_S = 85 V (±42.5 V), T_A = 25 °C, R_L = 10 kΩ to mid-supply, and V_CM = V_OUT = mid-supply.；来源 OPA2591.pdf，第 6 页\n- **TLV9062 · What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.** TLV9062: 6.5 V/µs (Typ).；条件 V_S = 5 V; G = +1 (unity gain).；T_A = 25 °C; R_L = 10 kΩ connected to V_S/2; V_CM = V_OUT = V_S/2.；来源 TLV9061.pdf，第 24 页；TLV9061.pdf，第 13 页",
+    "items": [
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:doc0_f0",
+        "target": "OPA620",
+        "document_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109"
+        ],
+        "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+        "status": "supported",
+        "fact": "Single-channel precision rail-to-rail input/output CMOS operational amplifier.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-f672390ac9bcba9490b2e018"
+        ]
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:doc0_f1",
+        "target": "OPA620",
+        "document_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109"
+        ],
+        "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+        "status": "supported",
+        "fact": "190 V/µs (typical), highlighted as “High slew rate.”",
+        "conclusion": "",
+        "conditions": [
+          "V_S = 5.5 V, G = +1, 4 V step.",
+          "Electrical characteristics table defaults: T_A = 25 °C, R_F = 0 Ω, R_L = 1 kΩ connected to V_S/2, unless otherwise noted."
+        ],
+        "evidence_ids": [
+          "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-1da7fd74ba5522eaa2c1c6ec",
+          "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-0998d38af2da8ccfb335e0a1",
+          "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-e6d728e9a9b624040f4f039a"
+        ]
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:doc1_f0",
+        "target": "OPA2591",
+        "document_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1"
+        ],
+        "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+        "status": "supported",
+        "fact": "OPA2591 is a dual-channel operational amplifier.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-ad0b725ac3b15ab2ac9d3ca8"
+        ]
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:doc1_f1",
+        "target": "OPA2591",
+        "document_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1"
+        ],
+        "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+        "status": "supported",
+        "fact": "OPA2591: 100 V/µs (Typ).",
+        "conclusion": "",
+        "conditions": [
+          "G = ±1; V_O = 70 V step.",
+          "Electrical-characteristics defaults unless otherwise noted: V_S = 85 V (±42.5 V), T_A = 25 °C, R_L = 10 kΩ to mid-supply, and V_CM = V_OUT = mid-supply."
+        ],
+        "evidence_ids": [
+          "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-8118530c0c7784c66b7f0c98",
+          "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-9ffc3a6e9f621d0072d08cd3"
+        ]
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:doc2_f0",
+        "target": "TLV9062",
+        "document_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed"
+        ],
+        "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+        "status": "supported",
+        "fact": "TLV9062 is a dual-channel, low-voltage operational amplifier with rail-to-rail input and output.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-96d988d3af9189142723ff44"
+        ]
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:doc2_f1",
+        "target": "TLV9062",
+        "document_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed"
+        ],
+        "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+        "status": "supported",
+        "fact": "TLV9062: 6.5 V/µs (Typ).",
+        "conclusion": "",
+        "conditions": [
+          "V_S = 5 V; G = +1 (unity gain).",
+          "T_A = 25 °C; R_L = 10 kΩ connected to V_S/2; V_CM = V_OUT = V_S/2."
+        ],
+        "evidence_ids": [
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-0fd998d392b89ab4d8be6df2",
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-7563b2b7f81ccea2d1fa3645",
+          "doc-886beb416b9396aeda7b289a677503ed:chunk-6ecdc369fa977e5a57902964"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-1da7fd74ba5522eaa2c1c6ec",
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "file_name": "OPA620.pdf",
+        "chunk_id": "chunk-1da7fd74ba5522eaa2c1c6ec",
+        "page": 1,
+        "section": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 1 Features",
+        "quote": "• High slew rate: 190V/µs"
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-0998d38af2da8ccfb335e0a1",
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "file_name": "OPA620.pdf",
+        "chunk_id": "chunk-0998d38af2da8ccfb335e0a1",
+        "page": 7,
+        "section": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 6.6 Electrical Characteristics",
+        "quote": "PARAMETER: SR | PARAMETER: Slew rate | TEST CONDITIONS: V_S=5.5V, G=+1, 4V step | TYP: 190 | UNIT: V/μs"
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-f672390ac9bcba9490b2e018",
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "file_name": "OPA620.pdf",
+        "chunk_id": "chunk-f672390ac9bcba9490b2e018",
+        "page": 1,
+        "section": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 3 Description",
+        "quote": "PART NUMBER: OPA620 | CHANNEL COUNT: Single | PACKAGE(1): DBV (SOT-23, 5) | PACKAGE SIZE(2): 2.9mm × 1.6mm"
+      },
+      {
+        "id": "doc-25d64dad417c4cdeb72eb5493ccfc109:chunk-e6d728e9a9b624040f4f039a",
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "file_name": "OPA620.pdf",
+        "chunk_id": "chunk-e6d728e9a9b624040f4f039a",
+        "page": 7,
+        "section": "OPAx620 250MHz, Precision, Rail-to-Rail I/O, CMOS Operational Amplifier > 6.6 Electrical Characteristics",
+        "quote": "at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ}\\mathsf{C}, \\mathsf{R}_{\\mathsf{F}} = 0\\Omega, \\mathsf{R}_{\\mathsf{L}} = 1\\mathsf{k}\\Omega$ , and connected to $\\nabla _ { \\mathbb { S } } / 2$ (unless otherwise noted)"
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-ad0b725ac3b15ab2ac9d3ca8",
+        "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+        "file_name": "OPA2591.pdf",
+        "chunk_id": "chunk-ad0b725ac3b15ab2ac9d3ca8",
+        "page": 1,
+        "section": "OPAx591 85V, Precision (1µV/°C), Low-Power (450μA), High-Slew Rate (100V/μs) Op Amps With MUX-Friendly Inputs > 3 Description",
+        "quote": "PART NUMBER: OPA2591 | CHANNEL COUNT: Dual | PACKAGE (1): DGK (VSSOP, 8)"
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-8118530c0c7784c66b7f0c98",
+        "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+        "file_name": "OPA2591.pdf",
+        "chunk_id": "chunk-8118530c0c7784c66b7f0c98",
+        "page": 6,
+        "section": "OPAx591 85V, Precision (1µV/°C), Low-Power (450μA), High-Slew Rate (100V/μs) Op Amps With MUX-Friendly Inputs > 5.6 Electrical Characteristics",
+        "quote": "PARAMETER: SR | PARAMETER: Slew rate | TEST CONDITIONS: G = ±1, V_O = 70V step | TYP: 100 | UNIT: V/μs"
+      },
+      {
+        "id": "doc-827309a37ff4847f27ac898aaee2dbc1:chunk-9ffc3a6e9f621d0072d08cd3",
+        "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+        "file_name": "OPA2591.pdf",
+        "chunk_id": "chunk-9ffc3a6e9f621d0072d08cd3",
+        "page": 6,
+        "section": "OPAx591 85V, Precision (1µV/°C), Low-Power (450μA), High-Slew Rate (100V/μs) Op Amps With MUX-Friendly Inputs > 5.6 Electrical Characteristics",
+        "quote": "at $V _ { S } = 8 5 V$ (±42.5V), $\\mathsf { T } _ { \\mathsf { A } } = 2 5 ^ { \\circ } \\mathsf { C }$ $R _ { L } = 1 0 \\kappa \\Omega$ to mid-supply, and $V _ { \\mathsf { C M } } = V _ { \\mathsf { O U T } }$ = mid-supply (unless otherwise noted)"
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-96d988d3af9189142723ff44",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-96d988d3af9189142723ff44",
+        "page": 1,
+        "section": "3 Description",
+        "quote": "The TLV9061 (single), TLV9062 (dual), and TLV9064 (quad) are single-, dual-, and quad- low-voltage, 1.8V to 5.5V) operational amplifiers, op amps) with rail-to-rail input and output swing capabilities."
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-0fd998d392b89ab4d8be6df2",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-0fd998d392b89ab4d8be6df2",
+        "page": 24,
+        "section": "8.1 Application Information",
+        "quote": "The TLV906x family features 10MHz bandwidth and 6.5V/µs slew rate with only 538µA of supply current per channel, providing good AC-performance at very low power consumption. DC applications are well served with a very low input noise voltage of 10nV/√ Hz at 10kHz, low input bias current, and a typical input offset voltage of 0.3mV."
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-7563b2b7f81ccea2d1fa3645",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-7563b2b7f81ccea2d1fa3645",
+        "page": 13,
+        "section": "6.10 Electrical Characteristics",
+        "quote": "PARAMETER: SR | PARAMETER: Slew rate | TEST CONDITIONS: V_S=5V, G=+1 | TYP: 6.5 | UNIT: V/μs"
+      },
+      {
+        "id": "doc-886beb416b9396aeda7b289a677503ed:chunk-6ecdc369fa977e5a57902964",
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "file_name": "TLV9061.pdf",
+        "chunk_id": "chunk-6ecdc369fa977e5a57902964",
+        "page": 13,
+        "section": "6.10 Electrical Characteristics",
+        "quote": "For $\\nabla _ { \\mathbb { S } }$ (Total Supply Voltage) = (V+) – (V–) = 1.8V to 5.5V at $\\mathsf{T}_{\\mathsf{A}} = 25^{\\circ} \\mathsf{C}, \\mathsf{R}_{\\mathsf{L}} = 10 \\mathsf{k} \\mathsf{\\Omega}$ connected to $V_{\\mathrm{S}} / 2, V_{\\mathrm{CM}} = V_{\\mathrm{S}} / 2,$ and $V _ { \\mathrm { O U T } } = V _ { \\mathrm { S } } / 2$ (unless otherwise noted)"
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+      "seconds": 48.475,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "doc0_f0",
+          "field_ids": [
+            "doc0_f0",
+            "doc0_f1"
+          ],
+          "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+          "status": "supported",
+          "seconds": 48.394,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 7,
+          "model_calls": 5,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc0_f0",
+            "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+            "evidence_group": "headline",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f1",
+            "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+            "evidence_group": "headline",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "Label each result with the supplied target model. For a family datasheet, use the target model's branch or a headline specification stated for the family that applies to that model.",
+          "Keep slew rate distinct from gain bandwidth; a separate gain-bandwidth value is not requested."
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 7,
+        "model_calls": 5,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+      "seconds": 39.328,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "doc1_f0",
+          "field_ids": [
+            "doc1_f0",
+            "doc1_f1"
+          ],
+          "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+          "status": "supported",
+          "seconds": 39.278,
+          "reason": null,
+          "tool_calls": 5,
+          "model_calls": 4,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc1_f0",
+            "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+            "evidence_group": "headline",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f1",
+            "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+            "evidence_group": "headline",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "Label each result with the supplied target model. For a family datasheet, use the target model's branch or a headline specification stated for the family that applies to that model.",
+          "Keep slew rate distinct from gain bandwidth; a separate gain-bandwidth value is not requested."
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 5,
+        "model_calls": 4,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+      "seconds": 38.385,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "doc2_f0",
+          "field_ids": [
+            "doc2_f0",
+            "doc2_f1"
+          ],
+          "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+          "status": "supported",
+          "seconds": 38.358,
+          "reason": null,
+          "tool_calls": 6,
+          "model_calls": 4,
+          "tool_limit": 9,
+          "model_limit": 8
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc2_f0",
+            "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+            "evidence_group": "headline",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f1",
+            "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+            "evidence_group": "headline",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "Label each result with the supplied target model. For a family datasheet, use the target model's branch or a headline specification stated for the family that applies to that model.",
+          "Keep slew rate distinct from gain bandwidth; a separate gain-bandwidth value is not requested."
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 6,
+        "model_calls": 4,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "planned_comparison",
+    "reason": null,
+    "input_items": 6,
+    "input_evidence": 11,
+    "derivations": [],
+    "derivation_methods": {},
+    "derivation_assessments": [],
+    "seconds": 0.001
+  },
+  "review_plan": {
+    "documents": [
+      {
+        "document_id": "doc-25d64dad417c4cdeb72eb5493ccfc109",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc0_f0",
+              "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+              "evidence_group": "headline",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f1",
+              "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+              "evidence_group": "headline",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "Label each result with the supplied target model. For a family datasheet, use the target model's branch or a headline specification stated for the family that applies to that model.",
+            "Keep slew rate distinct from gain bandwidth; a separate gain-bandwidth value is not requested."
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-827309a37ff4847f27ac898aaee2dbc1",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc1_f0",
+              "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+              "evidence_group": "headline",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f1",
+              "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+              "evidence_group": "headline",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "Label each result with the supplied target model. For a family datasheet, use the target model's branch or a headline specification stated for the family that applies to that model.",
+            "Keep slew rate distinct from gain bandwidth; a separate gain-bandwidth value is not requested."
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-886beb416b9396aeda7b289a677503ed",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc2_f0",
+              "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+              "evidence_group": "headline",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f1",
+              "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+              "evidence_group": "headline",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "Label each result with the supplied target model. For a family datasheet, use the target model's branch or a headline specification stated for the family that applies to that model.",
+            "Keep slew rate distinct from gain bandwidth; a separate gain-bandwidth value is not requested."
+          ],
+          "omitted_requests": []
+        }
+      }
+    ],
+    "shared_plan": {
+      "fields": [
+        {
+          "id": "device_description",
+          "question": "How does the datasheet identify the target model (device type and channel configuration, if stated)?",
+          "evidence_group": "headline",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "headline_slew_rate",
+          "question": "What slew rate does the datasheet highlight for the target model? Preserve the units and any test conditions or qualifiers that accompany the cited value. Do not substitute gain bandwidth for slew rate.",
+          "evidence_group": "headline",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [
+        "Label each result with the supplied target model. For a family datasheet, use the target model's branch or a headline specification stated for the family that applies to that model.",
+        "Keep slew rate distinct from gain bandwidth; a separate gain-bandwidth value is not requested."
+      ],
+      "omitted_requests": []
+    },
+    "comparisons": [],
+    "omitted_requests": []
+  },
+  "seconds": 63.222,
+  "model_calls": 14,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "read_document_sections",
+    "search_evidence",
+    "read_document_sections",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

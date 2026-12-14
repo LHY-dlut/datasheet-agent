@@ -1,0 +1,2983 @@
+{
+  "id": "q017",
+  "arm": "followup",
+  "track": "q017",
+  "run_type": "rerun_agent",
+  "source_commit": "0eadedc189048548651a89d2fd0e888df3506110",
+  "manifest_sha256": "f3f33e3e0448f01376c3d5919ff67a8194df5ceec249f56228f8527550a237d6",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 8192,
+  "preflight": [
+    {
+      "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+      "sha256": "1f0289f623c0c36e847db63188de4bdb89fb3cb4c44113ade972b9ee686155b7",
+      "chunk_count": 267
+    },
+    {
+      "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+      "sha256": "bbabe99be31ce1c130574d8b62a6d343e7eb72fe7f25cd133f3f87fa79b7f115",
+      "chunk_count": 261
+    },
+    {
+      "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+      "sha256": "d52c828950b2f9fb4d0fb8552dede7ab8790ce4053728635e393c57de3ff7ffe",
+      "chunk_count": 170
+    },
+    {
+      "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+      "sha256": "7c5708befef9d79bb72d1e2662892cba6b0c3a961a5bbe134b19b4e8f2e7678f",
+      "chunk_count": 179
+    },
+    {
+      "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+      "sha256": "4ce0877e9e6e63dcfe1762d50d55bad4bdfee5cc8d4cb354c692f4c66dc2ff5c",
+      "chunk_count": 230
+    },
+    {
+      "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+      "sha256": "386d6cd014e7d3bea45de7752ab48ed616388f1d27425fc013ea06658c1ddd67",
+      "chunk_count": 226
+    }
+  ],
+  "question": "器件代码为009050100047，请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。\n",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "### 电平转换\n- **TCA9617BDGKR · 该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。** 是。TCA9617BDGKR 支持 I²C 和 SMBus 的双向逻辑电平转换（可升压和降压转换）；来源 SPEC2026040200126.pdf，第 1 页\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。** 是。支持 I²C 总线或 SMBus 的双向逻辑电平转换，可升电平或降电平；来源 SPT20200613738405.pdf，第 7 页\n\n### 尚未核实或不适用\n- **PCA9617ADP · 该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **PCA9617ADP · 适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。** 待确认；前置查证未确认，本字段待确认\n- **PCA9617ADP · 转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。** 待确认；前置查证未确认，本字段待确认\n- **TCA9617BDGKR · 适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **TCA9617BDGKR · 适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **TCA9617BDGKR · 输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TCA9617BDGKR · 输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TCA9617BDGKR · 输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。** 待确认；前置查证未确认，本字段待确认\n- **TCA9617BDGKR · 输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TCA9617BDGKR · 是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **TCA9617BDGKR · 是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **TCA9617BDGKR · 转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。** 待确认；前置查证未确认，本字段待确认\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。** 待确认；前置查证未确认，本字段待确认\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX · 转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **NCA9617A-DMSR · 该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **NCA9617A-DMSR · 适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。** 待确认；前置查证未确认，本字段待确认\n- **NCA9617A-DMSR · 转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。** 查证失败；结果缺少本手册中已读取的完整证据或有效结论\n- **TPT29617X-VS1R-S · 适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617X-VS1R-S · 转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。** 查证失败；模型未返回唯一的计划查询项，尚未完成查证\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。** 待确认；前置查证未确认，本字段待确认\n- **TPT29617A-VS1R-S、TPT29617A-VS1R · 转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。** 待确认；前置查证未确认，本字段待确认\n\n### 覆盖及执行提示\n- 缺少就绪原题手册：doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested",
+    "items": [
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f0",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f1",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f2",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f3",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f4",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f5",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f6",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f7",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f8",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-1f0289f623c0c36e847db63188de4bdb:doc0_f9",
+        "target": "PCA9617ADP",
+        "document_ids": [
+          "doc-1f0289f623c0c36e847db63188de4bdb"
+        ],
+        "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f0",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+        "status": "supported",
+        "fact": "是。TCA9617BDGKR 支持 I²C 和 SMBus 的双向逻辑电平转换（可升压和降压转换）。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b044a43c17f72b2e00f1c26a"
+        ]
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f1",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f2",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f3",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f4",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f5",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f6",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f7",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f8",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:doc1_f9",
+        "target": "TCA9617BDGKR",
+        "document_ids": [
+          "doc-bbabe99be31ce1c130574d8b62a6d343"
+        ],
+        "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f0",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+        "status": "supported",
+        "fact": "是。支持 I²C 总线或 SMBus 的双向逻辑电平转换，可升电平或降电平。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab:chunk-47931451df2de2bc0760d69a"
+        ]
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f1",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f2",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f3",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f4",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f5",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f6",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f7",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f8",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:doc2_f9",
+        "target": "PI6ULS5V9617AUEX、PCN-PI6ULS5V9617AUEX",
+        "document_ids": [
+          "doc-d52c828950b2f9fb4d0fb8552dede7ab"
+        ],
+        "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f0",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f1",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f2",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f3",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f4",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f5",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f6",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f7",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f8",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-7c5708befef9d79bb72d1e2662892cba:doc3_f9",
+        "target": "NCA9617A-DMSR",
+        "document_ids": [
+          "doc-7c5708befef9d79bb72d1e2662892cba"
+        ],
+        "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f0",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f1",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f2",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f3",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f4",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f5",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f6",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f7",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f8",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4:doc4_f9",
+        "target": "TPT29617X-VS1R-S",
+        "document_ids": [
+          "doc-4ce0877e9e6e63dcfe1762d50d55bad4"
+        ],
+        "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f0",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+        "status": "failed",
+        "fact": "",
+        "conclusion": "模型未返回唯一的计划查询项，尚未完成查证。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f1",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f2",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f3",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f4",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f5",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f6",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f7",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f8",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-386d6cd014e7d3bea45de7752ab48ed6:doc5_f9",
+        "target": "TPT29617A-VS1R-S、TPT29617A-VS1R",
+        "document_ids": [
+          "doc-386d6cd014e7d3bea45de7752ab48ed6"
+        ],
+        "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+        "status": "ambiguous",
+        "fact": "",
+        "conclusion": "前置查证未确认，本字段待确认。",
+        "conditions": [],
+        "evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-bbabe99be31ce1c130574d8b62a6d343:chunk-b044a43c17f72b2e00f1c26a",
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "file_name": "SPEC2026040200126.pdf",
+        "chunk_id": "chunk-b044a43c17f72b2e00f1c26a",
+        "page": 1,
+        "section": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 3 Description",
+        "quote": "The TCA9617B is a BiCMOS dual bidirectional buffer intended for I2C bus and SMBus systems. The device provides bidirectional voltage-level translation (up-translation and down-translation) between low voltages (down to 0.8V) and higher voltages (2.2V to 5.5V) in mixed-mode applications. This device enables I2C and similar bus systems to be extended, without degradation of performance even during level shifting."
+      },
+      {
+        "id": "doc-d52c828950b2f9fb4d0fb8552dede7ab:chunk-47931451df2de2bc0760d69a",
+        "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "file_name": "SPT20200613738405.pdf",
+        "chunk_id": "chunk-47931451df2de2bc0760d69a",
+        "page": 7,
+        "section": "Functional Description",
+        "quote": "The PI6ULS5V9617A enables I²C-bus or SMBus translation down to V$_{CC(A)}$ as low as 0.6V without degradation of system performance. The PI6ULS5V9617A contains two bidirectional open-drain buffers specifically designed to support up-translation/down-translation between the low voltage (as low as 0.6V) and a 2.5V, 3.3V or 5V I²C-bus or SMBus. All inputs and I/Os are overvoltage tolerant to 5.5V even when the device is unpowered (V$_{CC(B)}$ and/or V$_{CC(A)}$ = 0V)."
+      }
+    ],
+    "warnings": [
+      "缺少就绪原题手册：doc-c5bdf4f96020a08b4e4ac45603572c95: not ingested"
+    ]
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+      "seconds": 26.433,
+      "error": null,
+      "item_statuses": {
+        "failed": 1,
+        "ambiguous": 9
+      },
+      "groups": [
+        {
+          "field_id": "doc0_f0",
+          "field_ids": [
+            "doc0_f0"
+          ],
+          "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+          "status": "partial",
+          "seconds": 26.352,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 2,
+          "model_calls": 3,
+          "tool_limit": 2,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc0_f1",
+          "field_ids": [
+            "doc0_f1",
+            "doc0_f2"
+          ],
+          "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 5
+        },
+        {
+          "field_id": "doc0_f3",
+          "field_ids": [
+            "doc0_f3",
+            "doc0_f4"
+          ],
+          "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 3,
+          "model_limit": 4
+        },
+        {
+          "field_id": "doc0_f5",
+          "field_ids": [
+            "doc0_f5",
+            "doc0_f6"
+          ],
+          "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 6
+        },
+        {
+          "field_id": "doc0_f7",
+          "field_ids": [
+            "doc0_f7",
+            "doc0_f8",
+            "doc0_f9"
+          ],
+          "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 10,
+          "model_limit": 13
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc0_f0",
+            "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+            "evidence_group": "function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f1",
+            "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f2",
+            "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f3",
+            "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc0_f0",
+              "doc0_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f4",
+            "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc0_f0",
+              "doc0_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f5",
+            "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc0_f0",
+              "doc0_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f6",
+            "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc0_f0",
+              "doc0_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f7",
+            "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f8",
+            "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc0_f9",
+            "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc0_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+          "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+          "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+      "seconds": 88.777,
+      "error": null,
+      "item_statuses": {
+        "supported": 1,
+        "failed": 5,
+        "ambiguous": 4
+      },
+      "groups": [
+        {
+          "field_id": "doc1_f0",
+          "field_ids": [
+            "doc1_f0"
+          ],
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "supported",
+          "seconds": 24.835,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 2,
+          "model_calls": 3,
+          "tool_limit": 2,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc1_f1",
+          "field_ids": [
+            "doc1_f1",
+            "doc1_f2"
+          ],
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "partial",
+          "seconds": 20.632,
+          "reason": "本轮查证未完整结束：TimeoutError；本册模型调用达到查证截止时间",
+          "tool_calls": 1,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 5
+        },
+        {
+          "field_id": "doc1_f3",
+          "field_ids": [
+            "doc1_f3",
+            "doc1_f4"
+          ],
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 3,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc1_f5",
+          "field_ids": [
+            "doc1_f5",
+            "doc1_f6"
+          ],
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 4
+        },
+        {
+          "field_id": "doc1_f7",
+          "field_ids": [
+            "doc1_f7",
+            "doc1_f8",
+            "doc1_f9"
+          ],
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "status": "partial",
+          "seconds": 43.258,
+          "reason": "本轮查证未完整结束：TimeoutError；工具调用预算耗尽",
+          "tool_calls": 7,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 10
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc1_f0",
+            "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+            "evidence_group": "function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f1",
+            "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f2",
+            "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f3",
+            "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc1_f0",
+              "doc1_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f4",
+            "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc1_f0",
+              "doc1_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f5",
+            "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc1_f0",
+              "doc1_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f6",
+            "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc1_f0",
+              "doc1_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f7",
+            "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f8",
+            "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc1_f9",
+            "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc1_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+          "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+          "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 10,
+        "model_calls": 9,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+      "seconds": 88.752,
+      "error": null,
+      "item_statuses": {
+        "supported": 1,
+        "failed": 5,
+        "ambiguous": 4
+      },
+      "groups": [
+        {
+          "field_id": "doc2_f0",
+          "field_ids": [
+            "doc2_f0"
+          ],
+          "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+          "status": "supported",
+          "seconds": 24.965,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 2,
+          "model_calls": 3,
+          "tool_limit": 2,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc2_f1",
+          "field_ids": [
+            "doc2_f1",
+            "doc2_f2"
+          ],
+          "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+          "status": "partial",
+          "seconds": 20.586,
+          "reason": "本轮查证未完整结束：TimeoutError；本册模型调用达到查证截止时间",
+          "tool_calls": 1,
+          "model_calls": 3,
+          "tool_limit": 4,
+          "model_limit": 5
+        },
+        {
+          "field_id": "doc2_f3",
+          "field_ids": [
+            "doc2_f3",
+            "doc2_f4"
+          ],
+          "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 3,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc2_f5",
+          "field_ids": [
+            "doc2_f5",
+            "doc2_f6"
+          ],
+          "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 4
+        },
+        {
+          "field_id": "doc2_f7",
+          "field_ids": [
+            "doc2_f7",
+            "doc2_f8",
+            "doc2_f9"
+          ],
+          "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+          "status": "partial",
+          "seconds": 43.173,
+          "reason": "本轮查证未完整结束：TimeoutError；本册模型调用达到查证截止时间",
+          "tool_calls": 4,
+          "model_calls": 4,
+          "tool_limit": 9,
+          "model_limit": 10
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc2_f0",
+            "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+            "evidence_group": "function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f1",
+            "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f2",
+            "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f3",
+            "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc2_f0",
+              "doc2_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f4",
+            "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc2_f0",
+              "doc2_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f5",
+            "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc2_f0",
+              "doc2_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f6",
+            "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc2_f0",
+              "doc2_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f7",
+            "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f8",
+            "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc2_f9",
+            "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc2_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+          "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+          "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 7,
+        "model_calls": 10,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+      "seconds": 25.831,
+      "error": null,
+      "item_statuses": {
+        "failed": 1,
+        "ambiguous": 9
+      },
+      "groups": [
+        {
+          "field_id": "doc3_f0",
+          "field_ids": [
+            "doc3_f0"
+          ],
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "status": "partial",
+          "seconds": 25.769,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 2,
+          "model_calls": 3,
+          "tool_limit": 2,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc3_f1",
+          "field_ids": [
+            "doc3_f1",
+            "doc3_f2"
+          ],
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 5
+        },
+        {
+          "field_id": "doc3_f3",
+          "field_ids": [
+            "doc3_f3",
+            "doc3_f4"
+          ],
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 3,
+          "model_limit": 4
+        },
+        {
+          "field_id": "doc3_f5",
+          "field_ids": [
+            "doc3_f5",
+            "doc3_f6"
+          ],
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 6
+        },
+        {
+          "field_id": "doc3_f7",
+          "field_ids": [
+            "doc3_f7",
+            "doc3_f8",
+            "doc3_f9"
+          ],
+          "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 10,
+          "model_limit": 13
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc3_f0",
+            "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+            "evidence_group": "function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f1",
+            "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f2",
+            "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f3",
+            "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc3_f0",
+              "doc3_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f4",
+            "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc3_f0",
+              "doc3_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f5",
+            "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc3_f0",
+              "doc3_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f6",
+            "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc3_f0",
+              "doc3_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f7",
+            "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f8",
+            "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc3_f9",
+            "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc3_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+          "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+          "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+      "seconds": 24.327,
+      "error": null,
+      "item_statuses": {
+        "failed": 1,
+        "ambiguous": 9
+      },
+      "groups": [
+        {
+          "field_id": "doc4_f0",
+          "field_ids": [
+            "doc4_f0"
+          ],
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "status": "partial",
+          "seconds": 24.299,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 2,
+          "model_calls": 3,
+          "tool_limit": 2,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc4_f1",
+          "field_ids": [
+            "doc4_f1",
+            "doc4_f2"
+          ],
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 5
+        },
+        {
+          "field_id": "doc4_f3",
+          "field_ids": [
+            "doc4_f3",
+            "doc4_f4"
+          ],
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 3,
+          "model_limit": 4
+        },
+        {
+          "field_id": "doc4_f5",
+          "field_ids": [
+            "doc4_f5",
+            "doc4_f6"
+          ],
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 6
+        },
+        {
+          "field_id": "doc4_f7",
+          "field_ids": [
+            "doc4_f7",
+            "doc4_f8",
+            "doc4_f9"
+          ],
+          "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 10,
+          "model_limit": 13
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc4_f0",
+            "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+            "evidence_group": "function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f1",
+            "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f2",
+            "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f3",
+            "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc4_f0",
+              "doc4_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f4",
+            "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc4_f0",
+              "doc4_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f5",
+            "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc4_f0",
+              "doc4_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f6",
+            "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc4_f0",
+              "doc4_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f7",
+            "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f8",
+            "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc4_f9",
+            "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc4_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+          "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+          "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    },
+    {
+      "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+      "seconds": 25.352,
+      "error": null,
+      "item_statuses": {
+        "failed": 1,
+        "ambiguous": 9
+      },
+      "groups": [
+        {
+          "field_id": "doc5_f0",
+          "field_ids": [
+            "doc5_f0"
+          ],
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "status": "partial",
+          "seconds": 25.318,
+          "reason": "工具调用预算耗尽",
+          "tool_calls": 2,
+          "model_calls": 3,
+          "tool_limit": 2,
+          "model_limit": 3
+        },
+        {
+          "field_id": "doc5_f1",
+          "field_ids": [
+            "doc5_f1",
+            "doc5_f2"
+          ],
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 5
+        },
+        {
+          "field_id": "doc5_f3",
+          "field_ids": [
+            "doc5_f3",
+            "doc5_f4"
+          ],
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 3,
+          "model_limit": 4
+        },
+        {
+          "field_id": "doc5_f5",
+          "field_ids": [
+            "doc5_f5",
+            "doc5_f6"
+          ],
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 4,
+          "model_limit": 6
+        },
+        {
+          "field_id": "doc5_f7",
+          "field_ids": [
+            "doc5_f7",
+            "doc5_f8",
+            "doc5_f9"
+          ],
+          "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+          "status": "partial",
+          "seconds": 0.0,
+          "reason": "dependency_unresolved",
+          "tool_calls": 0,
+          "model_calls": 0,
+          "tool_limit": 10,
+          "model_limit": 13
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "doc5_f0",
+            "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+            "evidence_group": "function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f1",
+            "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f2",
+            "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+            "evidence_group": "pinout",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f3",
+            "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc5_f0",
+              "doc5_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f4",
+            "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc5_f0",
+              "doc5_f1"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f5",
+            "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc5_f0",
+              "doc5_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f6",
+            "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+            "evidence_group": "electrical",
+            "depends_on": [
+              "doc5_f0",
+              "doc5_f2"
+            ],
+            "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f7",
+            "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f8",
+            "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "doc5_f9",
+            "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+            "evidence_group": "function",
+            "depends_on": [
+              "doc5_f0"
+            ],
+            "activation_condition": "确认是电平转换器件。",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+          "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+          "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 12,
+        "max_model_calls": 16,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "planned_comparison",
+    "reason": null,
+    "input_items": 60,
+    "input_evidence": 2,
+    "derivations": [],
+    "derivation_methods": {},
+    "derivation_assessments": [],
+    "seconds": 0.001
+  },
+  "review_plan": {
+    "documents": [
+      {
+        "document_id": "doc-1f0289f623c0c36e847db63188de4bdb",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc0_f0",
+              "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+              "evidence_group": "function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f1",
+              "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f2",
+              "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f3",
+              "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc0_f0",
+                "doc0_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f4",
+              "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc0_f0",
+                "doc0_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f5",
+              "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc0_f0",
+                "doc0_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f6",
+              "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc0_f0",
+                "doc0_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f7",
+              "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f8",
+              "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc0_f9",
+              "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc0_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+            "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+            "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc1_f0",
+              "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+              "evidence_group": "function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f1",
+              "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f2",
+              "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f3",
+              "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc1_f0",
+                "doc1_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f4",
+              "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc1_f0",
+                "doc1_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f5",
+              "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc1_f0",
+                "doc1_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f6",
+              "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc1_f0",
+                "doc1_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f7",
+              "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f8",
+              "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc1_f9",
+              "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc1_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+            "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+            "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-d52c828950b2f9fb4d0fb8552dede7ab",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc2_f0",
+              "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+              "evidence_group": "function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f1",
+              "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f2",
+              "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f3",
+              "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc2_f0",
+                "doc2_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f4",
+              "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc2_f0",
+                "doc2_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f5",
+              "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc2_f0",
+                "doc2_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f6",
+              "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc2_f0",
+                "doc2_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f7",
+              "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f8",
+              "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc2_f9",
+              "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc2_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+            "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+            "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-7c5708befef9d79bb72d1e2662892cba",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc3_f0",
+              "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+              "evidence_group": "function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f1",
+              "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f2",
+              "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f3",
+              "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc3_f0",
+                "doc3_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f4",
+              "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc3_f0",
+                "doc3_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f5",
+              "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc3_f0",
+                "doc3_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f6",
+              "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc3_f0",
+                "doc3_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f7",
+              "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f8",
+              "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc3_f9",
+              "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc3_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+            "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+            "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-4ce0877e9e6e63dcfe1762d50d55bad4",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc4_f0",
+              "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+              "evidence_group": "function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f1",
+              "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f2",
+              "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f3",
+              "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc4_f0",
+                "doc4_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f4",
+              "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc4_f0",
+                "doc4_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f5",
+              "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc4_f0",
+                "doc4_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f6",
+              "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc4_f0",
+                "doc4_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f7",
+              "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f8",
+              "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc4_f9",
+              "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc4_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+            "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+            "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+          ],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-386d6cd014e7d3bea45de7752ab48ed6",
+        "plan": {
+          "fields": [
+            {
+              "id": "doc5_f0",
+              "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+              "evidence_group": "function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f1",
+              "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f2",
+              "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+              "evidence_group": "pinout",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f3",
+              "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc5_f0",
+                "doc5_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f4",
+              "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc5_f0",
+                "doc5_f1"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f5",
+              "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc5_f0",
+                "doc5_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f6",
+              "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+              "evidence_group": "electrical",
+              "depends_on": [
+                "doc5_f0",
+                "doc5_f2"
+              ],
+              "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f7",
+              "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f8",
+              "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "doc5_f9",
+              "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+              "evidence_group": "function",
+              "depends_on": [
+                "doc5_f0"
+              ],
+              "activation_condition": "确认是电平转换器件。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+            "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+            "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+          ],
+          "omitted_requests": []
+        }
+      }
+    ],
+    "shared_plan": {
+      "fields": [
+        {
+          "id": "is_translator",
+          "question": "该器件是否具备逻辑电平转换功能？根据手册的器件描述或功能说明回答是/否。",
+          "evidence_group": "function",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "input_pins",
+          "question": "适用封装中，哪些信号管脚可作为输入？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+          "evidence_group": "pinout",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认是电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "output_pins",
+          "question": "适用封装中，哪些信号管脚可作为输出？列出名称及引脚号，并标明双向管脚和适用端口或方向。",
+          "evidence_group": "pinout",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认是电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "vil",
+          "question": "输入管脚的 VIL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+          "evidence_group": "electrical",
+          "depends_on": [
+            "is_translator",
+            "input_pins"
+          ],
+          "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "vih",
+          "question": "输入管脚的 VIH 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电和测试条件。",
+          "evidence_group": "electrical",
+          "depends_on": [
+            "is_translator",
+            "input_pins"
+          ],
+          "activation_condition": "确认是电平转换器件；仅查作为输入的信号端口或方向。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "voh",
+          "question": "输出管脚的 VOH 规格值或表达式是多少？按适用端口或方向标注，并保留手册条件；如未规定 VOH，区分外部上拉形成的高电平与器件自身的输出规格。",
+          "evidence_group": "electrical",
+          "depends_on": [
+            "is_translator",
+            "output_pins"
+          ],
+          "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "vol",
+          "question": "输出管脚的 VOL 规格值或表达式是多少？按适用端口或方向标注，并保留手册规定的供电、负载电流等测试条件。",
+          "evidence_group": "electrical",
+          "depends_on": [
+            "is_translator",
+            "output_pins"
+          ],
+          "activation_condition": "确认是电平转换器件；仅查作为输出的信号端口或方向。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "open_drain",
+          "question": "是否支持开漏（open-drain、OD）输出？回答是/否/不支持，标明相关引脚名称或编号，区分开漏输出与仅兼容外部开漏信号。",
+          "evidence_group": "function",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认是电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "direction_current",
+          "question": "是否依靠外部输入驱动电流来识别转换方向？回答是/否/不支持，说明手册描述的方向判定机制及相关引脚名称或编号；区分驱动或灌电流要求与方向判定机制。",
+          "evidence_group": "function",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认是电平转换器件。",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "external_dir",
+          "question": "转换方向是否需要外部控制 DIR 或其他方向选择引脚？回答是/否/不支持，并给出相关引脚名称或编号；区分方向控制与使能控制。",
+          "evidence_group": "function",
+          "depends_on": [
+            "is_translator"
+          ],
+          "activation_condition": "确认是电平转换器件。",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [
+        "各册仅核查该器件代码映射的目标型号及适用封装；同册覆盖多个目标型号时分别保留适用分支，不推定等价。",
+        "逐项保留手册依据；布尔项按是/否/不支持报告，不能以未查到规格代替否定结论。若确认不是电平转换器件，仅返回分类及依据。",
+        "引脚方向按端口的实际使用判断；若手册定义为双向，则同一引脚可同时列入输入与输出。"
+      ],
+      "omitted_requests": []
+    },
+    "comparisons": [],
+    "omitted_requests": []
+  },
+  "planning_trace": {
+    "mode": "model",
+    "seconds": 24.993,
+    "budget_seconds": 45,
+    "shared_template": true,
+    "shared_fields": 10,
+    "expanded_fields": 60
+  },
+  "seconds": 128.486,
+  "model_calls": 32,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "read_document_sections",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

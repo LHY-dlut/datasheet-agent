@@ -192,6 +192,10 @@ class IngestionService:
         if document.status is not DocumentStatus.FAILED:
             raise RuntimeError("only failed documents can be retried")
         job = await asyncio.to_thread(self.repository.get_job, document_id)
+        if job and job.remote_status == "submission_unknown" and not job.task_id:
+            raise RuntimeError(
+                "MinerU submission outcome unknown; reconcile remote job before retry"
+            )
         task_id = (
             job.task_id
             if job and job.remote_status not in {"failed", "partial", "canceled", "not_found"}
@@ -265,7 +269,17 @@ class IngestionService:
                     )
                     try:
                         submitted = await self.mineru.submit(document.source_path)
-                    except MinerUError:
+                    except MinerUError as exc:
+                        if exc.submission_outcome_unknown:
+                            await asyncio.to_thread(
+                                self.repository.save_job,
+                                document_id,
+                                task_id=None,
+                                remote_status="submission_unknown",
+                                attempts=attempts,
+                                error=str(exc),
+                            )
+                            raise
                         if attempts >= self.settings.ingestion_max_attempts:
                             raise
                         await asyncio.sleep(self.settings.ingestion_retry_delay_seconds)

@@ -1,0 +1,81 @@
+{
+  "experiment": "internal49-latest-20261209",
+  "counts_unchanged": true,
+  "all_final_failures_and_pass_regressions": [
+    {
+      "child_id": "q010-db423e9011bc",
+      "before": "pass",
+      "after": "partial",
+      "preheld_reference": false,
+      "kind": "completeness_or_question_gold_scope_review",
+      "question": "仅根据指定的这一份手册，针对目标型号 DS25Q4CB-16IA2 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请判断pin_name为RESET_N|RFU的pin 3的管脚类型，即判断它是输入管脚还是输出管脚。然后根据管脚类型查询相关信息：如果它是输入管脚，请查询复位输入电平阈值（VIH/VIL）、复位输入最小脉冲宽度要求、复位输入上升/下降时间要求、上电复位电平要求（高电平有效还是低电平有效）。如果它是输出管脚，请查询复位输出高电平阈值(VOH)、复位输出低电平阈值(VOL)、复位输出脉冲宽度、复位输出上升/下降时间(tr/tf)、是否有内部上拉/下拉电阻。",
+      "answer": "按指定手册的 **16-pin SOP 300-mil** 引脚表，**pin 3 是独立的硬件复位输入（`/RESET`，I），不是输出**；表中该脚标为 `/RESET`，未标为 `RFU`（第 7 页，表 1a）。[chunk-237f25acdac8cb383b5fa492]\n\n未能从手册可检索内容独立核实完整订货号 `DS25Q4CB-16IA2` 与该封装的对应关系。以下是本册对上述 `/RESET` 输入给出的规格。\n\n| 查询项 | 手册规格 |\n|---|---|\n| 输入高电平 \\(V_{IH}\\) | Min：\\(0.7V_{CC}\\)；Typ：未提供；Max：\\(V_{CC}+0.4\\,\\mathrm V\\)。这是第 89 页 DC 表的通用输入规格，表头条件为 \\(V_{CC}=2.7\\text{–}3.6\\,\\mathrm V\\)，\\(T_A=-40^\\circ\\mathrm C\\) 至 \\(85/105/125^\\circ\\mathrm C\\)；该行无附加测试条件。[chunk-9c943f593aad1c6bf0bdaa18] [chunk-9104fb54df3fd8fe6fe3fcd7] |\n| 输入低电平 \\(V_{IL}\\) | Min：\\(-0.5\\,\\mathrm V\\)；Typ：未提供；Max：\\(0.3V_{CC}\\)。同一 DC 表头条件，该行无附加测试条件（第 89 页）。[chunk-44844be9708cce98144eb86a] [chunk-9104fb54df3fd8fe6fe3fcd7] |\n| 最小复位脉冲宽度 | `/RESET` 低电平脉冲 \\(t_{RLRH}\\)（\\(t_{RESET}\\)）Min：**1 µs**（第 92 页，图 61 下方时序表）。[chunk-0eac02de296e9be0a79c05cb] [chunk-20218a97835c35e56dd6407f] |\n| 复位输入上升／下降时间 | 未找到 `/RESET` 专用的上升／下降时间要求。第 87 页的 **< 5 ns** 是输入脉冲的 AC 测量条件，不是 `/RESET` 专用时序限值。[chunk-defeea9ff995725dbe2a28b3] |\n| 上电复位电平 | 外部硬件 `/RESET` **低电平有效**（第 13 页）。[chunk-20218a97835c35e56dd6407f] 未找到上电期间必须额外施加 `/RESET` 低脉冲的要求。 |",
+      "judge_rationale": "The central pin identification and requested numerical values are correct, but the answer leaves out an explicit wiring requirement and several timing distinctions supplied by the reference.",
+      "judge_errors": [
+        "Does not state that the dedicated /RESET pin must be connected to VCC when hardware reset is unused.",
+        "Does not explicitly say that the manual gives no /RESET-specific VIH/VIL limits.",
+        "Omits the 40 ns minimum hold time before the next operation, the distinct recovery maxima for read/program and erase, and the note that shorter pulses may work but 1 µs is recommended for reliability."
+      ],
+      "score_changed_by_audit": false
+    },
+    {
+      "child_id": "q011-ea69a7b981ea",
+      "before": "pass",
+      "after": "partial",
+      "preheld_reference": false,
+      "kind": "completeness_or_question_gold_scope_review",
+      "question": "仅根据指定的这一份手册，针对目标型号 TCA9617BDGKR 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请提供该器件信号输入输出管脚在最坏工况下的最大输出低电平电压 VOL(max) 的确切数值。具体请给出 SCL1/SDA1 (Side-1) 和 SCL2/SDA2 (Side-2) 各自的 VOL(max) 最大值是多少（如果数据手册给出 max 值请给出；如果只有典型值没有 max 值请明确说明）。另外请给出该器件各输入侧的输入低电平阈值 VIL(max) 的值。",
+      "answer": "TCA9617BDGKR 的两个 I²C 总线侧均给出了 \\(V_{OL}\\) 的 **Max** 规格，不是只有典型值。[chunk-783bc6f1d59b88b799fc9735] [chunk-718cdebf48770b3c4c8683c5]\n\n指定手册第 5 页 §5.5 的表头条件为：\\(V_{CCB}=2.2\\text{–}5.5\\,\\mathrm{V}\\)、GND = 0 V、\\(T_A=-40\\text{ 至 }85\\,^\\circ\\mathrm{C}\\)（除非另有说明）。[chunk-3de7051ab41a1b875a3a2315]\n\n| 总线侧（手册管脚名） | 输出低电平 \\(V_{OL}(\\max)\\) | 输入低电平阈值 \\(V_{IL}(\\max)\\) |\n|---|---|---|\n| Side‑1：SCL1/SDA1（SCLA/SDAA） | **0.23 V**，\\(I_{OL}=30\\,\\mathrm{mA}\\)。[chunk-783bc6f1d59b88b799fc9735] | **\\(0.3\\times V_{CCA}\\)**（单位：V）。[chunk-9fd9a104806b0a0583bcc092] |\n| Side‑2：SCL2/SDA2（SCLB/SDAB） | **0.58 V**，\\(I_{OL}=100\\,\\mathrm{\\mu A}\\) 或 \\(30\\,\\mathrm{mA}\\)，且 \\(V_{ILA}=0\\,\\mathrm{V}\\)。[chunk-718cdebf48770b3c4c8683c5] | **0.4 V**。[chunk-ff801b366e1ab9d92fc68240] |",
+      "judge_rationale": "The two bus-side VOL and VIL maxima are correct and well supported, but the answer does not cover the EN input threshold required by the reference.",
+      "judge_errors": [
+        "Missing EN VIL(max) = 0.3 × VCCB."
+      ],
+      "score_changed_by_audit": false
+    },
+    {
+      "child_id": "q015-a3d1a37f19fe",
+      "before": "fail",
+      "after": "fail",
+      "preheld_reference": false,
+      "kind": "unsupported_structure_inference",
+      "question": "仅根据指定的这一份手册，针对目标型号 SN74CB3Q3257DBQR 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请判断当前器件的管脚类型，分类及判断标准：\na.OC（Open-Collector）/OD（Open-Drain）类型的输出管脚；\nb.会拉低信号的输入管脚：NPN BJT输入（基极接信号）、PMOS输入且栅极无上拉、Input结构为OD/OC的器件、有内部下拉电阻的输入；\nc.不会拉低的输入管脚：CMOS/TTL标准输入、有内部上拉电阻的输入、仅高阻输入；\nd.三极管的输入管脚；\ne.其他输入管脚；\nf.其他输出管脚。\n\n请判断该器件的引脚1类型属于哪一类？",
+      "answer": "**SN74CB3Q3257DBQR 的引脚 1 属于 c 类：不会主动拉低信号的输入管脚。** 手册表 4-1（第 3 页）将引脚 1 标为 **S（选择输入）**，类型为 **I（Input）**；第 7.3 节（第 11 页）说明控制输入可由 TTL 或 5 V／3.3 V CMOS 输出驱动，因此按题给标准归为 CMOS/TTL 兼容输入。[chunk-5979f48d949b3785727208da] [chunk-9da7468b5ec2df03ce14cb38]",
+      "judge_rationale": "The manual identifies pin 1 as a digital select input but does not establish the electrical criteria for class c. Under the reference classification, pin 1 belongs to class e.",
+      "judge_errors": [
+        "Treats compatibility with TTL/CMOS drivers as proof that the pin meets the class-c criteria.",
+        "Does not note that the manual leaves the input-stage structure and internal pull resistors unspecified."
+      ],
+      "score_changed_by_audit": false
+    },
+    {
+      "child_id": "q015-4ffd1beeeb28",
+      "before": "fail",
+      "after": "fail",
+      "preheld_reference": false,
+      "kind": "unsupported_structure_inference",
+      "question": "仅根据指定的这一份手册，针对目标型号 TPW3257-SS3R-S 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请判断当前器件的管脚类型，分类及判断标准：\na.OC（Open-Collector）/OD（Open-Drain）类型的输出管脚；\nb.会拉低信号的输入管脚：NPN BJT输入（基极接信号）、PMOS输入且栅极无上拉、Input结构为OD/OC的器件、有内部下拉电阻的输入；\nc.不会拉低的输入管脚：CMOS/TTL标准输入、有内部上拉电阻的输入、仅高阻输入；\nd.三极管的输入管脚；\ne.其他输入管脚；\nf.其他输出管脚。\n\n请判断该器件的引脚1类型属于哪一类？",
+      "answer": "**引脚 1 按电气特性归为 c 类：不会拉低信号的输入管脚。** 手册第 4 页表 1 将引脚 1 标为 **S（选择输入）**；第 7 页规定，在 \\(V_{IN}=0\\ \\mathrm{V}\\) 或 \\(V_{CC}\\) 时，控制输入漏电流最大为 ±1 µA，支持按高阻逻辑输入归类，但不能据此确认内部是 CMOS 还是 TTL 结构。[chunk-a656068a9db1b6a9d52ce555] [chunk-2f2b1dce6ee344ffcc54875e]\n\n型号核对：手册第 18 页列出的订购型号是 **TPW3257-SS3R**，未确认带末尾 `-S` 的完整料号。[chunk-76e1cfbf9009afdc42aa22fe]",
+      "judge_rationale": "手册确认引脚 1 是数字选择输入，但未说明输入级结构或内部上下拉，因此按参考标准应归为 e 类（其他输入）。",
+      "judge_errors": [
+        "将引脚 1 误归为 c 类；仅凭两个测试电压下的漏电流上限，不能确认其为仅高阻、不会拉低信号的输入。"
+      ],
+      "score_changed_by_audit": false
+    },
+    {
+      "child_id": "q017-c5bdf4f96020",
+      "before": "fail",
+      "after": "fail",
+      "preheld_reference": true,
+      "kind": "known_source_variant_dispute",
+      "question": "仅根据指定的这一份手册，针对目标型号 TPT29617A-VS1R-S 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请回答以下问题并给出依据：1) 该器件是否为电平转换器件（电平移动器/电平 translator）？若不是则跳过后面的问题，直接返回结果 2) 如果是，请给出信号输入和输出管脚的引脚号（pin number）及输入管脚的VIL,VIH值，输出管脚的VOH值，VOL值 3) 是否支持 OD 门（open-drain）输出？4) 是否依靠外部输入驱动电流来实现转换方向的识别（如 DIR 引脚需外部控制）？请逐项回答是/否/不支持，并引用引脚名称或编号。",
+      "answer": "**型号核对：**指定手册的订购表（第 19 页）列出的是 **TPT29617A-VS1R（8 引脚 MSOP）**，未找到带 `-S` 的完整订货号，无法仅凭本册确认两者等同。以下四项是本册对 **TPT29617A-VS1R** 给出的结果，不是对 `-S` 后缀的独立确认。[chunk-9f73f97b662bfb2dd1557f69]\n\n**1）是否为电平转换器件？是。** 手册将 TPT29617A 定义为双通道、双向 I²C 电平转换器及中继器，用于 SDA 和 SCL 信号（第 10 页，Overview）。[chunk-2b4287477efd489e93908a98]\n\n**2）信号引脚及电平。** 下列四个信号脚均为双向 I/O。第 6 页电气特性表的默认测试条件为 \\(V_{\\mathrm{REF1}}=0.8\\text{–}5.5\\,\\mathrm V\\)、\\(V_{\\mathrm{REF2}}=2.2\\text{–}5.5\\,\\mathrm V\\)、GND = 0 V、\\(T_A=-40\\text{ 至 }+125\\,^\\circ\\mathrm C\\)，除非另有注明。[chunk-6f4a4ce41a59c2b36b2f4a48] [chunk-6e379c5a819c1f9025e4598b]\n\n| 双向信号引脚（第 4 页） | 输入 \\(V_{IL}\\) | 输入 \\(V_{IH}\\) | 输出 \\(V_{OL}\\) |\n|---|---|---|---|\n| **SCL1（2 脚）、SDA1（3 脚）** [chunk-ed6a61f5d9735ee31f038851] [chunk-bb9960a9af9ba94a65d86a6d] | Max：\\(0.3\\times V_{\\mathrm{REF1}}\\) [chunk-a8ba9eb50fc5f2b913884bc4] | Min：\\(0.7\\times V_{\\mathrm{REF1}}\\)；Max：5.5 V [chunk-fb87b03cf5446a1f0efa3b03] | Typ：0.1 V；Max：0.2 V（\\(I_{OL}=13\\,\\mathrm{mA}\\)）[chunk-001020810ac2ab0204614ec2] |\n| **SCL2（7 脚）、SDA2（6 脚）** [chunk-db7b2f57cdb85702b4d2a49d] [chunk-92ac8faefc2c48258600ba73] | Max：0.4 V [chunk-ff7b72c8f689b5c6ab854f6a] | Min：\\(0.7\\times V_{\\mathrm{REF2}}\\)；Max：5.5 V [chunk-b4959a8fa9d8eb31c6ce869a] | Typ：0.5 V；Max：0.6 V（\\(I_{OL}=150\\,\\mu\\mathrm A\\) 或 \\(13\\,\\mathrm{mA}\\)，\\(V_{ILA}=0\\,\\mathrm V\\)）[chunk-ff8b8e190edd3fe6f15f70ae] |\n\n**输出 \\(V_{OH}\\)：**手册未给出数值。两侧总线的逻辑高电平由各自的外部上拉电阻提供（第 11 页，I²C-bus systems）。[chunk-ec6727216d02d26bdeb87ad7]\n\n**3）是否支持 OD（开漏）输出？是。** **SCL1、SDA1、SCL2、SDA2** 支持开漏输入和输出（第 1 页，Features；第 10 页，Overview）。[chunk-140bb485558af1511bf61bcc] [chunk-2b4287477efd489e93908a98]\n\n**4）是否靠外部输入驱动电流识别方向，或需要外部控制 DIR？否。** 手册描述的是**电压检测**：一侧的 SCL 或 SDA 被外部总线驱动器拉低后，内部电路检测下降沿并驱动另一侧拉低，无需外部选择方向（第 12–13 页，Typical Application）。**EN（5 脚）**是高有效使能输入，不是方向控制输入（第 4、11 页）。[chunk-f186611d1cb6885de7bfef68] [chunk-dc505be25eb8208cbb3cc9d7] [chunk-920a1f7ab346f94a937f51b6] [chunk-dd8b7beec1da2e1bc9f7a69c]",
+      "judge_rationale": "四个信号脚的参数、开漏输出以及无需 DIR 的结论基本正确，但候选答案明确不将这些结果用于指定型号，而参考订购表直接确认了该型号。这是对答题对象的关键错误。",
+      "judge_errors": [
+        "错误声称指定手册未列出 TPT29617A-VS1R-S，并将全部结果限定为另一订货号。",
+        "遗漏 EN（5 脚）的 VIL 最大值 0.3×VREF2，以及 VIH 最小值 0.7×VREF2、最大值 5.5 V。"
+      ],
+      "score_changed_by_audit": false
+    }
+  ],
+  "note": "Two true persistent classification gaps; TPT29617A-S uses known disputed historical reference; two pass->partial cases need completeness/scope review. No rejudge or Gold edits performed."
+}

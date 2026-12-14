@@ -168,6 +168,7 @@ class Evidence(StrictModel):
     rrf_score: float | None = Field(default=None, ge=0)
     rerank_score: float | None = None
     text: str = Field(min_length=1)
+    footnotes: list[str] = Field(default_factory=list)
 
 
 class ParameterValue(StrictModel):

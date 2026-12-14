@@ -1,0 +1,33 @@
+.....................................................................s.. [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 52%]
+........................................................................ [ 62%]
+........................................................................ [ 73%]
+........................................................................ [ 83%]
+.....F.............................F.................................... [ 94%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+___________________________ test_mineru_v4_defaults ____________________________
+tests/unit/test_config.py:55: in test_mineru_v4_defaults
+    assert str(settings.mineru_url) == "http://10.233.179.130:7000/"
+E   AssertionError: assert 'http://127.0.0.1:8001/' == 'http://10.233.179.130:7000/'
+E     
+E     - http://10.233.179.130:7000/
+E     + http://127.0.0.1:8001/
+___________________ test_probe_reports_unconfigured_services ___________________
+tests/unit/test_health_probe.py:20: in test_probe_reports_unconfigured_services
+    assert all(item.state is ServiceState.NOT_CONFIGURED for item in report.services.values())
+E   assert False
+E    +  where False = all(<generator object test_probe_reports_unconfigured_services.<locals>.<genexpr> at 0x7fe340d879f0>)
+=============================== warnings summary ===============================
+src/datasheet_agent/agent/chat.py:10
+  /root/autodl-tmp/datasheet-stack/app-leader-format-57a9874/src/datasheet_agent/agent/chat.py:10: LangChainBetaWarning: `langchain.mcp` is in beta. It is actively being worked on, so the API may change.
+    from langchain.mcp import MCPAdapter
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_config.py::test_mineru_v4_defaults - AssertionError: a...
+FAILED tests/unit/test_health_probe.py::test_probe_reports_unconfigured_services
+2 failed, 684 passed, 1 skipped, 4 deselected, 1 warning in 56.33s

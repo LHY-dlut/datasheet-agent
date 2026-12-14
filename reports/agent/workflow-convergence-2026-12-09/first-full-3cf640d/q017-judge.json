@@ -1,0 +1,121 @@
+{
+  "run_type": "judge_paired_answers",
+  "gold_sha256": "54a85f9ba372b5f9f0b1d7ec1fa22293ce3cbedc05dac95d0d47f85365f0d376",
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "evidence_window": 24,
+  "model": "gpt-6.2-sol",
+  "rows": [
+    {
+      "arm": "before",
+      "answer_sha256": "aff9a5b0db24a493efb38ff3bcdc4a690a1c9c1df3d03b79385dc836f4c6a320",
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly answers all four parts for three models, but leaves four of the seven reference datasheet records unanswered."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "Reported pin numbers and voltage values match the reference for the three covered models, but the other models' values are missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Reported voltage, current, and temperature units and scale factors are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Reported minimum, typical, and maximum values are correctly labeled, and no numeric VOH is invented."
+        },
+        "condition_completeness": {
+          "score": 2,
+          "reason": "Includes the key load conditions for the covered models, but omits NCA9617A general and typical test conditions and does not cover the remaining variants."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "The cited excerpts support the main conclusions and several exact specifications, but do not directly substantiate every page-cited detail."
+        },
+        "errors": [
+          "Leaves PCA9617ADP, PI6ULS5V9617AUEX and its PCN record, and both TPT29617A order variants unanswered despite supplied reference evidence.",
+          "Omits the NCA9617A-DMSR electrical table's general supply and temperature conditions and typical-value setup."
+        ],
+        "rationale": "The three covered models are answered accurately, including TI's unusual B-side VIH reference to VCCA. The missing four datasheet records make the answer materially incomplete.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": [
+        "chunk-e5b126477afb35f77f65f554",
+        "chunk-d79171dac92fafce90ce3c1b",
+        "chunk-227923ff6f92ae1b223f4ea2",
+        "chunk-718cdebf48770b3c4c8683c5",
+        "chunk-1ce20f0309ec72eb6315be78",
+        "chunk-84d076eef3520a1a3e98b132",
+        "chunk-29c473651a3b9c13ce96f8da",
+        "chunk-79b901fabe3a8f92ed6a1271",
+        "chunk-0daa853650db7d450c577018",
+        "chunk-cdc5355dc74abdd48584629b",
+        "chunk-8dc0018ee192611e80ef267b",
+        "chunk-dee37bd51adc65ebc110ab1d",
+        "chunk-aeb6feac9d23718ac80fb19c",
+        "chunk-9660c08f0e0dfc6c57b20489",
+        "chunk-62d2e8067a3408293067b63c",
+        "chunk-005f39e22649813d605ac9b8",
+        "chunk-4ed0cafd91445a810722d124",
+        "chunk-4911f87b0314f966e6c16962",
+        "chunk-9fd9a104806b0a0583bcc092",
+        "chunk-2119e2e89291c0b4c7000b4b",
+        "chunk-d773d66f2f600c467249ed1c",
+        "chunk-7fa4ea986fb0e59d8234c7ec",
+        "chunk-33e2cb977c465c0a3c042901",
+        "chunk-2d4fd956af46a5a19b74e464"
+      ]
+    },
+    {
+      "arm": "after",
+      "answer_sha256": "1f3eb69eceb51f4d09e39f68917c65f76ac79cc75f42c786cd5e790def5a0fe5",
+      "judge": {
+        "case_id": 14,
+        "verdict": "fail",
+        "response_correct": false,
+        "semantic_correctness": {
+          "score": 0,
+          "reason": "Only reports verification failure; none of the four requested parts is answered."
+        },
+        "numeric_correctness": {
+          "score": 0,
+          "reason": "Omits all requested pin numbers and specified VIL, VIH, and VOL values."
+        },
+        "unit_correctness": {
+          "score": 0,
+          "reason": "Provides no voltage values or units for the requested specifications."
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "Omits the minimum, typical, and maximum distinctions and does not identify VOH as unspecified."
+        },
+        "condition_completeness": {
+          "score": 0,
+          "reason": "Provides no package-specific pinout or electrical test conditions."
+        },
+        "citation_groundedness": {
+          "score": 0,
+          "reason": "Cites no datasheet evidence."
+        },
+        "errors": [
+          "Does not state that the listed devices are bidirectional I²C/SMBus level translators with open-drain I/O.",
+          "Omits signal pin assignments, model-specific voltage specifications, and the absence of a numerical VOH specification.",
+          "Does not explain that direction is determined internally from bus voltage thresholds and that EN is an enable pin, not a DIR pin."
+        ],
+        "rationale": "The supplied datasheet evidence supports answers to all four parts, but the candidate reports a timeout and provides no substantive answer.",
+        "confidence": 1.0,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": []
+    }
+  ]
+}

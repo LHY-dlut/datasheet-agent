@@ -1,0 +1,921 @@
+{
+  "experiment_id": "parallel-field-q011-recheck",
+  "run_type": "rerun_agent",
+  "formal_benchmark": false,
+  "selected": 1,
+  "available_frozen49": 49,
+  "full_candidates": 75,
+  "unrun_missing_evidence": 26,
+  "selection_policy": "One diagnostic case with dependency and independent bus fields",
+  "code_commit": "41d3f1c",
+  "baseline_current49_report_sha256": "daa9196e8713af27ec11aa13bc5c26003efde55214daa24ca322a5134e650164",
+  "candidate_sha256": "32bcfddce660749c42b95bd5264ba4e1fa7f3485b0fefec33c2d9f14677a6612",
+  "source_yaml_sha256": "ce2ebba0d7560028a998595b3b0f1d57e526c04e36749be2e7007e3c1e39c8cc",
+  "concurrency": 1,
+  "timeout": 600,
+  "recursion_limit": 40,
+  "settings": {
+    "field_workflow_enabled": true,
+    "field_workflow_timeout_seconds": 300,
+    "field_workflow_max_tool_calls": 32,
+    "field_workflow_max_model_calls": 24,
+    "field_workflow_concurrency": 2
+  },
+  "not_selected_ready_ids": [
+    "q001-10a2307db8c8",
+    "q001-a244b0f8bd60",
+    "q001-ab9bf944773b",
+    "q002-89e207f5a961",
+    "q002-1e884c303a99",
+    "q003-471449bcb2e9",
+    "q003-7b2efeb27a89",
+    "q004-5c98715f181e",
+    "q004-30b321bd0d25",
+    "q004-682c51f78440",
+    "q004-db423e9011bc",
+    "q004-292558888496",
+    "q010-5c98715f181e",
+    "q010-30b321bd0d25",
+    "q010-682c51f78440",
+    "q010-292558888496",
+    "q011-c5bdf4f96020",
+    "q011-ec835b6fda36",
+    "q011-f7f75dc4cc30",
+    "q011-b09e51ba9495",
+    "q011-67dde2d9fb39",
+    "q011-386d6cd014e7",
+    "q013-372ce91351dd",
+    "q014-3097ae9f7378",
+    "q014-815804611fc1",
+    "q014-a8db19f95ef6",
+    "q014-d02d0fd80f9a",
+    "q014-ea64f3bf9a6f",
+    "q017-c5bdf4f96020",
+    "q017-ec835b6fda36",
+    "q017-ea69a7b981ea",
+    "q017-f7f75dc4cc30",
+    "q017-b09e51ba9495",
+    "q017-67dde2d9fb39",
+    "q017-386d6cd014e7",
+    "q018-74dd7ee34f28",
+    "q019-52babf459933",
+    "q020-7104961eaf77",
+    "q020-40eea93fd1d4",
+    "q020-bde1033aebdb",
+    "q020-52f923f6dfbd",
+    "q020-d3ec1183ecc1",
+    "q020-6241b51c69fc"
+  ],
+  "reference_policy": "Same original references/Judge as current49. All references remain unreviewed; BSO preheld. No Gold modification/rejudge to pass.",
+  "previous_v1_report_sha256": "209e8a371c7cb2a755eb4d1225a181fe803c0242414ff8275f160a168ef16ecc",
+  "runtime_business_policy": "Explicit user clarification: confirmed input with unknown internal structure/pulls uses question-defined other-input/e fallback, with unknown structure stated. Does not resolve target model/package/direction uncertainty.",
+  "change_scope": "New runtime business rule plus qualified source-fact retention and blocked-dependency status repair; no Gold/Judge/corpus changes. Multiple changes; not a pure causal ablation.",
+  "started_at": "2026-12-09T08:16:48.998441+00:00",
+  "status": "finished",
+  "input_sha256": "34699096a4da205a55df5070bd69d67c1bfd35c4f25a5628f0df6724b2c99e41",
+  "agent_path": "original_chat_optin_field_workflow",
+  "system_prompt": "你是一个器件手册问答 Agent，负责根据用户提供的器件代码下载手册，或使用用户指定的已入库手册回答问题。使用工具完成手册定位、下载、入库和检索；入库后确认状态为 ready 再检索。有多个候选手册时先询问用户选择，不擅自选择。严格忠实于工具查询到的手册内容，禁止自行发挥或胡编乱造；没有查到相关信息时直接回复未找到相关信息。回答参数时保留单位、Min/Typ/Max 和测试条件，并注明工具返回的页码或章节。工具参数错误不代表手册没有相关内容，应根据错误提示修正调用参数。无法完成工具查询时如实说明失败，不得编造查询结果。只回答被直接问到的参数；不要主动扩展无关参数，也不要给没有工具证据支撑的推论。确实需要补充上下文时，补充内容必须逐条给出 chunk_id 或章节号，否则宁可不写。本次引用要求：上述页码、章节仅作辅助定位，不能替代原始 chunk_id。每项有依据的事实结论后必须附工具真实返回的原始ID，如 [chunk-实际ID]；只引用支持该结论的片段，不得编造或改写ID。未找到所需信息可以明确拒答且不附引用，不得为凑引用附上无关片段。只回答问题点名的数值属性；只问典型值就不展开最大/最小值，只问最大值就不展开典型/最小值。用户未指定测试条件时，必须先核对表头默认条件和同参数各条件行，不能把特殊工况行的值当成默认值；需要时补读对应参数表与表头条件。验证候选值时不要把该数值作为后续检索的必需前提，以免只找到支持先入结论的片段。字段未提供或不适用时只说明未提供或不适用；不得根据器件类别、图中未画出某模块等推断数量为零或功能不存在。",
+  "prompt_sha256": "e0802678db71d3f12fe4dae08dd811556a212dc3f3c8d842c2c89fc8fd17ea95",
+  "workflow_prompt_sha256": {
+    "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+    "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+  },
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "cases": [
+    {
+      "id": 40,
+      "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+      "question": "仅根据指定的这一份手册，针对目标型号 TCA9617BDGKR 作答。\n下面保留父题的查询字段和条件；涉及跨手册并集、比较时，本题只提取本册信息。\n请提供该器件信号输入输出管脚在最坏工况下的最大输出低电平电压 VOL(max) 的确切数值。具体请给出 SCL1/SDA1 (Side-1) 和 SCL2/SDA2 (Side-2) 各自的 VOL(max) 最大值是多少（如果数据手册给出 max 值请给出；如果只有典型值没有 max 值请明确说明）。另外请给出该器件各输入侧的输入低电平阈值 VIL(max) 的值。",
+      "category": "condition_lookup",
+      "answer": "- 指定手册是否覆盖完整订货型号 TCA9617BDGKR？确认其封装及后续引脚和电气特性表对该型号的适用性。：未完成。结果缺少本手册中已读取的完整证据或有效结论。\n- 针对该型号和封装，依据手册核实题称 SCL1/SDA1（Side-1）和 SCL2/SDA2（Side-2）各自对应的手册引脚名称、侧别及输入、输出或双向属性。：待确认。前置查证未确认，本字段待确认。\n- 就 SCL1 和 SDA1 分别提取 Side-1 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。：待确认。前置查证未确认，本字段待确认。\n- 就 SCL2 和 SDA2 分别提取 Side-2 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。：待确认。前置查证未确认，本字段待确认。\n- 提取 Side-1 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL1 和 SDA1 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。：待确认。前置查证未确认，本字段待确认。\n- 提取 Side-2 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL2 和 SDA2 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。：待确认。前置查证未确认，本字段待确认。\n说明：题称 Side-1/Side-2 及 SCL1/SDA1、SCL2/SDA2 与手册命名的对应关系须核实，不按编号假定。；若手册按不同工况给出不同上限，区分各上限的适用条件，不能把某一工况的上限当作无条件保证值。",
+      "judge": {
+        "case_id": 40,
+        "verdict": "fail",
+        "response_correct": false,
+        "semantic_correctness": {
+          "score": 0,
+          "reason": "The candidate leaves both sides unresolved instead of reporting the specified output and input limits."
+        },
+        "numeric_correctness": {
+          "score": 0,
+          "reason": "It omits the VOL limits of 0.23 V and 0.58 V and the VIL limits of 0.3 × VCCA, 0.4 V, and 0.3 × VCCB for EN."
+        },
+        "unit_correctness": {
+          "score": 0,
+          "reason": "It reports no voltage limits with units or supply-relative expressions."
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "It does not establish that both sides have explicit maximum VOL ratings, not merely typical values."
+        },
+        "condition_completeness": {
+          "score": 0,
+          "reason": "It omits the specified output currents, the B-side VILA condition, and the applicable supply and temperature ranges."
+        },
+        "citation_groundedness": {
+          "score": 0,
+          "reason": "It cites no evidence and does not use the supplied pin descriptions or electrical characteristics table."
+        },
+        "errors": [
+          "No VOL(max) or VIL(max) values are reported.",
+          "No A-side or B-side pin mapping or applicable test conditions are reported."
+        ],
+        "rationale": "The supplied electrical characteristics table explicitly gives the requested maximum values and their test conditions, but the candidate leaves every requested field unresolved.",
+        "confidence": 1.0,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "agent_error": null,
+      "judge_error": null,
+      "field_workflow": {
+        "route": "single_document_fields",
+        "plan": {
+          "fields": [
+            {
+              "id": "model_package",
+              "question": "指定手册是否覆盖完整订货型号 TCA9617BDGKR？确认其封装及后续引脚和电气特性表对该型号的适用性。",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "pin_mapping_direction",
+              "question": "针对该型号和封装，依据手册核实题称 SCL1/SDA1（Side-1）和 SCL2/SDA2（Side-2）各自对应的手册引脚名称、侧别及输入、输出或双向属性。",
+              "depends_on": [
+                "model_package"
+              ],
+              "activation_condition": "已确认目标型号及封装适用性。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "side1_vol",
+              "question": "就 SCL1 和 SDA1 分别提取 Side-1 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。",
+              "depends_on": [
+                "pin_mapping_direction"
+              ],
+              "activation_condition": "已确认 Side-1 对应引脚具有输出功能。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "side2_vol",
+              "question": "就 SCL2 和 SDA2 分别提取 Side-2 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。",
+              "depends_on": [
+                "pin_mapping_direction"
+              ],
+              "activation_condition": "已确认 Side-2 对应引脚具有输出功能。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "side1_vil",
+              "question": "提取 Side-1 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL1 和 SDA1 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。",
+              "depends_on": [
+                "pin_mapping_direction"
+              ],
+              "activation_condition": "已确认 Side-1 对应引脚具有输入功能。",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "side2_vil",
+              "question": "提取 Side-2 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL2 和 SDA2 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。",
+              "depends_on": [
+                "pin_mapping_direction"
+              ],
+              "activation_condition": "已确认 Side-2 对应引脚具有输入功能。",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "题称 Side-1/Side-2 及 SCL1/SDA1、SCL2/SDA2 与手册命名的对应关系须核实，不按编号假定。",
+            "若手册按不同工况给出不同上限，区分各上限的适用条件，不能把某一工况的上限当作无条件保证值。"
+          ],
+          "omitted_requests": []
+        },
+        "prompt_sha256": {
+          "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+          "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+        },
+        "planner_model_calls": 1,
+        "results": [
+          {
+            "field_id": "model_package",
+            "question": "指定手册是否覆盖完整订货型号 TCA9617BDGKR？确认其封装及后续引脚和电气特性表对该型号的适用性。",
+            "status": "failed",
+            "fact": "",
+            "conclusion": "结果缺少本手册中已读取的完整证据或有效结论。",
+            "conditions": [],
+            "chunk_ids": []
+          },
+          {
+            "field_id": "pin_mapping_direction",
+            "question": "针对该型号和封装，依据手册核实题称 SCL1/SDA1（Side-1）和 SCL2/SDA2（Side-2）各自对应的手册引脚名称、侧别及输入、输出或双向属性。",
+            "status": "ambiguous",
+            "fact": "",
+            "conclusion": "前置查证未确认，本字段待确认。",
+            "conditions": [],
+            "chunk_ids": []
+          },
+          {
+            "field_id": "side1_vol",
+            "question": "就 SCL1 和 SDA1 分别提取 Side-1 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。",
+            "status": "ambiguous",
+            "fact": "",
+            "conclusion": "前置查证未确认，本字段待确认。",
+            "conditions": [],
+            "chunk_ids": []
+          },
+          {
+            "field_id": "side2_vol",
+            "question": "就 SCL2 和 SDA2 分别提取 Side-2 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。",
+            "status": "ambiguous",
+            "fact": "",
+            "conclusion": "前置查证未确认，本字段待确认。",
+            "conditions": [],
+            "chunk_ids": []
+          },
+          {
+            "field_id": "side1_vil",
+            "question": "提取 Side-1 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL1 和 SDA1 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。",
+            "status": "ambiguous",
+            "fact": "",
+            "conclusion": "前置查证未确认，本字段待确认。",
+            "conditions": [],
+            "chunk_ids": []
+          },
+          {
+            "field_id": "side2_vil",
+            "question": "提取 Side-2 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL2 和 SDA2 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。",
+            "status": "ambiguous",
+            "fact": "",
+            "conclusion": "前置查证未确认，本字段待确认。",
+            "conditions": [],
+            "chunk_ids": []
+          }
+        ],
+        "planned_fields": 6,
+        "supported_fields": 0,
+        "status": "unresolved",
+        "covered_fields": 0,
+        "repair_used": false,
+        "budget": {
+          "max_tool_calls": 32,
+          "max_model_calls": 24,
+          "tool_calls": 6,
+          "model_calls": 4,
+          "final_calls": 0,
+          "stop_reason": null,
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "hard_model_limit": null
+        },
+        "warnings": [
+          "题称 Side-1/Side-2 及 SCL1/SDA1、SCL2/SDA2 与手册命名的对应关系须核实，不按编号假定。",
+          "若手册按不同工况给出不同上限，区分各上限的适用条件，不能把某一工况的上限当作无条件保证值。"
+        ],
+        "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+        "subgraphs": [
+          {
+            "field_id": "model_package",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "failed",
+            "seconds": 52.7,
+            "reason": "工具调用预算耗尽",
+            "tool_calls": 6,
+            "model_calls": 4
+          },
+          {
+            "field_id": "pin_mapping_direction",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "ambiguous",
+            "seconds": 0.0,
+            "reason": "dependency_unresolved",
+            "tool_calls": 0,
+            "model_calls": 0
+          },
+          {
+            "field_id": "side1_vol",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "ambiguous",
+            "seconds": 0.0,
+            "reason": "dependency_unresolved",
+            "tool_calls": 0,
+            "model_calls": 0
+          },
+          {
+            "field_id": "side2_vol",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "ambiguous",
+            "seconds": 0.0,
+            "reason": "dependency_unresolved",
+            "tool_calls": 0,
+            "model_calls": 0
+          },
+          {
+            "field_id": "side1_vil",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "ambiguous",
+            "seconds": 0.0,
+            "reason": "dependency_unresolved",
+            "tool_calls": 0,
+            "model_calls": 0
+          },
+          {
+            "field_id": "side2_vil",
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "status": "ambiguous",
+            "seconds": 0.0,
+            "reason": "dependency_unresolved",
+            "tool_calls": 0,
+            "model_calls": 0
+          }
+        ]
+      },
+      "agent_seconds": 70.665,
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "model_package",
+                "question": "指定手册是否覆盖完整订货型号 TCA9617BDGKR？确认其封装及后续引脚和电气特性表对该型号的适用性。",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "pin_mapping_direction",
+                "question": "针对该型号和封装，依据手册核实题称 SCL1/SDA1（Side-1）和 SCL2/SDA2（Side-2）各自对应的手册引脚名称、侧别及输入、输出或双向属性。",
+                "depends_on": [
+                  "model_package"
+                ],
+                "activation_condition": "已确认目标型号及封装适用性。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "side1_vol",
+                "question": "就 SCL1 和 SDA1 分别提取 Side-1 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。",
+                "depends_on": [
+                  "pin_mapping_direction"
+                ],
+                "activation_condition": "已确认 Side-1 对应引脚具有输出功能。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "side2_vol",
+                "question": "就 SCL2 和 SDA2 分别提取 Side-2 在手册规定最坏工况下的 VOL(max) 确切数值、单位及对应适用条件；若两引脚共用同一规格，明确两者均适用。若仅给典型值而无 Max，明确说明，并标明所列数值是典型值而非上限；若无适用规格，明确说明。",
+                "depends_on": [
+                  "pin_mapping_direction"
+                ],
+                "activation_condition": "已确认 Side-2 对应引脚具有输出功能。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "side1_vil",
+                "question": "提取 Side-1 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL1 和 SDA1 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。",
+                "depends_on": [
+                  "pin_mapping_direction"
+                ],
+                "activation_condition": "已确认 Side-1 对应引脚具有输入功能。",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "side2_vil",
+                "question": "提取 Side-2 的 VIL(max) 数值、单位及对应适用条件，逐项说明对 SCL2 和 SDA2 的适用性；若为公式或随条件变化，保留手册表达式和条件，不假定固定值。",
+                "depends_on": [
+                  "pin_mapping_direction"
+                ],
+                "activation_condition": "已确认 Side-2 对应引脚具有输入功能。",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [
+              "题称 Side-1/Side-2 及 SCL1/SDA1、SCL2/SDA2 与手册命名的对应关系须核实，不按编号假定。",
+              "若手册按不同工况给出不同上限，区分各上限的适用条件，不能把某一工况的上限当作无条件保证值。"
+            ],
+            "omitted_requests": []
+          },
+          "id": "call_b9027155231d4d8c9915a30a99e9c7c5",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "order",
+                "query": "TCA9617BDGKR package ordering information DGK VSSOP 8",
+                "limit": 5
+              },
+              {
+                "query_id": "pin",
+                "query": "TCA9617B Pin Configuration and Functions DGK Package VSSOP 8 pins",
+                "limit": 4
+              },
+              {
+                "query_id": "electrical",
+                "query": "TCA9617B Electrical Characteristics over operating free-air temperature range VCCA VCCB table",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_5eac0613496d45358d6d091dae0d5ed5",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-51ba2def768e5ab0f44bbd3c",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_120PoubfQmwdi0GVGY49mJA0",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+            "queries": [
+              {
+                "query_id": "pin_table",
+                "query": "Table 4-1 Pin Functions NAME NO TYPE DESCRIPTION SCLA SDAA SDAB SCLB",
+                "limit": 3
+              },
+              {
+                "query_id": "header",
+                "query": "5.5 Electrical Characteristics unless otherwise noted over recommended operating free-air temperature range header",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_99V6w6pJbpeVssXTVILj1vwF",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-29c0c298ed3b3dd942c2adf3",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_IobXYFmNisR7ljXJ9ewDGvm0",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-3de7051ab41a1b875a3a2315",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_m7RhYOhtQ8lnTDLD3oFENq10",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-c11fc47fb62cbae32c69f056",
+            "expected_document_id": "doc-bbabe99be31ce1c130574d8b62a6d343"
+          },
+          "id": "call_VwvNhWFlapwJjqL7IuCFqo4K",
+          "type": "tool_call"
+        },
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TCA9617BDGKR 订货型号、封装及表格适用性",
+                "status": "supported",
+                "fact": "第 11 节（第 20 页）订货表明确列出完整订货型号 TCA9617BDGKR，封装为 8 引脚 VSSOP（DGK）。[chunk-51ba2def768e5ab0f44bbd3c]",
+                "conclusion": "该订货型号适用第 4 节（第 3 页）的 DGK 封装引脚配置及引脚功能表，以及第 5.5 节（第 5–6 页）的 TCA9617B 电气特性表。[chunk-51ba2def768e5ab0f44bbd3c] [chunk-29c0c298ed3b3dd942c2adf3] [chunk-aa3a818c9ede74a81f9a05eb] [chunk-3de7051ab41a1b875a3a2315] [chunk-763620939fc2670991e3b69e]",
+                "conditions": [
+                  "第 5.5 节默认条件：VCCB = 2.2 V 至 5.5 V，GND = 0 V，TA = −40 °C 至 85 °C，另有注明者除外。[chunk-3de7051ab41a1b875a3a2315] [chunk-763620939fc2670991e3b69e]"
+                ],
+                "chunk_ids": [
+                  "chunk-51ba2def768e5ab0f44bbd3c",
+                  "chunk-29c0c298ed3b3dd942c2adf3",
+                  "chunk-aa3a818c9ede74a81f9a05eb",
+                  "chunk-3de7051ab41a1b875a3a2315",
+                  "chunk-763620939fc2670991e3b69e"
+                ],
+                "field_id": "model_package"
+              }
+            ]
+          },
+          "id": "call_agLOvRt1VvwcpqSm5dmXUVoV",
+          "type": "tool_call"
+        }
+      ],
+      "retrieved_evidence": [
+        {
+          "chunk_id": "chunk-51ba2def768e5ab0f44bbd3c",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 20,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 11 Mechanical, Packaging, and Orderable Information",
+          "section_leaf": "11 Mechanical, Packaging, and Orderable Information",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n11 Mechanical, Packaging, and Orderable Information\nTable: PACKAGING INFORMATION\nColumns: Orderable part number | Status (1) | Material type (2) | Package | Pins | Package qty | Carrier | RoHS (3) | Lead finish/ Ball material (4) | MSL rating/ Peak reflow (5) | Op temp (°C) | Part marking (6)\nOrderable part number: TCA9617BDGKR | Status (1): Active | Material type (2): Production | Package | Pins: VSSOP (DGK) | 8 | Package qty | Carrier: 2500 | LARGE T&R | RoHS (3): Yes | Lead finish/ Ball material (4): NIPDAU | SN | NIPDAUAG | MSL rating/ Peak reflow (5): Level-1-260C-UNLIM | Op temp (°C): -40 to 85 | Part marking (6): ZBOK\nNotes: (1) Status: For more details on status, see our [product life cycle](https://www.ti.com/support-quality/quality-policies-procedures/product-life-cycle.html). (2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to f"
+        },
+        {
+          "chunk_id": "chunk-cdc5355dc74abdd48584629b",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 22,
+          "bbox": null,
+          "section_title": "TAPE AND REEL INFORMATION",
+          "section_leaf": "TAPE AND REEL INFORMATION",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\nTAPE AND REEL INFORMATION\nTable: \\*All dimensions are nominal\nColumns: Device | Package Type | Package Drawing | Pins | SPQ | Length (mm) | Width (mm) | Height (mm)\nDevice: TCA9617BDGKR | Package Type: VSSOP | Package Drawing: DGK | Pins: 8 | SPQ: 2500 | Length (mm): 353.0 | Width (mm): 353.0 | Height (mm): 32.0"
+        },
+        {
+          "chunk_id": "chunk-6352379fd043d4e2d034cd0d",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 20,
+          "bbox": null,
+          "section_title": "11 Mechanical, Packaging, and Orderable Information",
+          "section_leaf": "11 Mechanical, Packaging, and Orderable Information",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n11 Mechanical, Packaging, and Orderable Information\nTable: PACKAGING INFORMATION\nColumns: Orderable part number | Status (1) | Material type (2) | Package | Pins | Package qty | Carrier | RoHS (3) | Lead finish/ Ball material (4) | MSL rating/ Peak reflow (5) | Op temp (°C) | Part marking (6)\nOrderable part number: TCA9617BDGKR.A | Status (1): Active | Material type (2): Production | Package | Pins: VSSOP (DGK) | 8 | Package qty | Carrier: 2500 | LARGE T&R | RoHS (3): Yes | Lead finish/ Ball material (4): NIPDAU | MSL rating/ Peak reflow (5): Level-1-260C-UNLIM | Op temp (°C): -40 to 85 | Part marking (6): ZBOK\nNotes: (1) Status: For more details on status, see our [product life cycle](https://www.ti.com/support-quality/quality-policies-procedures/product-life-cycle.html). (2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes"
+        },
+        {
+          "chunk_id": "chunk-29c0c298ed3b3dd942c2adf3",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nFigure 4-1. DGK Package, 8-Pin VSSOP (Top View) VCCA 1 8 VCCB SCLA 2 7 SCLB SDAA 3 6 SDAB GND 4 5 EN Not to scale ![image](images/page_2_image_7.jpg)"
+        },
+        {
+          "chunk_id": "chunk-f2f7755beec332854658f086",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 20,
+          "bbox": null,
+          "section_title": "11 Mechanical, Packaging, and Orderable Information",
+          "section_leaf": "11 Mechanical, Packaging, and Orderable Information",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n11 Mechanical, Packaging, and Orderable Information\nTable: PACKAGING INFORMATION\nColumns: Orderable part number | Status (1) | Material type (2) | Package | Pins | Package qty | Carrier | RoHS (3) | Lead finish/ Ball material (4) | MSL rating/ Peak reflow (5) | Op temp (°C) | Part marking (6)\nOrderable part number: TCA9617BDGKR.B | Status (1): Active | Material type (2): Production | Package | Pins: VSSOP (DGK) | 8 | Package qty | Carrier: 2500 | LARGE T&R | RoHS (3): Yes | Lead finish/ Ball material (4): NIPDAU | MSL rating/ Peak reflow (5): Level-1-260C-UNLIM | Op temp (°C): -40 to 85 | Part marking (6): ZBOK\nNotes: (1) Status: For more details on status, see our [product life cycle](https://www.ti.com/support-quality/quality-policies-procedures/product-life-cycle.html). (2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance, reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes"
+        },
+        {
+          "chunk_id": "chunk-fff5086ca054a95549d9fe38",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 10,
+          "bbox": null,
+          "section_title": "7.1 Overview",
+          "section_leaf": "7.1 Overview",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n7.1 Overview\nThe TCA9617B includes a power-up circuit that keeps the output drivers turned off until $\\mathsf { V _ { C C B } }$ is above 2V and $\\mathsf { V _ { C C A } }$ is above 0.7V. $\\mathsf { V _ { C C A } }$ is only used to provide references for the A-side input comparators and the power-good-detect circuit. The TCA9617B internal circuitry and all I/Os are powered by the $\\mathsf { V _ { C C B } }$ pin.\nSearch aliases: VCCB | V_CCB | VCCA | V_CCA"
+        },
+        {
+          "chunk_id": "chunk-4dbe0f192327375610c628ed",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: I_{CCB} | PARAMETER: Quiescent supply current | PARAMETER: Quiescent supply current | TEST CONDITIONS: Both Channels high, SDAA = SCLA = VCCA B-side pulled up to VCCB with pull-up resistors | V_{CCB}: 2.2V to 5.5V | TYP(1): 4.5 | MAX: 7 | UNIT: mA\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-5d027a4d6cfa489962bb6f53",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: I_{CCA} | PARAMETER: Quiescent supply current for V_{CCA} | PARAMETER: Quiescent supply current for V_{CCA} | TEST CONDITIONS: Both channels low, SDAA = SCLA = GND and I_{OLB} = 100μA , or SDAA = SCLA = open and SDAB = SCLB = GND | V_{CCB}: 2.2V to 5.5V | MAX: 13 | UNIT: μA\nSearch aliases: uA | microampere | 微安"
+        },
+        {
+          "chunk_id": "chunk-ff801b366e1ab9d92fc68240",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{IL} | PARAMETER: Low-level input voltage | PARAMETER: SDAB, SCLB | V_{CCB}: 2.2V to 5.5V | MAX: 0.4 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-5e955cfa5105505dedefd6b5",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\nTable: 5.5 Electrical Characteristics\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | V_{CCB} | MIN | TYP(1) | MAX | UNIT\nPARAMETER: V_{IK} | PARAMETER: Input clamp voltage | PARAMETER: Input clamp voltage | TEST CONDITIONS: I_I = -18mA | V_{CCB}: 2.2V to 5.5V | MIN: -1.2 | MAX: 0 | UNIT: V"
+        },
+        {
+          "chunk_id": "chunk-b304bc23c3d696bbae6d17d1",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: EN | PIN: 5 | DESCRIPTION: Active-high repeater enable input. Internally connected to VCCB through a weak pull-up resistor.\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-aa3a818c9ede74a81f9a05eb",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: NAME | PIN: NO. | DESCRIPTION: DESCRIPTION"
+        },
+        {
+          "chunk_id": "chunk-c11fc47fb62cbae32c69f056",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 3,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 4 Pin Configuration and Functions",
+          "section_leaf": "4 Pin Configuration and Functions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n4 Pin Configuration and Functions\nTable: Table 4-1. Pin Functions\nColumns: PIN | PIN | DESCRIPTION\nPIN: SCLB | PIN: 7 | DESCRIPTION: I2C SCL line, B side. Connect to VCCB through a pull-up resistor.\nSearch aliases: 上拉 | pull-up"
+        },
+        {
+          "chunk_id": "chunk-91c67dba40fc10fd3e75c39b",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.3 Recommended Operating Conditions",
+          "section_leaf": "5.3 Recommended Operating Conditions",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.3 Recommended Operating Conditions\nOver operating free-air temperature range (unless otherwise noted)"
+        },
+        {
+          "chunk_id": "chunk-3de7051ab41a1b875a3a2315",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 5,
+          "bbox": null,
+          "section_title": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater > 5.5 Electrical Characteristics",
+          "section_leaf": "5.5 Electrical Characteristics",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics\n$V _ { \\mathrm { C C B } } = 2 . 2 V$ to 5.5V, GND = 0V, $\\mathsf{T}_{\\mathsf{A}} = - 40^{\\circ}\\mathsf{C}$ to 85°C (unless otherwise noted)\nSearch aliases: 2.2 | 40 | VCCB | V_CCB | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-763620939fc2670991e3b69e",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 6,
+          "bbox": null,
+          "section_title": "5.5 Electrical Characteristics (continued)",
+          "section_leaf": "5.5 Electrical Characteristics (continued)",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.5 Electrical Characteristics (continued)\n$V _ { \\mathrm { C C B } } = 2 . 2 V$ to 5.5V, GND = 0V, $\\mathsf{T}_{\\mathsf{A}} = - 40^{\\circ}\\mathsf{C}$ to 85°C (unless otherwise noted)\nSearch aliases: 2.2 | 40 | VCCB | V_CCB | TA | T_A"
+        },
+        {
+          "chunk_id": "chunk-c7df080579570401491889cf",
+          "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+          "page": 4,
+          "bbox": null,
+          "section_title": "5.1 Absolute Maximum Ratings",
+          "section_leaf": "5.1 Absolute Maximum Ratings",
+          "source": "search_evidence",
+          "bm25_rank": null,
+          "vector_rank": null,
+          "rrf_score": null,
+          "rerank_score": null,
+          "text": "TCA9617B Level-Translating FM+ I<sup>2</sup>C Bus Repeater\n5.1 Absolute Maximum Ratings\nOver operating free-air temperature range (unless otherwise noted)(1)"
+        }
+      ],
+      "chunk_id_contract": {
+        "valid": false,
+        "valid_ids": [],
+        "unknown_ids": [],
+        "missing_required_ids": true,
+        "requires_id": true
+      },
+      "chunk_id_mode": true,
+      "cited_evidence_ids": [],
+      "retrieved_evidence_count": 17,
+      "cited_evidence_count": 0,
+      "judge_evidence_limit": 24,
+      "judge_evidence_ids": [],
+      "judge_evidence_dropped": 0,
+      "judge_evidence_text_truncated": 0,
+      "ambiguous_sections": [],
+      "unmatched_evidence_ids": [
+        "chunk-51ba2def768e5ab0f44bbd3c",
+        "chunk-cdc5355dc74abdd48584629b",
+        "chunk-6352379fd043d4e2d034cd0d",
+        "chunk-29c0c298ed3b3dd942c2adf3",
+        "chunk-f2f7755beec332854658f086",
+        "chunk-fff5086ca054a95549d9fe38",
+        "chunk-4dbe0f192327375610c628ed",
+        "chunk-5d027a4d6cfa489962bb6f53",
+        "chunk-ff801b366e1ab9d92fc68240",
+        "chunk-5e955cfa5105505dedefd6b5",
+        "chunk-b304bc23c3d696bbae6d17d1",
+        "chunk-aa3a818c9ede74a81f9a05eb",
+        "chunk-c11fc47fb62cbae32c69f056",
+        "chunk-91c67dba40fc10fd3e75c39b",
+        "chunk-3de7051ab41a1b875a3a2315",
+        "chunk-763620939fc2670991e3b69e",
+        "chunk-c7df080579570401491889cf"
+      ],
+      "judge_status": "ok",
+      "judge_seconds": 14.631,
+      "child_id": "q011-ea69a7b981ea",
+      "parent_id": "q011",
+      "reference_held": false,
+      "target_models": [
+        "TCA9617BDGKR"
+      ],
+      "mcp_port": 8008,
+      "baseline_current49_judge": {
+        "case_id": 40,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly answers both I²C sides but omits the EN input threshold included in the reference."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "All four reported values are correct, but the EN value of 0.3 × VCCB is missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "All reported voltage, current, and temperature units and scales are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Correctly identifies the reported values as maxima and distinguishes them from typical values."
+        },
+        "condition_completeness": {
+          "score": 4,
+          "reason": "Includes the supply and temperature ranges, ground reference, and both sides' output test conditions."
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "The cited table rows and header support the reported values and conditions."
+        },
+        "errors": [
+          "Missing EN VIL(max) = 0.3 × VCCB."
+        ],
+        "rationale": "The two bus-side VOL and VIL maxima are correct and well supported, but the answer does not cover the EN input threshold required by the reference.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "baseline_current49_agent_seconds": 43.9,
+      "execution_status": "completed_attempt",
+      "unrun_reason": null
+    }
+  ],
+  "documents": [
+    {
+      "child_id": "q011-ea69a7b981ea",
+      "metadata": {
+        "document_id": "doc-bbabe99be31ce1c130574d8b62a6d343",
+        "component_code": null,
+        "source_name": "TCA9617BDGKR.pdf",
+        "source_type": "application/pdf",
+        "sha256": "bbabe99be31ce1c130574d8b62a6d343e7eb72fe7f25cd133f3f87fa79b7f115",
+        "page_count": 26,
+        "status": "ready",
+        "reused": false,
+        "is_legacy": false,
+        "artifacts": {
+          "markdown": true,
+          "result_package": true,
+          "middle_json": true,
+          "structured_content": true,
+          "images": true,
+          "chunks": true
+        },
+        "mineru_task_id": "job_4c1a3a02c0b2782f79d98281",
+        "remote_status": "completed",
+        "attempts": 1,
+        "chunk_count": 261,
+        "error": null,
+        "created_at": "2026-12-08T10:08:45.124151Z",
+        "updated_at": "2026-12-08T10:09:29.797603Z"
+      }
+    }
+  ],
+  "model": "gpt-6.2-sol",
+  "judge_model": "gpt-6.2-sol",
+  "effective_provider_temperature": 1,
+  "runtime_config": {
+    "embedding_url": "http://127.0.0.1:9997/",
+    "embedding_health_path": "/v1/models",
+    "embedding_model": "bge-m3",
+    "embedding_dimension": 1024,
+    "embedding_max_batch_size": null,
+    "embedding_max_input_tokens": 4096,
+    "embedding_batch_size": 32,
+    "rerank_url": "http://127.0.0.1:9997/",
+    "rerank_health_path": "/v1/models",
+    "rerank_model": "bge-reranker-v2-m3",
+    "rerank_max_candidates": null,
+    "rerank_max_input_tokens": null,
+    "rerank_top_n": 50,
+    "rerank_raw_rank_weight": 0.4,
+    "llm_max_tokens": 8192,
+    "judge_llm_model": "gpt-6.2-sol",
+    "judge_llm_max_tokens": 8192,
+    "judge_llm_request_timeout_seconds": 120.0,
+    "judge_llm_max_retries": 2,
+    "retrieval_bm25_top_k": 50,
+    "retrieval_vector_top_k": 50,
+    "retrieval_num_candidates": 300,
+    "retrieval_rrf_window": 60,
+    "retrieval_rrf_rank_constant": 60,
+    "retrieval_bm25_rrf_weight": 1.0,
+    "retrieval_vector_rrf_weight": 1.0,
+    "field_workflow_enabled": true,
+    "field_workflow_timeout_seconds": 300.0,
+    "field_workflow_max_tool_calls": 32,
+    "field_workflow_max_model_calls": 24,
+    "field_workflow_concurrency": 2
+  },
+  "summary": {
+    "selected": 1,
+    "completed": 1,
+    "judged": 1,
+    "verdicts": {
+      "fail": 1
+    },
+    "agent_errors": 0,
+    "judge_errors": 0,
+    "valid_id_cases": 0,
+    "field_statuses": {
+      "unresolved": 1
+    },
+    "not_run": 0,
+    "formal_pass_rate": null
+  },
+  "finished_at": "2026-12-09T08:18:16.138253+00:00",
+  "private_raw_sha256": "5c9e7fd8f16092dce3cd534b84d3945812a2a459d51875fa1f0888db55c688e0"
+}

@@ -1,0 +1,56 @@
+{
+  "run_type": "judge_followup_answer",
+  "gold_sha256": "54a85f9ba372b5f9f0b1d7ec1fa22293ce3cbedc05dac95d0d47f85365f0d376",
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "evidence_window": 24,
+  "model": "gpt-6.2-sol",
+  "rows": [
+    {
+      "arm": "followup",
+      "answer_sha256": "8ae14adf704844df1f5ac0609296d4e0c556e8817ff330d3452fdc4b30e4f71a",
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 1,
+          "reason": "正确确认了 TI 和 DIODES 型号具备双向电平转换功能，但未给出其余型号的结论，第 2 至第 4 项均未作答。"
+        },
+        "numeric_correctness": {
+          "score": 0,
+          "reason": "未给出任何信号引脚编号或 VIL、VIH、VOL 规格值。"
+        },
+        "unit_correctness": {
+          "score": 0,
+          "reason": "未提供所请求的带单位电压规格，也未给出相关测试电流。"
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "未区分规格的最小值、典型值和最大值，也未说明手册没有规定数值型 VOH。"
+        },
+        "condition_completeness": {
+          "score": 0,
+          "reason": "未给出适用封装、A/B 侧对应关系或供电、温度和负载测试条件。"
+        },
+        "citation_groundedness": {
+          "score": 4,
+          "reason": "两处引用均直接支持已作出的双向电平转换结论。"
+        },
+        "errors": [
+          "仅确认了部分型号，没有给出所有适用型号均为电平转换器的结论。",
+          "遗漏双向信号引脚、各侧电压规格，以及外部上拉形成高电平而手册未规定数值型 VOH 的说明。",
+          "未回答是否支持开漏输出，也未说明器件按电压阈值自动双向传输、无需外部 DIR 控制，且 EN 仅用于使能。"
+        ],
+        "rationale": "第 1 项有部分正确且有据的结论，但现有证据足以回答的引脚、电气规格、开漏输出和方向识别问题均被留作待确认。",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": [
+        "chunk-b044a43c17f72b2e00f1c26a",
+        "chunk-47931451df2de2bc0760d69a"
+      ]
+    }
+  ]
+}

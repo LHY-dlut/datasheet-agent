@@ -1,0 +1,547 @@
+{
+  "id": "M02",
+  "arm": "after",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "f7c174eff22318ca0ec5102d13b89244eb78a766",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "sha256": "78212e91e478035a91165397a8de8a90bfc776759dc445243c033537f0c4b789",
+      "chunk_count": 592
+    },
+    {
+      "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+      "sha256": "b0a93950c14a02d1849f7aa37d0a795be01bb44fb8f54af99925b06af39cdde3",
+      "chunk_count": 468
+    },
+    {
+      "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+      "sha256": "16cc14f9be43fc87a233085b920f623fd3519cabed9e232139dd336170123e4c",
+      "chunk_count": 555
+    }
+  ],
+  "question": "Which of TMP117, LM75B and MCP9700B is an analog temperature sensor, and which have a digital serial interface? Give the output or interface for every model. For LM75B also identify its separate overtemperature output.",
+  "error": null,
+  "response": {
+    "status": "answered",
+    "answer": "### Is TMP117 an analog-output temperature sensor or a temperature sensor with a digital serial interface?\n- **TMP117 · Is TMP117 an analog-output temperature sensor or a temperature sensor with a digital serial interface?** TMP117 是数字输出温度传感器，不是模拟输出温度传感器；来源 TMP117.pdf，第 11 页\n\n### What temperature measurement output or serial interface does TMP117 provide?\n- **TMP117 · What temperature measurement output or serial interface does TMP117 provide?** TMP117 通过兼容 I²C 和 SMBus 的双线串行接口提供温度读数。只读温度寄存器（0x00）以 16 位二进制补码保存最近一次转换结果，分辨率为 0.0078125 °C/LSB；条件 复位后，在首次转换（含平均处理）完成前，温度寄存器读数为 −256 °C，不代表测量结果。；来源 TMP117.pdf，第 11 页；TMP117.pdf，第 26 页\n\n### Is LM75B an analog-output temperature sensor or a temperature sensor with a digital serial interface?\n- **LM75B · Is LM75B an analog-output temperature sensor or a temperature sensor with a digital serial interface?** The LM75B is a digital temperature sensor with a serial interface, not an analog-output temperature sensor.；来源 LM75B.pdf，第 1 页\n\n### What temperature measurement output or serial interface does LM75B provide?\n- **LM75B · What temperature measurement output or serial interface does LM75B provide?** Temperature readings are available from the Temp register over a two-wire I²C serial interface. Readings use an 11-bit two’s-complement format with 0.125 °C resolution.；来源 LM75B.pdf，第 1 页；LM75B.pdf，第 5 页\n\n### What is the name and output type of LM75B’s separate overtemperature output?\n- **LM75B · What is the name and output type of LM75B’s separate overtemperature output?** OS (Overtemperature Shutdown) is a separate open-drain output.；来源 LM75B.pdf，第 5 页\n\n### Is MCP9700B an analog-output temperature sensor or a temperature sensor with a digital serial interface?\n- **MCP9700 · Is MCP9700B an analog-output temperature sensor or a temperature sensor with a digital serial interface?** MCP9700B is an analog-output temperature sensor, not a digital serial-interface sensor.；来源 MCP9700.pdf，第 1 页；MCP9700.pdf，第 9 页\n\n### What temperature measurement output or serial interface does MCP9700B provide?\n- **MCP9700 · What temperature measurement output or serial interface does MCP9700B provide?** MCP9700B provides a linear analog voltage on its VOUT pin, with a typical slope of 10.0 mV/°C and a typical 0°C output of 500 mV.；来源 MCP9700.pdf，第 1 页；MCP9700.pdf，第 9 页；MCP9700.pdf，第 10 页",
+    "items": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:tmp117_sensor_type",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "Is TMP117 an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+        "status": "supported",
+        "fact": "TMP117 是数字输出温度传感器，不是模拟输出温度传感器。",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-cbf2cd00a9ba46e19df72a3e"
+        ]
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:tmp117_interface",
+        "target": "TMP117",
+        "document_ids": [
+          "doc-78212e91e478035a91165397a8de8a90"
+        ],
+        "question": "What temperature measurement output or serial interface does TMP117 provide?",
+        "status": "supported",
+        "fact": "TMP117 通过兼容 I²C 和 SMBus 的双线串行接口提供温度读数。只读温度寄存器（0x00）以 16 位二进制补码保存最近一次转换结果，分辨率为 0.0078125 °C/LSB。",
+        "conclusion": "",
+        "conditions": [
+          "复位后，在首次转换（含平均处理）完成前，温度寄存器读数为 −256 °C，不代表测量结果。"
+        ],
+        "evidence_ids": [
+          "doc-78212e91e478035a91165397a8de8a90:chunk-cbf2cd00a9ba46e19df72a3e",
+          "doc-78212e91e478035a91165397a8de8a90:chunk-7760933b79bf44249b4740b6"
+        ]
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:lm75b_sensor_type",
+        "target": "LM75B",
+        "document_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b"
+        ],
+        "question": "Is LM75B an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+        "status": "supported",
+        "fact": "The LM75B is a digital temperature sensor with a serial interface, not an analog-output temperature sensor.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3"
+        ]
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:lm75b_interface",
+        "target": "LM75B",
+        "document_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b"
+        ],
+        "question": "What temperature measurement output or serial interface does LM75B provide?",
+        "status": "supported",
+        "fact": "Temperature readings are available from the Temp register over a two-wire I²C serial interface. Readings use an 11-bit two’s-complement format with 0.125 °C resolution.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3",
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-b175b9e4ed20ef17fb95b87d"
+        ]
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:lm75b_overtemp_output",
+        "target": "LM75B",
+        "document_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b"
+        ],
+        "question": "What is the name and output type of LM75B’s separate overtemperature output?",
+        "status": "supported",
+        "fact": "OS (Overtemperature Shutdown) is a separate open-drain output.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-df1db60d62e695a765048a1f"
+        ]
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:mcp9700b_sensor_type",
+        "target": "MCP9700",
+        "document_ids": [
+          "doc-16cc14f9be43fc87a233085b920f623f"
+        ],
+        "question": "Is MCP9700B an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+        "status": "supported",
+        "fact": "MCP9700B is an analog-output temperature sensor, not a digital serial-interface sensor.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-7eeb0990f0e74e7c273922d0",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-767cd47e15a2498ff0f4e761"
+        ]
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:mcp9700b_output",
+        "target": "MCP9700",
+        "document_ids": [
+          "doc-16cc14f9be43fc87a233085b920f623f"
+        ],
+        "question": "What temperature measurement output or serial interface does MCP9700B provide?",
+        "status": "supported",
+        "fact": "MCP9700B provides a linear analog voltage on its VOUT pin, with a typical slope of 10.0 mV/°C and a typical 0°C output of 500 mV.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-7eeb0990f0e74e7c273922d0",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-767cd47e15a2498ff0f4e761",
+          "doc-16cc14f9be43fc87a233085b920f623f:chunk-f5582b4ec7fb11611351890f"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-cbf2cd00a9ba46e19df72a3e",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-cbf2cd00a9ba46e19df72a3e",
+        "page": 11,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 7.1 Overview",
+        "quote": "The TMP117 is a digital output temperature sensor designed for thermal-management and thermal-protection applications. The TMP117 is two-wire, SMBus, and $1 ^ { 2 } \\mathbb { C }$ interface-compatible. The device is specified over an ambient air operating temperature range of $- 5 5 \\; ^ { \\circ } \\mathbf { C }$ to $1 5 0 \\; ^ { \\circ } \\mathbf { C } ,$ . Figure 7-1 shows a block diagram of the TMP117."
+      },
+      {
+        "id": "doc-78212e91e478035a91165397a8de8a90:chunk-7760933b79bf44249b4740b6",
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "file_name": "TMP117.pdf",
+        "chunk_id": "chunk-7760933b79bf44249b4740b6",
+        "page": 26,
+        "section": "TMP117 High-Accuracy, Low-Power, Digital Temperature Sensor With SMBus™- and I<sup>2</sup>C-Compatible Interface > 7.6.2 Temperature Register (address = 00h) [default reset = 8000h]",
+        "quote": "This register is a 16-bit, read-only register that stores the output of the most recent conversion. One LSB equals 7.8125 m°C. Data are represented in binary two's complement format. Following a reset, the temperature register reads –256 °C until the first conversion, including averaging, is complete. See the Power Up section for more information."
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-d5a95898bb3158e66aeb82a3",
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "file_name": "LM75B.pdf",
+        "chunk_id": "chunk-d5a95898bb3158e66aeb82a3",
+        "page": 1,
+        "section": "1. General description",
+        "quote": "The LM75B is a temperature-to-digital converter using an on-chip band gap temperature sensor and Sigma-Delta A-to-D conversion technique with an overtemperature detection output. The LM75B contains a number of data registers: Configuration register (Conf) to store the device settings such as device operation mode, OS operation mode, OS polarity and OS fault queue as described in Section 7 \"Functional description\"; temperature register (Temp) to store the digital temp reading, and set-point registers (Tos and Thyst) to store programmable overtemperature shutdown and hysteresis limits, that can be communicated by a controller via the 2-wire serial I²C-bus interface. The device also includes an open-drain output (OS) which becomes active when the temperature exceeds the programmed limits. There are three selectable logic address pins so that eight devices can be connected on the same bus without address conflict."
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-b175b9e4ed20ef17fb95b87d",
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "file_name": "LM75B.pdf",
+        "chunk_id": "chunk-b175b9e4ed20ef17fb95b87d",
+        "page": 5,
+        "section": "7.1 General operation",
+        "quote": "The LM75B uses the on-chip band gap sensor to measure the device temperature with the resolution of 0.125 °C and stores the 11-bit two's complement digital data, resulted from 11-bit A-to-D conversion, into the device Temp register. This Temp register can be read at any time by a controller on the I²C-bus. Reading temperature data does not affect the conversion in progress during the read operation."
+      },
+      {
+        "id": "doc-b0a93950c14a02d1849f7aa37d0a795b:chunk-df1db60d62e695a765048a1f",
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "file_name": "LM75B.pdf",
+        "chunk_id": "chunk-df1db60d62e695a765048a1f",
+        "page": 5,
+        "section": "6.2 Pin description",
+        "quote": "Symbol: OS | Pin: 3 | Description: Overtemperature Shutdown output; open-drain."
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:chunk-7eeb0990f0e74e7c273922d0",
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "file_name": "MCP9700.pdf",
+        "chunk_id": "chunk-7eeb0990f0e74e7c273922d0",
+        "page": 1,
+        "section": "General Description",
+        "quote": "MCP9700/9700A/9700B and MCP9701/9701A sensors with Linear Active Thermistor Integrated Circuit (IC) comprise a family of analog temperature sensors that convert temperature to analog voltage."
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:chunk-767cd47e15a2498ff0f4e761",
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "file_name": "MCP9700.pdf",
+        "chunk_id": "chunk-767cd47e15a2498ff0f4e761",
+        "page": 9,
+        "section": "3.2 Output Voltage Pin ( $V_{OUT}$ )",
+        "quote": "The sensor output can be measured at $V_{OUT}$ . The voltage range over the operating temperature range for the MCP9700/9700A/9700B is 100 mV to 1.75V. The voltage range over the operating temperature range for the MCP9701/9701A is 200 mV to 3V."
+      },
+      {
+        "id": "doc-16cc14f9be43fc87a233085b920f623f:chunk-f5582b4ec7fb11611351890f",
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "file_name": "MCP9700.pdf",
+        "chunk_id": "chunk-f5582b4ec7fb11611351890f",
+        "page": 10,
+        "section": "4.0 APPLICATIONS INFORMATION",
+        "quote": "The Linear Active Thermistor™ IC uses an internal diode to measure temperature. The diode electrical characteristics have a temperature coefficient that provides a change in voltage based on the relative ambient temperature from -40°C to 150°C. The change in voltage is scaled to a temperature coefficient of 10.0 mV/°C (typical) for the MCP9700/9700A/9700B and 19.5 mV/°C (typical) for the MCP9701/9701A. The output voltage at 0°C is also scaled to 500 mV (typical) and 400 mV (typical) for the MCP9700/9700A/9700B and MCP9701/9701A, respectively. This linear scale is described in the first-order transfer function shown in Equation 4-1 and Figure 2-17."
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-78212e91e478035a91165397a8de8a90",
+      "seconds": 30.91,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "tmp117_sensor_type",
+          "field_ids": [
+            "tmp117_sensor_type",
+            "tmp117_interface"
+          ],
+          "document_id": "doc-78212e91e478035a91165397a8de8a90",
+          "status": "supported",
+          "seconds": 30.829,
+          "reason": null,
+          "tool_calls": 3,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8,
+          "finalization_reserved_seconds": 12
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "tmp117_sensor_type",
+            "question": "Is TMP117 an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+            "evidence_group": "tmp117_interface",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "tmp117_interface",
+            "question": "What temperature measurement output or serial interface does TMP117 provide?",
+            "evidence_group": "tmp117_interface",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    },
+    {
+      "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+      "seconds": 29.007,
+      "error": null,
+      "item_statuses": {
+        "supported": 3
+      },
+      "groups": [
+        {
+          "field_id": "lm75b_sensor_type",
+          "field_ids": [
+            "lm75b_sensor_type",
+            "lm75b_interface",
+            "lm75b_overtemp_output"
+          ],
+          "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+          "status": "supported",
+          "seconds": 28.956,
+          "reason": null,
+          "tool_calls": 4,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8,
+          "finalization_reserved_seconds": 15
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "lm75b_sensor_type",
+            "question": "Is LM75B an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+            "evidence_group": "lm75b_function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "lm75b_interface",
+            "question": "What temperature measurement output or serial interface does LM75B provide?",
+            "evidence_group": "lm75b_function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "lm75b_overtemp_output",
+            "question": "What is the name and output type of LM75B’s separate overtemperature output?",
+            "evidence_group": "lm75b_function",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 4,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    },
+    {
+      "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+      "seconds": 29.069,
+      "error": null,
+      "item_statuses": {
+        "supported": 2
+      },
+      "groups": [
+        {
+          "field_id": "mcp9700b_sensor_type",
+          "field_ids": [
+            "mcp9700b_sensor_type",
+            "mcp9700b_output"
+          ],
+          "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+          "status": "supported",
+          "seconds": 29.042,
+          "reason": null,
+          "tool_calls": 4,
+          "model_calls": 3,
+          "tool_limit": 9,
+          "model_limit": 8,
+          "finalization_reserved_seconds": 12
+        }
+      ],
+      "plan": {
+        "fields": [
+          {
+            "id": "mcp9700b_sensor_type",
+            "question": "Is MCP9700B an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+            "evidence_group": "mcp9700b_output",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          },
+          {
+            "id": "mcp9700b_output",
+            "question": "What temperature measurement output or serial interface does MCP9700B provide?",
+            "evidence_group": "mcp9700b_output",
+            "depends_on": [],
+            "activation_condition": "",
+            "accept_not_found_dependency": false
+          }
+        ],
+        "scope_notes": [
+          "Use evidence applicable to MCP9700B; do not assume another family variant is equivalent."
+        ],
+        "omitted_requests": []
+      },
+      "budget": {
+        "max_tool_calls": 9,
+        "max_model_calls": 8,
+        "tool_calls": 4,
+        "model_calls": 3,
+        "final_calls": 0,
+        "stop_reason": null,
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "hard_model_limit": null,
+        "evidence_reserve": 0,
+        "investigation_deadline": null,
+        "finalization_deadline": null
+      },
+      "execution_mode": "dependency_frontiers"
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "planned_comparison",
+    "reason": null,
+    "input_items": 7,
+    "input_evidence": 8,
+    "derivations": [],
+    "derivation_methods": {},
+    "derivation_assessments": [],
+    "seconds": 0.001
+  },
+  "review_plan": {
+    "documents": [
+      {
+        "document_id": "doc-78212e91e478035a91165397a8de8a90",
+        "plan": {
+          "fields": [
+            {
+              "id": "tmp117_sensor_type",
+              "question": "Is TMP117 an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+              "evidence_group": "tmp117_interface",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "tmp117_interface",
+              "question": "What temperature measurement output or serial interface does TMP117 provide?",
+              "evidence_group": "tmp117_interface",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-b0a93950c14a02d1849f7aa37d0a795b",
+        "plan": {
+          "fields": [
+            {
+              "id": "lm75b_sensor_type",
+              "question": "Is LM75B an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+              "evidence_group": "lm75b_function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "lm75b_interface",
+              "question": "What temperature measurement output or serial interface does LM75B provide?",
+              "evidence_group": "lm75b_function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "lm75b_overtemp_output",
+              "question": "What is the name and output type of LM75B’s separate overtemperature output?",
+              "evidence_group": "lm75b_function",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [],
+          "omitted_requests": []
+        }
+      },
+      {
+        "document_id": "doc-16cc14f9be43fc87a233085b920f623f",
+        "plan": {
+          "fields": [
+            {
+              "id": "mcp9700b_sensor_type",
+              "question": "Is MCP9700B an analog-output temperature sensor or a temperature sensor with a digital serial interface?",
+              "evidence_group": "mcp9700b_output",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            },
+            {
+              "id": "mcp9700b_output",
+              "question": "What temperature measurement output or serial interface does MCP9700B provide?",
+              "evidence_group": "mcp9700b_output",
+              "depends_on": [],
+              "activation_condition": "",
+              "accept_not_found_dependency": false
+            }
+          ],
+          "scope_notes": [
+            "Use evidence applicable to MCP9700B; do not assume another family variant is equivalent."
+          ],
+          "omitted_requests": []
+        }
+      }
+    ],
+    "shared_plan": null,
+    "comparisons": [],
+    "omitted_requests": []
+  },
+  "planning_trace": {
+    "mode": "model",
+    "seconds": 13.489,
+    "budget_seconds": 43.749,
+    "shared_template": false,
+    "shared_fields": 0,
+    "expanded_fields": 7
+  },
+  "seconds": 46.043,
+  "model_calls": 10,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

@@ -1,0 +1,1591 @@
+{
+  "id": "C11",
+  "arm": "before",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "sha256": "555a2a8f956de2fceffb6c8022513ba7e61511e8fa7a7bf1015458e30fa8c225",
+      "chunk_count": 844
+    }
+  ],
+  "question": "Write 8 bytes into a 24LC256 starting at offset 61 of a page where offset zero is its first byte. Determine its physical page size and give two byte counts for the split that avoids crossing a page boundary within one command.",
+  "error": null,
+  "answer": "- Using only document_id=doc-555a2a8f956de2fceffb6c8022513ba7, verify that the page-write specification applies to the 24LC256 and identify any package restriction on that specification if the document states one.：已查证。The page-write specification applies to the 24LC256: §6.2 (p. 11) specifies page write for the 24XX256, which the Description, Note 1 (p. 1), defines to include the 24LC256. [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]；No package restriction is stated for the page-write specification in §6.2 (p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]\n- What is the physical page size of the 24LC256 in bytes for a page-write command?：已查证。64 bytes per physical page for page-write commands (§6.2, p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77] [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]\n- For 8 consecutive bytes starting at zero-based offset 61 within a page, how many bytes go in the first write command on that page, and how many go in the second write command on the next page, so neither command crosses a page boundary? Report both counts in order.：已查证。First command: 3 bytes. Second command: 5 bytes (§6.2, p. 11).；On a 64-byte page, offsets 61–63 hold the first 3 bytes; the remaining 5 go at offsets 0–4 of the next page.（条件：24LC256; 8 consecutive bytes starting at zero-based page offset 61.） [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "model_applicability",
+          "question": "Using only document_id=doc-555a2a8f956de2fceffb6c8022513ba7, verify that the page-write specification applies to the 24LC256 and identify any package restriction on that specification if the document states one.",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "physical_page_size",
+          "question": "What is the physical page size of the 24LC256 in bytes for a page-write command?",
+          "depends_on": [
+            "model_applicability"
+          ],
+          "activation_condition": "The document confirms that the page-write specification applies to the 24LC256.",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "split_byte_counts",
+          "question": "For 8 consecutive bytes starting at zero-based offset 61 within a page, how many bytes go in the first write command on that page, and how many go in the second write command on the next page, so neither command crosses a page boundary? Report both counts in order.",
+          "depends_on": [
+            "physical_page_size"
+          ],
+          "activation_condition": "The applicable physical page size is established and the 8-byte write spans a page boundary.",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "37cadb63e7fd7689e521908b170a4ff4cf2a2b0ef588d3a4e0cc8fade6cfd6b2",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "model_applicability",
+        "question": "Using only document_id=doc-555a2a8f956de2fceffb6c8022513ba7, verify that the page-write specification applies to the 24LC256 and identify any package restriction on that specification if the document states one.",
+        "status": "supported",
+        "fact": "The page-write specification applies to the 24LC256: §6.2 (p. 11) specifies page write for the 24XX256, which the Description, Note 1 (p. 1), defines to include the 24LC256. [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]",
+        "conclusion": "No package restriction is stated for the page-write specification in §6.2 (p. 11). [chunk-995013d9be6d72accd444e7c]",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-995013d9be6d72accd444e7c",
+          "chunk-a1fc3567e90a2deeaf9ca40b"
+        ]
+      },
+      {
+        "field_id": "physical_page_size",
+        "question": "What is the physical page size of the 24LC256 in bytes for a page-write command?",
+        "status": "supported",
+        "fact": "64 bytes per physical page for page-write commands (§6.2, p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-995013d9be6d72accd444e7c",
+          "chunk-0002b1df2f4de8dc4b2c9c77"
+        ]
+      },
+      {
+        "field_id": "split_byte_counts",
+        "question": "For 8 consecutive bytes starting at zero-based offset 61 within a page, how many bytes go in the first write command on that page, and how many go in the second write command on the next page, so neither command crosses a page boundary? Report both counts in order.",
+        "status": "supported",
+        "fact": "First command: 3 bytes. Second command: 5 bytes (§6.2, p. 11).",
+        "conclusion": "On a 64-byte page, offsets 61–63 hold the first 3 bytes; the remaining 5 go at offsets 0–4 of the next page.",
+        "conditions": [
+          "24LC256; 8 consecutive bytes starting at zero-based page offset 61."
+        ],
+        "chunk_ids": [
+          "chunk-995013d9be6d72accd444e7c",
+          "chunk-0002b1df2f4de8dc4b2c9c77"
+        ]
+      }
+    ],
+    "planned_fields": 3,
+    "supported_fields": 3,
+    "status": "answered",
+    "covered_fields": 3,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 10,
+      "model_calls": 11,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "model_applicability",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "status": "supported",
+        "seconds": 53.968,
+        "reason": null,
+        "tool_calls": 5,
+        "model_calls": 4,
+        "tool_limit": 16,
+        "model_limit": 10
+      },
+      {
+        "field_id": "physical_page_size",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "status": "supported",
+        "seconds": 36.65,
+        "reason": null,
+        "tool_calls": 3,
+        "model_calls": 4,
+        "tool_limit": 24,
+        "model_limit": 14
+      },
+      {
+        "field_id": "split_byte_counts",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "status": "supported",
+        "seconds": 26.908,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 32,
+        "model_limit": 16
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"model_applicability\",\"question\":\"Using only document_id=doc-555a2a8f956de2fceffb6c8022513ba7, verify that the page-write specification applies to the 24LC256 and identify any package restriction on that specification if the document states one.\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"physical_page_size\",\"question\":\"What is the physical page size of the 24LC256 in bytes for a page-write command?\",\"depends_on\":[\"model_applicability\"],\"activation_condition\":\"The document confirms that the page-write specification applies to the 24LC256.\",\"accept_not_found_dependency\":false},{\"id\":\"split_byte_counts\",\"question\":\"For 8 consecutive bytes starting at zero-based offset 61 within a page, how many bytes go in the first write command on that page, and how many go in the second write command on the next page, so neither command crosses a page boundary? Report both counts in order.\",\"depends_on\":[\"physical_page_size\"],\"activation_condition\":\"The applicable physical page size is established and the 8-byte write spans a page boundary.\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_1aa2ba0e4e354aceba3f102687dd39f0",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_0ae7be3cefddd433006b1944290d5c87d08a15f594166fc811",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0ae7be3cefddd433006b1944287e6887d083f5e216b46415c1",
+        "created_at": 1796817960.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0ae7be3cefddd433006b1944287e6887d083f5e216b46415c1",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "model_applicability",
+                "question": "Using only document_id=doc-555a2a8f956de2fceffb6c8022513ba7, verify that the page-write specification applies to the 24LC256 and identify any package restriction on that specification if the document states one.",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "physical_page_size",
+                "question": "What is the physical page size of the 24LC256 in bytes for a page-write command?",
+                "depends_on": [
+                  "model_applicability"
+                ],
+                "activation_condition": "The document confirms that the page-write specification applies to the 24LC256.",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "split_byte_counts",
+                "question": "For 8 consecutive bytes starting at zero-based offset 61 within a page, how many bytes go in the first write command on that page, and how many go in the second write command on the next page, so neither command crosses a page boundary? Report both counts in order.",
+                "depends_on": [
+                  "physical_page_size"
+                ],
+                "activation_condition": "The applicable physical page size is established and the 8-byte write spans a page boundary.",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_1aa2ba0e4e354aceba3f102687dd39f0",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 681,
+        "output_tokens": 270,
+        "total_tokens": 951,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='model_applicability', question='Using only document_id=doc-555a2a8f956de2fceffb6c8022513ba7, verify that the page-write specification applies to the 24LC256 and identify any package restriction on that specification if the document states one.', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='physical_page_size', question='What is the physical page size of the 24LC256 in bytes for a page-write command?', depends_on=['model_applicability'], activation_condition='The document confirms that the page-write specification applies to the 24LC256.', accept_not_found_dependency=False), QuestionField(id='split_byte_counts', question='For 8 consecutive bytes starting at zero-based offset 61 within a page, how many bytes go in the first write command on that page, and how many go in the second write command on the next page, so neither command crosses a page boundary? Report both counts in order.', depends_on=['physical_page_size'], activation_condition='The applicable physical page size is established and the 8-byte write spans a page boundary.', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "6bff689d-13f8-4ee7-8549-5ceea82f8d85",
+      "tool_call_id": "call_1aa2ba0e4e354aceba3f102687dd39f0",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"queries\":[{\"query_id\":\"scope\",\"query\":\"24LC256 page write applicable devices package restrictions Page Write 24AA256 24LC256 24FC256 packages\",\"limit\":8}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_2187321b2ef6418885b825ff00ad8db8",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0634aaca66069cb3006b19443618a887d09b3d5d2ce8b514dc",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0634aaca66069cb3006b194434ba3c87d0992c3694b7279af4",
+        "created_at": 1796817972.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0634aaca66069cb3006b194434ba3c87d0992c3694b7279af4",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+            "queries": [
+              {
+                "query_id": "scope",
+                "query": "24LC256 page write applicable devices package restrictions Page Write 24AA256 24LC256 24FC256 packages",
+                "limit": 8
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_2187321b2ef6418885b825ff00ad8db8",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1942,
+        "output_tokens": 91,
+        "total_tokens": 2033,
+        "input_token_details": {
+          "cache_creation": 274,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"5f55df7c31df4c11ad3d3239db57c0fd\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"results\":[{\"query_id\":\"scope\",\"evidence\":[{\"chunk_id\":\"chunk-ad0ed428f3e51ba87c370846\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nFeatures\\n- Single Supply with Operation Down to 1.7V for 24AA256 and 24FC256 Devices, 2.5V for 24LC256 Devices - Low-Power CMOS Technology: - Write current: 3 mA, maximum - Standby current: 1 μA maximum (I-temp.) - Two-Wire Serial Interface, I²C Compatible - Cascadable up to Eight Devices - Schmitt Trigger Inputs for Noise Suppression - Output Slope Control to Eliminate Ground Bounce • 100 kHz, 400 kHz and 1 MHz Compatibility • Page Write Time: 5 ms, maximum - Self-Timed Erase/Write Cycle - 64-Byte Page Write Buffer - Hardware Write-Protect - ESD Protection >4000V • More than One Million Erase/Write Cycles • Data Retention >200 years • Factory Programming Available - RoHS Compliant - Temperature Ranges: - Industrial (I): -40°C to +85°C - Extended (E): -40°C to +125°C • Automotive AEC-Q100 Qualified\\nSearch aliases: 施密特触发 | I2C | uA | microampere | 微安\",\"page\":1,\"section_id\":null,\"section_title\":\"Features\",\"element_type\":\"text\",\"bm25_score\":154.46867,\"vector_score\":0.76172924,\"fusion_score\":0.027031740495291244,\"rerank_score\":0.759641706943512,\"truncated\":false},{\"chunk_id\":\"chunk-a1fc3567e90a2deeaf9ca40b\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nDescription\\nNote 1: 24XX256 is used in this document as a generic part number for the 24AA256/24LC256/24FC256 devices.\\nSearch aliases: I2C\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":142.69943,\"vector_score\":0.80506945,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.2966465651988983,\"truncated\":false},{\"chunk_id\":\"chunk-dc8c07d6e1176489bb3978c2\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nExamples:\\na) 24AA256-I/P: Industrial Temperature, 1.7V, PDIP package. b) 24AA256T-I/SN: Tape and Reel, Industrial Temperature, 1.7V, SOIC package. c) 24AA256-I/ST: Industrial Temperature, 1.7V, TSSOP package. d) 24AA256-I/MS: Industrial Temperature, 1.7V, MSOP package. e) 24LC256-E/P: Extended Temperature, 2.5V, PDIP package. f) 24LC256-I/SN: Industrial Temperature, 2.5V, SOIC package. g) 24LC256T-I/SN: Tape and Reel, Industrial Temperature, 2.5V, SOIC package. h) 24LC256-I/MS: Industrial Temperature, 2.5V, MSOP package. i) 24FC256-I/P: Industrial Temperature, 1.7V, High-Speed, PDIP package. j) 24FC256-I/SN: Industrial Temperature, 1.7V, High-Speed, SOIC package. k) 24FC256T-I/SN: Tape and Reel, Industrial Temperature, 1.7V, High-Speed, SOIC package. I) 24AA256T-I/CS16K: Tape and Reel, Industrial Temperature, 1.7V, Chip Scale package. m)24AA256T-E/SN: Tape and Reel, Extended Temperature, 1.7V, SOIC package. n) 24FC256T-I/OT: Tape and Reel, Industrial Temperature, 1.7V, SOT-23 package.\\nSearch aliases: I2C\",\"page\":45,\"section_id\":null,\"section_title\":\"Examples:\",\"element_type\":\"text\",\"bm25_score\":127.94383,\"vector_score\":0.75683784,\"fusion_score\":0.025306978137166813,\"rerank_score\":0.7340761423110962,\"truncated\":false},{\"chunk_id\":\"chunk-0002b1df2f4de8dc4b2c9c77\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.2 Page Write\\nNote: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.2 Page Write\",\"element_type\":\"text\",\"bm25_score\":93.69209,\"vector_score\":0.80581427,\"fusion_score\":0.03131881575727918,\"rerank_score\":0.3125998079776764,\"truncated\":false},{\"chunk_id\":\"chunk-0074bc3adb32bd724176fbb6\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nPRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\\nTable: PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\\nColumns: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM\\nDevice:: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM: 24FC256 = 1.7V, High-Speed, 256-Kbit I2C Serial EEPROM\\nSearch aliases: I2C\",\"page\":45,\"section_id\":null,\"section_title\":\"PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\",\"element_type\":\"table\",\"bm25_score\":63.03546,\"vector_score\":0.7634759,\"fusion_score\":0.024934585193166076,\"rerank_score\":0.6404429078102112,\"truncated\":false},{\"chunk_id\":\"chunk-f3581c1d8fe98ca127afc27d\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nPRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\\nTable: PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\\nColumns: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM\\nDevice:: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM: 24LC256 = 2.5V, 256-Kbit I2C Serial EEPROM\\nSearch aliases: I2C\",\"page\":45,\"section_id\":null,\"section_title\":\"PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\",\"element_type\":\"table\",\"bm25_score\":98.87439,\"vector_score\":0.76433516,\"fusion_score\":0.027119252873563218,\"rerank_score\":0.531766951084137,\"truncated\":false},{\"chunk_id\":\"chunk-63703c08e7d97967ccd9a472\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.2 Page Write\\n6.2 Page Write\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.2 Page Write\",\"element_type\":\"text\",\"bm25_score\":93.938995,\"vector_score\":0.7897558,\"fusion_score\":0.030776515151515152,\"rerank_score\":0.04576190561056137,\"truncated\":false},{\"chunk_id\":\"chunk-ad26ca2d9ec693e375f4467f\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nDescription\\nThe Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.\\nSearch aliases: I2C | 1\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":53.042355,\"vector_score\":0.77446556,\"fusion_score\":0.027402402402402402,\"rerank_score\":0.4737902581691742,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_18e4b473-595a-419d-ab79-78a7e3a9dd07"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "b100832c-9878-4c3f-be3a-8bacd66b9981",
+      "tool_call_id": "call_2187321b2ef6418885b825ff00ad8db8",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "5f55df7c31df4c11ad3d3239db57c0fd",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "results": [
+            {
+              "query_id": "scope",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-ad0ed428f3e51ba87c370846",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nFeatures\n- Single Supply with Operation Down to 1.7V for 24AA256 and 24FC256 Devices, 2.5V for 24LC256 Devices - Low-Power CMOS Technology: - Write current: 3 mA, maximum - Standby current: 1 μA maximum (I-temp.) - Two-Wire Serial Interface, I²C Compatible - Cascadable up to Eight Devices - Schmitt Trigger Inputs for Noise Suppression - Output Slope Control to Eliminate Ground Bounce • 100 kHz, 400 kHz and 1 MHz Compatibility • Page Write Time: 5 ms, maximum - Self-Timed Erase/Write Cycle - 64-Byte Page Write Buffer - Hardware Write-Protect - ESD Protection >4000V • More than One Million Erase/Write Cycles • Data Retention >200 years • Factory Programming Available - RoHS Compliant - Temperature Ranges: - Industrial (I): -40°C to +85°C - Extended (E): -40°C to +125°C • Automotive AEC-Q100 Qualified\nSearch aliases: 施密特触发 | I2C | uA | microampere | 微安",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Features",
+                  "element_type": "text",
+                  "bm25_score": 154.46867,
+                  "vector_score": 0.76172924,
+                  "fusion_score": 0.027031740495291244,
+                  "rerank_score": 0.759641706943512,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a1fc3567e90a2deeaf9ca40b",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nDescription\nNote 1: 24XX256 is used in this document as a generic part number for the 24AA256/24LC256/24FC256 devices.\nSearch aliases: I2C",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 142.69943,
+                  "vector_score": 0.80506945,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.2966465651988983,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-dc8c07d6e1176489bb3978c2",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nExamples:\na) 24AA256-I/P: Industrial Temperature, 1.7V, PDIP package. b) 24AA256T-I/SN: Tape and Reel, Industrial Temperature, 1.7V, SOIC package. c) 24AA256-I/ST: Industrial Temperature, 1.7V, TSSOP package. d) 24AA256-I/MS: Industrial Temperature, 1.7V, MSOP package. e) 24LC256-E/P: Extended Temperature, 2.5V, PDIP package. f) 24LC256-I/SN: Industrial Temperature, 2.5V, SOIC package. g) 24LC256T-I/SN: Tape and Reel, Industrial Temperature, 2.5V, SOIC package. h) 24LC256-I/MS: Industrial Temperature, 2.5V, MSOP package. i) 24FC256-I/P: Industrial Temperature, 1.7V, High-Speed, PDIP package. j) 24FC256-I/SN: Industrial Temperature, 1.7V, High-Speed, SOIC package. k) 24FC256T-I/SN: Tape and Reel, Industrial Temperature, 1.7V, High-Speed, SOIC package. I) 24AA256T-I/CS16K: Tape and Reel, Industrial Temperature, 1.7V, Chip Scale package. m)24AA256T-E/SN: Tape and Reel, Extended Temperature, 1.7V, SOIC package. n) 24FC256T-I/OT: Tape and Reel, Industrial Temperature, 1.7V, SOT-23 package.\nSearch aliases: I2C",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "Examples:",
+                  "element_type": "text",
+                  "bm25_score": 127.94383,
+                  "vector_score": 0.75683784,
+                  "fusion_score": 0.025306978137166813,
+                  "rerank_score": 0.7340761423110962,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0002b1df2f4de8dc4b2c9c77",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.2 Page Write\nNote: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.2 Page Write",
+                  "element_type": "text",
+                  "bm25_score": 93.69209,
+                  "vector_score": 0.80581427,
+                  "fusion_score": 0.03131881575727918,
+                  "rerank_score": 0.3125998079776764,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0074bc3adb32bd724176fbb6",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nPRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\nTable: PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\nColumns: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM\nDevice:: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM: 24FC256 = 1.7V, High-Speed, 256-Kbit I2C Serial EEPROM\nSearch aliases: I2C",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)",
+                  "element_type": "table",
+                  "bm25_score": 63.03546,
+                  "vector_score": 0.7634759,
+                  "fusion_score": 0.024934585193166076,
+                  "rerank_score": 0.6404429078102112,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f3581c1d8fe98ca127afc27d",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nPRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\nTable: PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)\nColumns: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM\nDevice:: Device: | 24AA256 = 1.7V, 256-Kbit I2C Serial EEPROM: 24LC256 = 2.5V, 256-Kbit I2C Serial EEPROM\nSearch aliases: I2C",
+                  "page": 45,
+                  "section_id": null,
+                  "section_title": "PRODUCT IDENTIFICATION SYSTEM (NON-AUTOMOTIVE)",
+                  "element_type": "table",
+                  "bm25_score": 98.87439,
+                  "vector_score": 0.76433516,
+                  "fusion_score": 0.027119252873563218,
+                  "rerank_score": 0.531766951084137,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-63703c08e7d97967ccd9a472",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.2 Page Write\n6.2 Page Write\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.2 Page Write",
+                  "element_type": "text",
+                  "bm25_score": 93.938995,
+                  "vector_score": 0.7897558,
+                  "fusion_score": 0.030776515151515152,
+                  "rerank_score": 0.04576190561056137,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ad26ca2d9ec693e375f4467f",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nDescription\nThe Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.\nSearch aliases: I2C | 1",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 53.042355,
+                  "vector_score": 0.77446556,
+                  "fusion_score": 0.027402402402402402,
+                  "rerank_score": 0.4737902581691742,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-a1fc3567e90a2deeaf9ca40b\",\"expected_document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\"}",
+          "call_id": "call_eUicPV0VKygMLKKEeqyeuAkg",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0634aaca66069cb3006b1944449ca487d0be1762578d0e676a",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-ad26ca2d9ec693e375f4467f\",\"expected_document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\"}",
+          "call_id": "call_P3PmwAylUomJwXuYL8uPGGkg",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0634aaca66069cb3006b1944449cb487d097f41edd27df32ff",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"queries\":[{\"query_id\":\"section\",\"query\":\"6.2 Page Write 24XX256 page write command package exception package only section 6.2\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_bKN85KAGP0CCCHWJ2VKrBElI",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0634aaca66069cb3006b1944449cbc87d08b869f64c3e700d2",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0634aaca66069cb3006b19443f815c87d08fec180e46725e67",
+        "created_at": 1796817983.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0634aaca66069cb3006b19443f815c87d08fec180e46725e67",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-a1fc3567e90a2deeaf9ca40b",
+            "expected_document_id": "doc-555a2a8f956de2fceffb6c8022513ba7"
+          },
+          "id": "call_eUicPV0VKygMLKKEeqyeuAkg",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-ad26ca2d9ec693e375f4467f",
+            "expected_document_id": "doc-555a2a8f956de2fceffb6c8022513ba7"
+          },
+          "id": "call_P3PmwAylUomJwXuYL8uPGGkg",
+          "type": "tool_call"
+        },
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+            "queries": [
+              {
+                "query_id": "section",
+                "query": "6.2 Page Write 24XX256 page write command package exception package only section 6.2",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_bKN85KAGP0CCCHWJ2VKrBElI",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4151,
+        "output_tokens": 219,
+        "total_tokens": 4370,
+        "input_token_details": {
+          "cache_creation": 2209,
+          "cache_read": 1816
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"c02928a0d69c4cefb0f27a9927593df5\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"evidence\":{\"chunk_id\":\"chunk-a1fc3567e90a2deeaf9ca40b\",\"content\":\"Note 1: 24XX256 is used in this document as a generic part number for the 24AA256/24LC256/24FC256 devices.\",\"conditions\":{},\"page\":1,\"bbox\":[342.72,509.25600000000003,545.904,541.7280000000001],\"section_id\":\"sec-734a764780f604f490c4\",\"section_title\":\"256-Kbit I²C Serial EEPROM > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_3243bfe6-7709-4d15-a16d-c41971a3a8f0"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "b37e93b1-ad00-4b2f-b605-a8b5db02769f",
+      "tool_call_id": "call_eUicPV0VKygMLKKEeqyeuAkg",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "c02928a0d69c4cefb0f27a9927593df5",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "evidence": {
+            "chunk_id": "chunk-a1fc3567e90a2deeaf9ca40b",
+            "content": "Note 1: 24XX256 is used in this document as a generic part number for the 24AA256/24LC256/24FC256 devices.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              342.72,
+              509.25600000000003,
+              545.904,
+              541.7280000000001
+            ],
+            "section_id": "sec-734a764780f604f490c4",
+            "section_title": "256-Kbit I²C Serial EEPROM > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"7f90dad56edc4b06ae8e270c01a4ad7a\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"evidence\":{\"chunk_id\":\"chunk-ad26ca2d9ec693e375f4467f\",\"content\":\"The Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,375.40799999999996,550.188,497.376],\"section_id\":\"sec-734a764780f604f490c4\",\"section_title\":\"256-Kbit I²C Serial EEPROM > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_fc2bfc97-6efe-464b-a6ef-c9345aa8bec0"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "36530b8b-9bb3-4631-826e-bf2d9ee76c40",
+      "tool_call_id": "call_P3PmwAylUomJwXuYL8uPGGkg",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "7f90dad56edc4b06ae8e270c01a4ad7a",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "evidence": {
+            "chunk_id": "chunk-ad26ca2d9ec693e375f4467f",
+            "content": "The Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              375.40799999999996,
+              550.188,
+              497.376
+            ],
+            "section_id": "sec-734a764780f604f490c4",
+            "section_title": "256-Kbit I²C Serial EEPROM > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"9a7f400361914843819adfcfc01df379\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"results\":[{\"query_id\":\"section\",\"evidence\":[{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.2 Page Write\\nThe write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.2 Page Write\",\"element_type\":\"text\",\"bm25_score\":125.14623,\"vector_score\":0.8010726,\"fusion_score\":0.031746031746031744,\"rerank_score\":0.902728796005249,\"truncated\":false},{\"chunk_id\":\"chunk-63703c08e7d97967ccd9a472\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.2 Page Write\\n6.2 Page Write\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.2 Page Write\",\"element_type\":\"text\",\"bm25_score\":142.93478,\"vector_score\":0.8158431,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.05584124103188515,\"truncated\":false},{\"chunk_id\":\"chunk-0002b1df2f4de8dc4b2c9c77\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.2 Page Write\\nNote: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.2 Page Write\",\"element_type\":\"text\",\"bm25_score\":126.2923,\"vector_score\":0.8089123,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.5097296237945557,\"truncated\":false},{\"chunk_id\":\"chunk-ad26ca2d9ec693e375f4467f\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nDescription\\nThe Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.\\nSearch aliases: I2C | 1\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":62.53026,\"vector_score\":0.7520585,\"fusion_score\":0.028404512489927477,\"rerank_score\":0.6244545578956604,\"truncated\":false},{\"chunk_id\":\"chunk-094e85d0b1b39e9c6bcca763\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.1 Byte Write\\nFollowing the Start condition from the host, the control code (four bits), the Chip Select (three bits) and the R/W bit (which is a logic low) are clocked onto the bus by the host transmitter. This indicates to the addressed client receiver that the address high byte will follow after it has generated an Acknowledge bit during the ninth clock cycle. Therefore, the next byte transmitted by the host is the high-order byte of the word address and will be written into the Address Pointer of the 24XX256. The next byte is the Least Significant Address Byte. After receiving another Acknowledge signal from the 24XX256, the host device will transmit the data word to be written into the addressed memory location. The 24XX256 acknowledges again and the host generates a Stop condition. This initiates the internal write cycle and during this time, the 24XX256 will not generate Acknowledge signals (Figure 6-1). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command but no write cycle will occur, no data will be written, and the device will immediately accept a new command.\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.1 Byte Write\",\"element_type\":\"text\",\"bm25_score\":74.0308,\"vector_score\":0.7521472,\"fusion_score\":0.02904040404040404,\"rerank_score\":0.44500553607940674,\"truncated\":false},{\"chunk_id\":\"chunk-95a4f29e59011f596efc2850\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.1 Byte Write\\nNote: When doing a write of less than 64 bytes, the data in the rest of the page are refreshed along with the data bytes being written. This will force the entire page to endure a write cycle, for this reason endurance is specified per page.\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.1 Byte Write\",\"element_type\":\"text\",\"bm25_score\":87.07084,\"vector_score\":0.7783499,\"fusion_score\":0.03125,\"rerank_score\":0.017891336232423782,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_d72e9b6a-8b37-47ba-82d4-4ffc91263cfd"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "73375a72-3018-4e94-a124-bd1046ddebfe",
+      "tool_call_id": "call_bKN85KAGP0CCCHWJ2VKrBElI",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "9a7f400361914843819adfcfc01df379",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "results": [
+            {
+              "query_id": "section",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-995013d9be6d72accd444e7c",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.2 Page Write\nThe write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.2 Page Write",
+                  "element_type": "text",
+                  "bm25_score": 125.14623,
+                  "vector_score": 0.8010726,
+                  "fusion_score": 0.031746031746031744,
+                  "rerank_score": 0.902728796005249,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-63703c08e7d97967ccd9a472",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.2 Page Write\n6.2 Page Write\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.2 Page Write",
+                  "element_type": "text",
+                  "bm25_score": 142.93478,
+                  "vector_score": 0.8158431,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.05584124103188515,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0002b1df2f4de8dc4b2c9c77",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.2 Page Write\nNote: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.2 Page Write",
+                  "element_type": "text",
+                  "bm25_score": 126.2923,
+                  "vector_score": 0.8089123,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.5097296237945557,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ad26ca2d9ec693e375f4467f",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nDescription\nThe Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.\nSearch aliases: I2C | 1",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 62.53026,
+                  "vector_score": 0.7520585,
+                  "fusion_score": 0.028404512489927477,
+                  "rerank_score": 0.6244545578956604,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-094e85d0b1b39e9c6bcca763",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.1 Byte Write\nFollowing the Start condition from the host, the control code (four bits), the Chip Select (three bits) and the R/W bit (which is a logic low) are clocked onto the bus by the host transmitter. This indicates to the addressed client receiver that the address high byte will follow after it has generated an Acknowledge bit during the ninth clock cycle. Therefore, the next byte transmitted by the host is the high-order byte of the word address and will be written into the Address Pointer of the 24XX256. The next byte is the Least Significant Address Byte. After receiving another Acknowledge signal from the 24XX256, the host device will transmit the data word to be written into the addressed memory location. The 24XX256 acknowledges again and the host generates a Stop condition. This initiates the internal write cycle and during this time, the 24XX256 will not generate Acknowledge signals (Figure 6-1). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command but no write cycle will occur, no data will be written, and the device will immediately accept a new command.\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.1 Byte Write",
+                  "element_type": "text",
+                  "bm25_score": 74.0308,
+                  "vector_score": 0.7521472,
+                  "fusion_score": 0.02904040404040404,
+                  "rerank_score": 0.44500553607940674,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-95a4f29e59011f596efc2850",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.1 Byte Write\nNote: When doing a write of less than 64 bytes, the data in the rest of the page are refreshed along with the data bytes being written. This will force the entire page to endure a write cycle, for this reason endurance is specified per page.\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.1 Byte Write",
+                  "element_type": "text",
+                  "bm25_score": 87.07084,
+                  "vector_score": 0.7783499,
+                  "fusion_score": 0.03125,
+                  "rerank_score": 0.017891336232423782,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"expected_document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\"}",
+          "call_id": "call_0CG8Mmqczf6uw57aEyo8uE6O",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0634aaca66069cb3006b1944548c0887d09d8ff7b89a8e040a",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0634aaca66069cb3006b194452e57487d0ad27e4ec20b28fe8",
+        "created_at": 1796818003.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0634aaca66069cb3006b194452e57487d0ad27e4ec20b28fe8",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-995013d9be6d72accd444e7c",
+            "expected_document_id": "doc-555a2a8f956de2fceffb6c8022513ba7"
+          },
+          "id": "call_0CG8Mmqczf6uw57aEyo8uE6O",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6475,
+        "output_tokens": 62,
+        "total_tokens": 6537,
+        "input_token_details": {
+          "cache_creation": 2324,
+          "cache_read": 4025
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"4cee2bfe01724fe09d7557317fac8de4\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"evidence\":{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"content\":\"The write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.\",\"conditions\":{},\"page\":11,\"bbox\":[77.724,483.12,299.268,693.0],\"section_id\":\"sec-56e52392f515103c2d42\",\"section_title\":\"256-Kbit I²C Serial EEPROM > 6.2 Page Write\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_c6e538eb-6564-43f5-8d8f-adb1cd090711"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "676362bd-375d-4dd6-b9d7-b52628289e26",
+      "tool_call_id": "call_0CG8Mmqczf6uw57aEyo8uE6O",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "4cee2bfe01724fe09d7557317fac8de4",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "evidence": {
+            "chunk_id": "chunk-995013d9be6d72accd444e7c",
+            "content": "The write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              77.724,
+              483.12,
+              299.268,
+              693.0
+            ],
+            "section_id": "sec-56e52392f515103c2d42",
+            "section_title": "256-Kbit I²C Serial EEPROM > 6.2 Page Write",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"24LC256 page-write applicability and package restrictions\",\"status\":\"supported\",\"fact\":\"The page-write specification applies to the 24LC256: §6.2 (p. 11) specifies page write for the 24XX256, which the Description, Note 1 (p. 1), defines to include the 24LC256. [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]\",\"conclusion\":\"No package restriction is stated for the page-write specification in §6.2 (p. 11). [chunk-995013d9be6d72accd444e7c]\",\"conditions\":[],\"chunk_ids\":[\"chunk-995013d9be6d72accd444e7c\",\"chunk-a1fc3567e90a2deeaf9ca40b\"],\"field_id\":\"model_applicability\"}]}",
+          "call_id": "call_1hZhZFQjeIjVyqqJCLNehi53",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0634aaca66069cb3006b19445d0f9c87d0a11292db7a7732ee",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0634aaca66069cb3006b19445b4e4c87d08097231b99080890",
+        "created_at": 1796818011.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0634aaca66069cb3006b19445b4e4c87d08097231b99080890",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "24LC256 page-write applicability and package restrictions",
+                "status": "supported",
+                "fact": "The page-write specification applies to the 24LC256: §6.2 (p. 11) specifies page write for the 24XX256, which the Description, Note 1 (p. 1), defines to include the 24LC256. [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]",
+                "conclusion": "No package restriction is stated for the page-write specification in §6.2 (p. 11). [chunk-995013d9be6d72accd444e7c]",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-995013d9be6d72accd444e7c",
+                  "chunk-a1fc3567e90a2deeaf9ca40b"
+                ],
+                "field_id": "model_applicability"
+              }
+            ]
+          },
+          "id": "call_1hZhZFQjeIjVyqqJCLNehi53",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6929,
+        "output_tokens": 219,
+        "total_tokens": 7148,
+        "input_token_details": {
+          "cache_creation": 454,
+          "cache_read": 6349
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='24LC256 page-write applicability and package restrictions', status='supported', fact='The page-write specification applies to the 24LC256: §6.2 (p. 11) specifies page write for the 24XX256, which the Description, Note 1 (p. 1), defines to include the 24LC256. [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]', conclusion='No package restriction is stated for the page-write specification in §6.2 (p. 11). [chunk-995013d9be6d72accd444e7c]', conditions=[], chunk_ids=['chunk-995013d9be6d72accd444e7c', 'chunk-a1fc3567e90a2deeaf9ca40b'], field_id='model_applicability')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "5df7c51c-1ee4-41bf-9321-f8d4639b6e27",
+      "tool_call_id": "call_1hZhZFQjeIjVyqqJCLNehi53",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"expected_document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\"}",
+          "call_id": "call_6ed4502a97c44ec8b03320454300c996",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0395d22b9ce28cf7006b1944692ce087d2bda77681676e8398",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0395d22b9ce28cf7006b194467bc0087d2b1432a0b257a8854",
+        "created_at": 1796818023.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0395d22b9ce28cf7006b194467bc0087d2b1432a0b257a8854",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-995013d9be6d72accd444e7c",
+            "expected_document_id": "doc-555a2a8f956de2fceffb6c8022513ba7"
+          },
+          "id": "call_6ed4502a97c44ec8b03320454300c996",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2184,
+        "output_tokens": 62,
+        "total_tokens": 2246,
+        "input_token_details": {
+          "cache_creation": 516,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"ecca9178ef9045b18b75997dae5f34c2\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"evidence\":{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"content\":\"The write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.\",\"conditions\":{},\"page\":11,\"bbox\":[77.724,483.12,299.268,693.0],\"section_id\":\"sec-56e52392f515103c2d42\",\"section_title\":\"256-Kbit I²C Serial EEPROM > 6.2 Page Write\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_489a5f69-6764-4cab-a6a8-bf76034dda97"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "991a538b-ce65-4402-b518-f78f070b02ff",
+      "tool_call_id": "call_6ed4502a97c44ec8b03320454300c996",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "ecca9178ef9045b18b75997dae5f34c2",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "evidence": {
+            "chunk_id": "chunk-995013d9be6d72accd444e7c",
+            "content": "The write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              77.724,
+              483.12,
+              299.268,
+              693.0
+            ],
+            "section_id": "sec-56e52392f515103c2d42",
+            "section_title": "256-Kbit I²C Serial EEPROM > 6.2 Page Write",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"queries\":[{\"query_id\":\"physical_page_size\",\"query\":\"physical page boundary page size page write 24LC256 Note\",\"limit\":4}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_Qk9L6ScNLhpd3CJhw4sxJOOu",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0395d22b9ce28cf7006b194471c07087d2a759af4172ceea28",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0395d22b9ce28cf7006b19446fc35c87d290fe4ab692742596",
+        "created_at": 1796818032.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0395d22b9ce28cf7006b19446fc35c87d290fe4ab692742596",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+            "queries": [
+              {
+                "query_id": "physical_page_size",
+                "query": "physical page boundary page size page write 24LC256 Note",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_Qk9L6ScNLhpd3CJhw4sxJOOu",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2639,
+        "output_tokens": 81,
+        "total_tokens": 2720,
+        "input_token_details": {
+          "cache_creation": 455,
+          "cache_read": 2058
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"431df6c9c04b4ad3b6572dd180ea2544\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"results\":[{\"query_id\":\"physical_page_size\",\"evidence\":[{\"chunk_id\":\"chunk-0002b1df2f4de8dc4b2c9c77\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.2 Page Write\\nNote: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.2 Page Write\",\"element_type\":\"text\",\"bm25_score\":175.18256,\"vector_score\":0.82679796,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9511498212814331,\"truncated\":false},{\"chunk_id\":\"chunk-ad26ca2d9ec693e375f4467f\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nDescription\\nThe Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.\\nSearch aliases: I2C | 1\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":59.44051,\"vector_score\":0.7801857,\"fusion_score\":0.031054405392392875,\"rerank_score\":0.41949987411499023,\"truncated\":false},{\"chunk_id\":\"chunk-ad0ed428f3e51ba87c370846\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\nFeatures\\n- Single Supply with Operation Down to 1.7V for 24AA256 and 24FC256 Devices, 2.5V for 24LC256 Devices - Low-Power CMOS Technology: - Write current: 3 mA, maximum - Standby current: 1 μA maximum (I-temp.) - Two-Wire Serial Interface, I²C Compatible - Cascadable up to Eight Devices - Schmitt Trigger Inputs for Noise Suppression - Output Slope Control to Eliminate Ground Bounce • 100 kHz, 400 kHz and 1 MHz Compatibility • Page Write Time: 5 ms, maximum - Self-Timed Erase/Write Cycle - 64-Byte Page Write Buffer - Hardware Write-Protect - ESD Protection >4000V • More than One Million Erase/Write Cycles • Data Retention >200 years • Factory Programming Available - RoHS Compliant - Temperature Ranges: - Industrial (I): -40°C to +85°C - Extended (E): -40°C to +125°C • Automotive AEC-Q100 Qualified\\nSearch aliases: 施密特触发 | I2C | uA | microampere | 微安\",\"page\":1,\"section_id\":null,\"section_title\":\"Features\",\"element_type\":\"text\",\"bm25_score\":84.86057,\"vector_score\":null,\"fusion_score\":0.015625,\"rerank_score\":0.37049421668052673,\"truncated\":false},{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"excerpt\":\"256-Kbit I²C Serial EEPROM\\n6.2 Page Write\\nThe write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.\\nSearch aliases: I2C\",\"page\":11,\"section_id\":null,\"section_title\":\"6.2 Page Write\",\"element_type\":\"text\",\"bm25_score\":59.803375,\"vector_score\":0.77576065,\"fusion_score\":0.030776515151515152,\"rerank_score\":0.0857403352856636,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_6a79c2a7-1c93-48eb-91a5-fcc2c49fab67"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "de14c3b5-69b1-4ced-8d71-b249fe3df665",
+      "tool_call_id": "call_Qk9L6ScNLhpd3CJhw4sxJOOu",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "431df6c9c04b4ad3b6572dd180ea2544",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "results": [
+            {
+              "query_id": "physical_page_size",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-0002b1df2f4de8dc4b2c9c77",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.2 Page Write\nNote: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.2 Page Write",
+                  "element_type": "text",
+                  "bm25_score": 175.18256,
+                  "vector_score": 0.82679796,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9511498212814331,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ad26ca2d9ec693e375f4467f",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nDescription\nThe Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space.\nSearch aliases: I2C | 1",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 59.44051,
+                  "vector_score": 0.7801857,
+                  "fusion_score": 0.031054405392392875,
+                  "rerank_score": 0.41949987411499023,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ad0ed428f3e51ba87c370846",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\nFeatures\n- Single Supply with Operation Down to 1.7V for 24AA256 and 24FC256 Devices, 2.5V for 24LC256 Devices - Low-Power CMOS Technology: - Write current: 3 mA, maximum - Standby current: 1 μA maximum (I-temp.) - Two-Wire Serial Interface, I²C Compatible - Cascadable up to Eight Devices - Schmitt Trigger Inputs for Noise Suppression - Output Slope Control to Eliminate Ground Bounce • 100 kHz, 400 kHz and 1 MHz Compatibility • Page Write Time: 5 ms, maximum - Self-Timed Erase/Write Cycle - 64-Byte Page Write Buffer - Hardware Write-Protect - ESD Protection >4000V • More than One Million Erase/Write Cycles • Data Retention >200 years • Factory Programming Available - RoHS Compliant - Temperature Ranges: - Industrial (I): -40°C to +85°C - Extended (E): -40°C to +125°C • Automotive AEC-Q100 Qualified\nSearch aliases: 施密特触发 | I2C | uA | microampere | 微安",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Features",
+                  "element_type": "text",
+                  "bm25_score": 84.86057,
+                  "vector_score": null,
+                  "fusion_score": 0.015625,
+                  "rerank_score": 0.37049421668052673,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-995013d9be6d72accd444e7c",
+                  "excerpt": "256-Kbit I²C Serial EEPROM\n6.2 Page Write\nThe write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.\nSearch aliases: I2C",
+                  "page": 11,
+                  "section_id": null,
+                  "section_title": "6.2 Page Write",
+                  "element_type": "text",
+                  "bm25_score": 59.803375,
+                  "vector_score": 0.77576065,
+                  "fusion_score": 0.030776515151515152,
+                  "rerank_score": 0.0857403352856636,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-0002b1df2f4de8dc4b2c9c77\",\"expected_document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\"}",
+          "call_id": "call_GQHaXG4wlwC5ezMHMy9txLcW",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0395d22b9ce28cf7006b19447b766887d2a34151d4395a51f1",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0395d22b9ce28cf7006b194479cc9887d2aee3de7397380f97",
+        "created_at": 1796818041.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0395d22b9ce28cf7006b194479cc9887d2aee3de7397380f97",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-0002b1df2f4de8dc4b2c9c77",
+            "expected_document_id": "doc-555a2a8f956de2fceffb6c8022513ba7"
+          },
+          "id": "call_GQHaXG4wlwC5ezMHMy9txLcW",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3993,
+        "output_tokens": 66,
+        "total_tokens": 4059,
+        "input_token_details": {
+          "cache_creation": 1354,
+          "cache_read": 2513
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"5fb9f0cfec194485a7633ea8dc1e8b16\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"evidence\":{\"chunk_id\":\"chunk-0002b1df2f4de8dc4b2c9c77\",\"content\":\"Note: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\",\"conditions\":{},\"page\":11,\"bbox\":[340.27200000000005,76.824,547.74,276.40799999999996],\"section_id\":\"sec-56e52392f515103c2d42\",\"section_title\":\"256-Kbit I²C Serial EEPROM > 6.2 Page Write\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_f569344e-02a7-460c-9db3-b020a0387b7b"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "06e4b5fe-8244-4d16-9aa2-de21fb7dc124",
+      "tool_call_id": "call_GQHaXG4wlwC5ezMHMy9txLcW",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "5fb9f0cfec194485a7633ea8dc1e8b16",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "evidence": {
+            "chunk_id": "chunk-0002b1df2f4de8dc4b2c9c77",
+            "content": "Note: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              340.27200000000005,
+              76.824,
+              547.74,
+              276.40799999999996
+            ],
+            "section_id": "sec-56e52392f515103c2d42",
+            "section_title": "256-Kbit I²C Serial EEPROM > 6.2 Page Write",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"24LC256 physical page size\",\"status\":\"supported\",\"fact\":\"64 bytes per physical page for page-write commands (§6.2, p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-995013d9be6d72accd444e7c\",\"chunk-0002b1df2f4de8dc4b2c9c77\"],\"field_id\":\"physical_page_size\"}]}",
+          "call_id": "call_TMNxdNzTW7bqRX4pQdF341tI",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0395d22b9ce28cf7006b194483e7c487d2a889368e8faab9d4",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0395d22b9ce28cf7006b194482416c87d2a002bd3afc1419a7",
+        "created_at": 1796818050.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0395d22b9ce28cf7006b194482416c87d2a002bd3afc1419a7",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "24LC256 physical page size",
+                "status": "supported",
+                "fact": "64 bytes per physical page for page-write commands (§6.2, p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-995013d9be6d72accd444e7c",
+                  "chunk-0002b1df2f4de8dc4b2c9c77"
+                ],
+                "field_id": "physical_page_size"
+              }
+            ]
+          },
+          "id": "call_TMNxdNzTW7bqRX4pQdF341tI",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4392,
+        "output_tokens": 148,
+        "total_tokens": 4540,
+        "input_token_details": {
+          "cache_creation": 399,
+          "cache_read": 3867
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='24LC256 physical page size', status='supported', fact='64 bytes per physical page for page-write commands (§6.2, p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]', conclusion='', conditions=[], chunk_ids=['chunk-995013d9be6d72accd444e7c', 'chunk-0002b1df2f4de8dc4b2c9c77'], field_id='physical_page_size')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "f9e337a1-2c32-47f5-9780-7a2fe3624118",
+      "tool_call_id": "call_TMNxdNzTW7bqRX4pQdF341tI",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"expected_document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\"}",
+          "call_id": "call_fc539930bb6b4c66b4ef9de6984f8a69",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_085a82c046943c37006b19448d699c87d1a23281843c514323",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_085a82c046943c37006b19448c2efc87d1804a6355c356b53a",
+        "created_at": 1796818060.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_085a82c046943c37006b19448c2efc87d1804a6355c356b53a",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-995013d9be6d72accd444e7c",
+            "expected_document_id": "doc-555a2a8f956de2fceffb6c8022513ba7"
+          },
+          "id": "call_fc539930bb6b4c66b4ef9de6984f8a69",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2120,
+        "output_tokens": 62,
+        "total_tokens": 2182,
+        "input_token_details": {
+          "cache_creation": 452,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"f115a38da7b142b88a226ac945162bc4\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"evidence\":{\"chunk_id\":\"chunk-995013d9be6d72accd444e7c\",\"content\":\"The write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.\",\"conditions\":{},\"page\":11,\"bbox\":[77.724,483.12,299.268,693.0],\"section_id\":\"sec-56e52392f515103c2d42\",\"section_title\":\"256-Kbit I²C Serial EEPROM > 6.2 Page Write\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_cd87cba2-2801-43f8-a8aa-79e1c48d48d8"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "c3880ca2-68e0-4e20-b02c-9e2ab3577d30",
+      "tool_call_id": "call_fc539930bb6b4c66b4ef9de6984f8a69",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "f115a38da7b142b88a226ac945162bc4",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "evidence": {
+            "chunk_id": "chunk-995013d9be6d72accd444e7c",
+            "content": "The write control byte, word address and the first data byte are transmitted to the 24XX256 in much the same way as in a byte write. The exception is that instead of generating a Stop condition, the host transmits up to 63 additional bytes, which are temporarily stored in the on-chip page buffer, and will be written into memory once the host has transmitted a Stop condition. Upon receipt of each word, the six lower Address Pointer bits, which form the byte counter, are internally incremented by one. If the host should transmit more than 64-bytes prior to generating the Stop condition, the address counter will roll over and the previously received data will be overwritten. As with the byte write operation, once the Stop condition is received, an internal write cycle will begin (Figure 6-2). If an attempt is made to write to the array with the WP pin held high, the device will acknowledge the command, but no write cycle will occur, no data will be written and the device will immediately accept a new command.",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              77.724,
+              483.12,
+              299.268,
+              693.0
+            ],
+            "section_id": "sec-56e52392f515103c2d42",
+            "section_title": "256-Kbit I²C Serial EEPROM > 6.2 Page Write",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-0002b1df2f4de8dc4b2c9c77\",\"expected_document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\"}",
+          "call_id": "call_NHJIlSm8DakdsJKaQAnmjplW",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_085a82c046943c37006b194495e17c87d1be8b7072d0768f4c",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_085a82c046943c37006b194493b0b887d1b274bf7d4da99dff",
+        "created_at": 1796818067.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_085a82c046943c37006b194493b0b887d1b274bf7d4da99dff",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-0002b1df2f4de8dc4b2c9c77",
+            "expected_document_id": "doc-555a2a8f956de2fceffb6c8022513ba7"
+          },
+          "id": "call_NHJIlSm8DakdsJKaQAnmjplW",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2574,
+        "output_tokens": 66,
+        "total_tokens": 2640,
+        "input_token_details": {
+          "cache_creation": 454,
+          "cache_read": 1994
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"3eb806fd560a40fcbd99362840c2ebde\",\"document_id\":\"doc-555a2a8f956de2fceffb6c8022513ba7\",\"revision\":null,\"artifact_version\":\"b3ea74ca5f7505dd\",\"evidence\":{\"chunk_id\":\"chunk-0002b1df2f4de8dc4b2c9c77\",\"content\":\"Note: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.\",\"conditions\":{},\"page\":11,\"bbox\":[340.27200000000005,76.824,547.74,276.40799999999996],\"section_id\":\"sec-56e52392f515103c2d42\",\"section_title\":\"256-Kbit I²C Serial EEPROM > 6.2 Page Write\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_1e1a136f-ae85-49f8-be3d-e00429ccf26e"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "bfca3027-f7c4-4c1b-b8e6-d783113872b3",
+      "tool_call_id": "call_NHJIlSm8DakdsJKaQAnmjplW",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "3eb806fd560a40fcbd99362840c2ebde",
+          "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+          "revision": null,
+          "artifact_version": "b3ea74ca5f7505dd",
+          "evidence": {
+            "chunk_id": "chunk-0002b1df2f4de8dc4b2c9c77",
+            "content": "Note: Page write operations are limited to writing bytes within a single physical page, regardless of the number of bytes actually being written. Physical page boundaries start at addresses that are integer multiples of the page buffer size (or 'page size') and end at addresses that are integer multiples of page size – 1. If a page write command attempts to write across a physical page boundary, the result is that the data wrap around to the beginning of the current page (overwriting data previously stored there), instead of being written to the next page, as might be expected. It is, therefore, necessary for the application software to prevent page write operations that would attempt to cross a page boundary.",
+            "conditions": {},
+            "page": 11,
+            "bbox": [
+              340.27200000000005,
+              76.824,
+              547.74,
+              276.40799999999996
+            ],
+            "section_id": "sec-56e52392f515103c2d42",
+            "section_title": "256-Kbit I²C Serial EEPROM > 6.2 Page Write",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Page-write split byte counts\",\"status\":\"supported\",\"fact\":\"First command: 3 bytes. Second command: 5 bytes (§6.2, p. 11).\",\"conclusion\":\"On a 64-byte page, offsets 61–63 hold the first 3 bytes; the remaining 5 go at offsets 0–4 of the next page.\",\"conditions\":[\"24LC256; 8 consecutive bytes starting at zero-based page offset 61.\"],\"chunk_ids\":[\"chunk-995013d9be6d72accd444e7c\",\"chunk-0002b1df2f4de8dc4b2c9c77\"],\"field_id\":\"split_byte_counts\"}]}",
+          "call_id": "call_1KM6vNvKEHVT5SQBiUCFzhEc",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_085a82c046943c37006b19449df9d887d1b8c5655067633b6c",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_085a82c046943c37006b19449c595c87d184a2824159702273",
+        "created_at": 1796818076.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_085a82c046943c37006b19449c595c87d184a2824159702273",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Page-write split byte counts",
+                "status": "supported",
+                "fact": "First command: 3 bytes. Second command: 5 bytes (§6.2, p. 11).",
+                "conclusion": "On a 64-byte page, offsets 61–63 hold the first 3 bytes; the remaining 5 go at offsets 0–4 of the next page.",
+                "conditions": [
+                  "24LC256; 8 consecutive bytes starting at zero-based page offset 61."
+                ],
+                "chunk_ids": [
+                  "chunk-995013d9be6d72accd444e7c",
+                  "chunk-0002b1df2f4de8dc4b2c9c77"
+                ],
+                "field_id": "split_byte_counts"
+              }
+            ]
+          },
+          "id": "call_1KM6vNvKEHVT5SQBiUCFzhEc",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2969,
+        "output_tokens": 163,
+        "total_tokens": 3132,
+        "input_token_details": {
+          "cache_creation": 395,
+          "cache_read": 2448
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Page-write split byte counts', status='supported', fact='First command: 3 bytes. Second command: 5 bytes (§6.2, p. 11).', conclusion='On a 64-byte page, offsets 61–63 hold the first 3 bytes; the remaining 5 go at offsets 0–4 of the next page.', conditions=['24LC256; 8 consecutive bytes starting at zero-based page offset 61.'], chunk_ids=['chunk-995013d9be6d72accd444e7c', 'chunk-0002b1df2f4de8dc4b2c9c77'], field_id='split_byte_counts')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "8af5fa85-1a5c-4600-9f24-1ce4c8b97077",
+      "tool_call_id": "call_1KM6vNvKEHVT5SQBiUCFzhEc",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-555a2a8f956de2fceffb6c8022513ba7, verify that the page-write specification applies to the 24LC256 and identify any package restriction on that specification if the document states one.：已查证。The page-write specification applies to the 24LC256: §6.2 (p. 11) specifies page write for the 24XX256, which the Description, Note 1 (p. 1), defines to include the 24LC256. [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]；No package restriction is stated for the page-write specification in §6.2 (p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-995013d9be6d72accd444e7c] [chunk-a1fc3567e90a2deeaf9ca40b]\n- What is the physical page size of the 24LC256 in bytes for a page-write command?：已查证。64 bytes per physical page for page-write commands (§6.2, p. 11). [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77] [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]\n- For 8 consecutive bytes starting at zero-based offset 61 within a page, how many bytes go in the first write command on that page, and how many go in the second write command on the next page, so neither command crosses a page boundary? Report both counts in order.：已查证。First command: 3 bytes. Second command: 5 bytes (§6.2, p. 11).；On a 64-byte page, offsets 61–63 hold the first 3 bytes; the remaining 5 go at offsets 0–4 of the next page.（条件：24LC256; 8 consecutive bytes starting at zero-based page offset 61.） [chunk-995013d9be6d72accd444e7c] [chunk-0002b1df2f4de8dc4b2c9c77]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "79fede6d-78df-4c55-b2cb-4a9c482b55c4",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-995013d9be6d72accd444e7c",
+      "chunk-a1fc3567e90a2deeaf9ca40b",
+      "chunk-0002b1df2f4de8dc4b2c9c77"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 128.872,
+  "model_calls": 12,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

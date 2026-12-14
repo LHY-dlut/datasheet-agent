@@ -1,0 +1,150 @@
+{
+  "gold_sha256": "54a85f9ba372b5f9f0b1d7ec1fa22293ce3cbedc05dac95d0d47f85365f0d376",
+  "judge_prompt_sha256": "d55928be781aceea0e59a96420b42db7ccf1a30dfcd46e3b7f82f4725f2ab18a",
+  "evidence_window": 24,
+  "model": "gpt-6.2-sol",
+  "run_type": "judge_paired_answers",
+  "rows": [
+    {
+      "arm": "before",
+      "answer_sha256": "aff9a5b0db24a493efb38ff3bcdc4a690a1c9c1df3d03b79385dc836f4c6a320",
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly answers all four parts for three models, but leaves four of the seven reference datasheet records unanswered."
+        },
+        "numeric_correctness": {
+          "score": 2,
+          "reason": "Reported pin numbers and voltage values match the reference for the three covered models, but the other models' values are missing."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "Reported voltage, current, and temperature units and scale factors are correct."
+        },
+        "qualifier_correctness": {
+          "score": 4,
+          "reason": "Reported minimum, typical, and maximum values are correctly labeled, and no numeric VOH is invented."
+        },
+        "condition_completeness": {
+          "score": 2,
+          "reason": "Includes the key load conditions for the covered models, but omits NCA9617A general and typical test conditions and does not cover the remaining variants."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "The cited excerpts support the main conclusions and several exact specifications, but do not directly substantiate every page-cited detail."
+        },
+        "errors": [
+          "Leaves PCA9617ADP, PI6ULS5V9617AUEX and its PCN record, and both TPT29617A order variants unanswered despite supplied reference evidence.",
+          "Omits the NCA9617A-DMSR electrical table's general supply and temperature conditions and typical-value setup."
+        ],
+        "rationale": "The three covered models are answered accurately, including TI's unusual B-side VIH reference to VCCA. The missing four datasheet records make the answer materially incomplete.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": [
+        "chunk-e5b126477afb35f77f65f554",
+        "chunk-d79171dac92fafce90ce3c1b",
+        "chunk-227923ff6f92ae1b223f4ea2",
+        "chunk-718cdebf48770b3c4c8683c5",
+        "chunk-1ce20f0309ec72eb6315be78",
+        "chunk-84d076eef3520a1a3e98b132",
+        "chunk-29c473651a3b9c13ce96f8da",
+        "chunk-79b901fabe3a8f92ed6a1271",
+        "chunk-0daa853650db7d450c577018",
+        "chunk-cdc5355dc74abdd48584629b",
+        "chunk-8dc0018ee192611e80ef267b",
+        "chunk-dee37bd51adc65ebc110ab1d",
+        "chunk-aeb6feac9d23718ac80fb19c",
+        "chunk-9660c08f0e0dfc6c57b20489",
+        "chunk-62d2e8067a3408293067b63c",
+        "chunk-005f39e22649813d605ac9b8",
+        "chunk-4ed0cafd91445a810722d124",
+        "chunk-4911f87b0314f966e6c16962",
+        "chunk-9fd9a104806b0a0583bcc092",
+        "chunk-2119e2e89291c0b4c7000b4b",
+        "chunk-d773d66f2f600c467249ed1c",
+        "chunk-7fa4ea986fb0e59d8234c7ec",
+        "chunk-33e2cb977c465c0a3c042901",
+        "chunk-2d4fd956af46a5a19b74e464"
+      ]
+    },
+    {
+      "arm": "after",
+      "answer_sha256": "9fabc32c9e83a1576e3bde8bd7250d6a09f30b9d75c61e0da4072e8c909e3e38",
+      "judge": {
+        "case_id": 14,
+        "verdict": "partial",
+        "response_correct": true,
+        "semantic_correctness": {
+          "score": 2,
+          "reason": "Correctly identifies several variants as level translators and gives correct pinout, open-drain, and direction-control information for some, but does not answer all four parts across the referenced variants."
+        },
+        "numeric_correctness": {
+          "score": 1,
+          "reason": "Reported signal pin numbers are correct, but no variant has its requested VIL, VIH, or VOL specifications reported."
+        },
+        "unit_correctness": {
+          "score": 4,
+          "reason": "The voltage units and scale factors used in the values actually reported are correct."
+        },
+        "qualifier_correctness": {
+          "score": 0,
+          "reason": "The requested minimum, typical, and maximum electrical limits are not reported."
+        },
+        "condition_completeness": {
+          "score": 1,
+          "reason": "Some package, supply, and enable conditions are correct, but variant coverage and the test conditions for the requested electrical specifications are largely missing."
+        },
+        "citation_groundedness": {
+          "score": 3,
+          "reason": "Most affirmative claims are supported by datasheet excerpts, though some cited excerpts are truncated and do not independently establish the full direction-sensing descriptions."
+        },
+        "errors": [
+          "Omits all tabulated VIL, VIH, and VOL specifications, including the associated load-current and supply conditions.",
+          "Does not establish that none of the seven manuals specifies a numeric VOH; explains open-drain high-level behavior for only two variants.",
+          "Leaves the PCN record and TPT29617A-VS1R-S classification unresolved despite the reference, and omits pinout, open-drain, or direction-control answers for several variants."
+        ],
+        "rationale": "The reported pinouts and qualitative behavior are useful and mostly correct, but the requested electrical limits and several variant-specific conclusions are missing.",
+        "confidence": 0.99,
+        "judge_model": "gpt-6.2-sol",
+        "rubric_version": "datasheet-answer-judge-v1"
+      },
+      "error": null,
+      "judge_evidence_ids": [
+        "chunk-5c134427e63286430f20710e",
+        "chunk-b044a43c17f72b2e00f1c26a",
+        "chunk-47931451df2de2bc0760d69a",
+        "chunk-1ce20f0309ec72eb6315be78",
+        "chunk-dee37bd51adc65ebc110ab1d",
+        "chunk-2b4287477efd489e93908a98",
+        "chunk-dc1e5b69d1cad0ed5fc5b0dd",
+        "chunk-51ba2def768e5ab0f44bbd3c",
+        "chunk-16e54e586b72d5da2f3cfe46",
+        "chunk-bdd7a834d608eabd00c51858",
+        "chunk-e8d97403e66eb516e2712253",
+        "chunk-9f73f97b662bfb2dd1557f69",
+        "chunk-41d488c34a3d16b99a4c14f3",
+        "chunk-29c0c298ed3b3dd942c2adf3",
+        "chunk-8dc0018ee192611e80ef267b",
+        "chunk-90ba1b431fa2fc5ba7a3b81e",
+        "chunk-ab2f1668f67e01629a0242ed",
+        "chunk-b304bc23c3d696bbae6d17d1",
+        "chunk-d79171dac92fafce90ce3c1b",
+        "chunk-7a8838b335611ae9f0344ed5",
+        "chunk-13840cea66281806100f5122",
+        "chunk-29c473651a3b9c13ce96f8da",
+        "chunk-c65aab076e849b5cdbf74055",
+        "chunk-b65c07964667524c2baf5934"
+      ]
+    }
+  ],
+  "source_judge_files_sha256": {
+    "prior-q017-judge.json": "d3b5378b5161c9507cba4d11e1f77bdbcb625e045064d91649cf29a708790286",
+    "q017-judge.json": "fd6dcc014532c63843ef80da38434a31c0a83c5d502b72321a7755b4783567da"
+  }
+}

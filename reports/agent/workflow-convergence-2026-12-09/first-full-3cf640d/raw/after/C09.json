@@ -1,0 +1,1669 @@
+{
+  "id": "C09",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "3cf640d06aa7b2be5c4be8b6a8637ca6002e7266",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+      "sha256": "d117773bb7370fd79377bc70ce987eec3469ea5979547a09df52fca5f95b2e69",
+      "chunk_count": 415
+    }
+  ],
+  "question": "Identify TPS63020 converter topology. A design asks for a 3 A output. Compare that request against both the documented boost output current headline and buck output current headline. State the two ceilings with mode labels and keep “up to” separate from a guaranteed value.",
+  "error": null,
+  "answer": "- What converter topology does the document identify for the TPS63020?：已查证。Single-inductor, non-inverting buck-boost converter. [chunk-7c00d81cf50e616962aba054] [chunk-ba076e3452d90d75e5222728]\n- What is the documented boost-mode output-current headline ceiling? Label it as boost, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.：已查证。Boost: up to 2 A output current (p. 13, §8.1).；The 3 A request exceeds the boost headline; “up to” is not a guaranteed output current.（条件：Boost mode: VIN < VOUT (p. 10, §7.4.2).；§8.1 does not specify a particular VIN/VOUT test point for the headline.） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]\n- What is the documented buck-mode output-current headline ceiling? Label it as buck, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.：已查证。Buck: up to 4 A output current (p. 13, §8.1).；The 3 A request is below the buck headline, but the headline does not guarantee 3 A at the design’s operating point.（条件：Buck mode: VIN > VOUT (p. 10, §7.4.2).；§8.1 does not specify a particular VIN/VOUT test point for the headline.） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]\n- Does the requested 3 A output fall below, meet, or exceed the boost-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.：已查证。Boost-mode output current: up to 2 A (p. 13, §8.1). [chunk-ba076e3452d90d75e5222728]；The requested 3 A exceeds the boost-mode headline ceiling. “Up to 2 A” is not a guaranteed output-current rating. [chunk-ba076e3452d90d75e5222728]（条件：Boost mode applies when VIN < VOUT (p. 10, §7.4.2). [chunk-a441b9cfa262e3a4afd56df4]；The §8.1 headline does not specify a particular VIN/VOUT operating point. [chunk-ba076e3452d90d75e5222728]） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]\n- Does the requested 3 A output fall below, meet, or exceed the buck-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.：已查证。Buck mode: up to 4 A output current (p. 13, §8.1).；The 3 A request is below the buck-mode headline ceiling. The headline does not guarantee 3 A at the design’s operating point.（条件：Buck mode applies when VIN > VOUT (p. 10, §7.4.2).；§8.1 does not specify a VIN/VOUT test point for the 4 A headline.） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "topology",
+          "question": "What converter topology does the document identify for the TPS63020?",
+          "evidence_group": "topology",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "boost_ceiling",
+          "question": "What is the documented boost-mode output-current headline ceiling? Label it as boost, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.",
+          "evidence_group": "output_current_headlines",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "buck_ceiling",
+          "question": "What is the documented buck-mode output-current headline ceiling? Label it as buck, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.",
+          "evidence_group": "output_current_headlines",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "boost_comparison",
+          "question": "Does the requested 3 A output fall below, meet, or exceed the boost-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.",
+          "evidence_group": "output_current_headlines",
+          "depends_on": [
+            "boost_ceiling"
+          ],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "buck_comparison",
+          "question": "Does the requested 3 A output fall below, meet, or exceed the buck-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.",
+          "evidence_group": "output_current_headlines",
+          "depends_on": [
+            "buck_ceiling"
+          ],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "topology",
+        "question": "What converter topology does the document identify for the TPS63020?",
+        "status": "supported",
+        "fact": "Single-inductor, non-inverting buck-boost converter.",
+        "conclusion": "",
+        "conditions": [],
+        "chunk_ids": [
+          "chunk-7c00d81cf50e616962aba054",
+          "chunk-ba076e3452d90d75e5222728"
+        ]
+      },
+      {
+        "field_id": "boost_ceiling",
+        "question": "What is the documented boost-mode output-current headline ceiling? Label it as boost, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.",
+        "status": "supported",
+        "fact": "Boost: up to 2 A output current (p. 13, §8.1).",
+        "conclusion": "The 3 A request exceeds the boost headline; “up to” is not a guaranteed output current.",
+        "conditions": [
+          "Boost mode: VIN < VOUT (p. 10, §7.4.2).",
+          "§8.1 does not specify a particular VIN/VOUT test point for the headline."
+        ],
+        "chunk_ids": [
+          "chunk-ba076e3452d90d75e5222728",
+          "chunk-a441b9cfa262e3a4afd56df4"
+        ]
+      },
+      {
+        "field_id": "buck_ceiling",
+        "question": "What is the documented buck-mode output-current headline ceiling? Label it as buck, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.",
+        "status": "supported",
+        "fact": "Buck: up to 4 A output current (p. 13, §8.1).",
+        "conclusion": "The 3 A request is below the buck headline, but the headline does not guarantee 3 A at the design’s operating point.",
+        "conditions": [
+          "Buck mode: VIN > VOUT (p. 10, §7.4.2).",
+          "§8.1 does not specify a particular VIN/VOUT test point for the headline."
+        ],
+        "chunk_ids": [
+          "chunk-ba076e3452d90d75e5222728",
+          "chunk-a441b9cfa262e3a4afd56df4"
+        ]
+      },
+      {
+        "field_id": "boost_comparison",
+        "question": "Does the requested 3 A output fall below, meet, or exceed the boost-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.",
+        "status": "supported",
+        "fact": "Boost-mode output current: up to 2 A (p. 13, §8.1). [chunk-ba076e3452d90d75e5222728]",
+        "conclusion": "The requested 3 A exceeds the boost-mode headline ceiling. “Up to 2 A” is not a guaranteed output-current rating. [chunk-ba076e3452d90d75e5222728]",
+        "conditions": [
+          "Boost mode applies when VIN < VOUT (p. 10, §7.4.2). [chunk-a441b9cfa262e3a4afd56df4]",
+          "The §8.1 headline does not specify a particular VIN/VOUT operating point. [chunk-ba076e3452d90d75e5222728]"
+        ],
+        "chunk_ids": [
+          "chunk-ba076e3452d90d75e5222728",
+          "chunk-a441b9cfa262e3a4afd56df4"
+        ]
+      },
+      {
+        "field_id": "buck_comparison",
+        "question": "Does the requested 3 A output fall below, meet, or exceed the buck-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.",
+        "status": "supported",
+        "fact": "Buck mode: up to 4 A output current (p. 13, §8.1).",
+        "conclusion": "The 3 A request is below the buck-mode headline ceiling. The headline does not guarantee 3 A at the design’s operating point.",
+        "conditions": [
+          "Buck mode applies when VIN > VOUT (p. 10, §7.4.2).",
+          "§8.1 does not specify a VIN/VOUT test point for the 4 A headline."
+        ],
+        "chunk_ids": [
+          "chunk-ba076e3452d90d75e5222728",
+          "chunk-a441b9cfa262e3a4afd56df4"
+        ]
+      }
+    ],
+    "planned_fields": 5,
+    "supported_fields": 5,
+    "status": "answered",
+    "covered_fields": 5,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 7,
+      "model_calls": 10,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "topology",
+        "field_ids": [
+          "topology"
+        ],
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "status": "supported",
+        "seconds": 36.158,
+        "reason": null,
+        "tool_calls": 2,
+        "model_calls": 3,
+        "tool_limit": 6,
+        "model_limit": 4
+      },
+      {
+        "field_id": "boost_ceiling",
+        "field_ids": [
+          "boost_ceiling",
+          "buck_ceiling"
+        ],
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "status": "supported",
+        "seconds": 60.041,
+        "reason": null,
+        "tool_calls": 5,
+        "model_calls": 5,
+        "tool_limit": 23,
+        "model_limit": 14
+      },
+      {
+        "field_id": "buck_comparison",
+        "field_ids": [
+          "buck_comparison"
+        ],
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "status": "supported",
+        "seconds": 13.042,
+        "reason": null,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 16,
+        "model_limit": 8
+      },
+      {
+        "field_id": "boost_comparison",
+        "field_ids": [
+          "boost_comparison"
+        ],
+        "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+        "status": "supported",
+        "seconds": 14.915,
+        "reason": null,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "tool_limit": 17,
+        "model_limit": 8
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"topology\",\"question\":\"What converter topology does the document identify for the TPS63020?\",\"evidence_group\":\"topology\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"boost_ceiling\",\"question\":\"What is the documented boost-mode output-current headline ceiling? Label it as boost, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.\",\"evidence_group\":\"output_current_headlines\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"buck_ceiling\",\"question\":\"What is the documented buck-mode output-current headline ceiling? Label it as buck, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.\",\"evidence_group\":\"output_current_headlines\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"boost_comparison\",\"question\":\"Does the requested 3 A output fall below, meet, or exceed the boost-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.\",\"evidence_group\":\"output_current_headlines\",\"depends_on\":[\"boost_ceiling\"],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"buck_comparison\",\"question\":\"Does the requested 3 A output fall below, meet, or exceed the buck-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.\",\"evidence_group\":\"output_current_headlines\",\"depends_on\":[\"buck_ceiling\"],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_044f390168f54591a6af5826489bb1de",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_0e448a5ed7aac0d7006b194350569087d1a32c0712ddc35e24",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0e448a5ed7aac0d7006b19434fc33c87d183e49c0f0844eeea",
+        "created_at": 1796817744.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0e448a5ed7aac0d7006b19434fc33c87d183e49c0f0844eeea",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "topology",
+                "question": "What converter topology does the document identify for the TPS63020?",
+                "evidence_group": "topology",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "boost_ceiling",
+                "question": "What is the documented boost-mode output-current headline ceiling? Label it as boost, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.",
+                "evidence_group": "output_current_headlines",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "buck_ceiling",
+                "question": "What is the documented buck-mode output-current headline ceiling? Label it as buck, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.",
+                "evidence_group": "output_current_headlines",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "boost_comparison",
+                "question": "Does the requested 3 A output fall below, meet, or exceed the boost-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.",
+                "evidence_group": "output_current_headlines",
+                "depends_on": [
+                  "boost_ceiling"
+                ],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "buck_comparison",
+                "question": "Does the requested 3 A output fall below, meet, or exceed the buck-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.",
+                "evidence_group": "output_current_headlines",
+                "depends_on": [
+                  "buck_ceiling"
+                ],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_044f390168f54591a6af5826489bb1de",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 869,
+        "output_tokens": 347,
+        "total_tokens": 1216,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='topology', question='What converter topology does the document identify for the TPS63020?', evidence_group='topology', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='boost_ceiling', question='What is the documented boost-mode output-current headline ceiling? Label it as boost, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.', evidence_group='output_current_headlines', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='buck_ceiling', question='What is the documented buck-mode output-current headline ceiling? Label it as buck, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.', evidence_group='output_current_headlines', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='boost_comparison', question='Does the requested 3 A output fall below, meet, or exceed the boost-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.', evidence_group='output_current_headlines', depends_on=['boost_ceiling'], activation_condition='', accept_not_found_dependency=False), QuestionField(id='buck_comparison', question='Does the requested 3 A output fall below, meet, or exceed the buck-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.', evidence_group='output_current_headlines', depends_on=['buck_ceiling'], activation_condition='', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "4f41b265-cbb5-4b09-b693-b9ec3cb223f3",
+      "tool_call_id": "call_044f390168f54591a6af5826489bb1de",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"queries\":[{\"query_id\":\"topology\",\"query\":\"TPS63020 buck-boost converter topology synchronous step down step up title description\",\"limit\":4},{\"query_id\":\"headlines\",\"query\":\"TPS63020 features up to output current buck mode boost mode output current VIN VOUT\",\"limit\":4}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_2147026123a34d728e01085345ce2606",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0521da165544ecac006b19435f1d4487d19fe20072f9c2df83",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0521da165544ecac006b19435dbb5c87d181651a1fa4821bbc",
+        "created_at": 1796817757.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0521da165544ecac006b19435dbb5c87d181651a1fa4821bbc",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+            "queries": [
+              {
+                "query_id": "topology",
+                "query": "TPS63020 buck-boost converter topology synchronous step down step up title description",
+                "limit": 4
+              },
+              {
+                "query_id": "headlines",
+                "query": "TPS63020 features up to output current buck mode boost mode output current VIN VOUT",
+                "limit": 4
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_2147026123a34d728e01085345ce2606",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1919,
+        "output_tokens": 107,
+        "total_tokens": 2026,
+        "input_token_details": {
+          "cache_creation": 251,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"1310855df1c746feaab2c62ae2d23452\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"results\":[{\"query_id\":\"topology\",\"evidence\":[{\"chunk_id\":\"chunk-7c00d81cf50e616962aba054\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n3 Description\\nTable: Device Information(1)\\nColumns: PART NUMBER | OUTPUT VOLTAGE | PACKAGE\\nPART NUMBER: TPS63020 | OUTPUT VOLTAGE: Adjustable | PACKAGE: VSON (14)\\nNotes: (1) For all available packages, see the orderable addendum at the end of the data sheet.\",\"page\":1,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"table\",\"bm25_score\":67.93364,\"vector_score\":0.84969616,\"fusion_score\":0.029236022193768675,\"rerank_score\":0.7727770209312439,\"truncated\":false},{\"chunk_id\":\"chunk-f29492a2a365249d6b5712b7\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n3 Description\\nSimplified Schematic L1 1.5 µH L1 L2 VIN TPS63020 VOUT R1 1 MΩ C2 3×22 µF R3 1 MΩ VOUT 3.3 V FB R2 180 kΩ PG GND PGND C1 2×10 µF VINA EN PS/SYNC C3 100 nF Power Good ![image](images/page_0_image_45.jpg)\\nSearch aliases: uH | microhenry | 微亨 | uF | microfarad | 微法\",\"page\":1,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"image\",\"bm25_score\":60.554,\"vector_score\":null,\"fusion_score\":0.012195121951219513,\"rerank_score\":0.7098766565322876,\"truncated\":false},{\"chunk_id\":\"chunk-97b2257f4983b3896c8e03b7\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n3 Description\\n3 Description\",\"page\":1,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"text\",\"bm25_score\":60.84768,\"vector_score\":0.85676575,\"fusion_score\":0.0287391216352965,\"rerank_score\":0.3005763292312622,\"truncated\":false},{\"chunk_id\":\"chunk-a441b9cfa262e3a4afd56df4\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n7.4.2 Buck-Boost Operation\\nTo regulate the output voltage at all possible input voltage conditions, the device automatically switches from step-down operation to boost operation and back as required by the configuration. It always uses one active switch, one rectifying switch, one switch permanently on, and one switch permanently off. Therefore, it operates as a step-down converter (buck) when the input voltage is higher than the output voltage, and as a boost converter when the input voltage is lower than the output voltage. There is no mode of operation in which all four switches are permanently switching. Controlling the switches this way allows the converter to maintain high efficiency at the most important point of operation when input voltage is close to the output voltage. The RMS current through the switches and the inductor is kept at a minimum to minimize switching and conduction losses. For the remaining two switches, one is kept permanently on and the other is kept permanently off, thus causing no switching losses.\",\"page\":10,\"section_id\":null,\"section_title\":\"7.4.2 Buck-Boost Operation\",\"element_type\":\"text\",\"bm25_score\":75.43582,\"vector_score\":null,\"fusion_score\":0.015384615384615385,\"rerank_score\":0.7073625326156616,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"headlines\",\"evidence\":[{\"chunk_id\":\"chunk-a19dae3e448c74ba876baacd\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n1 Features\\n• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\\\mathsf { I N } } > 2 . 5 \\\\; \\\\mathsf { V } , V _ { \\\\mathsf { O U T } } = 3 . 3 \\\\; \\\\mathsf { V } : 2 \\\\; \\\\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection\\nSearch aliases: uA | microampere | 微安 | 2.5 | 3.3 | 2 | VIN | V_IN | VOUT | V_OUT\",\"page\":1,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":107.994606,\"vector_score\":0.87080956,\"fusion_score\":0.03125763125763126,\"rerank_score\":0.9927175045013428,\"truncated\":false},{\"chunk_id\":\"chunk-f3bb770441a94d044316b289\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.2.4 Application Curves\\nFigure 9. Efficiency Versus Output Current, TPS63020, Power Save Disabled | Output Current (A) | VIN = 1.8V, VOUT = 2.5V (%) | VIN = 3.6V, VOUT = 2.5V (%) | VIN = 2.4V, VOUT = 4.5V (%) | VIN = 3.6V, VOUT = 4.5V (%) | | --- | --- | --- | --- | --- | | 100µ | ~2 | ~2 | ~1 | ~2 | | 1m | ~10 | ~10 | ~8 | ~10 | | 10m | ~55 | ~55 | ~50 | ~55 | | 100m | ~85 | ~88 | ~85 | ~90 | | 1 | ~74 | ~92 | ~72 | ~85 | ![image](images/page_17_chart_7.jpg)\",\"page\":18,\"section_id\":null,\"section_title\":\"8.2.4 Application Curves\",\"element_type\":\"image\",\"bm25_score\":125.66611,\"vector_score\":0.8747783,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9781985282897949,\"truncated\":false},{\"chunk_id\":\"chunk-739b1d440044a842c565b74e\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.2.4 Application Curves\\nFigure 8. Efficiency Versus Output Current, TPS63020, Power Save Enabled | Output Current (A) | VIN = 1.8V, VOUT = 2.5V (%) | VIN = 3.6V, VOUT = 2.5V (%) | VIN = 2.4V, VOUT = 4.5V (%) | VIN = 3.6V, VOUT = 4.5V (%) | | --- | --- | --- | --- | --- | | 100µ | ~70 | ~55 | ~65 | ~65 | | 1m | ~82 | ~82 | ~85 | ~88 | | 10m | ~84 | ~90 | ~86 | ~91 | | 100m | ~85 | ~91 | ~86 | ~92 | | 1 | ~77 | ~92 | ~88 | ~91 | | 4 | — | ~81 | ~72 | ~85 | ![image](images/page_17_chart_5.jpg)\",\"page\":18,\"section_id\":null,\"section_title\":\"8.2.4 Application Curves\",\"element_type\":\"image\",\"bm25_score\":123.63531,\"vector_score\":0.87424135,\"fusion_score\":0.031754032258064516,\"rerank_score\":0.983053982257843,\"truncated\":false},{\"chunk_id\":\"chunk-ba076e3452d90d75e5222728\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.1 Application Information\\nThe TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.\",\"page\":13,\"section_id\":null,\"section_title\":\"8.1 Application Information\",\"element_type\":\"text\",\"bm25_score\":87.34046,\"vector_score\":0.87424326,\"fusion_score\":0.029571646010002173,\"rerank_score\":0.9687761068344116,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_83c7e3d9-4917-45d0-b324-c9d7e766d7ac"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "5756fee5-4228-4d58-b099-4e6d4a6df364",
+      "tool_call_id": "call_2147026123a34d728e01085345ce2606",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "1310855df1c746feaab2c62ae2d23452",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "results": [
+            {
+              "query_id": "topology",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-7c00d81cf50e616962aba054",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n3 Description\nTable: Device Information(1)\nColumns: PART NUMBER | OUTPUT VOLTAGE | PACKAGE\nPART NUMBER: TPS63020 | OUTPUT VOLTAGE: Adjustable | PACKAGE: VSON (14)\nNotes: (1) For all available packages, see the orderable addendum at the end of the data sheet.",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "3 Description",
+                  "element_type": "table",
+                  "bm25_score": 67.93364,
+                  "vector_score": 0.84969616,
+                  "fusion_score": 0.029236022193768675,
+                  "rerank_score": 0.7727770209312439,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f29492a2a365249d6b5712b7",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n3 Description\nSimplified Schematic L1 1.5 µH L1 L2 VIN TPS63020 VOUT R1 1 MΩ C2 3×22 µF R3 1 MΩ VOUT 3.3 V FB R2 180 kΩ PG GND PGND C1 2×10 µF VINA EN PS/SYNC C3 100 nF Power Good ![image](images/page_0_image_45.jpg)\nSearch aliases: uH | microhenry | 微亨 | uF | microfarad | 微法",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "3 Description",
+                  "element_type": "image",
+                  "bm25_score": 60.554,
+                  "vector_score": null,
+                  "fusion_score": 0.012195121951219513,
+                  "rerank_score": 0.7098766565322876,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-97b2257f4983b3896c8e03b7",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n3 Description\n3 Description",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "3 Description",
+                  "element_type": "text",
+                  "bm25_score": 60.84768,
+                  "vector_score": 0.85676575,
+                  "fusion_score": 0.0287391216352965,
+                  "rerank_score": 0.3005763292312622,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a441b9cfa262e3a4afd56df4",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n7.4.2 Buck-Boost Operation\nTo regulate the output voltage at all possible input voltage conditions, the device automatically switches from step-down operation to boost operation and back as required by the configuration. It always uses one active switch, one rectifying switch, one switch permanently on, and one switch permanently off. Therefore, it operates as a step-down converter (buck) when the input voltage is higher than the output voltage, and as a boost converter when the input voltage is lower than the output voltage. There is no mode of operation in which all four switches are permanently switching. Controlling the switches this way allows the converter to maintain high efficiency at the most important point of operation when input voltage is close to the output voltage. The RMS current through the switches and the inductor is kept at a minimum to minimize switching and conduction losses. For the remaining two switches, one is kept permanently on and the other is kept permanently off, thus causing no switching losses.",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "7.4.2 Buck-Boost Operation",
+                  "element_type": "text",
+                  "bm25_score": 75.43582,
+                  "vector_score": null,
+                  "fusion_score": 0.015384615384615385,
+                  "rerank_score": 0.7073625326156616,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "headlines",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-a19dae3e448c74ba876baacd",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n1 Features\n• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\mathsf { I N } } > 2 . 5 \\; \\mathsf { V } , V _ { \\mathsf { O U T } } = 3 . 3 \\; \\mathsf { V } : 2 \\; \\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection\nSearch aliases: uA | microampere | 微安 | 2.5 | 3.3 | 2 | VIN | V_IN | VOUT | V_OUT",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "1 Features",
+                  "element_type": "text",
+                  "bm25_score": 107.994606,
+                  "vector_score": 0.87080956,
+                  "fusion_score": 0.03125763125763126,
+                  "rerank_score": 0.9927175045013428,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-f3bb770441a94d044316b289",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.2.4 Application Curves\nFigure 9. Efficiency Versus Output Current, TPS63020, Power Save Disabled | Output Current (A) | VIN = 1.8V, VOUT = 2.5V (%) | VIN = 3.6V, VOUT = 2.5V (%) | VIN = 2.4V, VOUT = 4.5V (%) | VIN = 3.6V, VOUT = 4.5V (%) | | --- | --- | --- | --- | --- | | 100µ | ~2 | ~2 | ~1 | ~2 | | 1m | ~10 | ~10 | ~8 | ~10 | | 10m | ~55 | ~55 | ~50 | ~55 | | 100m | ~85 | ~88 | ~85 | ~90 | | 1 | ~74 | ~92 | ~72 | ~85 | ![image](images/page_17_chart_7.jpg)",
+                  "page": 18,
+                  "section_id": null,
+                  "section_title": "8.2.4 Application Curves",
+                  "element_type": "image",
+                  "bm25_score": 125.66611,
+                  "vector_score": 0.8747783,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9781985282897949,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-739b1d440044a842c565b74e",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.2.4 Application Curves\nFigure 8. Efficiency Versus Output Current, TPS63020, Power Save Enabled | Output Current (A) | VIN = 1.8V, VOUT = 2.5V (%) | VIN = 3.6V, VOUT = 2.5V (%) | VIN = 2.4V, VOUT = 4.5V (%) | VIN = 3.6V, VOUT = 4.5V (%) | | --- | --- | --- | --- | --- | | 100µ | ~70 | ~55 | ~65 | ~65 | | 1m | ~82 | ~82 | ~85 | ~88 | | 10m | ~84 | ~90 | ~86 | ~91 | | 100m | ~85 | ~91 | ~86 | ~92 | | 1 | ~77 | ~92 | ~88 | ~91 | | 4 | — | ~81 | ~72 | ~85 | ![image](images/page_17_chart_5.jpg)",
+                  "page": 18,
+                  "section_id": null,
+                  "section_title": "8.2.4 Application Curves",
+                  "element_type": "image",
+                  "bm25_score": 123.63531,
+                  "vector_score": 0.87424135,
+                  "fusion_score": 0.031754032258064516,
+                  "rerank_score": 0.983053982257843,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ba076e3452d90d75e5222728",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.1 Application Information\nThe TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.",
+                  "page": 13,
+                  "section_id": null,
+                  "section_title": "8.1 Application Information",
+                  "element_type": "text",
+                  "bm25_score": 87.34046,
+                  "vector_score": 0.87424326,
+                  "fusion_score": 0.029571646010002173,
+                  "rerank_score": 0.9687761068344116,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-ba076e3452d90d75e5222728\",\"expected_document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\"}",
+          "call_id": "call_yzUg45qxWkOzH4XU8B6OcTBK",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0521da165544ecac006b19436ee31c87d1ae6cede19bddc146",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-7c00d81cf50e616962aba054\",\"expected_document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\"}",
+          "call_id": "call_VkZKHLG7VYmcQJEjvDi0IbtG",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0521da165544ecac006b19436ee33087d1b643d9f97be3453c",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0521da165544ecac006b19436b7d4487d1a5648ec55ee244b1",
+        "created_at": 1796817771.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0521da165544ecac006b19436b7d4487d1a5648ec55ee244b1",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-ba076e3452d90d75e5222728",
+            "expected_document_id": "doc-d117773bb7370fd79377bc70ce987eec"
+          },
+          "id": "call_yzUg45qxWkOzH4XU8B6OcTBK",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-7c00d81cf50e616962aba054",
+            "expected_document_id": "doc-d117773bb7370fd79377bc70ce987eec"
+          },
+          "id": "call_VkZKHLG7VYmcQJEjvDi0IbtG",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4131,
+        "output_tokens": 120,
+        "total_tokens": 4251,
+        "input_token_details": {
+          "cache_creation": 2212,
+          "cache_read": 1793
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"d8e253e3ed6044c79b738e525345ddf5\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"evidence\":{\"chunk_id\":\"chunk-ba076e3452d90d75e5222728\",\"content\":\"The TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.\",\"conditions\":{},\"page\":13,\"bbox\":[50.796,193.248,559.98,239.184],\"section_id\":\"sec-3ab6384f1523d9a2583c\",\"section_title\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 8.1 Application Information\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_fb5d5d42-ed0f-4836-91a3-6fedd9cccd3d"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "418b2e90-8c2a-4fb5-acd5-8dc542b27d97",
+      "tool_call_id": "call_yzUg45qxWkOzH4XU8B6OcTBK",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "d8e253e3ed6044c79b738e525345ddf5",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "evidence": {
+            "chunk_id": "chunk-ba076e3452d90d75e5222728",
+            "content": "The TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.",
+            "conditions": {},
+            "page": 13,
+            "bbox": [
+              50.796,
+              193.248,
+              559.98,
+              239.184
+            ],
+            "section_id": "sec-3ab6384f1523d9a2583c",
+            "section_title": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 8.1 Application Information",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"9f58d3ef8c9543b8a72d4598a0f01ef8\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"evidence\":{\"chunk_id\":\"chunk-7c00d81cf50e616962aba054\",\"content\":\"PART NUMBER: TPS63020 | OUTPUT VOLTAGE: Adjustable | PACKAGE: VSON (14)\",\"conditions\":{},\"page\":1,\"bbox\":[316.404,413.42400000000004,559.368,455.4],\"section_id\":\"sec-40021ec6f952e92c1394\",\"section_title\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 3 Description\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_995e9b16-258d-4ffe-8e67-94382653beb4"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "e902dc27-66b3-42ac-95db-8b8ebad2e9e8",
+      "tool_call_id": "call_VkZKHLG7VYmcQJEjvDi0IbtG",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "9f58d3ef8c9543b8a72d4598a0f01ef8",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "evidence": {
+            "chunk_id": "chunk-7c00d81cf50e616962aba054",
+            "content": "PART NUMBER: TPS63020 | OUTPUT VOLTAGE: Adjustable | PACKAGE: VSON (14)",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              316.404,
+              413.42400000000004,
+              559.368,
+              455.4
+            ],
+            "section_id": "sec-40021ec6f952e92c1394",
+            "section_title": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 3 Description",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"TPS63020 converter topology\",\"status\":\"supported\",\"fact\":\"Single-inductor, non-inverting buck-boost converter.\",\"conclusion\":\"\",\"conditions\":[],\"chunk_ids\":[\"chunk-7c00d81cf50e616962aba054\",\"chunk-ba076e3452d90d75e5222728\"],\"field_id\":\"topology\"}]}",
+          "call_id": "call_PDUBalGF7lsZ9UkiPC7IBNj6",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0521da165544ecac006b1943786c1c87d1853b1fa7b21d4efb",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0521da165544ecac006b194376e91087d1a93c64089440c163",
+        "created_at": 1796817783.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0521da165544ecac006b194376e91087d1a93c64089440c163",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "TPS63020 converter topology",
+                "status": "supported",
+                "fact": "Single-inductor, non-inverting buck-boost converter.",
+                "conclusion": "",
+                "conditions": [],
+                "chunk_ids": [
+                  "chunk-7c00d81cf50e616962aba054",
+                  "chunk-ba076e3452d90d75e5222728"
+                ],
+                "field_id": "topology"
+              }
+            ]
+          },
+          "id": "call_PDUBalGF7lsZ9UkiPC7IBNj6",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4746,
+        "output_tokens": 90,
+        "total_tokens": 4836,
+        "input_token_details": {
+          "cache_creation": 615,
+          "cache_read": 4005
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='TPS63020 converter topology', status='supported', fact='Single-inductor, non-inverting buck-boost converter.', conclusion='', conditions=[], chunk_ids=['chunk-7c00d81cf50e616962aba054', 'chunk-ba076e3452d90d75e5222728'], field_id='topology')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "4c6af2a2-0e5c-42c8-be28-bf102f4cddcd",
+      "tool_call_id": "call_PDUBalGF7lsZ9UkiPC7IBNj6",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"queries\":[{\"query_id\":\"headlines\",\"query\":\"TPS63020 features boost mode output current up to buck mode output current up to topology buck boost converter\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_53de13c96279488d81044c3367fbd5a9",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0dc5982250731e08006b19435fa49887d0ae30983f7dce4aff",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0dc5982250731e08006b19435df55087d0a333e868d86dfbcc",
+        "created_at": 1796817758.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0dc5982250731e08006b19435df55087d0a333e868d86dfbcc",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+            "queries": [
+              {
+                "query_id": "headlines",
+                "query": "TPS63020 features boost mode output current up to buck mode output current up to topology buck boost converter",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_53de13c96279488d81044c3367fbd5a9",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2028,
+        "output_tokens": 82,
+        "total_tokens": 2110,
+        "input_token_details": {
+          "cache_creation": 360,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"ecbe52c10ff14420b29d9c38050b8891\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"results\":[{\"query_id\":\"headlines\",\"evidence\":[{\"chunk_id\":\"chunk-a19dae3e448c74ba876baacd\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n1 Features\\n• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\\\mathsf { I N } } > 2 . 5 \\\\; \\\\mathsf { V } , V _ { \\\\mathsf { O U T } } = 3 . 3 \\\\; \\\\mathsf { V } : 2 \\\\; \\\\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection\\nSearch aliases: uA | microampere | 微安 | 2.5 | 3.3 | 2 | VIN | V_IN | VOUT | V_OUT\",\"page\":1,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":114.27645,\"vector_score\":0.8567519,\"fusion_score\":0.02523809523809524,\"rerank_score\":0.9805521368980408,\"truncated\":false},{\"chunk_id\":\"chunk-ba076e3452d90d75e5222728\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.1 Application Information\\nThe TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.\",\"page\":13,\"section_id\":null,\"section_title\":\"8.1 Application Information\",\"element_type\":\"text\",\"bm25_score\":134.97015,\"vector_score\":0.8824434,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.9603219628334045,\"truncated\":false},{\"chunk_id\":\"chunk-5cf63b0da313d534466941df\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n1 Features\\nAverage current mode buck-boost architecture\",\"page\":1,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":147.03229,\"vector_score\":0.89366865,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.7332305312156677,\"truncated\":false},{\"chunk_id\":\"chunk-c306c808cada2cefedafc22d\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n6.6 Typical Characteristics\\nFigure 1. Maximum Output Current Versus Input Voltage, TPS63020, VOUT = 2.5 V/4.5 V | Input Voltage (V) | Maximum Output Current (A)::VOUT = 2.5V | Maximum Output Current (A)::VOUT = 4.5V | | --- | --- | --- | | 1.8 | ~0.7 | ~0.55 | | 2.0 | ~1.3 | ~0.9 | | 2.2 | ~1.5 | ~1.4 | | 2.4 | ~2.0 | ~1.6 | | 2.6 | ~2.6 | ~1.7 | | 2.8 | ~3.0 | ~1.8 | | 3.0 | ~3.1 | ~1.9 | | 3.2 | ~3.4 | ~2.0 | | 3.4 | ~3.6 | ~2.1 | | 3.6 | ~3.7 | ~2.2 | | 3.8 | ~3.8 | ~2.4 | | 4.0 | ~3.85 | ~2.3 | | 4.2 | ~3.9 | ~2.3 | | 4.4 | ~3.95 | ~2.6 | | 4.6 | ~3.9 | ~3.1 | | 4.8 | ~3.8 | ~3.4 | | 5.0 | ~3.7 | ~3.6 | | 5.2 | ~3.8 | ~3.8 | | 5.4 | ~3.85 | ~4.0 | ![image](images/page_6_chart_7.jpg)\",\"page\":7,\"section_id\":null,\"section_title\":\"6.6 Typical Characteristics\",\"element_type\":\"image\",\"bm25_score\":null,\"vector_score\":0.85401773,\"fusion_score\":0.01098901098901099,\"rerank_score\":0.930143415927887,\"truncated\":false},{\"chunk_id\":\"chunk-7c00d81cf50e616962aba054\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n3 Description\\nTable: Device Information(1)\\nColumns: PART NUMBER | OUTPUT VOLTAGE | PACKAGE\\nPART NUMBER: TPS63020 | OUTPUT VOLTAGE: Adjustable | PACKAGE: VSON (14)\\nNotes: (1) For all available packages, see the orderable addendum at the end of the data sheet.\",\"page\":1,\"section_id\":null,\"section_title\":\"3 Description\",\"element_type\":\"table\",\"bm25_score\":105.605675,\"vector_score\":0.86394644,\"fusion_score\":0.02594183740912095,\"rerank_score\":0.9198464751243591,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_0cc3b5d6-5c5b-485e-b672-744f57d58fdc"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "60f50cc9-6209-40e0-b8f8-d2febed8addf",
+      "tool_call_id": "call_53de13c96279488d81044c3367fbd5a9",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "ecbe52c10ff14420b29d9c38050b8891",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "results": [
+            {
+              "query_id": "headlines",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-a19dae3e448c74ba876baacd",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n1 Features\n• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\mathsf { I N } } > 2 . 5 \\; \\mathsf { V } , V _ { \\mathsf { O U T } } = 3 . 3 \\; \\mathsf { V } : 2 \\; \\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection\nSearch aliases: uA | microampere | 微安 | 2.5 | 3.3 | 2 | VIN | V_IN | VOUT | V_OUT",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "1 Features",
+                  "element_type": "text",
+                  "bm25_score": 114.27645,
+                  "vector_score": 0.8567519,
+                  "fusion_score": 0.02523809523809524,
+                  "rerank_score": 0.9805521368980408,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-ba076e3452d90d75e5222728",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.1 Application Information\nThe TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.",
+                  "page": 13,
+                  "section_id": null,
+                  "section_title": "8.1 Application Information",
+                  "element_type": "text",
+                  "bm25_score": 134.97015,
+                  "vector_score": 0.8824434,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.9603219628334045,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5cf63b0da313d534466941df",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n1 Features\nAverage current mode buck-boost architecture",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "1 Features",
+                  "element_type": "text",
+                  "bm25_score": 147.03229,
+                  "vector_score": 0.89366865,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.7332305312156677,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-c306c808cada2cefedafc22d",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n6.6 Typical Characteristics\nFigure 1. Maximum Output Current Versus Input Voltage, TPS63020, VOUT = 2.5 V/4.5 V | Input Voltage (V) | Maximum Output Current (A)::VOUT = 2.5V | Maximum Output Current (A)::VOUT = 4.5V | | --- | --- | --- | | 1.8 | ~0.7 | ~0.55 | | 2.0 | ~1.3 | ~0.9 | | 2.2 | ~1.5 | ~1.4 | | 2.4 | ~2.0 | ~1.6 | | 2.6 | ~2.6 | ~1.7 | | 2.8 | ~3.0 | ~1.8 | | 3.0 | ~3.1 | ~1.9 | | 3.2 | ~3.4 | ~2.0 | | 3.4 | ~3.6 | ~2.1 | | 3.6 | ~3.7 | ~2.2 | | 3.8 | ~3.8 | ~2.4 | | 4.0 | ~3.85 | ~2.3 | | 4.2 | ~3.9 | ~2.3 | | 4.4 | ~3.95 | ~2.6 | | 4.6 | ~3.9 | ~3.1 | | 4.8 | ~3.8 | ~3.4 | | 5.0 | ~3.7 | ~3.6 | | 5.2 | ~3.8 | ~3.8 | | 5.4 | ~3.85 | ~4.0 | ![image](images/page_6_chart_7.jpg)",
+                  "page": 7,
+                  "section_id": null,
+                  "section_title": "6.6 Typical Characteristics",
+                  "element_type": "image",
+                  "bm25_score": null,
+                  "vector_score": 0.85401773,
+                  "fusion_score": 0.01098901098901099,
+                  "rerank_score": 0.930143415927887,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-7c00d81cf50e616962aba054",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n3 Description\nTable: Device Information(1)\nColumns: PART NUMBER | OUTPUT VOLTAGE | PACKAGE\nPART NUMBER: TPS63020 | OUTPUT VOLTAGE: Adjustable | PACKAGE: VSON (14)\nNotes: (1) For all available packages, see the orderable addendum at the end of the data sheet.",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "3 Description",
+                  "element_type": "table",
+                  "bm25_score": 105.605675,
+                  "vector_score": 0.86394644,
+                  "fusion_score": 0.02594183740912095,
+                  "rerank_score": 0.9198464751243591,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-ba076e3452d90d75e5222728\",\"expected_document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\"}",
+          "call_id": "call_4Y90FzbopBfza3ExI7DDfXcE",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0dc5982250731e08006b19436ba3e487d0b1e83297fe0c5413",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-a19dae3e448c74ba876baacd\",\"expected_document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\"}",
+          "call_id": "call_sihWXThxmQ1IkJoHxhkuNuZk",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0dc5982250731e08006b19436ba3f887d0b9917ebd1ce42cae",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0dc5982250731e08006b194368477487d09b51e723982c8c8d",
+        "created_at": 1796817768.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0dc5982250731e08006b194368477487d09b51e723982c8c8d",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-ba076e3452d90d75e5222728",
+            "expected_document_id": "doc-d117773bb7370fd79377bc70ce987eec"
+          },
+          "id": "call_4Y90FzbopBfza3ExI7DDfXcE",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-a19dae3e448c74ba876baacd",
+            "expected_document_id": "doc-d117773bb7370fd79377bc70ce987eec"
+          },
+          "id": "call_sihWXThxmQ1IkJoHxhkuNuZk",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3492,
+        "output_tokens": 119,
+        "total_tokens": 3611,
+        "input_token_details": {
+          "cache_creation": 1464,
+          "cache_read": 1902
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"d8e253e3ed6044c79b738e525345ddf5\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"evidence\":{\"chunk_id\":\"chunk-ba076e3452d90d75e5222728\",\"content\":\"The TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.\",\"conditions\":{},\"page\":13,\"bbox\":[50.796,193.248,559.98,239.184],\"section_id\":\"sec-3ab6384f1523d9a2583c\",\"section_title\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 8.1 Application Information\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_fb5d5d42-ed0f-4836-91a3-6fedd9cccd3d"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "51adef81-65ec-4230-81e5-fa0976783382",
+      "tool_call_id": "call_4Y90FzbopBfza3ExI7DDfXcE",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "d8e253e3ed6044c79b738e525345ddf5",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "evidence": {
+            "chunk_id": "chunk-ba076e3452d90d75e5222728",
+            "content": "The TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.",
+            "conditions": {},
+            "page": 13,
+            "bbox": [
+              50.796,
+              193.248,
+              559.98,
+              239.184
+            ],
+            "section_id": "sec-3ab6384f1523d9a2583c",
+            "section_title": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 8.1 Application Information",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"399b540e6bf9483b8a4cd28ac9c757e0\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"evidence\":{\"chunk_id\":\"chunk-a19dae3e448c74ba876baacd\",\"content\":\"• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\\\mathsf { I N } } > 2 . 5 \\\\; \\\\mathsf { V } , V _ { \\\\mathsf { O U T } } = 3 . 3 \\\\; \\\\mathsf { V } : 2 \\\\; \\\\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection\",\"conditions\":{},\"page\":1,\"bbox\":[52.02,123.552,283.968,206.71200000000002],\"section_id\":\"sec-4312aab60e95e3785c70\",\"section_title\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 1 Features\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_21627baa-b55a-4448-bdb9-746e1147d0bb"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "6a6dd6ad-0d66-449e-b11c-bb3398fc4ba3",
+      "tool_call_id": "call_sihWXThxmQ1IkJoHxhkuNuZk",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "399b540e6bf9483b8a4cd28ac9c757e0",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "evidence": {
+            "chunk_id": "chunk-a19dae3e448c74ba876baacd",
+            "content": "• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\mathsf { I N } } > 2 . 5 \\; \\mathsf { V } , V _ { \\mathsf { O U T } } = 3 . 3 \\; \\mathsf { V } : 2 \\; \\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              52.02,
+              123.552,
+              283.968,
+              206.71200000000002
+            ],
+            "section_id": "sec-4312aab60e95e3785c70",
+            "section_title": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 1 Features",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_0dc5982250731e08006b194373753087d0b8c5a62899ad9c08",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGUN33dTyHUolJGNdQNIWCT0LSk7Urw3YdzBRQyMUhUytroVlnQPYYicE6wB-3P5DdGpZZV8Dd7ZgGRP6GlUAT025YvjXQlthwqKa7nHCrAyyrsipvLgLs01jPlQIBK_fdBvd-XnVh17aMYGciPG8SwinqtrkKlZy25TT8EP1dvewjnx799Gqd8bph3doah6NG_w-STq4iEj1-KXry-2fYu0g27QS6oTrdIBx4L59YxbuaE5IHlXwYKCPSpTICGIj9ci5BaiQAc8ejb7R0DRljsGaQVv2sZA2p2crTTNnByUekGESz7EuMXw2FzKqayZl93WTi623vdIReMluuJarqbi9W1Yz0j_RT5amE_kFPmTd8ZxxZlVkLn4h_8RHPzKye9lQh08owccL4B0cCsscYAiZ_qP3pbi-3bscKyrPxXvH_Z9yntpFyXvatXbSUqrZfZxzcBlIm-25jLP0VvX7TcK8RZXZLk3grwlw45D_W5ClEIiI52pOGHN4sEe2nFCMzvr2YUM4Slw4CifAyMkqgIkd6Ue4zyC9uVktNqwVIYF_3rrzXHGG1cvXI4e7HfDZRZIL4turkIKGOfxy7IeMFhexAOFkRdht7Mr4SQc6aIC1zTA4MCR5JIciDVRyXlZj_fovwC-hqCWRyT1WIcqSvxOU2OqcC7kMVrL7asKC25TqqCRf_nMHNK9C9jSnGz0Qw5wb8KoP_rhGNvUKkyk5r5PNmgaeq0QetYREJV8aBw1EtfsxG2c822l4tRWnuwqKhNBt_Z-IjDfLYd6h7ZBiFlATmCFKnW_GTjJWLnqfXokgWWD4N9M71HxaPqr64-fKttLhNpkyMjta1o8B88nugLyP7mCrcotV4INi8WKl-pgQKwOoU3B0a3G5yUXbf6WvvAsx3lel4DemR5rc1lYEW0bbfl08xeRgFyk6Yuzu_FPYswlhqD6ivxjJtDccxhwXBRdrQNBU9tfXXcKLJ5U-6tj3D9QXDwIOV5qikRVC7aZYdWOr_rb6PChOkB_e76KPbWRw2NdsaTDCmK9a0Q0Zci9iBjLiEI8brZyj7wiY4OOQSBgBVPdhd5ittdFw_o9lCF68RZlF90uiQOtxCNwbnHKutv8plxw6uw3_uFu1CkVge8bETZiudebgEzY_87g-STJRwW-bGunKCvr3F8d0EfPZihAr8ZmZmzF-E6-cvZ8fd9IowRWX8gvIXy1yuQ5BE-zpog2wo5SxJN6rtY-YS4SwslycNBGgB8b1TfzP__cYbWC6w_kmg5VN1t7VXiuzAnSNwpbxnZE4oL1AmTsQ51IcuByujeWAd9XmRERLUCJaJiDruG5g0XVAuWMzsNvc7d0_V0Ce_Gm6t81mE43-pDJ4w4uevWuk1tqbePrGzGVv3Wjrz-hgT2wQi2ucVl7vQtNGWfrLt-OzQkunaRNqqSmm39ZYsGPxHo37ROS3JlUXdf_jPFXGLDd69oR__EyV4-egHRx0TwPqOkT5H4OumOtoK41ZHs2W62b_Qxqifi5tlWr_qpJYyVmPMom7oor8E7bjA0ZU2b33muRAQ4_Xpp55iuGQ6R3F3cp8SJfSwYWEootK1yqUVVFnLmd2AeADhKhwWquntJkEvkIW7MI3ETBdzgnl5e0QEwpxbzZ9XMcrxQt0p33N0qa3Nh8TfsJstzcnUe5T-FoT7SqqDvqc5_JAm5MVBZHO8S70H4ZuG6GvoXswN1vcmKjR9ZWyc9SNk7hhwwC3EccCpDVJsi2YVdzMQ6K2icxtvYVmxlo7QMWKtEwPc3rcnL2OBOZrl8i6CPFd3arZBU2XeHHCrHTSOskNUQXWSBurUlfNoNh13UmwTsY49jlRrGnnNuTtu9ysvtFEakx2B430dTZBzVDfjnWM0FUZRkYA17bp8tcgOvqE_cNMY2bhZ2IzlwrvTt2cVZyfoNBLqhHDDSlQ119ZhknCqGs-E1bwKbQkDmOJHnexM50-nIZ5jKYpAKghkUNuPK_KZf_STcEpLxVymU7MG5EFQ_nFEbBX-Y8RWHp0jMC27XpJSzMwCcLOFgBf9LbdMMcZurblTQzNagd5AsxeNIbmTWKGa8n6ybofyKywX4WyEUNFB9jm9zKTo6TOPWKPVyeb7qbYuHu32WYP6INdmxm8O89OZ1Lq_QPiFDtVlQIp-XkbNEjZQi4CWQPdE-l2Mc_kLag9bI1EWiLTKT_WlVZGYF2pAAVrF-6kpkLIZEjt5z-m3vkw86gdStcj3yHLdD6bVryU0raO56Ar2-cznwVa5YoDYb7OAGW5B3rAaKrGmFz1PQ4AjOni-ecX7is2LY_see1jGuT64O27m1XANR4ZC0_GohEh7M7mzFXAPwr262L8P2Nr8fULNxX3izFGdIT774vn70_hB5jXkacYywNSC7zW_1tubF6yn9GK2LYAbhJzlpixRDOnGRHR1JQEGp5u0g6Fn9h0zGtYu990kPjk6iKZojiCeB9qhyaqccqx4Y01vLg_HmNVz4X5EDYJy0glCopVfwlRTeoegrN86MDCBH5J1voKeK_DGwmWZTfd6BFKFlO3Bq1WkJdFM8OynuAkdGblqlEdIen3vuh6HUPOXUAMb1urr5OoJOSvxQOm2ueXJ65CpVucT5L3H8EG4ewSmu7fNsd6GQW_LkL4Wxwu3O1WAMMIjCJ5wA4oU-GdKcRVXBb--MK_CNEvnFKgPZ6tUNaJB5xW4BVdY0VnJQW3Ioh7CJbVE16OiEWvhCFVbftoRR4B5Ux3KutbMieT_bja72wFTwyZztrdMZTOC6R-0OsNMwfBsuYSt7ggJ0oRruu-RoHEWjJRMiiOA412wgZ7VL3GBWQLWYGqKx3Wv_yu4kGBQeTYDrGzBfUGJC4OB81fGdtdudYfKPY6uL1AYjh-Lf8_digRsfsjnzTC9QNFRUmAbMJWwA7SH8LS6ydz6UGtOEWsSAdhthC4h6yDUTtNzBpEF2elqOQlOsBxGW_-cOEI7JD1ycz3GBxvtJ7_5-ZKUJUOJSexB-PPriferJn8Ewc28lAkVDbzYC8h5-OnExXBInFT_Fw8bGMnYkRlOqdZLPCjefLNrWGoUYjtMbSw7Sbe8r51Xtfzv84x1oUuptcRPxSCwb-JXWljZgSbnBWFb8c9mH5bGLIShqtEur-flXTxtBPF4eolX6mQ5xHLUAxFuOSI35SkJpKP13Z1vrH6ffKdXzlliniM6SIqo-0Tt7ITGL5yyU-JYvYDjyRWXdNWQJG3mWiSYxAsnkxtgY-kTeWcqOdc7VZikjxsU13N6UsKRKkt0VVv0IA8TzPno8LpV2jIlm83zRsJtKLrzxPxzAe06qWow2kfhWSnfWrq5nWffaC03b3Mhtyua3yF8o1T5ps-aZTIy_oS8_ZYn4IeLQ8fwAnc3ZrU34vDRMWv4LEmowNXDGw9fU77x76SNe5Tx2atq_8-YM4G1tJZrZriuFz9X3g6Yhl0ExyuYLckO2TCePcvmu0tQTIIKGKBS4J8LsMjinA7UIB02zUosEj90Fk8kew51WsOxU_npwKpaTmT8mw8vx98JrrOdtAaIFdgLNg0CLyaMzxWb2-ErfqG4OODIgoDBllr5ruFvu3uGpZWEKHVRq4BGVUg-ouXO0xtH_ETsJ5IFGpehXJdWA8="
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"queries\":[{\"query_id\":\"conditions\",\"query\":\"TPS63020 description output current boost mode buck mode output current up to input voltage output voltage conditions application\",\"limit\":8}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_83IFyHGRrFdvrxgfCPdMRxNz",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0dc5982250731e08006b194375bc8487d0b687da8b37481cdc",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0dc5982250731e08006b19437227c887d09424595c352ccf7f",
+        "created_at": 1796817778.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0dc5982250731e08006b19437227c887d09424595c352ccf7f",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+            "queries": [
+              {
+                "query_id": "conditions",
+                "query": "TPS63020 description output current boost mode buck mode output current up to input voltage output voltage conditions application",
+                "limit": 8
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_83IFyHGRrFdvrxgfCPdMRxNz",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4209,
+        "output_tokens": 133,
+        "total_tokens": 4342,
+        "input_token_details": {
+          "cache_creation": 717,
+          "cache_read": 3366
+        },
+        "output_token_details": {
+          "reasoning": 50
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"e534677dedf14beb9185d95b7d2b612c\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"results\":[{\"query_id\":\"conditions\",\"evidence\":[{\"chunk_id\":\"chunk-ba076e3452d90d75e5222728\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.1 Application Information\\nThe TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.\",\"page\":13,\"section_id\":null,\"section_title\":\"8.1 Application Information\",\"element_type\":\"text\",\"bm25_score\":124.00366,\"vector_score\":0.8821583,\"fusion_score\":0.032266458495966696,\"rerank_score\":0.9793475270271301,\"truncated\":false},{\"chunk_id\":\"chunk-031358ef4a858f4048ffc6ed\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.2.4 Application Curves\\nTable: Table 5. Typical Characteristics Curves\\nColumns: PARAMETER | CONDITIONS | FIGURE\\nPARAMETER: Load Regulation, PWM Boost Operation, TPS63020 | CONDITIONS: V_{IN} = 3.6 V, V_{OUT} = 4.5 V, PS/SYNC = High | FIGURE: Figure 18\",\"page\":17,\"section_id\":null,\"section_title\":\"8.2.4 Application Curves\",\"element_type\":\"table\",\"bm25_score\":null,\"vector_score\":0.8586607,\"fusion_score\":0.013888888888888888,\"rerank_score\":0.9620699286460876,\"truncated\":false},{\"chunk_id\":\"chunk-091b17c8b4d3294e3b490eca\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n6.5 Electrical Characteristics\\nTable: 6.5 Electrical Characteristics\\nTable group: DC/DC STAGE\\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\\nPARAMETER: V_{FB\\\\_PS} | PARAMETER: TPS63020 feedback voltage / TPS63021 output voltage regulation in PS mode | TEST CONDITIONS: PS/SYNC = GND; referenced to V_{FB\\\\_PWM} | MIN: 0.6% | MAX: 5%\",\"page\":6,\"section_id\":null,\"section_title\":\"6.5 Electrical Characteristics\",\"element_type\":\"table\",\"bm25_score\":101.851685,\"vector_score\":0.8692465,\"fusion_score\":0.02976190476190476,\"rerank_score\":0.8476374745368958,\"truncated\":false},{\"chunk_id\":\"chunk-a441b9cfa262e3a4afd56df4\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n7.4.2 Buck-Boost Operation\\nTo regulate the output voltage at all possible input voltage conditions, the device automatically switches from step-down operation to boost operation and back as required by the configuration. It always uses one active switch, one rectifying switch, one switch permanently on, and one switch permanently off. Therefore, it operates as a step-down converter (buck) when the input voltage is higher than the output voltage, and as a boost converter when the input voltage is lower than the output voltage. There is no mode of operation in which all four switches are permanently switching. Controlling the switches this way allows the converter to maintain high efficiency at the most important point of operation when input voltage is close to the output voltage. The RMS current through the switches and the inductor is kept at a minimum to minimize switching and conduction losses. For the remaining two switches, one is kept permanently on and the other is kept permanently off, thus causing no switching losses.\",\"page\":10,\"section_id\":null,\"section_title\":\"7.4.2 Buck-Boost Operation\",\"element_type\":\"text\",\"bm25_score\":102.72027,\"vector_score\":0.8449249,\"fusion_score\":0.023376623376623377,\"rerank_score\":0.9571775197982788,\"truncated\":false},{\"chunk_id\":\"chunk-5078bdf50de12e8e9b85d4ad\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.2.4 Application Curves\\nTable: Table 5. Typical Characteristics Curves\\nColumns: PARAMETER | CONDITIONS | FIGURE\\nPARAMETER: Efficiency vs Input Voltage, TPS63020 (Power save mode enabled) | CONDITIONS: V_{OUT} = 4.5 V, Load = 10 mA, 500 mA, 1 A, 2 A, PS/SYNC = Low | FIGURE: Figure 13\",\"page\":17,\"section_id\":null,\"section_title\":\"8.2.4 Application Curves\",\"element_type\":\"table\",\"bm25_score\":99.21851,\"vector_score\":0.8591714,\"fusion_score\":0.027242401779095628,\"rerank_score\":0.955722451210022,\"truncated\":false},{\"chunk_id\":\"chunk-5509a195d4ca8134d87f49d9\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.2.4 Application Curves\\nTable: Table 5. Typical Characteristics Curves\\nColumns: PARAMETER | CONDITIONS | FIGURE\\nPARAMETER: Efficiency vs Output Current, TPS63020 (Power save mode enabled) | CONDITIONS: V_{IN} = 1.8 V, 2.4 V, 3.6 V, V_{OUT} = 2.5 V, 4.5 V, PS/SYNC = Low | FIGURE: Figure 8\",\"page\":17,\"section_id\":null,\"section_title\":\"8.2.4 Application Curves\",\"element_type\":\"table\",\"bm25_score\":110.39256,\"vector_score\":0.8580432,\"fusion_score\":0.028850145288501453,\"rerank_score\":0.9516909122467041,\"truncated\":false},{\"chunk_id\":\"chunk-a9ad2812d93bb531ea178667\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n8.2.4 Application Curves\\nFigure 19. Output Voltage Versus Output Current, TPS63020, Power Save Enabled | Output Current (A) | Output Voltage (V) | | --- | --- | | 100µ | 2.5 | | 1m | 2.5 | | 10m | 2.5 | | 100m | 2.5 | | 1 | 2.5 | | ~4 | ~2.51 | ![image](images/page_18_chart_16.jpg)\",\"page\":19,\"section_id\":null,\"section_title\":\"8.2.4 Application Curves\",\"element_type\":\"image\",\"bm25_score\":127.209694,\"vector_score\":0.8546791,\"fusion_score\":0.02889344262295082,\"rerank_score\":0.8421804308891296,\"truncated\":false},{\"chunk_id\":\"chunk-a19dae3e448c74ba876baacd\",\"excerpt\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\\n1 Features\\n• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\\\mathsf { I N } } > 2 . 5 \\\\; \\\\mathsf { V } , V _ { \\\\mathsf { O U T } } = 3 . 3 \\\\; \\\\mathsf { V } : 2 \\\\; \\\\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection\\nSearch aliases: uA | microampere | 微安 | 2.5 | 3.3 | 2 | VIN | V_IN | VOUT | V_OUT\",\"page\":1,\"section_id\":null,\"section_title\":\"1 Features\",\"element_type\":\"text\",\"bm25_score\":98.070244,\"vector_score\":0.8562474,\"fusion_score\":0.025478740668614087,\"rerank_score\":0.9556899666786194,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_644ede1e-b089-45ca-950e-6d0b2c23d33c"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "7d9c6bd2-48db-4555-a28a-110e97887590",
+      "tool_call_id": "call_83IFyHGRrFdvrxgfCPdMRxNz",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "e534677dedf14beb9185d95b7d2b612c",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "results": [
+            {
+              "query_id": "conditions",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-ba076e3452d90d75e5222728",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.1 Application Information\nThe TPS6302x are high efficiency, low quiescent current, non-inverting buck-boost converters suitable for applications that need a regulated output voltage from an input supply that can be higher, lower, or equal to the output voltage. Output currents can go as high as 2 A in boost mode and as high as 4 A in buck mode. The average current in the switches is limited to a typical value of 4 A.",
+                  "page": 13,
+                  "section_id": null,
+                  "section_title": "8.1 Application Information",
+                  "element_type": "text",
+                  "bm25_score": 124.00366,
+                  "vector_score": 0.8821583,
+                  "fusion_score": 0.032266458495966696,
+                  "rerank_score": 0.9793475270271301,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-031358ef4a858f4048ffc6ed",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.2.4 Application Curves\nTable: Table 5. Typical Characteristics Curves\nColumns: PARAMETER | CONDITIONS | FIGURE\nPARAMETER: Load Regulation, PWM Boost Operation, TPS63020 | CONDITIONS: V_{IN} = 3.6 V, V_{OUT} = 4.5 V, PS/SYNC = High | FIGURE: Figure 18",
+                  "page": 17,
+                  "section_id": null,
+                  "section_title": "8.2.4 Application Curves",
+                  "element_type": "table",
+                  "bm25_score": null,
+                  "vector_score": 0.8586607,
+                  "fusion_score": 0.013888888888888888,
+                  "rerank_score": 0.9620699286460876,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-091b17c8b4d3294e3b490eca",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n6.5 Electrical Characteristics\nTable: 6.5 Electrical Characteristics\nTable group: DC/DC STAGE\nColumns: PARAMETER | PARAMETER | PARAMETER | TEST CONDITIONS | MIN | TYP | MAX | UNIT\nPARAMETER: V_{FB\\_PS} | PARAMETER: TPS63020 feedback voltage / TPS63021 output voltage regulation in PS mode | TEST CONDITIONS: PS/SYNC = GND; referenced to V_{FB\\_PWM} | MIN: 0.6% | MAX: 5%",
+                  "page": 6,
+                  "section_id": null,
+                  "section_title": "6.5 Electrical Characteristics",
+                  "element_type": "table",
+                  "bm25_score": 101.851685,
+                  "vector_score": 0.8692465,
+                  "fusion_score": 0.02976190476190476,
+                  "rerank_score": 0.8476374745368958,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a441b9cfa262e3a4afd56df4",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n7.4.2 Buck-Boost Operation\nTo regulate the output voltage at all possible input voltage conditions, the device automatically switches from step-down operation to boost operation and back as required by the configuration. It always uses one active switch, one rectifying switch, one switch permanently on, and one switch permanently off. Therefore, it operates as a step-down converter (buck) when the input voltage is higher than the output voltage, and as a boost converter when the input voltage is lower than the output voltage. There is no mode of operation in which all four switches are permanently switching. Controlling the switches this way allows the converter to maintain high efficiency at the most important point of operation when input voltage is close to the output voltage. The RMS current through the switches and the inductor is kept at a minimum to minimize switching and conduction losses. For the remaining two switches, one is kept permanently on and the other is kept permanently off, thus causing no switching losses.",
+                  "page": 10,
+                  "section_id": null,
+                  "section_title": "7.4.2 Buck-Boost Operation",
+                  "element_type": "text",
+                  "bm25_score": 102.72027,
+                  "vector_score": 0.8449249,
+                  "fusion_score": 0.023376623376623377,
+                  "rerank_score": 0.9571775197982788,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5078bdf50de12e8e9b85d4ad",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.2.4 Application Curves\nTable: Table 5. Typical Characteristics Curves\nColumns: PARAMETER | CONDITIONS | FIGURE\nPARAMETER: Efficiency vs Input Voltage, TPS63020 (Power save mode enabled) | CONDITIONS: V_{OUT} = 4.5 V, Load = 10 mA, 500 mA, 1 A, 2 A, PS/SYNC = Low | FIGURE: Figure 13",
+                  "page": 17,
+                  "section_id": null,
+                  "section_title": "8.2.4 Application Curves",
+                  "element_type": "table",
+                  "bm25_score": 99.21851,
+                  "vector_score": 0.8591714,
+                  "fusion_score": 0.027242401779095628,
+                  "rerank_score": 0.955722451210022,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-5509a195d4ca8134d87f49d9",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.2.4 Application Curves\nTable: Table 5. Typical Characteristics Curves\nColumns: PARAMETER | CONDITIONS | FIGURE\nPARAMETER: Efficiency vs Output Current, TPS63020 (Power save mode enabled) | CONDITIONS: V_{IN} = 1.8 V, 2.4 V, 3.6 V, V_{OUT} = 2.5 V, 4.5 V, PS/SYNC = Low | FIGURE: Figure 8",
+                  "page": 17,
+                  "section_id": null,
+                  "section_title": "8.2.4 Application Curves",
+                  "element_type": "table",
+                  "bm25_score": 110.39256,
+                  "vector_score": 0.8580432,
+                  "fusion_score": 0.028850145288501453,
+                  "rerank_score": 0.9516909122467041,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a9ad2812d93bb531ea178667",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n8.2.4 Application Curves\nFigure 19. Output Voltage Versus Output Current, TPS63020, Power Save Enabled | Output Current (A) | Output Voltage (V) | | --- | --- | | 100µ | 2.5 | | 1m | 2.5 | | 10m | 2.5 | | 100m | 2.5 | | 1 | 2.5 | | ~4 | ~2.51 | ![image](images/page_18_chart_16.jpg)",
+                  "page": 19,
+                  "section_id": null,
+                  "section_title": "8.2.4 Application Curves",
+                  "element_type": "image",
+                  "bm25_score": 127.209694,
+                  "vector_score": 0.8546791,
+                  "fusion_score": 0.02889344262295082,
+                  "rerank_score": 0.8421804308891296,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-a19dae3e448c74ba876baacd",
+                  "excerpt": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches\n1 Features\n• Input voltage range: 1.8 V to 5.5 V • Adjustable output voltage: 1.2 V to 5.5 V • Output current for $V _ { \\mathsf { I N } } > 2 . 5 \\; \\mathsf { V } , V _ { \\mathsf { O U T } } = 3 . 3 \\; \\mathsf { V } : 2 \\; \\mathsf { A }$ • High efficiency over the entire load range – Operating quiescent current: 25 µA – Power save mode with mode selection\nSearch aliases: uA | microampere | 微安 | 2.5 | 3.3 | 2 | VIN | V_IN | VOUT | V_OUT",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "1 Features",
+                  "element_type": "text",
+                  "bm25_score": 98.070244,
+                  "vector_score": 0.8562474,
+                  "fusion_score": 0.025478740668614087,
+                  "rerank_score": 0.9556899666786194,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-a441b9cfa262e3a4afd56df4\",\"expected_document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\"}",
+          "call_id": "call_HBGb8NIz0V4ZK1bon5kMdJCm",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0dc5982250731e08006b1943823e3487d0aaa2dd27eb364934",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0dc5982250731e08006b19437f3d5c87d09bdbe0aedd2cb6a1",
+        "created_at": 1796817792.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0dc5982250731e08006b19437f3d5c87d09bdbe0aedd2cb6a1",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-a441b9cfa262e3a4afd56df4",
+            "expected_document_id": "doc-d117773bb7370fd79377bc70ce987eec"
+          },
+          "id": "call_HBGb8NIz0V4ZK1bon5kMdJCm",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6313,
+        "output_tokens": 56,
+        "total_tokens": 6369,
+        "input_token_details": {
+          "cache_creation": 2104,
+          "cache_read": 4083
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"247fcf1e0fff40a19c9ac812ef96d032\",\"document_id\":\"doc-d117773bb7370fd79377bc70ce987eec\",\"revision\":null,\"artifact_version\":\"c3fc1a75c6f0e01c\",\"evidence\":{\"chunk_id\":\"chunk-a441b9cfa262e3a4afd56df4\",\"content\":\"To regulate the output voltage at all possible input voltage conditions, the device automatically switches from step-down operation to boost operation and back as required by the configuration. It always uses one active switch, one rectifying switch, one switch permanently on, and one switch permanently off. Therefore, it operates as a step-down converter (buck) when the input voltage is higher than the output voltage, and as a boost converter when the input voltage is lower than the output voltage. There is no mode of operation in which all four switches are permanently switching. Controlling the switches this way allows the converter to maintain high efficiency at the most important point of operation when input voltage is close to the output voltage. The RMS current through the switches and the inductor is kept at a minimum to minimize switching and conduction losses. For the remaining two switches, one is kept permanently on and the other is kept permanently off, thus causing no switching losses.\",\"conditions\":{},\"page\":10,\"bbox\":[50.184000000000005,583.704,559.98,696.168],\"section_id\":\"sec-cd259d5cba90d20c4cc4\",\"section_title\":\"TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 7.4.2 Buck-Boost Operation\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_07dfa165-2a3b-4312-bdd6-a8d79c0983ac"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "e4579429-1cd3-4f42-8f8f-c37ea2bce267",
+      "tool_call_id": "call_HBGb8NIz0V4ZK1bon5kMdJCm",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "247fcf1e0fff40a19c9ac812ef96d032",
+          "document_id": "doc-d117773bb7370fd79377bc70ce987eec",
+          "revision": null,
+          "artifact_version": "c3fc1a75c6f0e01c",
+          "evidence": {
+            "chunk_id": "chunk-a441b9cfa262e3a4afd56df4",
+            "content": "To regulate the output voltage at all possible input voltage conditions, the device automatically switches from step-down operation to boost operation and back as required by the configuration. It always uses one active switch, one rectifying switch, one switch permanently on, and one switch permanently off. Therefore, it operates as a step-down converter (buck) when the input voltage is higher than the output voltage, and as a boost converter when the input voltage is lower than the output voltage. There is no mode of operation in which all four switches are permanently switching. Controlling the switches this way allows the converter to maintain high efficiency at the most important point of operation when input voltage is close to the output voltage. The RMS current through the switches and the inductor is kept at a minimum to minimize switching and conduction losses. For the remaining two switches, one is kept permanently on and the other is kept permanently off, thus causing no switching losses.",
+            "conditions": {},
+            "page": 10,
+            "bbox": [
+              50.184000000000005,
+              583.704,
+              559.98,
+              696.168
+            ],
+            "section_id": "sec-cd259d5cba90d20c4cc4",
+            "section_title": "TPS6302x High Efficiency Single Inductor Buck-boost Converter with 4-A Switches > 7.4.2 Buck-Boost Operation",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Boost-mode output-current headline\",\"status\":\"supported\",\"fact\":\"Boost: up to 2 A output current (p. 13, §8.1).\",\"conclusion\":\"The 3 A request exceeds the boost headline; “up to” is not a guaranteed output current.\",\"conditions\":[\"Boost mode: VIN < VOUT (p. 10, §7.4.2).\",\"§8.1 does not specify a particular VIN/VOUT test point for the headline.\"],\"chunk_ids\":[\"chunk-ba076e3452d90d75e5222728\",\"chunk-a441b9cfa262e3a4afd56df4\"],\"field_id\":\"boost_ceiling\"},{\"question\":\"Buck-mode output-current headline\",\"status\":\"supported\",\"fact\":\"Buck: up to 4 A output current (p. 13, §8.1).\",\"conclusion\":\"The 3 A request is below the buck headline, but the headline does not guarantee 3 A at the design’s operating point.\",\"conditions\":[\"Buck mode: VIN > VOUT (p. 10, §7.4.2).\",\"§8.1 does not specify a particular VIN/VOUT test point for the headline.\"],\"chunk_ids\":[\"chunk-ba076e3452d90d75e5222728\",\"chunk-a441b9cfa262e3a4afd56df4\"],\"field_id\":\"buck_ceiling\"}]}",
+          "call_id": "call_YZeYN0mrqMFXBzx1LSIDr3sr",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0dc5982250731e08006b19438c56c087d0baf2595800733f06",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0dc5982250731e08006b19438ad63487d0b04c157b0b664e88",
+        "created_at": 1796817802.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0dc5982250731e08006b19438ad63487d0b04c157b0b664e88",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Boost-mode output-current headline",
+                "status": "supported",
+                "fact": "Boost: up to 2 A output current (p. 13, §8.1).",
+                "conclusion": "The 3 A request exceeds the boost headline; “up to” is not a guaranteed output current.",
+                "conditions": [
+                  "Boost mode: VIN < VOUT (p. 10, §7.4.2).",
+                  "§8.1 does not specify a particular VIN/VOUT test point for the headline."
+                ],
+                "chunk_ids": [
+                  "chunk-ba076e3452d90d75e5222728",
+                  "chunk-a441b9cfa262e3a4afd56df4"
+                ],
+                "field_id": "boost_ceiling"
+              },
+              {
+                "question": "Buck-mode output-current headline",
+                "status": "supported",
+                "fact": "Buck: up to 4 A output current (p. 13, §8.1).",
+                "conclusion": "The 3 A request is below the buck headline, but the headline does not guarantee 3 A at the design’s operating point.",
+                "conditions": [
+                  "Buck mode: VIN > VOUT (p. 10, §7.4.2).",
+                  "§8.1 does not specify a particular VIN/VOUT test point for the headline."
+                ],
+                "chunk_ids": [
+                  "chunk-ba076e3452d90d75e5222728",
+                  "chunk-a441b9cfa262e3a4afd56df4"
+                ],
+                "field_id": "buck_ceiling"
+              }
+            ]
+          },
+          "id": "call_YZeYN0mrqMFXBzx1LSIDr3sr",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6754,
+        "output_tokens": 312,
+        "total_tokens": 7066,
+        "input_token_details": {
+          "cache_creation": 441,
+          "cache_read": 6187
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Boost-mode output-current headline', status='supported', fact='Boost: up to 2 A output current (p. 13, §8.1).', conclusion='The 3 A request exceeds the boost headline; “up to” is not a guaranteed output current.', conditions=['Boost mode: VIN < VOUT (p. 10, §7.4.2).', '§8.1 does not specify a particular VIN/VOUT test point for the headline.'], chunk_ids=['chunk-ba076e3452d90d75e5222728', 'chunk-a441b9cfa262e3a4afd56df4'], field_id='boost_ceiling'), FieldFinding(question='Buck-mode output-current headline', status='supported', fact='Buck: up to 4 A output current (p. 13, §8.1).', conclusion='The 3 A request is below the buck headline, but the headline does not guarantee 3 A at the design’s operating point.', conditions=['Buck mode: VIN > VOUT (p. 10, §7.4.2).', '§8.1 does not specify a particular VIN/VOUT test point for the headline.'], chunk_ids=['chunk-ba076e3452d90d75e5222728', 'chunk-a441b9cfa262e3a4afd56df4'], field_id='buck_ceiling')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "aa6b5520-e5f4-4424-bc1e-267f7413f1be",
+      "tool_call_id": "call_YZeYN0mrqMFXBzx1LSIDr3sr",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_0e1be3bfa354581f006b19439b339087d08f38ffd5d224f2ec",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGUObPHTYczw1bAZwWTrtsas5HtPrAoJE5EvmOnhLod4C7_ll_vmBfUauBRIM8kUfrnceb7m22amPoI-jL3LLUQj45HhpubKVfoRS2C-eOIvp2hJSx4FXtB3ppf0fAFKlvnHysKMfnGT0gvGA-eg9cFqvilgjwYDauroSN2Drm3FnM5BSfl31K2MHM5lCqJK4uoLMSV5enIwB9lkFlDn50FtWVAR__hiRytoSbyNoXTDTPQwWe4q90pKT5ZJspJ9nEM21CgG89DOx86REqblfOE3nhhC2bZk0-0E8ZvgZgd8fnmCfSShaWPAylrvijTIUN-zAuRe_z6s3uRr1RCmz5b79rHlJLiRP0xzRdNUO2DSMmfLKBE-LZF0SGY2I_6ZFOc9O3_ty7OqJqbc_76rvDSBcrvRxrMKT5RRGCMTHdYUPa26qjFcNn1l4H7f2aJxDJXn96kjdSrP-vq7VWY4VWLtFXqXZvPmrOoF4AmROqUEtm7n-oLpurxGX01GduwAFUTQySrGvbRArJ3_U3A8qfmkMmaxCItFEvJIysFX4MYSNg-HGocJV7OyWlmGek79-gP1fite2tLHq7lLUJfId2Ir3SNjWTw5pGtI4Lk00x47fJaIjzZ3dflcaiIT0Suhm9ZYZexNG-mhs83pgngrUvFi3OvwUJXkRv_uBu_VXrrWOvR4log9-qH0gZiw4-jJO6jcubIuPO_Zz4ULCOkRmGi7YjWMNFqXYv_hAJ7AijXTz7nqtXe_IG_rx1sSQbS8DPK50FkiPd2Y74LI8ZyEFjr6V9X4c4_uvk2arkxwg0261Vn2nzJ4Cq0S79bja7K6WFeZMEBqNWhvBYKKETP_J0q_3Q8xBWOXPRLax4nQiVk14LVpkqdJY9iGQsEnRXdZKLX6cgLqe3RYBMAI4Tq9rRxRaDs026hq1uLRZHWbTnb--lHVb0ZUvZ1s_gvVvHOaIT2Hov-5Js_0gtzhUi-SVAkfDkY206Jidtn3JxBoIsXeLK3IUBs4X6mCTOJG5zf61OCGtoCojjj-i-8MPH-3kN48SlfLJZy9npOXRtsciHGq4xMGns0fsn8Q1E2H5XahjowuAYsuJQQOEWJlhdfzAcQrK05OhuL6V9P31nP6MjUgnqE14pTqGh8GYykxr0IdIk7i2SWU8HFnZKivANyJH29Ky4lYTSLJ2UNm-l9X9imHrMCZIF5mTkh6kmPcPISyF8g2twFXaB7E_j1gSJ5f9XPxw16NS44tPjMqneb5zWd5llOdODkydkC-0qbwLB-4pLYvehnBE0ktGb1Kaa4PBNL8S7rK8T1VsIEsu3EYNRLILeKls5akJQxSSRvCb_h8w3FUukADDxdNnIbMHcp0dTyeSF7RFlQEFwfmfsis4qt7ED7HOXWRFx8jEvy2zvcSeskbKHTQ3yJz-5CiGgXVHGQwyfc1dPeTjg00TdMM8dqi9iY0iOTgpd_KGeNTWVcwz1gz1s5-AVBCDUMiqxj4YM5CbMeI4JqkfvH2E8AS-zAk5s4nC5PgqbgHw40ovLzXEhoBR5k5LuUb9pvFFuSg0juLzlGhm1XoCi4RbpCVmItqw_W3EEbqDUL0zOs8WhL_oHTCymK9UCSnJ3uaLLmwHrbelWGX3cqmIu01CbJrKWKGHCGb8K7-CIIrtWPbRmjORWG3agMJbY_vobCH9QaYQzUfmvlNSYOJ0tUPVCYM0srRDRRP1vsi_q7FFyAyDRkON9GPykOn7iF6MVJF189FNogRcS3fpwsMMIKz_xJ78SPR2dZjpY_5XSE_nr0-NHVQK5yHfnRifNNtKFS9Lt_v52lxVHGmMeazCWZu2S9YC65ecLOare6Ox7WAVZRrXTWX8nqM9yFM-UGHq-Drybf_4SF8cv8hAxmCNNXsav7z6tahn2uaDjn1b2_VX44YpotVYcwjAW3f6DU03s-HNed_uR8sp7CfhuzOT8oHSNXwoQ4VwcqaINhTFuXQ2DNZEzbVCgNKDO4Opc6vyAjHgn6pYicHbLmv69PToPW-DQV7X8YxIQfDBGlfCkjOXSunxYGkcp7_DQkKR_OuIJvHeEkDrJ2SJysdu3bmdQQ7KE339qW5a58B4KYQXEXUryKajobrHcLCLPkflZojlDQJpjMa7tdysiptmGqUl-DJY0IRt8AZoHs3_YEmnMolCgpbhGBfjPeUgMXfDte4T6KKJLi62unaRLsEndgkbEieDrzA89NtsZu98ChTNeP2XFyN-1Xr0f6eTo2t_jbonMf5rY8V3yJA1xqxjHJteuDKx92QdqLfP3d9y4j7RiEhwGkw5LWycW5PC1RxmyU09X_czSlgsCsB-zid5r29M1iP0gyAYk0b9x6Y8wPvQyiOAoZjAtwvohnNeDB0rNxW-BBUHHNDmR7OfvKiUgxbAM7zR50SQ9OMLT2X-kUQEBLLaDVPoxHEgRJqm60uaOLwFQqtlFVCf6wLokHZO45iKDEqtmFTpWcga1394JtGLZU8tgmTfx2Kj6mzAHPgCfPqEwPoKUOOoEGtVGDsYuxMMHgsZjG44y6ms65_0YW0KSFrk_-M0fcXdvgzBtQVppRZmurheu5DSFHU1KjNy4OvHnoEoPibN3ficbYuv9atfUUwgT-Mv7HxtDFwduN0-jzGXhljZso8AOcMOspxQOGR_ByvcwIWPOvEYkcYDanTdFQYvW5HaxjNmYLEv_17aZikdJbCa7j1P8ZqlGK3j6g_YZ8CSihRVoWCz3etqJxBgECkS9s7XT1yvTK-uXvXhkaAGVf-ifMnuXq1_tMD0H5EnGeaKxxo5M_D27z10JTG2Kr0pRlS3RZo0NlnbXg3B9Uj9rUpdiUc8qvC5K1szuWqTnXBuksBVjNru3elJhztvXyOb6JJwzNnP27xo21CK1i0v6NEXyjXCjdF8uT8ye6TlxfenaWhAHv0Bvc9zvGTJpRst3t5kTPaOwNXAhzR78thNEENJSUGsaHxnm4bgdTpKDPekC6irOQvcAFDzZQ-rsqlRrPRhiYbtl9yVWQHEK0yLMcoPrsVtZoq76fC-sgj-chOMvqOsX9JAp0H2syjfWhR3PJbDv1BOYDgqDqJTgdyceYznfShQbg6JSFBUsIXTFol7orpE6OtpaiPWdoVHQFXvn0nPUNNGt8Pl46C5d8j4iEPdvAMqI3l2qwTAI2wqJlBYTHoHlHhgD6_VnJyeMaQLpNN8Uo4XCCPbLaqB-FNuoh3aZjFYwhUhKbNs_NSMWnRPUTh2Jfw5kgYEkgYQncBrSugMHkp37ygmdUEPxeK3yntJ4pg_g465_d9lIKLGdJYAhJ0mt7ezZszGrklo9ijW6qmR3nmQEGy5hKG2_3pesFwHPjWZrrLl0Blgt2c7NaTdJUgmOxsgIkE4T5lz5rXlyTY6VoB8xskQUmITKwWDICVwLDFhMZHqMSG1iTcPf4FEXqzA3taQLjwdft5PzDWoQrW9J9x0wjp0WQx-Ah5p94NYsQv759nGw1wZE1x0nMi046Y9HCQIJrcPcgEBtLpYdd8qBSZGXBg34WISjrBYyUX51dZc7w4nOkyIp0gIIeaUdxSyr7vrAiiYVEJU1z6WXdBvyzgpXpVLYTCJr70Iw1quWT2WHKVVFt66lsSaJQG_FAxJii5J0KO5ck2nHdbExFPNWc1z-ZXJ9djiSe7Gt0WkOwnmcTsIMfMJVnM8eAikqY-DO3Qmp0eJINeazvJSLWuLo525NhEGbzSzANuZ7xlskSKGJtdn3lefGifaRt07cPjqMhx8OZw="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"3 A vs. buck-mode headline\",\"status\":\"supported\",\"fact\":\"Buck mode: up to 4 A output current (p. 13, §8.1).\",\"conclusion\":\"The 3 A request is below the buck-mode headline ceiling. The headline does not guarantee 3 A at the design’s operating point.\",\"conditions\":[\"Buck mode applies when VIN > VOUT (p. 10, §7.4.2).\",\"§8.1 does not specify a VIN/VOUT test point for the 4 A headline.\"],\"chunk_ids\":[\"chunk-ba076e3452d90d75e5222728\",\"chunk-a441b9cfa262e3a4afd56df4\"],\"field_id\":\"buck_comparison\"}]}",
+          "call_id": "call_48e0bf2cfddd460497a45ec83af094f4",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0e1be3bfa354581f006b19439b562487d08b90139139c5339f",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0e1be3bfa354581f006b194399239087d08860d0e6c2f8e23c",
+        "created_at": 1796817817.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0e1be3bfa354581f006b194399239087d08860d0e6c2f8e23c",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "3 A vs. buck-mode headline",
+                "status": "supported",
+                "fact": "Buck mode: up to 4 A output current (p. 13, §8.1).",
+                "conclusion": "The 3 A request is below the buck-mode headline ceiling. The headline does not guarantee 3 A at the design’s operating point.",
+                "conditions": [
+                  "Buck mode applies when VIN > VOUT (p. 10, §7.4.2).",
+                  "§8.1 does not specify a VIN/VOUT test point for the 4 A headline."
+                ],
+                "chunk_ids": [
+                  "chunk-ba076e3452d90d75e5222728",
+                  "chunk-a441b9cfa262e3a4afd56df4"
+                ],
+                "field_id": "buck_comparison"
+              }
+            ]
+          },
+          "id": "call_48e0bf2cfddd460497a45ec83af094f4",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3898,
+        "output_tokens": 218,
+        "total_tokens": 4116,
+        "input_token_details": {
+          "cache_creation": 2230,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 41
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='3 A vs. buck-mode headline', status='supported', fact='Buck mode: up to 4 A output current (p. 13, §8.1).', conclusion='The 3 A request is below the buck-mode headline ceiling. The headline does not guarantee 3 A at the design’s operating point.', conditions=['Buck mode applies when VIN > VOUT (p. 10, §7.4.2).', '§8.1 does not specify a VIN/VOUT test point for the 4 A headline.'], chunk_ids=['chunk-ba076e3452d90d75e5222728', 'chunk-a441b9cfa262e3a4afd56df4'], field_id='buck_comparison')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "92da3ca6-bcef-4690-ae91-cf64e3da2065",
+      "tool_call_id": "call_48e0bf2cfddd460497a45ec83af094f4",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_0ebc7179eb5afad7006b19439b3d0887d08b67013a6677b7f7",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGUObXKdbwEPDF6_FSNQyWDp9alNBB6tJZugQhm96Yj6Iy0g_KriGW8rQ7YAcaCZkUSegN2RKpLizjx6x9OiLptsIJiLW1EdpMXGrMIkHiIxekFA98dvf0bnuH6e-oN9A5hpUqDBGuFzM99yLEVVfbhMPTyGBODozVfOKER3jSedHgG-h3mYx17pCMnwoOWJZTAV8MnuqB2c80w5NiEwcKggwnZ_ox8esMK6peWuXWYpbrhnkfeXRmZLDGilZ-TIajFtepdaJFkKzKQH5s-pghpDCvikwfYSuHNn6GwU-m7vJGj5D0QQ5tTAipvuwqgxFQLJktl0TduBrNzPb9YLNg2BoYOz5oVCVYsXWdJVnLj3zeKRqHUs-ShCjPm-egEEzRfc3GrYJQnCWvmuPURA251pVRAP5jWIehGpvHO1UQN9lytaswFOIXOdIasf_pKcxq4PZleUdRNvVTlOByKJmMIrEej8X-pxKbWbOaLJ9Qt6ikUV5x7dhb2N4Q0tbXE4lZcsJF--fllfaECHTvie7LUc8COEnSETJ4CzzFPZnNNH8dZzVXiwmF_qOZUDswV55m1gaCYBz45RW2MaXNuEyhVkmM04XdxrMMv1gA2q-hLS47zFe2sFG5vDUZdX5fpg8DJkUAc--LwDkRdvkt2rOkjc3f1Cmffjn3Z9x0cMbvr3jhbaAx-5sroZtv5VGh_GSVMjmhV1SNzNEQRjxU8cOM_ivL1gWM9ZVdriA8FbZv_Pk7XmSSW_gPxSvxnqsx_QNsZpK3nXoXKHdMIlFO-gI4R8zOEJuzOhcFl50eNu9ZNUeuaTbfcdm0H7U9KP2X9REx7sGE8XLXB7ZhyHSlz4cI_yUkP51ju47xcsJs1QQWPW5DBcENdGGdBXsRWRZWmjS0VjnjFU2rraUnh3S6amw129Yt5ERsAdn2afIDALDKEajKIEcytsDv-A2A5qzcjgAQxM_Q67OfuTJVeZIrRirX-jyyXp8vfzeJ_LckJpDWEPSh9gXZNyX6Xlqim1JN4NpIufAmj0LCKV_aIznJjO6LfVzFikzWXfONutcLsGQIyV1_qD87sPjqdqdIhn9TUxI5H3cvkfMKaaZH3I9hhssBydR3C-xDyMBWvrMrZ0jRSS0Ij__fFrIkZSB-2pE_3nYR6HlKEcCGBgKXzkVUC4uOqhPS5blE9ZoEVkmsC_zb_4LGer_qH9mrvQDksCK5cKbWV0Ws75_nsdCZioVu7DRLnhu-A8d-QuYw9JUMEE8jvL2VLOM5jSMTfatOAjMkzGcOVrjfC9WcmUbJ9qxnQwdYAhDEkFKIQ79uAwOQOqGbZduuz0FojruUanQBAQbZkyoxNea9FPFOSIDJkxXShhjRugstoeNnMjp2lNIVz18fPKdqI6njF0hvrIKjEe5ZpLTti9MUiweK9-2CGgUPnLP-Ftx99-kOn8O6Z80fTTFde6jKdfXtjk_9qgu2diVtgRykScxnPf9sDXiW5kzZSRePuVBDbqH2er4K3IW25QyZAZyoxOOA6ILIcXEEacC8AWKqtXjAq0Ze10csCQaQ-WHSVzmArXMDnahwQH8SCpXe-Lb6CF_7-uZ_QXZkQpFcHjrzFYBQ_py6b7DeV1l18KydXEKojNWc36zKW4Gwmt6ZsnBwzi4LIPRrJb3lYIhRdQ84igtaO0_GQnnhF6MI2G9of9pQk-nWJ-kcknfI2jIpAX1eUdcjROWwE2LotsO_vlxUrIxk4klGigsu_mRznF_Gd7671QqB0Fk4_MyJaShL0ruy25N0wyfELriEVdeNfvqgUHYHQGs99210wLpyMHns4eoPcEiPNdQlwNX1a7ClBxyyXMvyQ33aS6ulMTv77PnZsCzLlPnM5m0oG23N04ouIHZvrGB-QviEC461nuik93RX064HKnkMhQ9LX7iplZzi5w0g8SIFvecM7b9Frc-9I7gYfb2KkIm2cpn2Gxr6BxRnU9QwtAFI3bsUNvr3DRS-6c_j_MVojZei_wL5rSy_4YjfdFG6Qh3tyv893L5GHheHnmTXPdW1PTfYi5VSXuW_Prpyb92qIUqa2GJq64OecVIy4NwmTcnw0h2NVKgJXaYt7UR0fBTnzOMtSVUiuH6L_dN1pEuKClRMDG-gqqrrtgSiq9PXnHML6V23-2Q5OmQZzJbPLZ8JTvBqZFvmPd6ONAb_vFhiNyvTTDJPFmi3ImCEIZSVFpnc21ti03yuUrmt0Ia52aICzSPbLeumgek51Km0eT2cDgqKPu6ACaM8KOyjtnvOWEMzIh7BshHsowH0BgoGuXBiIRqMvWJSKAl1DwEaq75J4RwZamg4o-_WTAGS4F2eFSqMQuC0Dkah5Llk4rXqZFwZiS3yMBEO8zlp9Yk8E8S1U5oKU1YYGRMLfiXedq1WinGrn-0XPCBAq2ErzCA9TmxDS4huAlkbR01baio5iFzMYoPNYeNT-0wPzun2XlUq-GWUGXn770Kshz-kkh6pW5l8fw34dnchj2iKxlXcnXQYIvynIwsYA48itpbjbaemZ0znsIhYG7D2UbBrAkMjt2h85p650VNDPMaMfrvTtwZli9ASXAf_2oO8wRu9zHCwo0UGrczU-bVP7VlVwxB5BnfANTd83E2kEValIlQRdGl7UgocCuCGz_CzoWjwdeqbnFT9fmwWrQCR9IJCAlRm7E-yZ2FVmw3JBmpQS2rp_a2AFszOqZ9148RpvzZFVGF5Q123Beb-HugSXZ7eqSujenO2HDIzShFNUrd4OANz_u4Vg06nHABrvwrwLiNlSMXTwzmMAWXGWIM3nwKM5QEfd-W_Uy_EXifRG4sBaX7NkLaAfXRgD6gbOpcQjoAQ27KhjF3cgDx9luu3gngCyFZs__6PmUqaWlFmW1Oabvf_uhY_7v-DLQbU4ho3xA_2XIype4ho19q_PsOZDOEoj_5Qf0-YKR68R0zKJMtaBIFZo9yoAzKZIjM1v4JbLurOU7af-ooEsb7TCORuBYzfxpSX78F0WLJVsnqNRBTfZxezm7WLiMkt70mKDH0EQgw9lH14ZKXAR8qisaOv4uj56DoxKpsbvUgKCo3rxOgUrXseSaNXC3lkSiuefW4s7bS_ptlZGj8p-JP5AoNhBQ70lgzqoeQWFRrksJGaoW5wiIrNsmSVlmLbGZO3TJzfVVG6CaxImdFVUVKUVO5cPH_F3a9HS_po21psVwGYE7_USDJQCokTXyaikdDYhCa5ozfzGgt0IDLeVb76GCjqezNsxap54mn6KinmWo_e9ryDttulFbAAho0j-bPo7ID2m2dWOcFre2w0dULN4QdZo32NKmtja0g2XFAr7tKDc_ede9b56Z3QgS3-3TF3GzUpLDLwuPETLY5Fq7I5TPJbTzmLULbrieEfTP5F1e3RuCscnCwhPtomvlpGtq0LVyH04ToLfSFaz6H71AbcYUXHJyvs1jIEn-1J7ovf4gLwtXrO4miqqXECbpXzERGu1dLOMljNJC6xuwxv9AerT4OrRJa_Ksemin2SwjVMB4HHZjAKF5lSeQKR0lcyUOdGjdorzljJmei7VJHtFeFx8zre4eKQAip5PScB0thXfk8TqmaAuZ0xmlNIOO7aooVtUHEYj4xsg=="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"3 A vs. boost-mode headline ceiling\",\"status\":\"supported\",\"fact\":\"Boost-mode output current: up to 2 A (p. 13, §8.1). [chunk-ba076e3452d90d75e5222728]\",\"conclusion\":\"The requested 3 A exceeds the boost-mode headline ceiling. “Up to 2 A” is not a guaranteed output-current rating. [chunk-ba076e3452d90d75e5222728]\",\"conditions\":[\"Boost mode applies when VIN < VOUT (p. 10, §7.4.2). [chunk-a441b9cfa262e3a4afd56df4]\",\"The §8.1 headline does not specify a particular VIN/VOUT operating point. [chunk-ba076e3452d90d75e5222728]\"],\"chunk_ids\":[\"chunk-ba076e3452d90d75e5222728\",\"chunk-a441b9cfa262e3a4afd56df4\"],\"field_id\":\"boost_comparison\"}]}",
+          "call_id": "call_ac5953e9c08d4b9b9f1d8d75f487ef87",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0ebc7179eb5afad7006b19439b81ec87d084bd6da1ee94efad",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0ebc7179eb5afad7006b1943992a5487d08802c2661a7a47a1",
+        "created_at": 1796817817.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0ebc7179eb5afad7006b1943992a5487d08802c2661a7a47a1",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "3 A vs. boost-mode headline ceiling",
+                "status": "supported",
+                "fact": "Boost-mode output current: up to 2 A (p. 13, §8.1). [chunk-ba076e3452d90d75e5222728]",
+                "conclusion": "The requested 3 A exceeds the boost-mode headline ceiling. “Up to 2 A” is not a guaranteed output-current rating. [chunk-ba076e3452d90d75e5222728]",
+                "conditions": [
+                  "Boost mode applies when VIN < VOUT (p. 10, §7.4.2). [chunk-a441b9cfa262e3a4afd56df4]",
+                  "The §8.1 headline does not specify a particular VIN/VOUT operating point. [chunk-ba076e3452d90d75e5222728]"
+                ],
+                "chunk_ids": [
+                  "chunk-ba076e3452d90d75e5222728",
+                  "chunk-a441b9cfa262e3a4afd56df4"
+                ],
+                "field_id": "boost_comparison"
+              }
+            ]
+          },
+          "id": "call_ac5953e9c08d4b9b9f1d8d75f487ef87",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3892,
+        "output_tokens": 269,
+        "total_tokens": 4161,
+        "input_token_details": {
+          "cache_creation": 2224,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 27
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='3 A vs. boost-mode headline ceiling', status='supported', fact='Boost-mode output current: up to 2 A (p. 13, §8.1). [chunk-ba076e3452d90d75e5222728]', conclusion='The requested 3 A exceeds the boost-mode headline ceiling. “Up to 2 A” is not a guaranteed output-current rating. [chunk-ba076e3452d90d75e5222728]', conditions=['Boost mode applies when VIN < VOUT (p. 10, §7.4.2). [chunk-a441b9cfa262e3a4afd56df4]', 'The §8.1 headline does not specify a particular VIN/VOUT operating point. [chunk-ba076e3452d90d75e5222728]'], chunk_ids=['chunk-ba076e3452d90d75e5222728', 'chunk-a441b9cfa262e3a4afd56df4'], field_id='boost_comparison')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "651ee082-ecdb-4497-b2fe-ce1f513b19d0",
+      "tool_call_id": "call_ac5953e9c08d4b9b9f1d8d75f487ef87",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "- What converter topology does the document identify for the TPS63020?：已查证。Single-inductor, non-inverting buck-boost converter. [chunk-7c00d81cf50e616962aba054] [chunk-ba076e3452d90d75e5222728]\n- What is the documented boost-mode output-current headline ceiling? Label it as boost, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.：已查证。Boost: up to 2 A output current (p. 13, §8.1).；The 3 A request exceeds the boost headline; “up to” is not a guaranteed output current.（条件：Boost mode: VIN < VOUT (p. 10, §7.4.2).；§8.1 does not specify a particular VIN/VOUT test point for the headline.） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]\n- What is the documented buck-mode output-current headline ceiling? Label it as buck, preserve any “up to” qualifier and stated applicability conditions, and do not treat the headline as a guaranteed value.：已查证。Buck: up to 4 A output current (p. 13, §8.1).；The 3 A request is below the buck headline, but the headline does not guarantee 3 A at the design’s operating point.（条件：Buck mode: VIN > VOUT (p. 10, §7.4.2).；§8.1 does not specify a particular VIN/VOUT test point for the headline.） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]\n- Does the requested 3 A output fall below, meet, or exceed the boost-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.：已查证。Boost-mode output current: up to 2 A (p. 13, §8.1). [chunk-ba076e3452d90d75e5222728]；The requested 3 A exceeds the boost-mode headline ceiling. “Up to 2 A” is not a guaranteed output-current rating. [chunk-ba076e3452d90d75e5222728]（条件：Boost mode applies when VIN < VOUT (p. 10, §7.4.2). [chunk-a441b9cfa262e3a4afd56df4]；The §8.1 headline does not specify a particular VIN/VOUT operating point. [chunk-ba076e3452d90d75e5222728]） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]\n- Does the requested 3 A output fall below, meet, or exceed the buck-mode headline ceiling? Keep the headline comparison separate from any guarantee of 3 A output.：已查证。Buck mode: up to 4 A output current (p. 13, §8.1).；The 3 A request is below the buck-mode headline ceiling. The headline does not guarantee 3 A at the design’s operating point.（条件：Buck mode applies when VIN > VOUT (p. 10, §7.4.2).；§8.1 does not specify a VIN/VOUT test point for the 4 A headline.） [chunk-ba076e3452d90d75e5222728] [chunk-a441b9cfa262e3a4afd56df4]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "9dc74497-2ca7-493b-ac6c-e3c98c8bc557",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-7c00d81cf50e616962aba054",
+      "chunk-ba076e3452d90d75e5222728",
+      "chunk-a441b9cfa262e3a4afd56df4"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 89.35,
+  "model_calls": 11,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

@@ -1,0 +1,395 @@
+{
+  "id": "M08",
+  "arm": "before",
+  "track": "multi",
+  "run_type": "rerun_agent",
+  "source_commit": "04cb34356ff7d28b5cc658a5c14ef803437f3a19",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+      "sha256": "4049ea552aa35cf3759e72aed568f44ba897553b7dbb0ae95c76e1445791f985",
+      "chunk_count": 777
+    },
+    {
+      "document_id": "doc-489c5517b68a53c3feb968f1650cdf66",
+      "sha256": "489c5517b68a53c3feb968f1650cdf66b5f08528b96b651adb258ad824b53611",
+      "chunk_count": 775
+    },
+    {
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "sha256": "555a2a8f956de2fceffb6c8022513ba7e61511e8fa7a7bf1015458e30fa8c225",
+      "chunk_count": 844
+    }
+  ],
+  "question": "For MCP3421, MCP4725 and 24LC256, first classify each product as ADC, DAC or standalone EEPROM. For conversion products give resolution, otherwise give standalone memory capacity. Keep the two capacity units distinct.",
+  "error": null,
+  "response": {
+    "status": "partial",
+    "answer": "MCP3421：Analog-to-digital converter (ADC).（来源：MCP3421.pdf，第 1 页）\nMCP4725：Digital-to-analog converter (DAC) with integrated EEPROM.（来源：MCP4725.pdf，第 1 页）\n24LC256：Standalone I²C serial EEPROM.（来源：24LC256.pdf，第 46 页）\nMCP3421：Selectable resolution: 12, 14, 16, or 18 bits at 240, 60, 15, or 3.75 samples/s, respectively.（来源：MCP3421.pdf，第 16 页）\nMCP4725：12-bit resolution.（来源：MCP4725.pdf，第 1 页）\n24LC256：256 Kbit (32 KiB) of standalone memory.（来源：24LC256.pdf，第 46 页；24LC256.pdf，第 1 页）\n\n### 尚未核实或不适用\n- **MCP3421 · MCP4725 product classification** 未找到足够证据；The target datasheet mentions MCP4725 but does not identify its product type.\n- **MCP3421 · MCP4725 resolution or memory capacity** 未找到足够证据；The target datasheet does not specify either parameter for MCP4725.\n- **MCP3421 · 24LC256 product classification** 未找到足够证据；24LC256 was not found in the target datasheet.\n- **MCP3421 · 24LC256 resolution or memory capacity** 未找到足够证据；The target datasheet does not specify either parameter for 24LC256.\n- **MCP4725 · MCP3421 product class** 未找到足够证据；Not documented in the supplied MCP4725 datasheet.\n- **MCP4725 · MCP3421 resolution or standalone memory capacity** 未找到足够证据；Not documented in the supplied MCP4725 datasheet.\n- **MCP4725 · 24LC256 product class** 未找到足够证据；Not documented in the supplied MCP4725 datasheet.\n- **MCP4725 · 24LC256 resolution or standalone memory capacity** 未找到足够证据；Not documented in the supplied MCP4725 datasheet.\n- **24LC256 · MCP3421 classification** 未找到足够证据；MCP3421 is not covered by the supplied datasheet.\n- **24LC256 · MCP3421 resolution** 未找到足够证据；MCP3421 is not covered by the supplied datasheet.\n- **24LC256 · MCP4725 classification** 未找到足够证据；MCP4725 is not covered by the supplied datasheet.\n- **24LC256 · MCP4725 resolution** 未找到足够证据；MCP4725 is not covered by the supplied datasheet.",
+    "items": [
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:item-1",
+        "target": "MCP3421",
+        "document_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b"
+        ],
+        "question": "MCP3421 product classification",
+        "status": "supported",
+        "fact": "Analog-to-digital converter (ADC).",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b:chunk-d0c0843071053e68c6861c11"
+        ]
+      },
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:item-2",
+        "target": "MCP3421",
+        "document_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b"
+        ],
+        "question": "MCP3421 conversion resolution",
+        "status": "supported",
+        "fact": "Selectable 12, 14, 16, or 18 bits, respectively.",
+        "conclusion": "",
+        "conditions": [
+          "At 240, 60, 15, or 3.75 samples/s, respectively."
+        ],
+        "evidence_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b:chunk-9a8dd5c5f5a7dcbb45266eb6"
+        ]
+      },
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:item-3",
+        "target": "MCP3421",
+        "document_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b"
+        ],
+        "question": "MCP4725 product classification",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The target datasheet mentions MCP4725 but does not identify its product type.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:item-4",
+        "target": "MCP3421",
+        "document_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b"
+        ],
+        "question": "MCP4725 resolution or memory capacity",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The target datasheet does not specify either parameter for MCP4725.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:item-5",
+        "target": "MCP3421",
+        "document_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b"
+        ],
+        "question": "24LC256 product classification",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "24LC256 was not found in the target datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:item-6",
+        "target": "MCP3421",
+        "document_ids": [
+          "doc-4049ea552aa35cf3759e72aed568f44b"
+        ],
+        "question": "24LC256 resolution or memory capacity",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "The target datasheet does not specify either parameter for 24LC256.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:item-1",
+        "target": "MCP4725",
+        "document_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66"
+        ],
+        "question": "MCP3421 product class",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied MCP4725 datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:item-2",
+        "target": "MCP4725",
+        "document_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66"
+        ],
+        "question": "MCP3421 resolution or standalone memory capacity",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied MCP4725 datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:item-3",
+        "target": "MCP4725",
+        "document_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66"
+        ],
+        "question": "MCP4725 product class",
+        "status": "supported",
+        "fact": "DAC with integrated EEPROM.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66:chunk-2a576c8a45ed195efc4f676d"
+        ]
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:item-4",
+        "target": "MCP4725",
+        "document_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66"
+        ],
+        "question": "MCP4725 resolution",
+        "status": "supported",
+        "fact": "12 bits.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66:chunk-2a576c8a45ed195efc4f676d",
+          "doc-489c5517b68a53c3feb968f1650cdf66:chunk-1e1351aa789e5ff17390dd65"
+        ]
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:item-5",
+        "target": "MCP4725",
+        "document_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66"
+        ],
+        "question": "24LC256 product class",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied MCP4725 datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:item-6",
+        "target": "MCP4725",
+        "document_ids": [
+          "doc-489c5517b68a53c3feb968f1650cdf66"
+        ],
+        "question": "24LC256 resolution or standalone memory capacity",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "Not documented in the supplied MCP4725 datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-1",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "MCP3421 classification",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "MCP3421 is not covered by the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-2",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "MCP3421 resolution",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "MCP3421 is not covered by the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-3",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "MCP4725 classification",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "MCP4725 is not covered by the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-4",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "MCP4725 resolution",
+        "status": "not_found",
+        "fact": "",
+        "conclusion": "MCP4725 is not covered by the supplied datasheet.",
+        "conditions": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-5",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "24LC256 classification",
+        "status": "supported",
+        "fact": "Standalone I²C serial EEPROM.",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-c08dcdf69161a364fe808bef"
+        ]
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:item-6",
+        "target": "24LC256",
+        "document_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7"
+        ],
+        "question": "24LC256 memory capacity",
+        "status": "supported",
+        "fact": "256 Kbit (32 KiB; 32K × 8 bits).",
+        "conclusion": "",
+        "conditions": [],
+        "evidence_ids": [
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-c08dcdf69161a364fe808bef",
+          "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-ad26ca2d9ec693e375f4467f"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:chunk-d0c0843071053e68c6861c11",
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "file_name": "MCP3421.pdf",
+        "chunk_id": "chunk-d0c0843071053e68c6861c11",
+        "page": 1,
+        "section": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > Description",
+        "quote": "The MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods."
+      },
+      {
+        "id": "doc-4049ea552aa35cf3759e72aed568f44b:chunk-9a8dd5c5f5a7dcbb45266eb6",
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "file_name": "MCP3421.pdf",
+        "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+        "page": 16,
+        "section": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > bit 3-2 S1-S0: Sample Rate Selection Bit",
+        "quote": "00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)"
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:chunk-2a576c8a45ed195efc4f676d",
+        "document_id": "doc-489c5517b68a53c3feb968f1650cdf66",
+        "file_name": "MCP4725.pdf",
+        "chunk_id": "chunk-2a576c8a45ed195efc4f676d",
+        "page": 1,
+        "section": "General Description",
+        "quote": "The MCP4725 is a low-power, high accuracy, single channel, 12-bit buffered voltage output Digital-to-Analog Converter (DAC) with nonvolatile memory (EEPROM). Its on-board precision output amplifier allows it to achieve rail-to-rail analog output swing."
+      },
+      {
+        "id": "doc-489c5517b68a53c3feb968f1650cdf66:chunk-1e1351aa789e5ff17390dd65",
+        "document_id": "doc-489c5517b68a53c3feb968f1650cdf66",
+        "file_name": "MCP4725.pdf",
+        "chunk_id": "chunk-1e1351aa789e5ff17390dd65",
+        "page": 1,
+        "section": "Features",
+        "quote": "• 12-Bit Resolution • On-Board Nonvolatile Memory (EEPROM) • ±0.2 LSB DNL (typical) • External A0 Address Pin • Normal or Power-Down Mode • Fast Settling Time: 6 µs (typical) • External Voltage Reference $( \\mathsf { V _ { D D } } )$ • Rail-to-Rail Output • Low Power Consumption • Single-Supply Operation: 2.7V to 5.5V • I2C Interface: - Eight Available Addresses - Standard (100 kbps), Fast (400 kbps), and High-Speed (3.4 Mbps) Modes • Small 6-Lead SOT-23 and DFN Package Options • Extended Temperature Range: $- 4 0 ^ { \\circ } \\mathbf { C }$ to $+ 1 2 5 ^ { \\circ } C$"
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-c08dcdf69161a364fe808bef",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "file_name": "24LC256.pdf",
+        "chunk_id": "chunk-c08dcdf69161a364fe808bef",
+        "page": 46,
+        "section": "256-Kbit I²C Serial EEPROM > PRODUCT IDENTIFICATION SYSTEM (AUTOMOTIVE)",
+        "quote": "24LC256 = 2.5V, 256-Kbit I²C Serial EEPROM"
+      },
+      {
+        "id": "doc-555a2a8f956de2fceffb6c8022513ba7:chunk-ad26ca2d9ec693e375f4467f",
+        "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+        "file_name": "24LC256.pdf",
+        "chunk_id": "chunk-ad26ca2d9ec693e375f4467f",
+        "page": 1,
+        "section": "256-Kbit I²C Serial EEPROM > Description",
+        "quote": "The Microchip Technology Inc. 24XX256 $^{(1)}$ is a 32K x 8 (256-Kbit) Serial Electrically Erasable PROM (EEPROM), capable of operation across a broad voltage range (1.7V to 5.5V). It has been developed for advanced, low-power applications such as personal communications or data acquisition. This device also has a page write capability of up to 64 bytes of data. This device is capable of both random and sequential reads up to the 256K boundary. Functional address lines allow up to eight devices on the same bus, for up to 2 Mbit address space."
+      }
+    ],
+    "warnings": []
+  },
+  "document_trace": [
+    {
+      "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+      "seconds": 34.095,
+      "error": null,
+      "item_statuses": {
+        "supported": 2,
+        "not_found": 4
+      }
+    },
+    {
+      "document_id": "doc-489c5517b68a53c3feb968f1650cdf66",
+      "seconds": 34.626,
+      "error": null,
+      "item_statuses": {
+        "not_found": 4,
+        "supported": 2
+      }
+    },
+    {
+      "document_id": "doc-555a2a8f956de2fceffb6c8022513ba7",
+      "seconds": 25.213,
+      "error": null,
+      "item_statuses": {
+        "not_found": 4,
+        "supported": 2
+      }
+    }
+  ],
+  "synthesis_trace": {
+    "mode": "model",
+    "input_items": 18,
+    "supported_items": 6,
+    "input_evidence": 6,
+    "seconds": 9.558
+  },
+  "review_plan": null,
+  "seconds": 45.17,
+  "model_calls": 9,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

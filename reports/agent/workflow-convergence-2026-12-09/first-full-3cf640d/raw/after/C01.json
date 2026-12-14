@@ -1,0 +1,1527 @@
+{
+  "id": "C01",
+  "arm": "after",
+  "track": "complex",
+  "run_type": "rerun_agent",
+  "source_commit": "3cf640d06aa7b2be5c4be8b6a8637ca6002e7266",
+  "manifest_sha256": "e368a7f14086c72ce5bc290162db4959adb70cad240b6f14812fbe66c5b30637",
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 4096,
+  "preflight": [
+    {
+      "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+      "sha256": "4049ea552aa35cf3759e72aed568f44ba897553b7dbb0ae95c76e1445791f985",
+      "chunk_count": 777
+    }
+  ],
+  "question": "Set up a MCP3421 reading at exactly 60 SPS. First determine the resolution associated with this setting, then give the internal reference and the nominal differential input span at gain 1. Label each result.",
+  "error": null,
+  "answer": "- Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 resolution in bits at exactly 60 SPS.：已查证。14 bits (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]；60 SPS is the typical conversion rate for this setting, not a guaranteed exact rate (p. 3) [chunk-dffa0622076b12ea3cdd2574].（条件：Sample-rate selection bits S1:S0 = 01 (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6].） [chunk-9a8dd5c5f5a7dcbb45266eb6] [chunk-dffa0622076b12ea3cdd2574]\n- Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 internal reference voltage.：已查证。2.048 V (Typ), Electrical Characteristics, p. 3.（条件：Default table conditions: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.） [chunk-b96549e4ec825461c9c0a2d4] [chunk-83b9282dc030005bf33ed741]\n- Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 nominal differential input span at gain 1, including the signed endpoints and total span.：已查证。−2.048 V to +2.048 V (nominal), for a total span of 4.096 V; Electrical Characteristics, p. 3, and Description, p. 1.（条件：PGA gain = 1; differential input is VIN+ − VIN−.；Default table conditions unless otherwise specified: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.） [chunk-9f51bf5a6c49c1a803ab2dd3] [chunk-88344856f14580a1015f2fec] [chunk-83b9282dc030005bf33ed741]",
+  "field_trace": {
+    "route": "single_document_fields",
+    "plan": {
+      "fields": [
+        {
+          "id": "resolution",
+          "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 resolution in bits at exactly 60 SPS.",
+          "evidence_group": "conversion_rate_resolution",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "internal_reference",
+          "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 internal reference voltage.",
+          "evidence_group": "reference_and_input_range",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        },
+        {
+          "id": "differential_span",
+          "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 nominal differential input span at gain 1, including the signed endpoints and total span.",
+          "evidence_group": "reference_and_input_range",
+          "depends_on": [],
+          "activation_condition": "",
+          "accept_not_found_dependency": false
+        }
+      ],
+      "scope_notes": [],
+      "omitted_requests": []
+    },
+    "prompt_sha256": {
+      "plan": "9a8963dac8e489ffca2b7abea4eb1b1e2fcfd632d5bf4b1657f8eefb546de3df",
+      "worker": "9f5786530f00ce5289590b2824845530efbf1cfb428b1a6071131b7195879992"
+    },
+    "planner_model_calls": 1,
+    "results": [
+      {
+        "field_id": "resolution",
+        "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 resolution in bits at exactly 60 SPS.",
+        "status": "supported",
+        "fact": "14 bits (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]",
+        "conclusion": "60 SPS is the typical conversion rate for this setting, not a guaranteed exact rate (p. 3) [chunk-dffa0622076b12ea3cdd2574].",
+        "conditions": [
+          "Sample-rate selection bits S1:S0 = 01 (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]."
+        ],
+        "chunk_ids": [
+          "chunk-9a8dd5c5f5a7dcbb45266eb6",
+          "chunk-dffa0622076b12ea3cdd2574"
+        ]
+      },
+      {
+        "field_id": "internal_reference",
+        "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 internal reference voltage.",
+        "status": "supported",
+        "fact": "2.048 V (Typ), Electrical Characteristics, p. 3.",
+        "conclusion": "",
+        "conditions": [
+          "Default table conditions: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2."
+        ],
+        "chunk_ids": [
+          "chunk-b96549e4ec825461c9c0a2d4",
+          "chunk-83b9282dc030005bf33ed741"
+        ]
+      },
+      {
+        "field_id": "differential_span",
+        "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 nominal differential input span at gain 1, including the signed endpoints and total span.",
+        "status": "supported",
+        "fact": "−2.048 V to +2.048 V (nominal), for a total span of 4.096 V; Electrical Characteristics, p. 3, and Description, p. 1.",
+        "conclusion": "",
+        "conditions": [
+          "PGA gain = 1; differential input is VIN+ − VIN−.",
+          "Default table conditions unless otherwise specified: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2."
+        ],
+        "chunk_ids": [
+          "chunk-9f51bf5a6c49c1a803ab2dd3",
+          "chunk-88344856f14580a1015f2fec",
+          "chunk-83b9282dc030005bf33ed741"
+        ]
+      }
+    ],
+    "planned_fields": 3,
+    "supported_fields": 3,
+    "status": "answered",
+    "covered_fields": 3,
+    "repair_used": false,
+    "budget": {
+      "max_tool_calls": 40,
+      "max_model_calls": 24,
+      "tool_calls": 10,
+      "model_calls": 8,
+      "final_calls": 0,
+      "stop_reason": null,
+      "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+      "hard_model_limit": null,
+      "evidence_reserve": 0,
+      "investigation_deadline": null,
+      "finalization_deadline": null
+    },
+    "warnings": [],
+    "coverage_basis": "模型生成的计划；不等于已核验的真实需求召回率",
+    "subgraphs": [
+      {
+        "field_id": "resolution",
+        "field_ids": [
+          "resolution"
+        ],
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "status": "supported",
+        "seconds": 30.858,
+        "reason": null,
+        "tool_calls": 3,
+        "model_calls": 3,
+        "tool_limit": 14,
+        "model_limit": 8
+      },
+      {
+        "field_id": "internal_reference",
+        "field_ids": [
+          "internal_reference",
+          "differential_span"
+        ],
+        "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+        "status": "supported",
+        "seconds": 54.244,
+        "reason": null,
+        "tool_calls": 7,
+        "model_calls": 5,
+        "tool_limit": 26,
+        "model_limit": 16
+      }
+    ]
+  },
+  "messages": [
+    {
+      "content": [
+        {
+          "arguments": "{\"fields\":[{\"id\":\"resolution\",\"question\":\"Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 resolution in bits at exactly 60 SPS.\",\"evidence_group\":\"conversion_rate_resolution\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"internal_reference\",\"question\":\"Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 internal reference voltage.\",\"evidence_group\":\"reference_and_input_range\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false},{\"id\":\"differential_span\",\"question\":\"Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 nominal differential input span at gain 1, including the signed endpoints and total span.\",\"evidence_group\":\"reference_and_input_range\",\"depends_on\":[],\"activation_condition\":\"\",\"accept_not_found_dependency\":false}],\"scope_notes\":[],\"omitted_requests\":[]}",
+          "call_id": "call_17a8a17423bc46f284f7be128c99b5bb",
+          "name": "QuestionPlan",
+          "type": "function_call",
+          "id": "fc_03e93c6e667fefb1006b193efe963c87d0820b017c5191cda5",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_03e93c6e667fefb1006b193efdd3ec87d08e0ff95ae5d4176e",
+        "created_at": 1796816637.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_03e93c6e667fefb1006b193efdd3ec87d08e0ff95ae5d4176e",
+      "tool_calls": [
+        {
+          "name": "QuestionPlan",
+          "args": {
+            "fields": [
+              {
+                "id": "resolution",
+                "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 resolution in bits at exactly 60 SPS.",
+                "evidence_group": "conversion_rate_resolution",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "internal_reference",
+                "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 internal reference voltage.",
+                "evidence_group": "reference_and_input_range",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              },
+              {
+                "id": "differential_span",
+                "question": "Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 nominal differential input span at gain 1, including the signed endpoints and total span.",
+                "evidence_group": "reference_and_input_range",
+                "depends_on": [],
+                "activation_condition": "",
+                "accept_not_found_dependency": false
+              }
+            ],
+            "scope_notes": [],
+            "omitted_requests": []
+          },
+          "id": "call_17a8a17423bc46f284f7be128c99b5bb",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 860,
+        "output_tokens": 240,
+        "total_tokens": 1100,
+        "input_token_details": {
+          "cache_creation": 0,
+          "cache_read": 0
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: fields=[QuestionField(id='resolution', question='Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 resolution in bits at exactly 60 SPS.', evidence_group='conversion_rate_resolution', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='internal_reference', question='Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 internal reference voltage.', evidence_group='reference_and_input_range', depends_on=[], activation_condition='', accept_not_found_dependency=False), QuestionField(id='differential_span', question='Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 nominal differential input span at gain 1, including the signed endpoints and total span.', evidence_group='reference_and_input_range', depends_on=[], activation_condition='', accept_not_found_dependency=False)] scope_notes=[] omitted_requests=[]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "QuestionPlan",
+      "id": "e22ab282-3112-495d-9885-7e327dc45cd5",
+      "tool_call_id": "call_17a8a17423bc46f284f7be128c99b5bb",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"resolution\",\"query\":\"MCP3421 60 SPS resolution data rate sample rate bits configuration S1 S0 output data rate electrical characteristics\",\"limit\":6}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_a1c9e66d0c6448e6b125d36b612f2f7a",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_0aa19fbd603ba078006b193f0922c087d199e77beeb2570fab",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0aa19fbd603ba078006b193f081d6c87d1883f457322f80109",
+        "created_at": 1796816648.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0aa19fbd603ba078006b193f081d6c87d1883f457322f80109",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "resolution",
+                "query": "MCP3421 60 SPS resolution data rate sample rate bits configuration S1 S0 output data rate electrical characteristics",
+                "limit": 6
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_a1c9e66d0c6448e6b125d36b612f2f7a",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 1939,
+        "output_tokens": 86,
+        "total_tokens": 2025,
+        "input_token_details": {
+          "cache_creation": 271,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"d14b9566d5aa4f268b78278f7f92b0e9\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"resolution\",\"evidence\":[{\"chunk_id\":\"chunk-d0c0843071053e68c6861c11\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\\\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\\nSearch aliases: 2 | 1\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":59.57083,\"vector_score\":0.81415987,\"fusion_score\":0.028177225029148854,\"rerank_score\":0.9588494896888733,\"truncated\":false},{\"chunk_id\":\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nbit 3-2 S1-S0: Sample Rate Selection Bit\\n00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\\nSearch aliases: 2\",\"page\":16,\"section_id\":null,\"section_title\":\"bit 3-2 S1-S0: Sample Rate Selection Bit\",\"element_type\":\"text\",\"bm25_score\":176.0611,\"vector_score\":0.815691,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.7602128386497498,\"truncated\":false},{\"chunk_id\":\"chunk-dffa0622076b12ea3cdd2574\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS\\ncolumn_1: Data Rate (Note 3) | column_2: DR | column_3: 44 | column_4: 60 | column_5: 82 | column_6: SPS | column_7: S1,S0 = '01', (14 bits mode)\\nSearch aliases: 2\",\"page\":3,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":172.06964,\"vector_score\":0.787024,\"fusion_score\":0.030834914611005692,\"rerank_score\":0.8631786108016968,\"truncated\":false},{\"chunk_id\":\"chunk-8c63269e5d002d7613ccbe73\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS\\ncolumn_1: Data Rate (Note 3) | column_2: DR | column_3: 176 | column_4: 240 | column_5: 328 | column_6: SPS | column_7: S1,S0 = '00', (12 bits mode)\\nSearch aliases: 2\",\"page\":3,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":158.24135,\"vector_score\":0.7815666,\"fusion_score\":0.030158730158730156,\"rerank_score\":0.7642180919647217,\"truncated\":false},{\"chunk_id\":\"chunk-d43c3209ddb8199f147541a7\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS\\ncolumn_1: Data Rate (Note 3) | column_2: DR | column_3: 2.75 | column_4: 3.75 | column_5: 5.1 | column_6: SPS | column_7: S1,S0 = '11', (18 bits mode)\\nSearch aliases: 2\",\"page\":3,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":158.24135,\"vector_score\":0.7749982,\"fusion_score\":0.02804284323271665,\"rerank_score\":0.8149096369743347,\"truncated\":false},{\"chunk_id\":\"chunk-0dbd6b33f2f15dce373e9433\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\\nFIGURE 5-1: MCP3421 Address Byte. SCL 1 9 1 9 SDA 1 1 0 1 A2 A1 A0 Start Bit by Master R/W ACK by MCP3421 C1 C0 RDY O/C S1 S0 G1 G0 ACK by MCP3421 Stop Bit by Master 1st Byte: MCP3421 Address Byte with Write command 2nd Byte: Configuration Byte Note: – Stop bit can be issued any time during writing. – MCP3421 device code is 1101. – Address Bits A2- A0 = 000 are programmed at factory unless customer requests different codes. ![image](images/page_17_image_7.jpg)\\nSearch aliases: 2\",\"page\":18,\"section_id\":null,\"section_title\":\"5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\",\"element_type\":\"image\",\"bm25_score\":92.73279,\"vector_score\":0.790153,\"fusion_score\":0.02946912242686891,\"rerank_score\":0.6907814145088196,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_e4197577-1f71-4091-ba27-60b2acb33b4c"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "27459fc0-71c6-49ff-8583-16730ab6fdb5",
+      "tool_call_id": "call_a1c9e66d0c6448e6b125d36b612f2f7a",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "d14b9566d5aa4f268b78278f7f92b0e9",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "resolution",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-d0c0843071053e68c6861c11",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 device performs conversion at rates of 3.75, 15, 60, or 240 samples per second (SPS) depending on the user controllable configuration bit settings using the two-wire $1 ^ { 2 } \\mathbb { C }$ serial interface. This device has an on-board programmable gain amplifier (PGA). The user can select the PGA gain of x1, x2, x4, or x8 before the analog-to-digital conversion takes place. This allows the MCP3421 device to convert a smaller input signal with high resolution. The device has two conversion modes: (a) Continuous mode and (b) One-Shot mode. In One-Shot mode, the device enters a low current standby mode automatically after one conversion. This reduces current consumption greatly during idle periods.\nSearch aliases: 2 | 1",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": 59.57083,
+                  "vector_score": 0.81415987,
+                  "fusion_score": 0.028177225029148854,
+                  "rerank_score": 0.9588494896888733,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nbit 3-2 S1-S0: Sample Rate Selection Bit\n00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\nSearch aliases: 2",
+                  "page": 16,
+                  "section_id": null,
+                  "section_title": "bit 3-2 S1-S0: Sample Rate Selection Bit",
+                  "element_type": "text",
+                  "bm25_score": 176.0611,
+                  "vector_score": 0.815691,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.7602128386497498,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-dffa0622076b12ea3cdd2574",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS\ncolumn_1: Data Rate (Note 3) | column_2: DR | column_3: 44 | column_4: 60 | column_5: 82 | column_6: SPS | column_7: S1,S0 = '01', (14 bits mode)\nSearch aliases: 2",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 172.06964,
+                  "vector_score": 0.787024,
+                  "fusion_score": 0.030834914611005692,
+                  "rerank_score": 0.8631786108016968,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-8c63269e5d002d7613ccbe73",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS\ncolumn_1: Data Rate (Note 3) | column_2: DR | column_3: 176 | column_4: 240 | column_5: 328 | column_6: SPS | column_7: S1,S0 = '00', (12 bits mode)\nSearch aliases: 2",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 158.24135,
+                  "vector_score": 0.7815666,
+                  "fusion_score": 0.030158730158730156,
+                  "rerank_score": 0.7642180919647217,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-d43c3209ddb8199f147541a7",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS\ncolumn_1: Data Rate (Note 3) | column_2: DR | column_3: 2.75 | column_4: 3.75 | column_5: 5.1 | column_6: SPS | column_7: S1,S0 = '11', (18 bits mode)\nSearch aliases: 2",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 158.24135,
+                  "vector_score": 0.7749982,
+                  "fusion_score": 0.02804284323271665,
+                  "rerank_score": 0.8149096369743347,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0dbd6b33f2f15dce373e9433",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE\nFIGURE 5-1: MCP3421 Address Byte. SCL 1 9 1 9 SDA 1 1 0 1 A2 A1 A0 Start Bit by Master R/W ACK by MCP3421 C1 C0 RDY O/C S1 S0 G1 G0 ACK by MCP3421 Stop Bit by Master 1st Byte: MCP3421 Address Byte with Write command 2nd Byte: Configuration Byte Note: – Stop bit can be issued any time during writing. – MCP3421 device code is 1101. – Address Bits A2- A0 = 000 are programmed at factory unless customer requests different codes. ![image](images/page_17_image_7.jpg)\nSearch aliases: 2",
+                  "page": 18,
+                  "section_id": null,
+                  "section_title": "5.3.2 WRITING A CONFIGURATION BYTE TO THE DEVICE",
+                  "element_type": "image",
+                  "bm25_score": 92.73279,
+                  "vector_score": 0.790153,
+                  "fusion_score": 0.02946912242686891,
+                  "rerank_score": 0.6907814145088196,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_6SXWbuXi3EqQWdBcvl1yZdUO",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0aa19fbd603ba078006b193f1359bc87d1bc8607ddc994c8ce",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-dffa0622076b12ea3cdd2574\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_wwPqlL0WlznZOWeqw0s8aV8W",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_0aa19fbd603ba078006b193f1359d487d1b91c6e98d0cf4c11",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0aa19fbd603ba078006b193f10fef487d1a7d275b83cee7475",
+        "created_at": 1796816657.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0aa19fbd603ba078006b193f10fef487d1a7d275b83cee7475",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_6SXWbuXi3EqQWdBcvl1yZdUO",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-dffa0622076b12ea3cdd2574",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_wwPqlL0WlznZOWeqw0s8aV8W",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 3579,
+        "output_tokens": 129,
+        "total_tokens": 3708,
+        "input_token_details": {
+          "cache_creation": 1640,
+          "cache_read": 1813
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"025e51c4101d4aa6a3cc483881475f18\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"content\":\"00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)\",\"conditions\":{},\"page\":16,\"bbox\":[126.684,551.232,274.176,595.584],\"section_id\":\"sec-509d9782a10d142510e9\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > bit 3-2 S1-S0: Sample Rate Selection Bit\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_ce8f7e39-bcb9-4a5a-a1bf-0d337eeba47f"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "ca8fdb78-82b8-4e9e-ba93-169db0f42f7e",
+      "tool_call_id": "call_6SXWbuXi3EqQWdBcvl1yZdUO",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "025e51c4101d4aa6a3cc483881475f18",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-9a8dd5c5f5a7dcbb45266eb6",
+            "content": "00 = 240 SPS (12 bits) **(Default)** 01 = 60 SPS (14 bits) 10 = 15 SPS (16 bits) 11 = 3.75 SPS (18 bits)",
+            "conditions": {},
+            "page": 16,
+            "bbox": [
+              126.684,
+              551.232,
+              274.176,
+              595.584
+            ],
+            "section_id": "sec-509d9782a10d142510e9",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > bit 3-2 S1-S0: Sample Rate Selection Bit",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"b73468e8ef9c4ec4900368fdfe469725\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-dffa0622076b12ea3cdd2574\",\"content\":\"column_1: Data Rate (Note 3) | column_2: DR | column_3: 44 | column_4: 60 | column_5: 82 | column_6: SPS | column_7: S1,S0 = '01', (14 bits mode)\",\"conditions\":{},\"page\":3,\"bbox\":[78.94800000000001,303.336,549.576,618.552],\"section_id\":\"sec-ab29ced5681b657c248c\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_8795dcf1-a833-430d-acd5-0b1de7c3ad29"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "20979367-2c38-48e4-a0d0-b58d60d0b9eb",
+      "tool_call_id": "call_wwPqlL0WlznZOWeqw0s8aV8W",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "b73468e8ef9c4ec4900368fdfe469725",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-dffa0622076b12ea3cdd2574",
+            "content": "column_1: Data Rate (Note 3) | column_2: DR | column_3: 44 | column_4: 60 | column_5: 82 | column_6: SPS | column_7: S1,S0 = '01', (14 bits mode)",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              78.94800000000001,
+              303.336,
+              549.576,
+              618.552
+            ],
+            "section_id": "sec-ab29ced5681b657c248c",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_0aa19fbd603ba078006b193f1b79f887d1af484ed465374d68",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGT8gT96Y5cEL6Uu50cFn-kLoNgiCJiD_awVRVWCFqnfyJ4dlyPADLApcmo9GotHsFDjA9N4uxMM0BUMlm_bSnMn4jLIjytaEFALBL9dT780HnGvkpIrZXA5obR1521RSoJHyS7G7ugBX7CcZJepG0ePe3-mlH7-0PZqj37X4YdyYj9tbTtk2Zj3RUZFsCn_xz2_Jk3O1wA9mq_2n3T2ya5ZZI1uXToSJr5i8KiVnmytl8wrlS90Y0TWwjZ4Y53t-GD7_J5De3A_ULD1opY4yBfbhdalps00NoRBwRtDAFnCgxkZ7ia3fgMwrYFhQGrOH_tl6ncENm_WB2hQ2-_K1QK0-BRjUvIwlWHg647ah1vh8KCMB3Qs4q2AqVOGVgmcf7bGtSGF4z9rW-jByBYWWCRYa8sR1p9kiG_X-ui7d9PPQe6ngpKVKSJ0sV_63f2l-uuPx0AD3iY09C1fU2tVbTF1bAXAD1FXiVqG-rFX96EiKa6b8amU9NYxlHoCNiWYGqpo7rw3-52sEQ2bPVFNKNFCfkVaqoKaaZ-GdviDj89GNVsRW820BaEAtx3xBcKUQ3wEl0BDv_zM5HoKCTGydDjlc7FHiyZ56hQOvSbx8P20T_zK3_O6EHyrZr2l58P9vb7D0E1NDWfodxM4HZXL5LjQmDyXZfPSB1XCszjFtpEHpIwbcs70ZFVg6CXYeybPAORYdKMDZz2jsXOtHLDiRZeiVN5DN-W97cQsJaBMClo-nHSYVrXNISdo-h12uvJ1oNXyRmGY9Styby3ND0Cn28vqYtW2h_qLmPSy5-iwfiCN3XJ560Tn1dk-hdpBsNlm3S_S_zGSzl9BSfIUP0EFrvk2JDVjdgxChmuLtpTel_Rv9PljnlWmZcNnVu-c49UOnPHElD_64m1Pj1u0f3kabAwZaSdc74yOI4oDd8JYunuk5XEUBKR1TjlvIIDKzWXgY0O_VnjIDZYOklI8BdQ6kjCxvRT56AjnP3sNwr1HO-5uVbit4mTSoEk2u03o_PfY2h67pWbnG-4RpbtNgXP8QTkKQYWx8Sl2WEF0eU1fEFgvrcGJoB-dnJTR2ZRyID0Lr57eOHJ_xeqCHL4s5uWjJ9DnYDExytki0eXPP6Euc5-qdKe50uUdGgk5vp7nrsL0ffnHp1jaaHzNPVFBsrEiF2tbRFqOO6R04LJoaBe_y7pHZX3O33NlojB0FABMxrXv64sbdd5MosENqVIUklhvQ7twveGStEjH47sDu8EXLszTBNwv_BJslApdbiCy7Rb5bFIXGs1oqKmaEBEubIyth5SXvqtHSV4In492EJg7wANyknOjdJhkYsjDoV98jOv79dM2e-25tLmH9yt_slaJLCUKLb1aCIO7JmSqu3S0DdSZUatZKGAtSBpYs-i3VtuC8B4HMy68OBgiZ6qR7natOz1-7eBPi9oVk3QulBv8K2aHsPyD2Rbja2cGvS1WeGyJAmGr-8AtWMcxLJHdI7pnUJv4WaoTvt9Lp86tBZ0kIcLDvKLhbydNpTaAbvoy2mwJOuyr30rsLNiaIFdj2o6I-QsMB_FS-miAk70nf9gzkrQ6vwHkcP2HAHIr_15lb1k2dQAw2eMZ-Idgi9mwgqIq0gkb4a3-pQHKfyRh5CJHLlH2tegsVMpK5DUFVg1SMmxCQLrW-TLjHWKyK0jyQ3cv2i5EbQwNhRT1GMO-RrZxb-Rz7JU_3ZU760i7t_OKGlTIGk5sBNAPScMT_TAgGViw0-SL9m279zbwEFvipCXuPd6BnsVeTCKfhGINGbtWHn6VV2HxU59b0_4-kcCH9XJUYLqmXoiC6GNLgS8u9hLRFD8FusHyxw0i-fxMw0nPn6DTd_r6rrd0Q28CbqHe-wYl6bHllqTX-DfpKRh8tWY4k0jlq9vgM6HVVrxjfgvKQJSpn0PMk3ttO4H1uPkQijwwgl_G_zMDGJ3Yu4WNztwrSOdXgeYbs5HnBeKzMLfq1s6hFKH0n9MKglHHsixH4s6o03ONyGK2-cPGSdh2cjTPBvYgd0WVvfITc4bRA0oE-WeV_wYuG33qRRBVssENIfdHUgliGaKB6DdwI976ottCGJAubS01skWdUqw8DSd9uD_870uCMUSux1_MBBRGWbd-furYj2GbEF1l1kjtxHhuT9n0BtZ_RizcIXc1pBN7Qy-GZMByn57n2YlFM28DgO1B1_AWuy6j5M1IcvjERpB0yakaDL4RkimARCcSNovf0bZO7n3Oc_2Z2g0jOF3Sppcg9qYo3Lum-wBxkNt9qkLaiE3tisi1Y4MruEgDl0vp0nfBEc-73nWE7jUGV2aO4N_kZCMC176f3kLHv8lLIVxQombzFGyyqr6kHuiBPo7-eHrM61WbGTfANwAUVUXc1GHpkCnEL1LUq079U-KQbzKmQ9CumQiMTjkqMYDkHTn16BACQuk3OkFZIIj5KZg9Y8199AYFZ5SUd300lMY_vo-G2edV2u_EPHXU7TY9Rv-HsER9wupjFjLrsKjxn20QwwQom2le-GEh6K9lr048kdnghGMzDQiYNePyFyYdZf-xh0CvqozeMP37hvcbIJaIdRMvXyva_adCHnXQsdPdOpg8RcVXFU1ORdjDqEAbV6s0f4D83s-8Qbr2orvG8x78LPuzlNRa1rpWBEBSpYPZPuXPWT8MG8VuUmdZgTDxpYwqXswXbWjH1PwnEDRmcXTzQTH0OhkbohaYNdcSTkUO5DzMs6PjuW7ictCOnAtKn2q11MlCN3ZriHZFCM3NqFwDstTWtqMop5og9S4dxTd3aUjHlBJRgPXYzA5fnH6Z54ccg2herXukYz5LXwwlwAx1CBUlML27MPebho8xZt3JS7E3wXSe9JCk5iYwJSp-jwmLd1aNJeKd0Po2QGSJ734xs-xK6-EFQYD3uXnQxHiHY4gqC0VItJPwg8Avbj77W1oNFBNgzDEWvK5Zi_gCSBMbkEDiIzP4lOjNkBY2V7o5-xrTakh1_OM6AXBG809uXyPhGqDq8BrqAHLVOeiPeoB9E4_vCeqtRZOwR_eVeQ3LBb5pucbRXo_TKSiyYudgmkUYwXAZrceYHxV9sFW5B-7011427HKk9hjeeBWs4dfOT_sQWiPbvpb1p0U1lLYhyBZsGwLyk2XPbt3sE-ngYcPb3pmRjyq9BcogZNzpsmw2okS0n0zK1Ud_rvTy5AL2KJYF4nIChcXMgVVyVZRhPDjYXeaEg7-wfJ_c6XPWDDbM5eClOk875WbLBEaDBnJiII1ZBGjqmkVgVIzCNOah0yNq-4zL9wgRYO5VB4DXuLwXDb0MNEs6ftIXfrlEbxZPsTxRpUi9b2Si010ebhxHcSe4bLJsPorKRZZhpW_9xt1IibhUm4uS6MN8udHUdHdC1K8st77UJAZsj3eenwcFiQEgUnpLjkkUbor4iPd0rqQzwopLd91ppnT9wEUQ0PeTgxjrdOq6mDfNttInTj5HqEWIV01NJ6jdOZquUkCa-xHyokB3Pee_-A_U4lQaroRaR3B4hBKHQfD_pxwPmCZRMQXBi2k8rJZhuKJMPRY_suHG-c12Ov0NWbmddDjgkDLy_gpE9FiHCQPL0U7NaTqj3c3trw8s8kNKwOQ=="
+        },
+        {
+          "arguments": "{\"items\":[{\"question\":\"MCP3421 resolution at the 60 SPS setting\",\"status\":\"supported\",\"fact\":\"14 bits (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]\",\"conclusion\":\"60 SPS is the typical conversion rate for this setting, not a guaranteed exact rate (p. 3) [chunk-dffa0622076b12ea3cdd2574].\",\"conditions\":[\"Sample-rate selection bits S1:S0 = 01 (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6].\"],\"chunk_ids\":[\"chunk-9a8dd5c5f5a7dcbb45266eb6\",\"chunk-dffa0622076b12ea3cdd2574\"],\"field_id\":\"resolution\"}]}",
+          "call_id": "call_O9QDTsvp2QcovHEsZnkL8s6r",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_0aa19fbd603ba078006b193f1d0da487d1a08a7d5c680f80ac",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_0aa19fbd603ba078006b193f1a253887d19b8bdbb37c66e3a2",
+        "created_at": 1796816666.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_0aa19fbd603ba078006b193f1a253887d19b8bdbb37c66e3a2",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "MCP3421 resolution at the 60 SPS setting",
+                "status": "supported",
+                "fact": "14 bits (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]",
+                "conclusion": "60 SPS is the typical conversion rate for this setting, not a guaranteed exact rate (p. 3) [chunk-dffa0622076b12ea3cdd2574].",
+                "conditions": [
+                  "Sample-rate selection bits S1:S0 = 01 (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]."
+                ],
+                "chunk_ids": [
+                  "chunk-9a8dd5c5f5a7dcbb45266eb6",
+                  "chunk-dffa0622076b12ea3cdd2574"
+                ],
+                "field_id": "resolution"
+              }
+            ]
+          },
+          "id": "call_O9QDTsvp2QcovHEsZnkL8s6r",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 4228,
+        "output_tokens": 243,
+        "total_tokens": 4471,
+        "input_token_details": {
+          "cache_creation": 649,
+          "cache_read": 3453
+        },
+        "output_token_details": {
+          "reasoning": 45
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='MCP3421 resolution at the 60 SPS setting', status='supported', fact='14 bits (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]', conclusion='60 SPS is the typical conversion rate for this setting, not a guaranteed exact rate (p. 3) [chunk-dffa0622076b12ea3cdd2574].', conditions=['Sample-rate selection bits S1:S0 = 01 (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6].'], chunk_ids=['chunk-9a8dd5c5f5a7dcbb45266eb6', 'chunk-dffa0622076b12ea3cdd2574'], field_id='resolution')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "ee631096-d8ee-4f35-8b2c-af48b4189e21",
+      "tool_call_id": "call_O9QDTsvp2QcovHEsZnkL8s6r",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"ref\",\"query\":\"MCP3421 internal voltage reference nominal VREF internal reference voltage electrical characteristics\",\"limit\":4},{\"query_id\":\"span\",\"query\":\"MCP3421 differential input full scale range analog input voltage VIN+ VIN- PGA gain 1 nominal FSR electrical characteristics\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_bbf16ec709054ca39337165e24927e14",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_01e491bda6b2e34f006b193f099fa887d0bb0ab98b95a259d1",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01e491bda6b2e34f006b193f08803887d0909d3b65aa2ca3f4",
+        "created_at": 1796816648.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01e491bda6b2e34f006b193f08803887d0909d3b65aa2ca3f4",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "ref",
+                "query": "MCP3421 internal voltage reference nominal VREF internal reference voltage electrical characteristics",
+                "limit": 4
+              },
+              {
+                "query_id": "span",
+                "query": "MCP3421 differential input full scale range analog input voltage VIN+ VIN- PGA gain 1 nominal FSR electrical characteristics",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_bbf16ec709054ca39337165e24927e14",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 2026,
+        "output_tokens": 115,
+        "total_tokens": 2141,
+        "input_token_details": {
+          "cache_creation": 358,
+          "cache_read": 1542
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"3e187fc3a72442d1af30695d6d07d398\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"ref\",\"evidence\":[{\"chunk_id\":\"chunk-42a604ecc25dc91f743e5327\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":50.40921,\"vector_score\":0.80771494,\"fusion_score\":0.029386529386529386,\"rerank_score\":0.9471651315689087,\"truncated\":false},{\"chunk_id\":\"chunk-b96549e4ec825461c9c0a2d4\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS\\ncolumn_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V\\nSearch aliases: 2\",\"page\":3,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":82.96686,\"vector_score\":0.81917286,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.859438419342041,\"truncated\":false},{\"chunk_id\":\"chunk-e7bc36af2737946d66b3fd37\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_1: Offset Drift vs. Temperature | column_3: — | column_4: 50 | column_5: — | column_6: nV/°C | column_7: VDD = 5.0V\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":44.741417,\"vector_score\":0.7783303,\"fusion_score\":0.022759237949111367,\"rerank_score\":0.8882695436477661,\"truncated\":false},{\"chunk_id\":\"chunk-3abf86e65610945fc18ab82f\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\n4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\\nThe device performs conversions using its internal reference voltage $(V_{REF} = 2.048V)$ Therefore, the absolute value of the differential input voltage $( \\\\mathsf { V } _ { | \\\\mathsf { N } } ) ,$ with PGA setting is included, needs to be less than the internal reference voltage. The device will output saturated output codes (all 0s or all 1s except sign bit) if the absolute value of the input voltage $( \\\\mathbb { V } _ { \\\\mathbb { W } } )$ , with PGA setting is included, is greater than the internal reference voltage $(V_{REF} = 2.048V)$ . The input full-scale voltage range is given by:\\nSearch aliases: 2 | 2.048 | VREF | V_REF\",\"page\":12,\"section_id\":null,\"section_title\":\"4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\",\"element_type\":\"text\",\"bm25_score\":71.177345,\"vector_score\":0.8087206,\"fusion_score\":0.03225806451612903,\"rerank_score\":0.7830317616462708,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null},{\"query_id\":\"span\",\"evidence\":[{\"chunk_id\":\"chunk-42a604ecc25dc91f743e5327\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":128.10648,\"vector_score\":0.8191757,\"fusion_score\":0.031054405392392875,\"rerank_score\":0.971135675907135,\"truncated\":false},{\"chunk_id\":\"chunk-9f51bf5a6c49c1a803ab2dd3\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS\\ncolumn_1: Differential Input Range | column_3: — | column_4: ±2.048/PGA | column_5: — | column_6: V | column_7: VIN = VIN+ - VIN-\\nSearch aliases: 2\",\"page\":3,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":131.12659,\"vector_score\":0.82408,\"fusion_score\":0.032018442622950824,\"rerank_score\":0.8644474744796753,\"truncated\":false},{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nDescription\\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\\nSearch aliases: 2\",\"page\":1,\"section_id\":null,\"section_title\":\"Description\",\"element_type\":\"text\",\"bm25_score\":null,\"vector_score\":0.8269186,\"fusion_score\":0.015873015873015872,\"rerank_score\":0.9486017823219299,\"truncated\":false},{\"chunk_id\":\"chunk-9e3e33198589502ecb96c271\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_1: Pin capacitance | column_2: CPIN | column_3: — | column_4: — | column_5: 10 | column_6: pF\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":93.76097,\"vector_score\":0.81039476,\"fusion_score\":0.021917487107360523,\"rerank_score\":0.9081961512565613,\"truncated\":false},{\"chunk_id\":\"chunk-bd5cf337c4e1c19821b3083c\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_1: Voltage Range | column_2: VDD | column_3: 2.7 | column_4: — | column_5: 5.5 | column_6: V\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":97.764854,\"vector_score\":0.8073077,\"fusion_score\":0.0227390180878553,\"rerank_score\":0.9016801118850708,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_d4b33604-970b-4cfc-bcda-14be5cb28435"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "4fa4c053-9114-4804-974c-f7ecaf1655dc",
+      "tool_call_id": "call_bbf16ec709054ca39337165e24927e14",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "3e187fc3a72442d1af30695d6d07d398",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "ref",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-42a604ecc25dc91f743e5327",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 50.40921,
+                  "vector_score": 0.80771494,
+                  "fusion_score": 0.029386529386529386,
+                  "rerank_score": 0.9471651315689087,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-b96549e4ec825461c9c0a2d4",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS\ncolumn_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V\nSearch aliases: 2",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 82.96686,
+                  "vector_score": 0.81917286,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.859438419342041,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-e7bc36af2737946d66b3fd37",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_1: Offset Drift vs. Temperature | column_3: — | column_4: 50 | column_5: — | column_6: nV/°C | column_7: VDD = 5.0V\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 44.741417,
+                  "vector_score": 0.7783303,
+                  "fusion_score": 0.022759237949111367,
+                  "rerank_score": 0.8882695436477661,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-3abf86e65610945fc18ab82f",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\n4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE\nThe device performs conversions using its internal reference voltage $(V_{REF} = 2.048V)$ Therefore, the absolute value of the differential input voltage $( \\mathsf { V } _ { | \\mathsf { N } } ) ,$ with PGA setting is included, needs to be less than the internal reference voltage. The device will output saturated output codes (all 0s or all 1s except sign bit) if the absolute value of the input voltage $( \\mathbb { V } _ { \\mathbb { W } } )$ , with PGA setting is included, is greater than the internal reference voltage $(V_{REF} = 2.048V)$ . The input full-scale voltage range is given by:\nSearch aliases: 2 | 2.048 | VREF | V_REF",
+                  "page": 12,
+                  "section_id": null,
+                  "section_title": "4.5.1 DIFFERENTIAL INPUT VOLTAGE RANGE",
+                  "element_type": "text",
+                  "bm25_score": 71.177345,
+                  "vector_score": 0.8087206,
+                  "fusion_score": 0.03225806451612903,
+                  "rerank_score": 0.7830317616462708,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            },
+            {
+              "query_id": "span",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-42a604ecc25dc91f743e5327",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 128.10648,
+                  "vector_score": 0.8191757,
+                  "fusion_score": 0.031054405392392875,
+                  "rerank_score": 0.971135675907135,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9f51bf5a6c49c1a803ab2dd3",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS\ncolumn_1: Differential Input Range | column_3: — | column_4: ±2.048/PGA | column_5: — | column_6: V | column_7: VIN = VIN+ - VIN-\nSearch aliases: 2",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 131.12659,
+                  "vector_score": 0.82408,
+                  "fusion_score": 0.032018442622950824,
+                  "rerank_score": 0.8644474744796753,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-88344856f14580a1015f2fec",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nDescription\nThe MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\nSearch aliases: 2",
+                  "page": 1,
+                  "section_id": null,
+                  "section_title": "Description",
+                  "element_type": "text",
+                  "bm25_score": null,
+                  "vector_score": 0.8269186,
+                  "fusion_score": 0.015873015873015872,
+                  "rerank_score": 0.9486017823219299,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-9e3e33198589502ecb96c271",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_1: Pin capacitance | column_2: CPIN | column_3: — | column_4: — | column_5: 10 | column_6: pF\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 93.76097,
+                  "vector_score": 0.81039476,
+                  "fusion_score": 0.021917487107360523,
+                  "rerank_score": 0.9081961512565613,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-bd5cf337c4e1c19821b3083c",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_1: Voltage Range | column_2: VDD | column_3: 2.7 | column_4: — | column_5: 5.5 | column_6: V\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 97.764854,
+                  "vector_score": 0.8073077,
+                  "fusion_score": 0.0227390180878553,
+                  "rerank_score": 0.9016801118850708,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-b96549e4ec825461c9c0a2d4\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_ADtg9pmfWQ78PpoD6xXTbhtu",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_01e491bda6b2e34f006b193f16064887d0a7c5f6279a824220",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-9f51bf5a6c49c1a803ab2dd3\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_f8Jfnfyo70tHKTwCy3QvImdI",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_01e491bda6b2e34f006b193f16065887d0a520afe89110c324",
+          "status": "completed"
+        },
+        {
+          "arguments": "{\"chunk_id\":\"chunk-42a604ecc25dc91f743e5327\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_pCNk9Uym4tD4abUBwlKWGn5t",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_01e491bda6b2e34f006b193f16066487d08acd3b95923eb962",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01e491bda6b2e34f006b193f125e5487d0b80f78e96ea1124c",
+        "created_at": 1796816658.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01e491bda6b2e34f006b193f125e5487d0b80f78e96ea1124c",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-b96549e4ec825461c9c0a2d4",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_ADtg9pmfWQ78PpoD6xXTbhtu",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-9f51bf5a6c49c1a803ab2dd3",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_f8Jfnfyo70tHKTwCy3QvImdI",
+          "type": "tool_call"
+        },
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-42a604ecc25dc91f743e5327",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_pCNk9Uym4tD4abUBwlKWGn5t",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 5295,
+        "output_tokens": 184,
+        "total_tokens": 5479,
+        "input_token_details": {
+          "cache_creation": 3269,
+          "cache_read": 1900
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"edd1e3b052ee4ca7b46708753d4ca25a\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-b96549e4ec825461c9c0a2d4\",\"content\":\"column_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V\",\"conditions\":{},\"page\":3,\"bbox\":[78.94800000000001,303.336,549.576,618.552],\"section_id\":\"sec-ab29ced5681b657c248c\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_0a54b77c-0a5d-45ed-83a7-a33152ac7b21"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "526b8a35-3e89-4854-aeb2-62dd87dd1b59",
+      "tool_call_id": "call_ADtg9pmfWQ78PpoD6xXTbhtu",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "edd1e3b052ee4ca7b46708753d4ca25a",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-b96549e4ec825461c9c0a2d4",
+            "content": "column_1: Internal Reference Voltage | column_2: VREF | column_3: — | column_4: 2.048 | column_5: — | column_6: V",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              78.94800000000001,
+              303.336,
+              549.576,
+              618.552
+            ],
+            "section_id": "sec-ab29ced5681b657c248c",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"13999c27f87744559a1562348fcfcb2c\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-9f51bf5a6c49c1a803ab2dd3\",\"content\":\"column_1: Differential Input Range | column_3: — | column_4: ±2.048/PGA | column_5: — | column_6: V | column_7: VIN = VIN+ - VIN-\",\"conditions\":{},\"page\":3,\"bbox\":[78.94800000000001,303.336,549.576,618.552],\"section_id\":\"sec-ab29ced5681b657c248c\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_7f8d1ca2-6743-4a34-a566-ce98829794dd"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "77c2e058-1200-4c7e-ab0b-8f73aa884bdf",
+      "tool_call_id": "call_f8Jfnfyo70tHKTwCy3QvImdI",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "13999c27f87744559a1562348fcfcb2c",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-9f51bf5a6c49c1a803ab2dd3",
+            "content": "column_1: Differential Input Range | column_3: — | column_4: ±2.048/PGA | column_5: — | column_6: V | column_7: VIN = VIN+ - VIN-",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              78.94800000000001,
+              303.336,
+              549.576,
+              618.552
+            ],
+            "section_id": "sec-ab29ced5681b657c248c",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"8e192cf1db2b4607b0e8d657afa6f099\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-42a604ecc25dc91f743e5327\",\"content\":\"column_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\",\"conditions\":{},\"page\":4,\"bbox\":[61.2,87.912,531.828,525.888],\"section_id\":\"sec-ab29ced5681b657c248c\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_336bbbb6-5ec0-4567-a767-db8a30a6dfa2"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "ac53895a-c293-4c6c-b650-46aa10b14d02",
+      "tool_call_id": "call_pCNk9Uym4tD4abUBwlKWGn5t",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "8e192cf1db2b4607b0e8d657afa6f099",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-42a604ecc25dc91f743e5327",
+            "content": "column_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.",
+            "conditions": {},
+            "page": 4,
+            "bbox": [
+              61.2,
+              87.912,
+              531.828,
+              525.888
+            ],
+            "section_id": "sec-ab29ced5681b657c248c",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"expected_document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\"}",
+          "call_id": "call_gPZcTRbeavCzM2ZJfuV9goAN",
+          "name": "get_evidence",
+          "type": "function_call",
+          "id": "fc_01e491bda6b2e34f006b193f1ee6ec87d0b79db760bca92079",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01e491bda6b2e34f006b193f1d5f0087d0a52316ff0234f3b6",
+        "created_at": 1796816669.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01e491bda6b2e34f006b193f1d5f0087d0a52316ff0234f3b6",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-88344856f14580a1015f2fec",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "call_gPZcTRbeavCzM2ZJfuV9goAN",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6241,
+        "output_tokens": 56,
+        "total_tokens": 6297,
+        "input_token_details": {
+          "cache_creation": 946,
+          "cache_read": 5169
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"6b214f2ab13f4bdbba219046df078f03\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-88344856f14580a1015f2fec\",\"content\":\"The MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.\",\"conditions\":{},\"page\":1,\"bbox\":[329.868,195.624,549.576,284.328],\"section_id\":\"sec-50a014fe498ed1bf3413\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > Description\",\"element_type\":\"text\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_886a8aaf-20dd-4813-a62c-493b16a7eda7"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "3f94cb37-a505-477a-b529-ac5320c3ff15",
+      "tool_call_id": "call_gPZcTRbeavCzM2ZJfuV9goAN",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "6b214f2ab13f4bdbba219046df078f03",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-88344856f14580a1015f2fec",
+            "content": "The MCP3421 is a single channel low-noise, high accuracy ΔΣ A/D converter with differential inputs and up to 18 bits of resolution in a small SOT-23-6 package. The on-board precision 2.048V reference voltage enables an input range of ±2.048V differentially (Δ voltage = 4.096V). The device uses a two-wire I2C compatible serial interface and operates from a single 2.7V to 5.5V power supply.",
+            "conditions": {},
+            "page": 1,
+            "bbox": [
+              329.868,
+              195.624,
+              549.576,
+              284.328
+            ],
+            "section_id": "sec-50a014fe498ed1bf3413",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > Description",
+            "element_type": "text",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "id": "rs_01e491bda6b2e34f006b193f281c3c87d0a9836de81458725c",
+          "summary": [],
+          "type": "reasoning",
+          "content": [],
+          "encrypted_content": "gAAAAABrGT8q6bIb9QB3GNFL2IltcbPbnk1O4GZiNaFRrJqBZ95l8SiC8u_4BG1YxS6n1cDYLNmBtpoJOpaLCdCcdWSha3pP4KmznnRF6vORAI9-5Xn2oE9mwd8utaZOqMz9vc2p93faVvbUNkFLXxLVUd3i9iCxPHaSBfIjCzQxlQPev6VdAH5xkfP1XnF_2ysMBqFMEHSB1bmWed04UdetDoXfhk0fY5G9D9u1cfgkutx6KsFry4xP_QyGMQt_QdEtgco-h9C5l2zKrhQqufXAoMDb9_4JvRYj3AqdLmSx-cn-sGRKONB1plBOH67wcewRPX6V4ocJZ9L2VC1_pZuYAR9ht7whNn_8vROw7Kyhd84TasMGaH_Kqm9-Ea4zvu_0mU2gCj761_WhWEJ4HdOjCl_Om4Hicef2y82I1v33dXxLW-7TGQVwzF2aTvdlJi8XrdyV19xEOhdCf5WCNGkKCpGWLUJkJoOvZabVgw2pcfRCKfIPM33YCN9ryWVtnUou01BeWlmvXyj6D7KDoyQ0-HiJJKwADS5MP12AGLCwpOObW5V5e1c9Tu7L3FlpJddQ0J3FkaPT83lZSGNdmeMxIfw50Lg5XF0UnMw4HthYxPQiIywpWUbyZzpl0bcEvvo9tig5QJWUO2_qWrjIfGosMa4-kND8foQ4dyxDtnG_c8o9e2HXD7sXUiTsc7jnhpGqa1wVceH34hr8FxGcX2AV0WAofGLoLVI4r3zZvwytmVEYakqKDgBqwsOIGU2aPC-YcFzUt89T85QKVY8XFsc1G0S7aLmy2D8Jvxmij7Q80_qjX1ws6fB2wHvHuXFIUQHRsIXM9vE8YHcwD6iuLZ3b2tAvEM-FrBQkpxPlP3NRHvV0n7CTnZEAQZ-k29znV65tr4V7BTAnqt4BtfbIVZ4L3i8dCxtD5a4Vwk_btkiN88azX8Hf53at3wN5_1f3CKCKJEjjyfCHo3T7QHZUgwsGgGME4Ur5MrUp51pjJpX1kslkNf6KqBaHSn64pC0OtzZiHJUEEUWgyPBVDbjhNFTouxYQDK6GXsFw7nWJe83n-zZ6Kdhcl6Zeqnf76tTeUEqwQs9IzGnX0XOYlwb7Mm6xEyrAJ3-aMKZ5U791y3DHzS4bAtiF-ZM5Geu1gdvIRLzcwRVDr60oEExP7Z5y4kSLg07_o2kfRf3Xi-ioI1sMoEKwDU7B4kWrfydI0GCMl_U6s19h2C4vGc3cr3IqdlWQrBmt3dYth27ssaCgaUGCspq0-cKwdKRfQvq1WZYAUvcRbEIXSC48k_LM4cpGiHIFDu3XvArEzUyre3ZCQdurkfUwznI4xa0M_ygYSh3TVH-XqKHOT-PdJCEcHE4PXPTAZDORfdpXg1NX3a7Aur_47aaMv1naEstkcNmRIPNMSjV0HZOKpkNBxehHNItViHMwIeep6kt1PlQKIpVQzaIqnf5ZVXjERAS_U649zDOlthwL8LMBD4Tb3ohNJVghmUdv4dovqYDHM9jYACdfvucj8s9EK66Dr3B1S9zG50w1aHD17WNZtR4Mo8bC5HV9H1DyLvLJqlV_mFXZ5AbCCwdUtBs3tpxavgFNdbs88J8K-5hVherixv23bQnQpbi652nffnIl_H8S2LZ84dbDXsUQHoIq_3M5y7ZDlXemtpIc2gYXHtxiNovk1tpUhq_PUvpgD5ni_zvpgLDVB5e6C1eElcpLifZ1tVNBJL_sL3zR-RnMv_8s7SbKXVajj7jakuQXPYi029HyFDuzoPmi43XLKyuk32Plv1JPsWXDyGB5gOpM_zDsRLOhfEfrl-YjOMdr6ysNEDElhjsxVwS56WBwh0_Q8D6QtC054aMzFNNxACwnyJsTUHrmuUab9eg1Qcg4K7hPO2P_UH6dpmxLqBKXH-hCt2-B_Zv6Se5gSh3NrKI4ggArNkgEsLAyNNUIJiMe2PSHz9nVRTJVjnCNa_ZAcu_aMUHhQMVw8sFWZRvrF_qfzZxsHWRlD3q14TxuOfWePiRieF0LWYeL65Bi3qpiIkXGaTlapLJR7fK0GzEEgd62xjBIWsOUIjY1RvBwd9Ip9TQKTci4AbzmOX6IZX1Y_lzeP2_MxfRxR8brHVKzLnvnL5W95H8FOKQtJYGWHH8dRMSwgfTM-wanCymDWNTf7etYqGUygSOhUIhkUq3ZMQwEG6T1EZPrEZulUYCGagMzU0AmWTLYSiYb-yN_UdKNUl1PhDulLY6k5uiJDnsFtk6uPkLFPwqvSKwbRl0TB1GwfkzEAHBT1Rf6nIvU_PzLdX7JiPoLxjr2aaJoByq0tGCyJr9LNDp93lnZJP4kxZD_w5NIwLyvbnWoM6xRTMs6bi-QLf7zLgcB7PtU9fuo3NDouEa_BL34JV1dVyqA7tJYWhew0TrS3UAKGy53J6NRvDxQxyPBubIZhVarcjL5x3XI269INLoKeNFfKTWlvegq-RYFI-f0O7yCmRQY3ax7nhnP8mp9DDUQviGmikvVfNgwF_hyuiwjHgwWVvycD9Mmu4equYoEr2UYzXC3uwzR2afegol2TgTT6_OCELHR7lWMVW8RF3-AjrKIFIeuZLIHEO_Ukx8YXVdSsUn8VCmxtQvQv6_zvMBcQo_ObH3GMIFuzCif1UXw6t_amqHWJdWrKpE7T6bl5d2JB_lwoALaL3CKn_Da_DPAN5I3W_5eFmffJpg4A56PJpJdQrzzQecP4CT4fO-xslHiSBnWIsEAL-I56TwccEkiqHHaRBZPJo-Z67kwg8-q4U57rgXiXZccm70MGM_eNj-VgPflT65K-TXhBjZgeIHd9tOSyDtywbsVpd2PHSwWaHb1B9aJcM40U-tjVrRCewyPf69It0wnbJAI80i6SmefOGSlYrBL-P-ldsyOd0G310jD4AIpSqCeECTQmqZW73OStUWgpOHxU7biYfk6w-wFhsCEyou8s0mH1iLTe6ivG1gZ19zAEiIaQ7tAZVlUWNmJeD9uRaOZ77rADZ2ejloxFdCBmihUdhMSJRRyMRcPWAIY6-0bFYDyp2msrJXmy33mBtbP8PGwCSQ8gwBwxBfYB0rqSDkgEdCfCPgq6ZRqqrQss0aSw12FXoPqu8v3VmGgwF8qNYFbOtR5EzV0kp7AGZidXn5iuCONmbUsrxl7AzJZqrXgkl6y6TB2bMUx3zvzk6oO0E09FepIRPCiJhhgTHxcnrrkAZTm0Y5hv_XUHshzKr3kmELyj5NTk4rFo03d2VCFPd2LEve2FhE46SQIl6S0B9g1_dRKJ-tC_Rj5WQmltSv5rvtUeUbqnk4QMb6JqpvIJ_wQuo8YkHpk4gTviGLV4WjXq7ZiueH2SiY9MG5JJHJeNPOUyQqNKxDxHwvWAs68f8_I_Wcc4iss7yoiQk-wUpiMGlPNHYypQpbIBZup8peEJN5YlcWC3fgONMpdEaVkvcHiWYYn-MmjxTM99g4BwaoTh9tz96JUx6P-RTCQV9GrgOQsMCOTOq1rEL3EGtsbasNdRXga4BphiucdsTfqvSphpJ4SRR0tE2WbLbfD0lwD9qbQab1ZbpSf0oPVCeYL5bCZN1EtkvoamMqsDKT2S6vM0UAhIAAt0wGzsqaNwxaT7XpdE0dx2xUFwA=="
+        },
+        {
+          "arguments": "{\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"queries\":[{\"query_id\":\"header\",\"query\":\"ELECTRICAL CHARACTERISTICS Electrical Specifications Unless otherwise specified all parameters apply Typ Min Max Differential Input Range Internal Reference Voltage\",\"limit\":5}],\"mode\":\"hybrid\",\"rerank\":true}",
+          "call_id": "call_N81PCUOVD5nK9gchinbDsiAj",
+          "name": "search_evidence",
+          "type": "function_call",
+          "id": "fc_01e491bda6b2e34f006b193f28e3e487d08dde6e7f5a7a04cd",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01e491bda6b2e34f006b193f26633087d0af86f916be6ee060",
+        "created_at": 1796816678.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01e491bda6b2e34f006b193f26633087d0af86f916be6ee060",
+      "tool_calls": [
+        {
+          "name": "search_evidence",
+          "args": {
+            "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+            "queries": [
+              {
+                "query_id": "header",
+                "query": "ELECTRICAL CHARACTERISTICS Electrical Specifications Unless otherwise specified all parameters apply Typ Min Max Differential Input Range Internal Reference Voltage",
+                "limit": 5
+              }
+            ],
+            "mode": "hybrid",
+            "rerank": true
+          },
+          "id": "call_N81PCUOVD5nK9gchinbDsiAj",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 6596,
+        "output_tokens": 117,
+        "total_tokens": 6713,
+        "input_token_details": {
+          "cache_creation": 355,
+          "cache_read": 6115
+        },
+        "output_token_details": {
+          "reasoning": 29
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"91778ad806a1493ea75ac194cce7ac5b\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"results\":[{\"query_id\":\"header\",\"evidence\":[{\"chunk_id\":\"chunk-83b9282dc030005bf33ed741\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS\\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\\nSearch aliases: 2\",\"page\":3,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":126.873604,\"vector_score\":0.84431505,\"fusion_score\":0.03278688524590164,\"rerank_score\":0.9920684099197388,\"truncated\":false},{\"chunk_id\":\"chunk-42a604ecc25dc91f743e5327\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":96.46696,\"vector_score\":0.828146,\"fusion_score\":0.02946236559139785,\"rerank_score\":0.9861395359039307,\"truncated\":false},{\"chunk_id\":\"chunk-db685bbaa42c182bc0e37e36\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: TEMPERATURE SPECIFICATIONS\\ncolumn_4: Electrical Characteristics: Unless otherwise indicated, TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V.\\nSearch aliases: 2\",\"page\":5,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":70.22053,\"vector_score\":0.8228216,\"fusion_score\":0.02701252236135957,\"rerank_score\":0.9793320894241333,\"truncated\":false},{\"chunk_id\":\"chunk-0fec838fb75b847fb6ad3105\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\\ncolumn_1: Parameters | column_2: Sym | column_3: Min | column_4: Typ | column_5: Max | column_6: Units | column_7: Conditions\\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\\\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\\\mathsf { V } _ { \\\\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\\nSearch aliases: 2 | 3.2 | VREF | V_REF\",\"page\":4,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":63.997456,\"vector_score\":0.8348589,\"fusion_score\":0.03007688828584351,\"rerank_score\":0.9472094178199768,\"truncated\":false},{\"chunk_id\":\"chunk-c887dafabaf937e7cfcd1caf\",\"excerpt\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference\\nELECTRICAL CHARACTERISTICS\\nTable: TEMPERATURE SPECIFICATIONS\\ncolumn_1: Parameters | column_2: Sym | column_3: Min | column_4: Typ | column_5: Max | column_6: Units | column_7: Conditions\\nSearch aliases: 2\",\"page\":5,\"section_id\":null,\"section_title\":\"ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"bm25_score\":73.98848,\"vector_score\":0.8331137,\"fusion_score\":0.030117753623188408,\"rerank_score\":0.8148401379585266,\"truncated\":false}],\"truncated\":false,\"next_cursor\":null}]}",
+          "id": "lc_3b576191-65b7-4619-9793-24729d7905f1"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "search_evidence",
+      "id": "230de67f-e988-48ea-9777-05a55abe4f6f",
+      "tool_call_id": "call_N81PCUOVD5nK9gchinbDsiAj",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "91778ad806a1493ea75ac194cce7ac5b",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "results": [
+            {
+              "query_id": "header",
+              "evidence": [
+                {
+                  "chunk_id": "chunk-83b9282dc030005bf33ed741",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\nSearch aliases: 2",
+                  "page": 3,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 126.873604,
+                  "vector_score": 0.84431505,
+                  "fusion_score": 0.03278688524590164,
+                  "rerank_score": 0.9920684099197388,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-42a604ecc25dc91f743e5327",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 96.46696,
+                  "vector_score": 0.828146,
+                  "fusion_score": 0.02946236559139785,
+                  "rerank_score": 0.9861395359039307,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-db685bbaa42c182bc0e37e36",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: TEMPERATURE SPECIFICATIONS\ncolumn_4: Electrical Characteristics: Unless otherwise indicated, TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V.\nSearch aliases: 2",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 70.22053,
+                  "vector_score": 0.8228216,
+                  "fusion_score": 0.02701252236135957,
+                  "rerank_score": 0.9793320894241333,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-0fec838fb75b847fb6ad3105",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: ELECTRICAL CHARACTERISTICS (CONTINUED)\ncolumn_1: Parameters | column_2: Sym | column_3: Min | column_4: Typ | column_5: Max | column_6: Units | column_7: Conditions\nNotes: Note 1: Any input voltage below or greater than this voltage causes leakage current through the ESD diodes at the input pins. This parameter is ensured by characterization and not 100% tested. 2: This input impedance is due to $3 . 2 \\mathsf { p F }$ internal input sampling capacitor. 3: The total conversion speed includes auto-calibration of offset and gain. 4: INL is the difference between the endpoints line and the measured code at the center of the quantization band. 5: Includes all errors from on-board PGA and $\\mathsf { V } _ { \\mathsf { R E F } }$ F. 6: Full Scale Range (FSR) = 2 x 2.048/PGA = 4.096/PGA. 7: This parameter is ensured by characterization and not 100% tested. 8: This parameter is ensured by design and not 100% tested.\nSearch aliases: 2 | 3.2 | VREF | V_REF",
+                  "page": 4,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 63.997456,
+                  "vector_score": 0.8348589,
+                  "fusion_score": 0.03007688828584351,
+                  "rerank_score": 0.9472094178199768,
+                  "truncated": false
+                },
+                {
+                  "chunk_id": "chunk-c887dafabaf937e7cfcd1caf",
+                  "excerpt": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference\nELECTRICAL CHARACTERISTICS\nTable: TEMPERATURE SPECIFICATIONS\ncolumn_1: Parameters | column_2: Sym | column_3: Min | column_4: Typ | column_5: Max | column_6: Units | column_7: Conditions\nSearch aliases: 2",
+                  "page": 5,
+                  "section_id": null,
+                  "section_title": "ELECTRICAL CHARACTERISTICS",
+                  "element_type": "table",
+                  "bm25_score": 73.98848,
+                  "vector_score": 0.8331137,
+                  "fusion_score": 0.030117753623188408,
+                  "rerank_score": 0.8148401379585266,
+                  "truncated": false
+                }
+              ],
+              "truncated": false,
+              "next_cursor": null
+            }
+          ]
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": [
+        {
+          "arguments": "{\"items\":[{\"question\":\"Internal reference voltage\",\"status\":\"supported\",\"fact\":\"2.048 V (Typ), Electrical Characteristics, p. 3.\",\"conclusion\":\"\",\"conditions\":[\"Default table conditions: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.\"],\"chunk_ids\":[\"chunk-b96549e4ec825461c9c0a2d4\",\"chunk-83b9282dc030005bf33ed741\"],\"field_id\":\"internal_reference\"},{\"question\":\"Nominal differential input span at gain 1\",\"status\":\"supported\",\"fact\":\"−2.048 V to +2.048 V (nominal), for a total span of 4.096 V; Electrical Characteristics, p. 3, and Description, p. 1.\",\"conclusion\":\"\",\"conditions\":[\"PGA gain = 1; differential input is VIN+ − VIN−.\",\"Default table conditions unless otherwise specified: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.\"],\"chunk_ids\":[\"chunk-9f51bf5a6c49c1a803ab2dd3\",\"chunk-88344856f14580a1015f2fec\",\"chunk-83b9282dc030005bf33ed741\"],\"field_id\":\"differential_span\"}]}",
+          "call_id": "call_Oqlgvz0foWGIuQFqfTN2b7UH",
+          "name": "FieldAssessment",
+          "type": "function_call",
+          "id": "fc_01e491bda6b2e34f006b193f3384b087d0a61cfa74a35cb8d2",
+          "status": "completed"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {
+        "id": "resp_01e491bda6b2e34f006b193f31f54c87d08b601fd9ac7b26da",
+        "created_at": 1796816690.0,
+        "metadata": {},
+        "model": "gpt-6.2-sol",
+        "object": "response",
+        "service_tier": "default",
+        "status": "completed",
+        "model_provider": "openai",
+        "model_name": "gpt-6.2-sol"
+      },
+      "type": "ai",
+      "name": null,
+      "id": "resp_01e491bda6b2e34f006b193f31f54c87d08b601fd9ac7b26da",
+      "tool_calls": [
+        {
+          "name": "FieldAssessment",
+          "args": {
+            "items": [
+              {
+                "question": "Internal reference voltage",
+                "status": "supported",
+                "fact": "2.048 V (Typ), Electrical Characteristics, p. 3.",
+                "conclusion": "",
+                "conditions": [
+                  "Default table conditions: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2."
+                ],
+                "chunk_ids": [
+                  "chunk-b96549e4ec825461c9c0a2d4",
+                  "chunk-83b9282dc030005bf33ed741"
+                ],
+                "field_id": "internal_reference"
+              },
+              {
+                "question": "Nominal differential input span at gain 1",
+                "status": "supported",
+                "fact": "−2.048 V to +2.048 V (nominal), for a total span of 4.096 V; Electrical Characteristics, p. 3, and Description, p. 1.",
+                "conclusion": "",
+                "conditions": [
+                  "PGA gain = 1; differential input is VIN+ − VIN−.",
+                  "Default table conditions unless otherwise specified: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2."
+                ],
+                "chunk_ids": [
+                  "chunk-9f51bf5a6c49c1a803ab2dd3",
+                  "chunk-88344856f14580a1015f2fec",
+                  "chunk-83b9282dc030005bf33ed741"
+                ],
+                "field_id": "differential_span"
+              }
+            ]
+          },
+          "id": "call_Oqlgvz0foWGIuQFqfTN2b7UH",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": {
+        "input_tokens": 8230,
+        "output_tokens": 321,
+        "total_tokens": 8551,
+        "input_token_details": {
+          "cache_creation": 1634,
+          "cache_read": 6470
+        },
+        "output_token_details": {
+          "reasoning": 0
+        }
+      }
+    },
+    {
+      "content": "Returning structured response: items=[FieldFinding(question='Internal reference voltage', status='supported', fact='2.048 V (Typ), Electrical Characteristics, p. 3.', conclusion='', conditions=['Default table conditions: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.'], chunk_ids=['chunk-b96549e4ec825461c9c0a2d4', 'chunk-83b9282dc030005bf33ed741'], field_id='internal_reference'), FieldFinding(question='Nominal differential input span at gain 1', status='supported', fact='−2.048 V to +2.048 V (nominal), for a total span of 4.096 V; Electrical Characteristics, p. 3, and Description, p. 1.', conclusion='', conditions=['PGA gain = 1; differential input is VIN+ − VIN−.', 'Default table conditions unless otherwise specified: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.'], chunk_ids=['chunk-9f51bf5a6c49c1a803ab2dd3', 'chunk-88344856f14580a1015f2fec', 'chunk-83b9282dc030005bf33ed741'], field_id='differential_span')]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "FieldAssessment",
+      "id": "cdedf14a-bc6d-4a30-8c91-40978ad859e5",
+      "tool_call_id": "call_Oqlgvz0foWGIuQFqfTN2b7UH",
+      "artifact": null,
+      "status": "success"
+    },
+    {
+      "content": "",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "094ac003-f84f-4e29-81fa-d715fe4a573c",
+      "tool_calls": [
+        {
+          "name": "get_evidence",
+          "args": {
+            "chunk_id": "chunk-83b9282dc030005bf33ed741",
+            "expected_document_id": "doc-4049ea552aa35cf3759e72aed568f44b"
+          },
+          "id": "hydrate-52daefba25684192b3f661c2bb4525e6",
+          "type": "tool_call"
+        }
+      ],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"trace_id\":\"3dde8215d7c34307a5df145d5f955836\",\"document_id\":\"doc-4049ea552aa35cf3759e72aed568f44b\",\"revision\":null,\"artifact_version\":\"6b94d426e6884de3\",\"evidence\":{\"chunk_id\":\"chunk-83b9282dc030005bf33ed741\",\"content\":\"column_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.\",\"conditions\":{},\"page\":3,\"bbox\":[78.94800000000001,303.336,549.576,618.552],\"section_id\":\"sec-ab29ced5681b657c248c\",\"section_title\":\"18-Bit Analog-to-Digital Converter with $\\\\mathbf { I } ^ { 2 } \\\\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS\",\"element_type\":\"table\",\"applicable_mpn\":[],\"source_uri\":null}}",
+          "id": "lc_e8a51287-596f-4057-ab9d-0de85e74e4a9"
+        }
+      ],
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "tool",
+      "name": "get_evidence",
+      "id": "db411076-8170-47fd-a5c8-856c863b95fc",
+      "tool_call_id": "hydrate-52daefba25684192b3f661c2bb4525e6",
+      "artifact": {
+        "structured_content": {
+          "trace_id": "3dde8215d7c34307a5df145d5f955836",
+          "document_id": "doc-4049ea552aa35cf3759e72aed568f44b",
+          "revision": null,
+          "artifact_version": "6b94d426e6884de3",
+          "evidence": {
+            "chunk_id": "chunk-83b9282dc030005bf33ed741",
+            "content": "column_4: Electrical Specifications: Unless otherwise specified, all parameters apply for TA = -40°C to +85°C, VDD = +5.0V, VSS = 0V, VIN+ = VIN- = VREF/2. All ppm units use 2*VREF as full scale range.",
+            "conditions": {},
+            "page": 3,
+            "bbox": [
+              78.94800000000001,
+              303.336,
+              549.576,
+              618.552
+            ],
+            "section_id": "sec-ab29ced5681b657c248c",
+            "section_title": "18-Bit Analog-to-Digital Converter with $\\mathbf { I } ^ { 2 } \\mathbf { C }$ Interface and On-Board Reference > ELECTRICAL CHARACTERISTICS",
+            "element_type": "table",
+            "applicable_mpn": [],
+            "source_uri": null
+          }
+        }
+      },
+      "status": "success"
+    },
+    {
+      "content": "- Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 resolution in bits at exactly 60 SPS.：已查证。14 bits (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6]；60 SPS is the typical conversion rate for this setting, not a guaranteed exact rate (p. 3) [chunk-dffa0622076b12ea3cdd2574].（条件：Sample-rate selection bits S1:S0 = 01 (p. 16) [chunk-9a8dd5c5f5a7dcbb45266eb6].） [chunk-9a8dd5c5f5a7dcbb45266eb6] [chunk-dffa0622076b12ea3cdd2574]\n- Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 internal reference voltage.：已查证。2.048 V (Typ), Electrical Characteristics, p. 3.（条件：Default table conditions: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.） [chunk-b96549e4ec825461c9c0a2d4] [chunk-83b9282dc030005bf33ed741]\n- Using only document_id=doc-4049ea552aa35cf3759e72aed568f44b, identify and label the MCP3421 nominal differential input span at gain 1, including the signed endpoints and total span.：已查证。−2.048 V to +2.048 V (nominal), for a total span of 4.096 V; Electrical Characteristics, p. 3, and Description, p. 1.（条件：PGA gain = 1; differential input is VIN+ − VIN−.；Default table conditions unless otherwise specified: TA = −40°C to +85°C, VDD = +5.0 V, VSS = 0 V, VIN+ = VIN− = VREF/2.） [chunk-9f51bf5a6c49c1a803ab2dd3] [chunk-88344856f14580a1015f2fec] [chunk-83b9282dc030005bf33ed741]",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "8d8c5359-8bc3-4a91-829d-8d9e354599d1",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  ],
+  "cite_contract": {
+    "valid": true,
+    "valid_ids": [
+      "chunk-9a8dd5c5f5a7dcbb45266eb6",
+      "chunk-dffa0622076b12ea3cdd2574",
+      "chunk-b96549e4ec825461c9c0a2d4",
+      "chunk-83b9282dc030005bf33ed741",
+      "chunk-9f51bf5a6c49c1a803ab2dd3",
+      "chunk-88344856f14580a1015f2fec"
+    ],
+    "unknown_ids": [],
+    "missing_required_ids": false,
+    "requires_id": true
+  },
+  "seconds": 65.307,
+  "model_calls": 9,
+  "mcp_tool_calls": [
+    "search_evidence",
+    "search_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "get_evidence",
+    "search_evidence",
+    "get_evidence"
+  ],
+  "usage": []
+}

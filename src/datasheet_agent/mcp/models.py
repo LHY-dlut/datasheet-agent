@@ -8,6 +8,8 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from datasheet_agent.datasheets.service import CandidateModelSource
+
 # Contract identifiers --------------------------------------------------------
 
 _COMPONENT_CODE_PATTERN = r"^[0-9]{12}$"
@@ -81,6 +83,8 @@ class DatasheetCandidate(DTOModel):
     material_code: str
     item_uuid: str
     brand_style: str
+    brand_name: str = ""
+    model_sources: list[CandidateModelSource] = Field(default_factory=list)
     item_name: str
     file_name: str
     file_type: DatasheetFileType
@@ -233,6 +237,7 @@ class EvidenceDetail(DTOModel):
 
     chunk_id: str
     content: str
+    footnotes: list[str] = Field(default_factory=list)
     conditions: dict[str, Any] = Field(default_factory=dict)
     page: int | None = Field(default=None, ge=1)
     bbox: BBox | None = None
@@ -295,6 +300,7 @@ class SectionBlock(DTOModel):
     sequence: int = Field(ge=0)
     element_type: SectionElementType
     content: str
+    footnotes: list[str] = Field(default_factory=list)
     page: int | None = Field(default=None, ge=1)
     bbox: BBox | None = None
 
@@ -334,3 +340,93 @@ class DocumentArtifactResult(DocumentScopedResult):
 
     artifact_type: ArtifactType
     resource: ArtifactResource
+
+
+# Parameter extraction tool ----------------------------------------------------
+
+
+class ParameterRawValuesDTO(DTOModel):
+    min: str | None = None
+    typ: str | None = None
+    max: str | None = None
+    nominal: str | None = None
+    unit: str | None = None
+
+
+class ParameterNormalizedValuesDTO(DTOModel):
+    min: float | None = None
+    typ: float | None = None
+    max: float | None = None
+    nominal: float | None = None
+    expression_min: str | None = None
+    expression_typ: str | None = None
+    expression_max: str | None = None
+    expression_nominal: str | None = None
+    unit: str | None = None
+
+
+class ParameterFactEvidenceDTO(DTOModel):
+    chunk_id: str
+    page: int | None = Field(default=None, ge=1)
+    bbox: BBox | None = None
+    section_id: str | None = None
+    section_title: str | None = None
+    quote: str = ""
+
+
+class ParameterFactDTO(DTOModel):
+    """One extracted, versioned, evidence-grounded parameter fact."""
+
+    fact_id: str
+    document_id: str
+    artifact_version: str
+    component_code: ComponentCode | None = None
+    parameter_key: str
+    parameter_name: str
+    raw_name: str | None = None
+    raw_symbol: str | None = None
+    section_domain: str
+    status: str
+    value_type: str
+    raw_values: ParameterRawValuesDTO
+    normalized_values: ParameterNormalizedValuesDTO
+    conditions: dict[str, str] = Field(default_factory=dict)
+    raw_condition_text: str = ""
+    applicable_mpn: list[str] = Field(default_factory=list)
+    package: str | None = None
+    footnotes: list[str] = Field(default_factory=list)
+    evidence: list[ParameterFactEvidenceDTO] = Field(default_factory=list)
+    conflict: bool = False
+    warnings: list[str] = Field(default_factory=list)
+    extraction_method: str
+    schema_version: str
+    extractor_version: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class DocumentExtractionItemDTO(DTOModel):
+    document_id: str
+    source_name: str = ""
+    component_code: ComponentCode | None = None
+    revision: str | None = None
+    artifact_version: str | None = None
+    status: str
+    cached: bool = False
+    facts: list[ParameterFactDTO] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    error: str | None = None
+
+
+class ExtractDatasheetParametersResult(DTOModel):
+    """Output of ``extract_datasheet_parameters``."""
+
+    trace_id: str
+    job_id: str
+    status: str
+    document_ids: list[str]
+    profile_id: str | None = None
+    parameter_keys: list[str]
+    results: list[DocumentExtractionItemDTO] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    error: str | None = None

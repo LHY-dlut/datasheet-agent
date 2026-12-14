@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """表格列位审计（只读，不改解析结果）。
 
-用 MinerU 的表格 bbox + poppler(pdftohtml) 的词坐标，检查三类异常：
+用 MinerU 的表格 bbox + poppler(pdftohtml) 的词坐标，检查四类异常：
 1. header_merge：表头单元格里同时出现 MIN/TYP/MAX 两个以上标签；
 2. same_column：同一行两个数值落在同一个 x 列；
 3. order_inversion：按 HTML 判定的 MIN 值 x 坐标大于 TYP（或 TYP 大于 MAX）。
+4. single_value_role_mismatch：单值行经原PDF的唯一行锚与表头定位后，列属性不符。
+   仅报告可定位的疑点；定位不唯一时跳过，不代表该表已通过逐值核验，也不自动修复。
 
 用法：
   python dataset/external/datasheet-rag/column_audit.py --datasheets dataset/datasheets \
@@ -23,6 +25,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from datasheet_agent.normalization.pdf_columns import single_value_role_mismatches  # noqa: E402
 from datasheet_agent.normalization.tables import expand_html_table  # noqa: E402
 
 NUM = re.compile(r"^[±+\-]?\d+(?:\.\d+)?$|^[±+\-]?\d+(?:\.\d+)?[a-zA-Zμµ%/]+$")
@@ -51,7 +54,7 @@ def decrypted_copy(pdf: Path) -> Path | None:
 
 def _run_pdftohtml(pdf: Path, page_no: int) -> tuple[str, str]:
     result = subprocess.run(
-        ["pdftohtml", "-xml", "-f", str(page_no), "-l", str(page_no), "-stdout", str(pdf)],
+        ["pdftohtml", "-xml", "-i", "-f", str(page_no), "-l", str(page_no), "-stdout", str(pdf)],
         capture_output=True,
         text=False,
         check=False,
@@ -63,9 +66,7 @@ def _run_pdftohtml(pdf: Path, page_no: int) -> tuple[str, str]:
     )
 
 
-def page_words(
-    pdf: Path, page_no: int
-) -> tuple[list[tuple[int, int, str, int]], int, int] | None:
+def page_words(pdf: Path, page_no: int) -> tuple[list[tuple[int, int, str, int]], int, int] | None:
     try:
         out, err = _run_pdftohtml(pdf, page_no)
         if "Permission Error" in err or "<pdf2xml" not in out:
@@ -84,13 +85,13 @@ def page_words(
             (
                 int(item.get("left")),
                 int(item.get("top")),
-                item.text or "",
+                "".join(item.itertext()),
                 int(item.get("width") or 0),
             )
             for item in node.findall("text")
         ]
         return words, width, height
-    except (subprocess.SubprocessError, ValueError, ET.ParseError):
+    except (OSError, subprocess.SubprocessError, ValueError, ET.ParseError):
         return None
 
 
@@ -145,20 +146,26 @@ def audit_table(
         if left * width <= x <= right * width and top * height <= y <= bottom * height
     ]
     # 数值列按右边缘对齐（右对齐数字更稳定），用 right=x+width 聚类
-    numbers = [
-        (x + w, y, text.strip())
-        for x, y, text, w in inside
-        if NUM.match(text.strip())
-    ]
+    numbers = [(x + w, y, text.strip()) for x, y, text, w in inside if NUM.match(text.strip())]
     if not numbers:
         return out
+    for detail in single_value_role_mismatches(rows, col_index, inside, height):
+        out.append(
+            {
+                "doc": doc_id,
+                "page": page_no,
+                "table": table_no,
+                "type": "single_value_role_mismatch",
+                "detail": detail,
+            }
+        )
     centers = cluster([x for x, _, _ in numbers], gap=5.0)
 
     # same_column：同一 y 行内两个不同数值落在同一个列中心
     by_row: dict[int, list[tuple[float, str]]] = defaultdict(list)
     for x, y, text in numbers:
         by_row[round(y / 6)].append((x, text))
-    for key, cells in by_row.items():
+    for cells in by_row.values():
         cols = Counter(column_of(x, centers) for x, _ in cells)
         repeated = [col for col, count in cols.items() if count > 1]
         if repeated:
@@ -235,7 +242,7 @@ def audit_table(
                     used.add(index)
                     break
         order = [label for label in LABELS if label in positions]
-        for first, second in zip(order, order[1:]):
+        for first, second in zip(order, order[1:], strict=False):
             if positions[first] - positions[second] > 5:
                 out.append(
                     {
@@ -260,20 +267,23 @@ def main() -> int:
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
 
-    docs = sorted(p for p in args.datasheets.iterdir() if (p / "parse/structured_content.json").is_file())
+    docs = sorted(
+        p for p in args.datasheets.iterdir() if (p / "parse/structured_content.json").is_file()
+    )
     if args.only:
         docs = [p for p in docs if p.name in args.only]
 
     stats = Counter()
     unreadable: list[str] = []
     tables_total = 0
-    rows_checked = 0
     anomalies: list[dict] = []
     per_doc: dict[str, Counter] = defaultdict(Counter)
 
     for index, doc_dir in enumerate(docs, start=1):
         part = doc_dir.name
-        content = json.loads((doc_dir / "parse/structured_content.json").read_text(encoding="utf-8"))
+        content = json.loads(
+            (doc_dir / "parse/structured_content.json").read_text(encoding="utf-8")
+        )
         pdf = doc_dir / f"{part}.pdf"
         print(f"[{index}/{len(docs)}] {part}", flush=True)
         for page in content["pages"]:
