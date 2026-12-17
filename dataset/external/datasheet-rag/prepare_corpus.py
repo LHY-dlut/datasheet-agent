@@ -22,6 +22,7 @@ import shutil
 import sys
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -256,6 +257,11 @@ async def parse_with_mineru(pdf: Path, out_parse: Path, chunk_pages: int = 100) 
             )
             return True
 
+        # 分段只合并 markdown/图片，无法合并 middle_json/structured_content；
+        # 先清掉上一轮整篇解析留下的产物，避免页码/bbox 与正文错配。
+        for stale in ("middle_json.json", "structured_content.json"):
+            (out_parse / stale).unlink(missing_ok=True)
+
         pieces: list[Path] = []
         for index, (begin, end) in enumerate(ranges, start=1):
             task = await client.submit(pdf, page_range=f"{begin}-{end}")
@@ -291,6 +297,7 @@ def _write_meta(out_parse: Path, part: str, parser: str, chunk_pages: int) -> No
         "tier": "advanced" if parser == "mineru" else None,
         "chunk_pages": chunk_pages,
         "markdown_sha256": sha256_of(markdown)[:16],
+        "structured": (out_parse / "middle_json.json").is_file(),
         "parsed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
     (out_parse / f"{part}.meta.json").write_text(
@@ -350,6 +357,55 @@ def parse_missing(
     return "local"
 
 
+def process_part(
+    part: str,
+    entry: dict,
+    *,
+    skip_parse: bool,
+    require_mineru: bool,
+    chunk_pages: int,
+    force_reparse: bool,
+) -> tuple[str, bool]:
+    """处理单份手册；返回 (状态, 是否 sha 漂移)。"""
+    directory = DATASHEETS / part
+    pdf = directory / f"{part}.pdf"
+    out_parse = directory / "parse"
+    drift = False
+    if not pdf.exists():
+        print(f"  downloading {part} <- {entry['url']}", flush=True)
+        try:
+            drift = download_pdf(entry, pdf) == "drift"
+        except RuntimeError as exc:
+            print(f"  FAIL {part}: {exc}", flush=True)
+            return "missing_pdf", drift
+    else:
+        drift = sha256_of(pdf) != entry["sha256"]
+
+    has_markdown = (out_parse / f"{part}.md").exists()
+    meta = _meta(out_parse, part)
+    if has_markdown and not force_reparse and not _meta_matches(meta, chunk_pages):
+        print(
+            f"  WARN {part}: 解析元数据缺失或参数不一致 "
+            f"(parser={meta.get('parser') if meta else None}, "
+            f"chunk_pages={meta.get('chunk_pages') if meta else None} -> {chunk_pages})",
+            flush=True,
+        )
+    if not skip_parse and (force_reparse or not has_markdown):
+        try:
+            parse_missing(
+                pdf,
+                out_parse,
+                require_mineru=require_mineru,
+                chunk_pages=chunk_pages,
+            )
+        except RuntimeError as exc:
+            print(f"  FAIL {part}: {exc}", flush=True)
+            return "missing_parse", drift
+        if not (out_parse / f"{part}.md").exists():
+            return "missing_parse", drift
+    return "ok", drift
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", nargs="*", help="只处理这些 PART")
@@ -362,69 +418,82 @@ def main() -> int:
     parser.add_argument(
         "--chunk-pages",
         type=int,
-        default=100,
-        help="超过该页数按页段分段解析；0 表示整篇提交",
+        default=0,
+        help="超过该页数按页段分段解析；0（默认）表示整篇提交，v4 单文件上限 1000 页",
     )
     parser.add_argument(
         "--force-reparse",
         action="store_true",
         help="即使已有 markdown 也重新解析（用于解析器/参数变更后）",
     )
+    parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=0,
+        help="统一并发数；0 表示按页数分流（小文档并发、大文档保守）",
+    )
+    parser.add_argument("--small-pages", type=int, default=35, help="分界页数")
+    parser.add_argument("--small-concurrency", type=int, default=3, help="小文档并发")
+    parser.add_argument("--large-concurrency", type=int, default=1, help="大文档并发")
     args = parser.parse_args()
 
     expected = load_expected()
     if args.only:
         expected = {part: entry for part, entry in expected.items() if part in args.only}
-    print(f"expected documents: {len(expected)}", flush=True)
+    print(f"expected documents: {len(expected)} concurrency={args.concurrency}", flush=True)
 
     missing_pdf: list[str] = []
     missing_parse: list[str] = []
     drift: list[str] = []
-    for part, entry in sorted(expected.items()):
-        directory = DATASHEETS / part
-        pdf = directory / f"{part}.pdf"
-        out_parse = directory / "parse"
-        if not pdf.exists():
-            print(f"  downloading {part} <- {entry['url']}", flush=True)
-            try:
-                state = download_pdf(entry, pdf)
-            except RuntimeError as exc:
-                print(f"  FAIL {part}: {exc}", flush=True)
-                missing_pdf.append(part)
-                continue
-            if state == "drift":
-                drift.append(part)
-        else:
-            if sha256_of(pdf) != entry["sha256"]:
-                drift.append(part)
-        has_markdown = (out_parse / f"{part}.md").exists()
-        meta = _meta(out_parse, part)
-        if has_markdown and not args.force_reparse and not _meta_matches(
-            meta, args.chunk_pages
-        ):
-            print(
-                f"  WARN {part}: 解析元数据缺失或参数不一致 "
-                f"(parser={meta.get('parser') if meta else None}, "
-                f"chunk_pages={meta.get('chunk_pages') if meta else None} -> {args.chunk_pages})",
-                flush=True,
-            )
-        if (
-            not args.skip_parse
-            and (args.force_reparse or not has_markdown)
-        ):
-            try:
-                parse_missing(
-                    pdf,
-                    out_parse,
+    def run_group(items: list[tuple[str, dict]], workers: int, label: str) -> None:
+        if not items:
+            return
+        started = time.monotonic()
+        print(f"== {label}: {len(items)} 份, 并发 {workers} ==", flush=True)
+        futures = {}
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            for part, entry in items:
+                futures[pool.submit(
+                    process_part,
+                    part,
+                    entry,
+                    skip_parse=args.skip_parse,
                     require_mineru=args.require_mineru,
                     chunk_pages=args.chunk_pages,
-                )
-            except RuntimeError as exc:
-                print(f"  FAIL {part}: {exc}", flush=True)
-                missing_parse.append(part)
-                continue
-            if not (out_parse / f"{part}.md").exists():
-                missing_parse.append(part)
+                    force_reparse=args.force_reparse,
+                )] = part
+            for future in as_completed(futures):
+                part = futures[future]
+                try:
+                    status, drifted = future.result()
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  FAIL {part}: {type(exc).__name__}: {exc}", flush=True)
+                    missing_parse.append(part)
+                    continue
+                if drifted:
+                    drift.append(part)
+                if status == "missing_pdf":
+                    missing_pdf.append(part)
+                elif status == "missing_parse":
+                    missing_parse.append(part)
+        print(f"== {label} 完成: {round(time.monotonic() - started, 1)}s ==", flush=True)
+
+    ordered = sorted(expected.items())
+    if args.concurrency > 0:
+        run_group(ordered, args.concurrency, "统一并发")
+    else:
+        small = [
+            (part, entry)
+            for part, entry in ordered
+            if (entry.get("pages") or 0) <= args.small_pages
+        ]
+        large = [
+            (part, entry)
+            for part, entry in ordered
+            if (entry.get("pages") or 0) > args.small_pages
+        ]
+        run_group(small, args.small_concurrency, f"小文档 ≤{args.small_pages} 页")
+        run_group(large, args.large_concurrency, f"大文档 >{args.small_pages} 页")
 
     if drift:
         print(f"sha drift (kept): {len(drift)} -> {', '.join(sorted(drift))}", flush=True)

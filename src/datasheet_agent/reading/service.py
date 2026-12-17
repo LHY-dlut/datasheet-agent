@@ -118,6 +118,20 @@ class ReadingService:
 
     # --- evidence ---------------------------------------------------------------
 
+    def locate_sections(
+        self, document_id: str, chunk_ids: list[str], *, artifact_version: str
+    ) -> dict[str, SectionRecord]:
+        """从同版阅读目录批量定位检索命中；ES的parent_id不是阅读API章节ID。"""
+        _, catalog = self._resolve_document(document_id)
+        if catalog.fingerprint != artifact_version:
+            raise ReadingError(kind="stale", message="document artifact changed during search")
+        result = {}
+        for key in chunk_ids:
+            entry = catalog.chunk_by_id.get(key)
+            if entry and entry.section_id in catalog.section_by_id:
+                result[key] = catalog.section_by_id[entry.section_id]
+        return result
+
     def get_evidence(
         self,
         chunk_id: str,
@@ -126,7 +140,7 @@ class ReadingService:
         max_table_rows: int = 200,
     ) -> EvidenceDetail:
         if expected_document_id is not None:
-            document, catalog = self.document_catalog(expected_document_id)
+            document, catalog = self._resolve_document(expected_document_id)
             entry = catalog.chunk_by_id.get(chunk_id)
             if entry is None:
                 raise ReadingError(
@@ -145,7 +159,7 @@ class ReadingService:
         section = catalog.section_by_id.get(entry.section_id)
         table = (
             self._table_context(catalog, entry, chunk, max_table_rows)
-            if max_table_rows > 0 and chunk.element_type is ElementType.TABLE_ROW
+            if chunk.element_type is ElementType.TABLE_ROW
             else None
         )
         return EvidenceDetail(
@@ -161,12 +175,12 @@ class ReadingService:
         """Find a chunk without a document hint: index first, then lazy probes."""
         owner = self.catalog.find_chunk_document(chunk_id)
         if owner is not None:
-            document, catalog = self.document_catalog(owner)
+            document, catalog = self._resolve_document(owner)
             entry = catalog.chunk_by_id.get(chunk_id)
             if entry is not None:
                 return document, catalog, entry
         for document_id in self.catalog.catalogable_document_ids()[:_MAX_LAZY_DOCUMENT_PROBES]:
-            document, catalog = self.document_catalog(document_id)
+            document, catalog = self._resolve_document(document_id)
             entry = catalog.chunk_by_id.get(chunk_id)
             if entry is not None:
                 return document, catalog, entry
@@ -277,7 +291,7 @@ class ReadingService:
         cursor: str | None = None,
         limit: int = 100,
     ) -> OutlinePage:
-        document, catalog = self.document_catalog(document_id)
+        document, catalog = self._resolve_document(document_id)
         offset = 0
         if cursor is not None:
             payload = self._cursor_payload(cursor, document, catalog.fingerprint)
@@ -314,7 +328,7 @@ class ReadingService:
         cursor: str | None = None,
         limit: int = 50,
     ) -> SectionPage:
-        document, catalog = self.document_catalog(document_id)
+        document, catalog = self._resolve_document(document_id)
         kinds = self._block_kinds(element_types)
         query_fp = query_fingerprint(sorted(section_ids), sorted(kinds) if kinds else None)
         position = 0
@@ -423,8 +437,7 @@ class ReadingService:
 
     # --- shared helpers ----------------------------------------------------------
 
-    def document_catalog(self, document_id: str) -> tuple[Document, DocumentCatalog]:
-        """解析文档别名，取得当前分块版本的章节与行偏移目录。"""
+    def _resolve_document(self, document_id: str) -> tuple[Document, DocumentCatalog]:
         canonical_id = self.catalog.resolve_document_id(document_id)
         if canonical_id is None:
             raise ReadingError(

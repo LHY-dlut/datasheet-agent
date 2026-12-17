@@ -81,6 +81,29 @@ def test_stage_pdf_rejects_non_pdf_and_page_limit(tmp_path) -> None:
         storage.stage_pdf(io.BytesIO(pdf_bytes(2)))
 
 
+def test_stage_pdf_accepts_permissions_only_and_rejects_password_locked(tmp_path) -> None:
+    storage = DocumentStorage(tmp_path, max_upload_bytes=1_000_000, max_pages=5)
+
+    owner_only = io.BytesIO()
+    writer_owner = PdfWriter()
+    writer_owner.add_blank_page(width=100, height=100)
+    writer_owner.encrypt(user_password="", owner_password="owner-secret")
+    writer_owner.write(owner_only)
+
+    staged = storage.stage_pdf(io.BytesIO(owner_only.getvalue()))
+    assert staged.page_count == 1
+    storage.discard_staged(staged)
+
+    user_locked = io.BytesIO()
+    writer_locked = PdfWriter()
+    writer_locked.add_blank_page(width=100, height=100)
+    writer_locked.encrypt(user_password="user-secret", owner_password="owner-secret")
+    writer_locked.write(user_locked)
+
+    with pytest.raises(UploadValidationError, match="encrypted PDFs are not supported"):
+        storage.stage_pdf(io.BytesIO(user_locked.getvalue()))
+
+
 def test_stage_docx_validates_and_commits_with_original_suffix(tmp_path) -> None:
     storage = DocumentStorage(tmp_path, max_upload_bytes=1_000_000, max_pages=5)
 

@@ -318,7 +318,12 @@ def main() -> int:
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--output-root", default=DEFAULT_OUTPUT_ROOT)
     parser.add_argument("--tier", default=DEFAULT_TIER)
-    parser.add_argument("--chunk-pages", type=int, default=100, help="0 表示不分段")
+    parser.add_argument(
+        "--chunk-pages",
+        type=int,
+        default=0,
+        help="超过该页数按页段提交；0（默认）表示整篇提交，4.x 单文件上限 1000 页",
+    )
     parser.add_argument("--timeout", type=float, default=1800)
     args = parser.parse_args()
 

@@ -18,7 +18,7 @@ purpose: >-
   契约测试的设计期单一事实来源；运行时仍以 MCP tools/list 返回为准。
 
 publication:
-  phase1ToolCount: 8
+  phase1ToolCount: 9
   excluded:
     - name: list_section_elements
       decision: merged
@@ -26,9 +26,15 @@ publication:
     - name: ask_datasheet
       decision: rest_only
       reason: /v1/ask 直接调用 Agent；MCP 只提供检索与阅读工具，不重复提供答案生成工具。
+    - name: list_parameter_profiles
+      decision: rest_only
+      reason: 参数模板定义仅通过 REST GET /v1/parameter-profiles 暴露，不在 MCP 单独发布。
     - name: get_structured_parameters
-      decision: phase2
-      reason: 待结构化 Schema、审核、版本失效和影子评测机制成熟后发布。
+      decision: rest_only
+      reason: 已缓存参数查询仅通过 REST GET /v1/documents/{document_id}/parameters 暴露，MCP 统一通过 extract_datasheet_parameters 优先复用缓存返回。
+    - name: compare_datasheet_parameters
+      decision: rest_only
+      reason: 多手册对比编排与报告生成交由上层 Skill 完成，后端对比接口仅通过 REST POST /v1/parameters:compare 保留。
 
 conventions:
   structuredContent: >-
@@ -159,6 +165,22 @@ TOOL_METADATA: dict[str, dict[str, Any]] = {
             "readOnlyHint": True,
             "destructiveHint": False,
             "idempotentHint": True,
+            "openWorldHint": False,
+        },
+    },
+    "extract_datasheet_parameters": {
+        "title": "抽取器件手册参数",
+        "_meta": {
+            "com.zte.datasheet/implementation": {
+                "restEndpoint": "POST /v1/parameter-extractions",
+                "status": "implemented",
+            }
+        },
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            # 提交模式会创建新任务且可能重新计费；job_id轮询虽只读，整体不能宣称幂等。
+            "idempotentHint": False,
             "openWorldHint": False,
         },
     },

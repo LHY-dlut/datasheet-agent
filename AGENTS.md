@@ -37,9 +37,15 @@ mineru服务访问方式见@resources/pdfmanual-to-markdown
 只根据用户要求做最小必要实现，不自行扩展
 如果对我提的需求有疑问，不要犹疑，使用 grill me skill进行提问
 
-# 本地材料存放约定
-
-- 临时计划、分析草稿、个人经历记录、学习地图和补丁应用说明统一放在仓库根目录 `local-notes/` 下，按用途分类；该目录由 Git 忽略。
-- 后续生成中间说明文件前，先判断其是否为正式交付文档。正式项目文档和评测交付报告沿用现有目录。
-- 继续工作时可先阅读 `local-notes/README.md` 获取本地计划与上下文入口。
-- 不对 `local-notes/` 执行强制添加或提交，也不把其中的个人内容复制到正式文档。用户明确要求公开某份材料时再单独处理。
+# 工作区整洁规则
+- 过程文件（探针脚本、实验产物、临时 json/md/log）一律写入 `runtime/<任务名>-<日期>/`，
+  禁止散落在仓库根目录或 src/tests 下；不确定归属就进 runtime。
+- `runtime/` 内目录超过 14 天未修改即视为可删除；需要长期保留的移入 `runtime/archive/`。
+- 查看其他分支用 `git worktree`，且 worktree 路径必须在仓库目录之外（如 `../<名>/`），
+  用完执行 `git worktree remove`；禁止在仓库内部留下分支检出副本或独立 clone。
+- 缓存目录（uv/pip/hf）通过环境变量外置到 $HOME 或数据盘
+  （如 `PIP_CACHE_DIR`/`HF_HOME`/`UV_CACHE_DIR`），不占用项目目录。
+- 需要交付的成品（打包子目录、文档快照）放仓库外或 `delivery/`（git 忽略），
+  与过程文件分开。
+- 服务运行时对象存储根 `runtime/datasheet-agent/`（DATASHEET_STORAGE_ROOT）是
+  已入库手册的源文件/解析md/chunks 缓存，不属于临时产物，清理前需单独确认。

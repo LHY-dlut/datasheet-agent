@@ -9,15 +9,21 @@ import pytest
 from pypdf import PdfWriter
 
 from datasheet_agent.adapters.srm import SRMAttachment, SRMClient, SRMDownload
-from datasheet_agent.adapters.zte_sso import LocalSSOCredentials
 from datasheet_agent.api.documents import get_ingestion_service
-from datasheet_agent.api.srm import get_local_sso_provider, get_srm_client
+from datasheet_agent.api.srm import get_srm_client
 from datasheet_agent.config import Settings
 from datasheet_agent.domain import Document
 from datasheet_agent.ingestion.repository import DocumentRepository
 from datasheet_agent.ingestion.service import IngestionService
 from datasheet_agent.ingestion.storage import DocumentStorage
 from datasheet_agent.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def fake_robot(monkeypatch):
+    monkeypatch.setattr(
+        "datasheet_agent.api.srm.get_robot_credentials", lambda: ("000001", "secret")
+    )
 
 
 class FakeSRM:
@@ -38,7 +44,14 @@ class FakeSRM:
 
 class FakeIngestion:
     async def ingest_pdf(
-        self, source_name, content_type, stream, *, component_code=None, srm_sources=None
+        self,
+        source_name,
+        content_type,
+        stream,
+        *,
+        component_code=None,
+        srm_sources=None,
+        force_reparse=False,
     ):
         assert component_code == "002010300023"
         assert source_name == "manual.pdf"
@@ -64,11 +77,6 @@ class FakeIngestion:
         return None
 
 
-class FakeLocalSSO:
-    async def get_credentials(self) -> LocalSSOCredentials:
-        return LocalSSOCredentials(employee_number="000001", token="secret")
-
-
 def attachment(file_name: str = "manual.pdf") -> SRMAttachment:
     return SRMAttachment(
         material_code="002010300023",
@@ -89,7 +97,6 @@ async def test_list_component_documents_does_not_expose_download_url() -> None:
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.get(
             "/v1/components/002010300023/documents",
-            headers={"coclaw-empno": "000001", "coclaw-token": "secret"},
         )
 
     assert response.status_code == 200
@@ -125,7 +132,6 @@ async def test_real_srm_client_preserves_models_with_shared_filename_prefix() ->
         ) as client:
             response = await client.get(
                 "/v1/components/044050400033/documents",
-                headers={"coclaw-empno": "000001", "coclaw-token": "secret"},
             )
     finally:
         await srm.close()
@@ -197,7 +203,6 @@ async def test_srm_response_metadata_reaches_document_jsonb(
                 response = await client.post(
                     "/v1/srm/documents:ingest",
                     json={"component_code": "044050400033", "file_name": "Spec2022051600143.pdf"},
-                    headers={"coclaw-empno": "000001", "coclaw-token": "secret"},
                 )
                 assert response.status_code == 202
                 result = response.json()
@@ -236,51 +241,40 @@ async def test_ingest_srm_document_downloads_then_uses_existing_pipeline() -> No
         response = await client.post(
             "/v1/srm/documents:ingest",
             json={"component_code": "002010300023"},
-            headers={"coclaw-empno": "000001", "coclaw-token": "secret"},
         )
 
     assert response.status_code == 202
     assert response.json()["document_id"] == "doc-srm"
 
 
-async def test_srm_endpoints_require_per_request_credentials() -> None:
-    app = create_app(Settings(_env_file=None, environment="test", mineru_url=None))
+async def test_srm_uses_robot_even_when_caller_sends_identity(monkeypatch) -> None:
+    monkeypatch.setenv("coclaw_empno", "ignored")
+    monkeypatch.setenv("coclaw_token", "ignored")
+    app = create_app(Settings(_env_file=None, environment="production", mineru_url=None))
     app.dependency_overrides[get_srm_client] = lambda: FakeSRM([attachment()])
-    transport = httpx.ASGITransport(app=app)
-
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.get("/v1/components/002010300023/documents")
-
-    assert response.status_code == 401
-    assert response.json()["error"]["code"] == "unauthorized"
-
-
-async def test_development_uses_environment_credentials_when_headers_are_absent(
-    monkeypatch,
-) -> None:
-    monkeypatch.setenv("coclaw_empno", "000001")
-    monkeypatch.setenv("coclaw_token", "secret")
-    app = create_app(Settings(_env_file=None, environment="development", mineru_url=None))
-    app.dependency_overrides[get_srm_client] = lambda: FakeSRM([attachment()])
-    transport = httpx.ASGITransport(app=app)
-
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.get("/v1/components/002010300023/documents")
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await client.get(
+            "/v1/components/002010300023/documents", headers={"coclaw-token": "ignored"}
+        )
 
     assert response.status_code == 200
+    assert response.json()["documents"][0]["file_name"] == "manual.pdf"
 
 
-async def test_development_falls_back_to_local_uds_when_environment_is_absent(
-    monkeypatch,
-) -> None:
-    monkeypatch.delenv("coclaw_empno", raising=False)
-    monkeypatch.delenv("coclaw_token", raising=False)
-    app = create_app(Settings(_env_file=None, environment="development", mineru_url=None))
+async def test_robot_error_returns_503_without_exposing_exception(monkeypatch) -> None:
+    def fail():
+        raise RuntimeError("internal-details")
+
+    monkeypatch.setattr("datasheet_agent.api.srm.get_robot_credentials", fail)
+    app = create_app(Settings(_env_file=None, environment="production", mineru_url=None))
     app.dependency_overrides[get_srm_client] = lambda: FakeSRM([attachment()])
-    app.dependency_overrides[get_local_sso_provider] = lambda: FakeLocalSSO()
-    transport = httpx.ASGITransport(app=app)
-
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
         response = await client.get("/v1/components/002010300023/documents")
 
-    assert response.status_code == 200
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "configuration_error"
+    assert "internal-details" not in response.text

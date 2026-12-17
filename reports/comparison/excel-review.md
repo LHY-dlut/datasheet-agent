@@ -73,7 +73,7 @@
 ## 来源与执行口径
 
 - A 使用 `src/datasheet_agent/agent/chat.py`，模型 `tool_self_ds_v4_flash`，输入已有 `document_id` 作为定位上下文。
-- B 直接通过 MCP Client 调用 `http://your-mcp-host:3002/mcp` 的 `datasheet_interpretation(material_codes=[code], query=question)`，不再套 A 的 Agent；接口没有提供内部模型名称。
+- B 直接通过 MCP Client 调用 `http://your-server:3002/mcp` 的 `datasheet_interpretation(material_codes=[code], query=question)`，不再套 A 的 Agent；接口没有提供内部模型名称。
 - 两边共同问题为“请根据物料代码 XXXXX 的《完整原始手册文件名》器件手册回答：原始 mcp query”。参考答案不传给问答路径。
 - 评分仅使用原问题、候选答案和 golden response。golden abstract 保留作数据记录，不作为额外必答清单；不评引用格式、页码、工具次数、速度或文风。
 - 每题每边一次，串行执行、交替顺序，问答超时 600 秒，A 递归上限 40；每题上下文独立。

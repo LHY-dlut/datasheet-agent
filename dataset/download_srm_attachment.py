@@ -10,15 +10,13 @@ from pathlib import Path
 from pydantic import HttpUrl
 
 from datasheet_agent.adapters.srm import SRMAuth, SRMClient
-from datasheet_agent.adapters.zte_sso import credentials_from_environment
+from datasheet_agent.adapters.zte_robot_auth import get_robot_credentials
 
 OUTPUT_DIR = Path(__file__).parent / "traj_pdf"
 
 
 async def main(component_code: str, file_name: str) -> None:
-    creds = credentials_from_environment()
-    if creds is None:
-        sys.exit("missing coclaw_empno/coclaw_token credentials")
+    employee_number, token = await asyncio.to_thread(get_robot_credentials)
 
     client = SRMClient(
         HttpUrl(
@@ -36,7 +34,7 @@ async def main(component_code: str, file_name: str) -> None:
         timeout_seconds=60,
     )
     auth = SRMAuth(
-        employee_number=creds.employee_number, token=creds.token, app_code=creds.app_code
+        employee_number=employee_number, token=token
     )
     try:
         attachments = await client.query_documents([component_code], auth)

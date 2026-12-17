@@ -152,6 +152,14 @@ class DocumentRepository:
             ).fetchone()
         return self._row_to_document(row) if row else None
 
+    def list_by_component_code(self, component_code: str) -> list[Document]:
+        with self.database.connection() as connection:
+            rows = connection.execute(
+                "SELECT * FROM documents WHERE component_code = %s ORDER BY created_at ASC",
+                (component_code,),
+            ).fetchall()
+        return [self._row_to_document(row) for row in rows]
+
     def bind_component_code(
         self,
         document_id: str,

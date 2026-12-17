@@ -4,13 +4,36 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 
-from datasheet_agent.domain import Answer, Evidence
+from datasheet_agent.domain import Answer
 from datasheet_agent.evaluation import agent
-from datasheet_agent.evaluation.loader import load_golden_dataset
+from datasheet_agent.evaluation.models import GoldenCase
 
-SINGLE_GOLDEN = (
-    Path(__file__).resolve().parents[2] / "dataset/eval_20/single_manual_3.eval_golden.yaml"
-)
+
+def sample_case() -> GoldenCase:
+    """失败处理测试使用自有样本，不依赖未随仓库分发的历史金标文件。"""
+    return GoldenCase(
+        id=1,
+        difficulty="easy",
+        data_source="Generated",
+        datasheet_name="SPEC2025111900060",
+        document_page_count=None,
+        document_id="legacy:SPEC2025111900060",
+        split="test",
+        category="parameter_lookup",
+        runnable=True,
+        question="What is the typical current?",
+        gold_answer="2.2 uA",
+        expected_response="answer",
+        evidence=[
+            {
+                "evidence_id": "ref1",
+                "type": "text",
+                "section": "Electrical Characteristics",
+                "quote": "typ 2.2 uA",
+            }
+        ],
+        source_review={"status": "ai_verified", "notes": "Controlled test fixture"},
+    )
 
 
 def tool(document_id: str, text: str = "typ 2.2 uA") -> ToolMessage:
@@ -45,45 +68,11 @@ def test_evidence_comes_only_from_tools_for_the_selected_document() -> None:
     assert evidence[0].document_id == "doc"
 
 
-@pytest.mark.parametrize(
-    "page_reference", ["第99页第94节", "第 99 页", "page 99", "Page 99.", "p. 99"]
-)
-def test_explicit_page_citations_select_only_retrieved_evidence_from_same_document(page_reference):
-    def ref(chunk_id, page, section, doc="doc"):
-        return Evidence(
-            chunk_id=chunk_id, document_id=doc, text="tool result", page=page, section_title=section
-        )
-
-    available = [
-        ref("pkg", 99, "94. 256-Ball Package™"),
-        ref("drawing", 99, None),
-        ref("other", 99, None, "another-doc"),
-        ref("cover", 1, "Cover"),
-        ref("appendix", None, "Test Conditions"),
-        ref("not-cited", 94, "94. Mounting"),
-    ]
-    answer = f"依据 {page_reference} 256-Ball Package，另见 [cover] 与 Test Conditions。"
-    cited = agent.cited_evidence(answer, available, "doc")
-    assert [r.chunk_id for r in cited] == ["pkg", "drawing", "cover", "appendix"]
-
-
-def test_pin_section_and_numeric_parameter_are_not_page_references():
-    pages = [
-        Evidence(document_id="doc", chunk_id=f"id-{p}", page=p, text="observed")
-        for p in [9, 94, 99]
-    ]
-    answer = "VIL=0.99 V；Pin 99、章节94、第99节、stage99、homepage 99、page 99.5。"
-    assert agent.cited_evidence(answer, pages, "doc") == []
-
-
 class Graph:
-    def __init__(self, document_id: str) -> None:
-        self.document_id = document_id
-
     async def astream(self, inputs: Any, config: Any, **kwargs: Any) -> Any:
         assert "gold_answer" not in str(inputs)
-        assert self.document_id in str(inputs)
-        yield {"tools": {"messages": [tool(self.document_id)]}}
+        assert "legacy:SPEC2025111900060" in str(inputs)
+        yield {"tools": {"messages": [tool("legacy:SPEC2025111900060")]}}
         yield {
             "model": {
                 "messages": [
@@ -103,14 +92,38 @@ class Judge:
 
 
 async def test_judge_failure_preserves_answer_and_tool_trace() -> None:
-    case = load_golden_dataset(SINGLE_GOLDEN).cases[0]
-    row = await agent.evaluate_case(
-        Graph(case.document_id), Judge(), case, timeout=2, recursion_limit=10
-    )
+    case = sample_case()
+    row = await agent.evaluate_case(Graph(), Judge(), case, timeout=2, recursion_limit=10)
     assert row["answer"] == "结果 2.2 uA [chunk-1]"
     assert row["agent_error"] is None
     assert "judge unavailable" in row["judge_error"]
     assert len(row["messages"]) == 2
+
+
+async def test_field_workflow_trace_is_preserved_without_sending_gold_to_agent() -> None:
+    class FieldGraph(Graph):
+        async def astream(self, inputs: Any, config: Any, **kwargs: Any) -> Any:
+            assert "gold_answer" not in str(inputs)
+            yield {"plan": {"field_trace": {"route": "single_document_fields"}}}
+            async for update in super().astream(inputs, config, **kwargs):
+                yield update
+            yield {
+                "finish": {
+                    "field_trace": {
+                        "route": "single_document_fields",
+                        "status": "partial",
+                        "planned_fields": 2,
+                        "supported_fields": 1,
+                    }
+                }
+            }
+
+    row = await agent.evaluate_case(
+        FieldGraph(), Judge(), sample_case(), timeout=2, recursion_limit=10
+    )
+    assert row["field_workflow"]["planned_fields"] == 2
+    assert row["field_workflow"]["status"] == "partial"
+    assert row["answer"] and row["agent_error"] is None
 
 
 async def test_timeout_is_reported_as_agent_failure() -> None:
@@ -121,7 +134,7 @@ async def test_timeout_is_reported_as_agent_failure() -> None:
             await asyncio.sleep(1)
             yield {}
 
-    case = load_golden_dataset(SINGLE_GOLDEN).cases[0]
+    case = sample_case()
     row = await agent.evaluate_case(SlowGraph(), Judge(), case, timeout=0.01, recursion_limit=10)
     assert "TimeoutError" in row["agent_error"]
     assert row["answer"] is None
@@ -133,3 +146,59 @@ def test_empty_report_does_not_claim_success(tmp_path: Path) -> None:
     agent.write_report(tmp_path / "report.json", report)
     assert report["pass_rate_all_attempted"] == 0
     assert report["metrics"] is None
+
+
+@pytest.mark.parametrize("limit", [24, 30])
+async def test_evidence_audit_matches_actual_judge_payload(monkeypatch, limit):
+    import json
+
+    from datasheet_agent.evaluation.judge import _judge_payload
+
+    monkeypatch.setenv("DATASHEET_JUDGE_EVIDENCE_LIMIT", str(limit))
+    case = sample_case()
+    captured = {}
+
+    class ManyEvidenceGraph:
+        async def astream(self, *args, **kwargs):
+            payload = {
+                "document_id": case.document_id,
+                "results": [
+                    {
+                        "evidence": [
+                            {
+                                "chunk_id": f"c{i:03}",
+                                "excerpt": "x" * 3002,
+                                "section_title": "Electrical Characteristics",
+                            }
+                            for i in range(32)
+                        ]
+                    }
+                ],
+            }
+            yield {
+                "tools": {
+                    "messages": [
+                        ToolMessage(
+                            content=json.dumps(payload),
+                            tool_call_id="many",
+                            name="search_evidence",
+                        )
+                    ]
+                }
+            }
+            yield {"model": {"messages": [AIMessage(content="Electrical Characteristics: 2.2 uA")]}}
+
+    class CaptureJudge:
+        async def evaluate(self, gold, answer):
+            captured.update(_judge_payload(gold, answer, "test"))
+            raise RuntimeError("Stop after capturing payload; no provider call")
+
+    row = await agent.evaluate_case(
+        ManyEvidenceGraph(), CaptureJudge(), case, timeout=2, recursion_limit=10
+    )
+    actual = captured["case"]["candidate"]["cited_evidence"]
+    assert row["judge_evidence_ids"] == [e["chunk_id"] for e in actual]
+    assert len(actual) == limit
+    assert row["judge_evidence_dropped"] == 32 - limit
+    assert row["judge_evidence_text_truncated"] == limit
+    assert all(len(e["text"]) == 3000 for e in actual)

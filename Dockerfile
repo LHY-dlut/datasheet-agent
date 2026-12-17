@@ -1,5 +1,8 @@
 FROM python:3.13-slim-bookworm
 
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN pip install --no-cache-dir uv==0.11.7
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \

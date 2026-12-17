@@ -8,16 +8,10 @@ from langchain.chat_models import init_chat_model
 
 
 @pytest.mark.parametrize("stream", [False, True], ids=["nonstream", "stream"])
-@pytest.mark.parametrize(
-    "extra_body", [{}, {"reasoning_split": True}, {"thinking": {"type": "disabled"}}]
-)
-async def test_openai_client_forwards_options_and_keeps_answer_clean(stream, extra_body) -> None:
+async def test_openai_client_sends_reasoning_split_and_keeps_answer_clean(stream: bool) -> None:
     def respond(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        for key, value in extra_body.items():
-            assert body[key] == value
-        if "reasoning_split" not in extra_body:
-            assert "reasoning_split" not in body
+        assert body["reasoning_split"] is True
         assert body.get("stream", False) is stream
         message = {"role": "assistant", "content": "391", "reasoning_content": "test-reasoning"}
         response = {
@@ -42,7 +36,7 @@ async def test_openai_client_forwards_options_and_keeps_answer_clean(stream, ext
             api_key="test-key",
             base_url="https://model.test/v1",
             http_async_client=client,
-            extra_body=extra_body,
+            extra_body={"reasoning_split": True},
         )
         if stream:
             chunks = [chunk async for chunk in model.astream("计算 17 * 23")]

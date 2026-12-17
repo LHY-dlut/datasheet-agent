@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import re
-from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,7 +16,11 @@ from llama_index.core.schema import TextNode
 
 from datasheet_agent.domain import BoundingBox, Chunk, Document, DocumentStatus, ElementType
 from datasheet_agent.normalization.artifacts import validate_artifacts
-from datasheet_agent.normalization.pdf_figure_text import PdfFigureText, figure_text_parts
+from datasheet_agent.normalization.pdf_columns import (
+    PageWords,
+    pdf_page_words,
+    recover_table_columns,
+)
 from datasheet_agent.normalization.retrieval_text import enrich_retrieval_text
 from datasheet_agent.normalization.tables import (
     clip_head_tail,
@@ -28,6 +32,7 @@ _WHITESPACE = re.compile(r"\s+")
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?;])\s+")
 _MARKDOWN_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 _HTML_TAG = re.compile(r"<[^>]+>")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -57,14 +62,7 @@ class DatasheetNormalizer:
         if document.structured_content_path and document.middle_json_path:
             content = json.loads(document.structured_content_path.read_text(encoding="utf-8"))
             middle = json.loads(document.middle_json_path.read_text(encoding="utf-8"))
-            validate_artifacts(
-                middle,
-                content,
-                source_pdf=document.source_path
-                if document.source_type == "application/pdf"
-                else None,
-                expected_sha256=document.sha256,
-            )
+            validate_artifacts(middle, content)
             if (
                 document.source_type == "application/pdf"
                 and document.page_count
@@ -78,15 +76,7 @@ class DatasheetNormalizer:
             ]
             page_sizes = self._page_sizes(content)
             table_html = self._table_html(middle)
-            with ExitStack() as stack:
-                figure_text = (
-                    PdfFigureText(document.source_path, stack)
-                    if document.source_type == "application/pdf"
-                    else None
-                )
-                chunks = self._normalize_structured_content(
-                    document, records, page_sizes, table_html, figure_text
-                )
+            chunks = self._normalize_structured_content(document, records, page_sizes, table_html)
         elif document.is_legacy and document.markdown_path:
             chunks = self._normalize_markdown(document, document.markdown_path)
         else:
@@ -147,11 +137,11 @@ class DatasheetNormalizer:
         records: list[dict[str, Any]],
         page_sizes: dict[int, tuple[float, float]],
         table_html: dict[tuple[int, tuple[float, ...]], str],
-        figure_text: PdfFigureText | None = None,
     ) -> list[Chunk]:
         headings: list[tuple[int, str]] = []
         chunks: list[Chunk] = []
         previous_table_title: str | None = None
+        pdf_words: dict[int, PageWords | None] = {}
 
         for ordinal, record in enumerate(records):
             raw_type = str(record.get("type", "")).lower()
@@ -184,6 +174,34 @@ class DatasheetNormalizer:
                 raw_bbox = record.get("bbox")
                 html = table_html.get((page_index, tuple(raw_bbox))) if raw_bbox else None
                 table = self._parse_native_table(html or text)
+                raw_html = html or text
+                if (
+                    "colspan" in raw_html.lower()
+                    and "<table" in raw_html.lower()
+                    and raw_bbox
+                    and document.source_type == "application/pdf"
+                    and document.source_path.is_file()
+                ):
+                    # 缓存仅在本次文档归一化内；同页多个表不重复起进程，不影响冻结产物。
+                    if page_index not in pdf_words:
+                        pdf_words[page_index] = pdf_page_words(document.source_path, page_index + 1)
+                    coords = pdf_words[page_index]
+                    if coords:
+                        corrected = recover_table_columns(raw_html, table, raw_bbox, coords)
+                        if corrected != table:
+                            logger.info(
+                                "Recovered merged numeric columns document=%s page=%s",
+                                document.document_id,
+                                page,
+                            )
+                        table = corrected
+                    else:
+                        logger.warning(
+                            "PDF column coordinates unavailable document=%s page=%s; "
+                            "original table heuristic retained",
+                            document.document_id,
+                            page,
+                        )
                 caption = self._joined(record.get("captions")) or previous_table_title
                 footnotes = self._as_text_list(record.get("footnotes"))
                 chunks.extend(
@@ -219,22 +237,6 @@ class DatasheetNormalizer:
                             ordinal,
                         )
                     )
-                if figure_text is not None and bbox is not None:
-                    native_text = figure_text.text(page_index, bbox)
-                    if native_text and native_text not in text:
-                        # 单独保留原图 Chunk，文字补证共用同一图框，禁止凭字串推断连线关系。
-                        chunks.extend(
-                            self._text_chunks(
-                                document,
-                                native_text,
-                                ElementType.FIGURE,
-                                headings,
-                                page,
-                                bbox,
-                                ordinal,
-                                source_prefix="PDF 图内文字层：",
-                            )
-                        )
                 continue
 
             if raw_type == "equation" and record.get("image_source"):
@@ -323,6 +325,18 @@ class DatasheetNormalizer:
 
     @staticmethod
     def _append_heading(headings: list[tuple[int, str]], level: int, text: str) -> None:
+        # 同主题的相邻编号章节可能因字体差异被MinerU分别识别成doc_title/paragraph_title。
+        # 仅对有明确证据的平级版本章节校正层级，避免新版本继承旧版本祖先；不猜版本或补文本。
+        incoming = re.match(r"^(\d{1,2})\s+(.+)$", text)
+        if incoming:
+            stem = re.sub(r"[（(][^）)]*[）)]", "", incoming[2]).strip().casefold()
+            for parent_level, parent_text in headings:
+                parent = re.match(r"^(\d{1,2})\s+(.+)$", parent_text)
+                if parent and int(incoming[1]) == int(parent[1]) + 1:
+                    parent_stem = re.sub(r"[（(][^）)]*[）)]", "", parent[2]).strip().casefold()
+                    if stem == parent_stem:
+                        level = min(level, parent_level)
+                        break
         while headings and headings[-1][0] >= level:
             headings.pop()
         headings.append((level, text))
@@ -340,37 +354,52 @@ class DatasheetNormalizer:
     ) -> list[Chunk]:
         if not table:
             return []
-        headers, data_rows, conditions = self._table_header_and_rows(table)
+        headers, data_rows = self._table_header_and_rows(table)
         # The Columns context keeps only headers the parser actually read; the
         # synthetic column_N placeholders would bury them and bloat the chunk.
         context_headers = retrieval_column_headers(headers)
         result: list[Chunk] = []
         parent_id = self._section_id(document.document_id, headings, page)
-        for row_index, row in enumerate(data_rows):
-            row_text = clip_head_tail(
-                " | ".join(
-                    f"{headers[index] if index < len(headers) else f'column_{index + 1}'}: {value}"
-                    for index, value in enumerate(row)
-                    if value
-                ),
-                self.max_table_row_chars,
+        table_group: str | None = None
+        characteristic_columns = (
+            sum(
+                bool(re.fullmatch(r"(?:min|typ|max)\.?", header.strip(), re.IGNORECASE))
+                for header in headers
             )
+            >= 2
+        )
+        for row_index, row in enumerate(data_rows):
+            # 电气特性表的全宽分组标题只作为下方参数的上下文，不能伪装成 Min/Typ/Max 值。
+            # 保留原始行号和原表；普通枚举表、重复数值行仍正常入库。
+            cells = [cell.strip() for cell in row]
+            if (
+                characteristic_columns
+                and len(cells) == len(headers)
+                and len(cells) > 1
+                and len(set(cells)) == 1
+                and cells[0]
+                and re.search(r"[A-Za-z\u4e00-\u9fff]", cells[0])
+                and not re.search(r"\d", cells[0])
+            ):
+                table_group = cells[0]
+                continue
+            row_text = clip_head_tail(self._row_text(headers, row), self.max_table_row_chars)
             if not row_text:
                 continue
             parts = [*self._heading_path(headings)]
             if title:
                 parts.append(f"Table: {title}")
+            if table_group:
+                parts.append(f"Table group: {table_group}")
             if context_headers:
                 columns = clip_head_tail(" | ".join(context_headers), self.max_columns_chars)
                 parts.append("Columns: " + columns)
-            # 保留原表说明及表行的顺序，检索和最终引用都能读到同一测试条件。
-            source_text = "\n".join([*conditions, row_text])
-            parts.append(source_text)
+            parts.append(row_text)
             if footnotes:
                 parts.append("Notes: " + " ".join(footnotes))
             retrieval_text = enrich_retrieval_text("\n".join(parts))
             chunk_id = self._chunk_id(
-                document.document_id, "table_row", page, headings, source_text, ordinal, row_index
+                document.document_id, "table_row", page, headings, row_text, ordinal, row_index
             )
             result.append(
                 Chunk(
@@ -382,13 +411,12 @@ class DatasheetNormalizer:
                     table_title=title,
                     column_headers=headers,
                     row_text=row_text,
-                    conditions=conditions,
                     footnotes=footnotes,
                     manufacturer=document.manufacturer,
                     mpn=document.mpn,
                     page=page,
                     bbox=bbox,
-                    text=source_text,
+                    text=row_text,
                     retrieval_text=retrieval_text,
                 )
             )
@@ -403,18 +431,10 @@ class DatasheetNormalizer:
         page: int | None,
         bbox: BoundingBox | None,
         ordinal: int,
-        *,
-        source_prefix: str = "",
     ) -> list[Chunk]:
         parent_id = self._section_id(document.document_id, headings, page)
         result: list[Chunk] = []
-        parts = (
-            figure_text_parts(text, max(1, self.max_text_length - len(source_prefix)))
-            if source_prefix
-            else self._split_text(text)
-        )
-        for part_index, part in enumerate(parts):
-            part = source_prefix + part
+        for part_index, part in enumerate(self._split_text(text)):
             path = self._heading_path(headings)
             retrieval_text = enrich_retrieval_text("\n".join([*path, part]) if path else part)
             result.append(
@@ -479,6 +499,15 @@ class DatasheetNormalizer:
         return ElementType.PARAGRAPH
 
     @staticmethod
+    def _row_text(headers: list[str], row: list[str]) -> str:
+        """按表头渲染一行，空单元格不输出（MIN 为空时不能写成 MIN: 8.8）。"""
+        return " | ".join(
+            f"{headers[index] if index < len(headers) else f'column_{index + 1}'}: {value}"
+            for index, value in enumerate(row)
+            if value
+        )
+
+    @staticmethod
     def _parse_table(html: str) -> list[list[str]]:
         return expand_html_table(html)
 
@@ -506,31 +535,15 @@ class DatasheetNormalizer:
         return [row + [""] * (width - len(row)) for row in rows]
 
     @staticmethod
-    def _table_header_and_rows(
-        rows: list[list[str]],
-    ) -> tuple[list[str], list[list[str]], list[str]]:
+    def _table_header_and_rows(rows: list[list[str]]) -> tuple[list[str], list[list[str]]]:
         if len(rows) == 1:
-            return [], rows, []
-        # 仅在连续全宽文字说明后找到明确的数值列和数据行时，才按整表条件处理。
-        # 单列清单和重复的数值行沿用原先的表头判断，防止将第一行数据传播给整张表。
-        banners: list[str] = []
-        numeric_headers = {"min", "typ", "max", "minimum", "typical", "maximum"}
-        for index, row in enumerate(rows[: min(4, len(rows) - 1)]):
-            if index + 2 < len(rows) and _has_values_subheaders(row, rows[index + 1]):
-                return rows[index + 1], rows[index + 2 :], banners
-            if banners:
-                labels = {cell.strip().casefold().rstrip(".") for cell in row}
-                if len(labels & numeric_headers) >= 2:
-                    return row, rows[index + 1 :], banners
-            if len(row) < 2 or len(set(row)) != 1 or not _is_label_cell(row[0]):
-                break
-            banners.append(row[0])
+            return [], rows
         # MinerU often serializes every cell as <td>.  Treat the first row as a
         # header only when its labels look structural; otherwise retain it as data.
         if _looks_like_header_row(rows):
             headers = [value or f"column_{index + 1}" for index, value in enumerate(rows[0])]
-            return headers, rows[1:], []
-        return [f"column_{index + 1}" for index in range(len(rows[0]))], rows, []
+            return headers, rows[1:]
+        return [f"column_{index + 1}" for index in range(len(rows[0]))], rows
 
     @staticmethod
     def _as_text_list(value: Any) -> list[str]:
@@ -693,25 +706,6 @@ def _is_label_cell(cell: str) -> bool:
     if not value or _is_value_cell(value):
         return False
     return bool(_LABEL_LATEX.search(value))
-
-
-def _has_values_subheaders(parent: list[str], child: list[str]) -> bool:
-    """识别展开后的两层规格表头，保留数值以外的列及其位置。"""
-    if len(parent) != len(child) or len(parent) <= 3:
-        return False
-    upper = [cell.strip().casefold() for cell in parent]
-    if upper.count("values") != 3:
-        return False
-    start = upper.index("values")
-    if upper[start : start + 3] != ["values"] * 3:
-        return False
-    lower = [cell.strip().casefold() for cell in child]
-    # 只消耗明示 min / typ / max 的子表头；其余跨行单元格必须与父表头一致。
-    return (
-        lower[:start] == upper[:start]
-        and [cell.rstrip(".") for cell in lower[start : start + 3]] == ["min", "typ", "max"]
-        and lower[start + 3 :] == upper[start + 3 :]
-    )
 
 
 def _looks_like_header_row(rows: list[list[str]]) -> bool:

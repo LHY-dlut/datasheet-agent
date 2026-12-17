@@ -12,7 +12,7 @@ from datasheet_agent.adapters.mineru import MinerUError, MinerUResult, MinerUTas
 from datasheet_agent.config import Settings
 from datasheet_agent.domain import Document, DocumentStatus
 from datasheet_agent.ingestion.repository import DocumentRepository
-from datasheet_agent.ingestion.service import IngestionService
+from datasheet_agent.ingestion.service import IngestionService, ReprocessConflictError
 from datasheet_agent.ingestion.storage import DocumentStorage
 
 
@@ -72,6 +72,45 @@ class FakePipeline:
         self.scheduled.append(document_id)
 
 
+async def test_unknown_submission_is_saved_and_never_automatically_resubmitted(tmp_path, database):
+    class LostCreateResponse(FakeMinerU):
+        async def submit(self, path):
+            self.submit_calls += 1
+            raise MinerUError("create response lost", submission_outcome_unknown=True)
+
+    settings = Settings(
+        _env_file=None,
+        storage_root=tmp_path / "objects",
+        ingestion_max_attempts=3,
+        ingestion_retry_delay_seconds=0,
+    )
+    repository = DocumentRepository(database)
+    mineru = LostCreateResponse()
+    service = IngestionService(
+        settings,
+        repository,
+        DocumentStorage(settings.storage_root, max_upload_bytes=1_000_000, max_pages=5),
+        mineru,
+    )
+    await service.start()
+    try:
+        document, _ = await service.ingest_pdf(
+            "manual.pdf", "application/pdf", io.BytesIO(pdf_bytes())
+        )
+        await service.wait_for(document.document_id)
+        failed = await service.get_document(document.document_id)
+        assert failed.status is DocumentStatus.FAILED
+        job = repository.get_job(document.document_id)
+        assert (
+            job.remote_status == "submission_unknown" and job.attempts == 1 and job.task_id is None
+        )
+        with pytest.raises(RuntimeError, match="reconcile remote job"):
+            await service.retry(document.document_id)
+        assert mineru.submit_calls == 1
+    finally:
+        await service.close()
+
+
 class RecoverableMinerU(FakeMinerU):
     def __init__(self, failure: str) -> None:
         super().__init__()
@@ -96,7 +135,7 @@ class RecoverableMinerU(FakeMinerU):
 
 
 @pytest.mark.parametrize("failure", ["failed", "partial", "canceled", "timeout", "download"])
-async def test_failed_duplicate_retries_and_concurrent_uploads_reuse_task(
+async def test_failed_duplicate_does_not_retry_until_explicit_retry(
     tmp_path, failure, database
 ):
     settings = Settings(
@@ -131,9 +170,14 @@ async def test_failed_duplicate_retries_and_concurrent_uploads_reuse_task(
         )
         for duplicate, reused in duplicates:
             assert duplicate.document_id == document.document_id
-            assert duplicate.status in {DocumentStatus.UPLOADED, DocumentStatus.PARSING}
-            assert duplicate.error is None
+            # 重复上传不自动重试：保持 failed 与原错误，等待显式 retry
+            assert duplicate.status is DocumentStatus.FAILED
+            assert duplicate.error
             assert reused is True
+        assert mineru.submit_calls == 1
+
+        retried = await service.retry(document.document_id)
+        assert retried.status is DocumentStatus.UPLOADED
 
         mineru.resume.set()
         await service.wait_for(document.document_id)
@@ -230,19 +274,7 @@ async def test_service_resumes_persisted_remote_task_after_restart(tmp_path, dat
     assert mineru.submit_calls == 0
 
 
-@pytest.mark.parametrize("component_code", [None, "002010300023"])
-async def test_native_upload_upgrades_matching_legacy_document(
-    tmp_path, database, component_code
-) -> None:
-    settings = Settings(
-        _env_file=None,
-        storage_root=tmp_path / "objects",
-        ingestion_poll_interval_seconds=0.001,
-        ingestion_retry_delay_seconds=0,
-    )
-    repository = DocumentRepository(database)
-    repository.initialize()
-    content = pdf_bytes()
+def _seed_legacy_document(repository, tmp_path, content):
     sha256 = hashlib.sha256(content).hexdigest()
     now = datetime.now(timezone.utc)
     repository.create_document(
@@ -260,6 +292,63 @@ async def test_native_upload_upgrades_matching_legacy_document(
             updated_at=now,
         )
     )
+
+
+@pytest.mark.parametrize("component_code", [None, "002010300023"])
+async def test_duplicate_upload_reuses_legacy_document_without_reparse(
+    tmp_path, database, component_code
+) -> None:
+    settings = Settings(
+        _env_file=None,
+        storage_root=tmp_path / "objects",
+        ingestion_poll_interval_seconds=0.001,
+        ingestion_retry_delay_seconds=0,
+    )
+    repository = DocumentRepository(database)
+    repository.initialize()
+    content = pdf_bytes()
+    _seed_legacy_document(repository, tmp_path, content)
+    mineru = FakeMinerU()
+    service = IngestionService(
+        settings,
+        repository,
+        DocumentStorage(
+            settings.storage_root,
+            max_upload_bytes=settings.upload_max_bytes,
+            max_pages=settings.upload_max_pages,
+        ),
+        mineru,
+    )
+    await service.start()
+
+    reused_document, reused = await service.ingest_pdf(
+        "uploaded.pdf", "application/pdf", io.BytesIO(content), component_code=component_code
+    )
+    await service.close()
+
+    assert reused is True
+    assert reused_document.document_id == "legacy:manual"
+    assert reused_document.is_legacy is True
+    assert reused_document.markdown_path == tmp_path / "legacy.md"
+    assert reused_document.status is DocumentStatus.LEGACY
+    assert reused_document.component_code == component_code
+    assert mineru.submit_calls == 0
+
+
+@pytest.mark.parametrize("component_code", [None, "002010300023"])
+async def test_force_reparse_upgrades_legacy_document(
+    tmp_path, database, component_code
+) -> None:
+    settings = Settings(
+        _env_file=None,
+        storage_root=tmp_path / "objects",
+        ingestion_poll_interval_seconds=0.001,
+        ingestion_retry_delay_seconds=0,
+    )
+    repository = DocumentRepository(database)
+    repository.initialize()
+    content = pdf_bytes()
+    _seed_legacy_document(repository, tmp_path, content)
     mineru = FakeMinerU()
     service = IngestionService(
         settings,
@@ -274,7 +363,11 @@ async def test_native_upload_upgrades_matching_legacy_document(
     await service.start()
 
     upgraded, reused = await service.ingest_pdf(
-        "uploaded.pdf", "application/pdf", io.BytesIO(content), component_code=component_code
+        "uploaded.pdf",
+        "application/pdf",
+        io.BytesIO(content),
+        component_code=component_code,
+        force_reparse=True,
     )
     await service.wait_for(upgraded.document_id)
     parsed = await service.get_document(upgraded.document_id)
@@ -288,6 +381,78 @@ async def test_native_upload_upgrades_matching_legacy_document(
     assert mineru.submit_calls == 1
 
 
+async def test_force_reparse_conflicts_while_task_is_active(tmp_path, database) -> None:
+    class SlowMinerU(FakeMinerU):
+        def __init__(self) -> None:
+            super().__init__()
+            self.release = asyncio.Event()
+
+        async def get_task(self, task_id: str) -> MinerUTask:
+            await self.release.wait()
+            return await super().get_task(task_id)
+
+    settings = Settings(
+        _env_file=None,
+        storage_root=tmp_path / "objects",
+        ingestion_poll_interval_seconds=0.001,
+        ingestion_retry_delay_seconds=0,
+    )
+    repository = DocumentRepository(database)
+    mineru = SlowMinerU()
+    service = IngestionService(
+        settings,
+        repository,
+        DocumentStorage(settings.storage_root, max_upload_bytes=1_000_000, max_pages=5),
+        mineru,
+    )
+    await service.start()
+    try:
+        content = pdf_bytes()
+        document, _ = await service.ingest_pdf("manual.pdf", "application/pdf", io.BytesIO(content))
+        with pytest.raises(ReprocessConflictError):
+            await service.ingest_pdf(
+                "manual.pdf", "application/pdf", io.BytesIO(content), force_reparse=True
+            )
+        mineru.release.set()
+        await service.wait_for(document.document_id)
+        assert mineru.submit_calls == 1
+    finally:
+        await service.close()
+
+
+async def test_same_name_different_content_creates_new_document(tmp_path, database) -> None:
+    settings = Settings(
+        _env_file=None,
+        storage_root=tmp_path / "objects",
+        ingestion_poll_interval_seconds=0.001,
+        ingestion_retry_delay_seconds=0,
+    )
+    repository = DocumentRepository(database)
+    mineru = FakeMinerU()
+    service = IngestionService(
+        settings,
+        repository,
+        DocumentStorage(settings.storage_root, max_upload_bytes=1_000_000, max_pages=5),
+        mineru,
+    )
+    await service.start()
+    try:
+        first, first_reused = await service.ingest_pdf(
+            "manual.pdf", "application/pdf", io.BytesIO(pdf_bytes())
+        )
+        await service.wait_for(first.document_id)
+        second, second_reused = await service.ingest_pdf(
+            "manual.pdf", "application/pdf", io.BytesIO(pdf_bytes() + b"% different")
+        )
+        await service.wait_for(second.document_id)
+    finally:
+        await service.close()
+
+    assert first_reused is False and second_reused is False
+    assert first.document_id != second.document_id
+    assert mineru.submit_calls == 2
+
+
 @pytest.mark.parametrize(
     "status",
     [
@@ -297,7 +462,7 @@ async def test_native_upload_upgrades_matching_legacy_document(
         DocumentStatus.FAILED,
     ],
 )
-async def test_srm_binds_preuploaded_document_before_reuse_or_retry(
+async def test_srm_binds_preuploaded_document_before_reuse(
     tmp_path, database, monkeypatch, status
 ):
     from datasheet_agent.errors import AppError
@@ -321,7 +486,8 @@ async def test_srm_binds_preuploaded_document_before_reuse_or_retry(
     )
     assert reused and bound.document_id == document.document_id
     assert bound.component_code == "002010300023"
-    assert scheduled == ([bound.document_id] if status is DocumentStatus.FAILED else [])
+    # 重复入库只绑定来源，不自动重试；failed 需显式 retry
+    assert scheduled == []
     scheduled.clear()
     again, _ = await service.ingest_pdf(
         "srm.pdf", None, io.BytesIO(content), component_code="002010300023"

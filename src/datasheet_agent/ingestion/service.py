@@ -3,7 +3,6 @@ import logging
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from time import monotonic
 from typing import BinaryIO, Protocol
 
 from datasheet_agent.adapters.mineru import MinerUError, MinerUResult, MinerUTask
@@ -13,9 +12,12 @@ from datasheet_agent.domain.srm import merge_srm_sources
 from datasheet_agent.errors import AppError
 from datasheet_agent.ingestion.repository import DocumentRepository, IngestionJob
 from datasheet_agent.ingestion.storage import DocumentStorage, UploadValidationError
-from datasheet_agent.observability import trace_stage
 
 logger = logging.getLogger(__name__)
+
+
+class ReprocessConflictError(RuntimeError):
+    """显式重解析时该文档仍有活动任务，拒绝并发重建。"""
 
 
 class MinerUGateway(Protocol):
@@ -73,6 +75,7 @@ class IngestionService:
         *,
         component_code: str | None = None,
         srm_sources: list[SRMSource] | None = None,
+        force_reparse: bool = False,
     ) -> tuple[Document, bool]:
         if component_code is not None and re.fullmatch(r"[0-9]{12}", component_code) is None:
             raise UploadValidationError("component_code must contain exactly 12 digits")
@@ -105,11 +108,16 @@ class IngestionService:
                     except AppError:
                         await asyncio.to_thread(self.storage.discard_staged, staged)
                         raise
-                if not existing.is_legacy:
+                if not force_reparse:
+                    # 默认复用：ready / legacy / 处理中 / failed 都不改动，
+                    # 不隐式迁移、不自动重试；重解析与重试都走显式操作。
                     await asyncio.to_thread(self.storage.discard_staged, staged)
-                    if existing.status is DocumentStatus.FAILED:
-                        return await self._retry_failed(existing.document_id), True
                     return existing, True
+                if self._is_active(existing):
+                    await asyncio.to_thread(self.storage.discard_staged, staged)
+                    raise ReprocessConflictError(
+                        "document has an active ingestion task; wait for it or use retry"
+                    )
                 source_path = await asyncio.to_thread(self.storage.commit_source, staged)
                 existing = await asyncio.to_thread(
                     self.repository.update_document,
@@ -127,6 +135,15 @@ class IngestionService:
                     chunks_path=None,
                     chunk_count=None,
                     is_legacy=False,
+                    error=None,
+                )
+                # 重建必须提交新的 MinerU 任务，清掉旧 job 以免复用已完成的远端任务。
+                await asyncio.to_thread(
+                    self.repository.save_job,
+                    existing.document_id,
+                    task_id=None,
+                    remote_status="pending",
+                    attempts=0,
                     error=None,
                 )
                 self._schedule(existing.document_id)
@@ -167,6 +184,7 @@ class IngestionService:
         *,
         component_code: str | None = None,
         srm_sources: list[SRMSource] | None = None,
+        force_reparse: bool = False,
     ) -> tuple[Document, bool]:
         """Compatibility entry point for the PDF-only SRM intake path."""
         return await self.ingest_document(
@@ -175,7 +193,18 @@ class IngestionService:
             stream,
             component_code=component_code,
             srm_sources=srm_sources,
+            force_reparse=force_reparse,
         )
+
+    def _is_active(self, document: Document) -> bool:
+        task = self._tasks.get(document.document_id)
+        if task is not None and not task.done():
+            return True
+        return document.status not in {
+            DocumentStatus.READY,
+            DocumentStatus.FAILED,
+            DocumentStatus.LEGACY,
+        }
 
     async def get_document(self, document_id: str) -> Document | None:
         return await asyncio.to_thread(self.repository.get_document, document_id)
@@ -194,6 +223,10 @@ class IngestionService:
         if document.status is not DocumentStatus.FAILED:
             raise RuntimeError("only failed documents can be retried")
         job = await asyncio.to_thread(self.repository.get_job, document_id)
+        if job and job.remote_status == "submission_unknown" and not job.task_id:
+            raise RuntimeError(
+                "MinerU submission outcome unknown; reconcile remote job before retry"
+            )
         task_id = (
             job.task_id
             if job and job.remote_status not in {"failed", "partial", "canceled", "not_found"}
@@ -239,17 +272,6 @@ class IngestionService:
             await self._process_document(document_id)
 
     async def _process_document(self, document_id: str) -> None:
-        started = monotonic()
-        last_remote_status = None
-        logger.info(
-            "Parsing started",
-            extra={
-                "stage": "parse_total",
-                "event": "started",
-                "document_id": document_id,
-                "tier": self.settings.mineru_tier,
-            },
-        )
         try:
             document = await self.get_document(document_id)
             if document is None:
@@ -277,11 +299,18 @@ class IngestionService:
                         attempts=attempts,
                     )
                     try:
-                        with trace_stage(
-                            "mineru.submit", document_id=document_id, tier=self.settings.mineru_tier
-                        ):
-                            submitted = await self.mineru.submit(document.source_path)
-                    except MinerUError:
+                        submitted = await self.mineru.submit(document.source_path)
+                    except MinerUError as exc:
+                        if exc.submission_outcome_unknown:
+                            await asyncio.to_thread(
+                                self.repository.save_job,
+                                document_id,
+                                task_id=None,
+                                remote_status="submission_unknown",
+                                attempts=attempts,
+                                error=str(exc),
+                            )
+                            raise
                         if attempts >= self.settings.ingestion_max_attempts:
                             raise
                         await asyncio.sleep(self.settings.ingestion_retry_delay_seconds)
@@ -319,18 +348,6 @@ class IngestionService:
                     attempts=attempts,
                     error=remote.error,
                 )
-                if remote.status != last_remote_status:
-                    logger.info(
-                        "MinerU state changed",
-                        extra={
-                            "stage": "mineru.state",
-                            "document_id": document_id,
-                            "task_id": task_id,
-                            "remote_status": remote.status,
-                            "duration_ms": round((monotonic() - started) * 1000, 2),
-                        },
-                    )
-                    last_remote_status = remote.status
                 if remote.status in {"queued", "running"}:
                     await asyncio.sleep(self.settings.ingestion_poll_interval_seconds)
                     continue
@@ -345,15 +362,13 @@ class IngestionService:
                 if remote.status != "completed":
                     raise MinerUError(f"unsupported MinerU task status: {remote.status}")
 
-                with trace_stage("mineru.download", document_id=document_id, task_id=task_id):
-                    result = await self.mineru.download_result(task_id)
-                with trace_stage("parse.materialize", document_id=document_id, task_id=task_id):
-                    artifacts = await asyncio.to_thread(
-                        self.storage.materialize_result,
-                        document.sha256,
-                        result.body,
-                        result.content_type,
-                    )
+                result = await self.mineru.download_result(task_id)
+                artifacts = await asyncio.to_thread(
+                    self.storage.materialize_result,
+                    document.sha256,
+                    result.body,
+                    result.content_type,
+                )
                 await asyncio.to_thread(
                     self.repository.update_document,
                     document_id,
@@ -367,32 +382,11 @@ class IngestionService:
                 )
                 if self.downstream is not None:
                     self.downstream.schedule(document_id)
-                logger.info(
-                    "Parsing completed",
-                    extra={
-                        "stage": "parse_total",
-                        "event": "completed",
-                        "document_id": document_id,
-                        "task_id": task_id,
-                        "tier": self.settings.mineru_tier,
-                        "duration_ms": round((monotonic() - started) * 1000, 2),
-                    },
-                )
                 return
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.exception(
-                "document ingestion failed",
-                extra={
-                    "document_id": document_id,
-                    "stage": "parse_total",
-                    "event": "failed",
-                    "error_type": type(exc).__name__,
-                    "tier": self.settings.mineru_tier,
-                    "duration_ms": round((monotonic() - started) * 1000, 2),
-                },
-            )
+            logger.exception("document ingestion failed", extra={"document_id": document_id})
             await asyncio.to_thread(
                 self.repository.update_document,
                 document_id,

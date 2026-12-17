@@ -104,3 +104,34 @@ def test_collected_evidence_ignores_other_documents() -> None:
         )
     ]
     assert collected_evidence(messages, "d1") == []
+
+
+def test_evidence_relevance_prefers_explicit_chunk_id() -> None:
+    from datasheet_agent.evaluation.agent import evidence_relevance
+
+    explicit = ev("chunk-abc", "Doc > 1 Features", "x")
+    other = ev("chunk-xyz", "Doc > 1 Features", "1 2 3")
+    answer = "见 chunk-abc，数值 1 2 3"
+    assert evidence_relevance(answer, explicit) > evidence_relevance(answer, other)
+
+
+def test_ambiguous_sections_flags_leaf_across_pages() -> None:
+    from datasheet_agent.evaluation.agent import ambiguous_sections
+
+    first = ev("c1", "Doc > 1 Features", document_id="d1")
+    first = first.model_copy(update={"page": 3, "section_leaf": "1 Features"})
+    second = ev("c2", "Doc > 1 Features", document_id="d1")
+    second = second.model_copy(update={"page": 9, "section_leaf": "1 Features"})
+    third = ev("c3", "Doc > 2 Overview", document_id="d1")
+    third = third.model_copy(update={"page": 4, "section_leaf": "2 Overview"})
+    assert ambiguous_sections([first, second, third]) == ["1 Features"]
+
+
+def test_page_reference_boosts_matching_page() -> None:
+    from datasheet_agent.evaluation.agent import evidence_relevance, page_references
+
+    assert page_references("见 p.13 与第 27 页，另见 page 5") == {13, 27, 5}
+    same = ev("c1", "Doc > 5.5 Electrical Characteristics").model_copy(update={"page": 13})
+    other = ev("c2", "Doc > 5.5 Electrical Characteristics").model_copy(update={"page": 3})
+    answer = "见 p.13 的 5.5 节"
+    assert evidence_relevance(answer, same) > evidence_relevance(answer, other)

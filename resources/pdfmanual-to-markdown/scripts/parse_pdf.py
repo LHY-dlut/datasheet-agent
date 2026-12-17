@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 import requests
 
 
-DEFAULT_BASE_URL = "http://your-mineru-host:8000"
+DEFAULT_BASE_URL = "http://your-server:8000"
 DEFAULT_OUTPUT_ROOT = os.environ.get("MINERU_OUTPUT_ROOT") or "~/mineru_outputs"
 DEFAULT_TIMEOUT_SECONDS = 30 * 60
 DEFAULT_POLL_INTERVAL = 3.0

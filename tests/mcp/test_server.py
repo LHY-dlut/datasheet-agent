@@ -4,17 +4,14 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import pytest
 from fastmcp import Client
-from starlette.datastructures import Headers
 
-from datasheet_agent.domain import Chunk, Document, DocumentStatus, ElementType
+from datasheet_agent.domain import Document, DocumentStatus
 from datasheet_agent.ingestion import DocumentRepository
 from datasheet_agent.mcp.contract import load_contract
-from datasheet_agent.mcp.server import _auth, create_mcp_server
-from datasheet_agent.reading import ChunkCatalog, ReadingService
+from datasheet_agent.mcp.server import create_mcp_server
 
 
 def _state(tmp_path: Path, database) -> SimpleNamespace:
@@ -25,113 +22,6 @@ def _state(tmp_path: Path, database) -> SimpleNamespace:
         repository=repository,
         reading_service=None,
     )
-
-
-async def test_search_section_and_bounded_table_evidence_share_real_row_ids(tmp_path, database):
-    state = _state(tmp_path, database)
-    chunks_path = tmp_path / "chunks.jsonl"
-    rows = [
-        Chunk(
-            document_id="doc-pins",
-            chunk_id=f"pin-{pin}",
-            parent_id="page-local-parent",
-            element_type=ElementType.TABLE_ROW,
-            page=1,
-            heading_path=["Pinout"],
-            table_title="Pin assignment",
-            column_headers=["Pin", "Name"],
-            footnotes=["When OE is low"],
-            row_text=f"{pin} | P{pin}",
-            text=f"{pin} | P{pin}",
-            retrieval_text=f"Pin {pin}",
-        )
-        for pin in range(7)
-    ]
-    chunks_path.write_text("\n".join(r.model_dump_json() for r in rows), encoding="utf-8")
-    now = datetime.now(timezone.utc)
-    state.repository.create_document(
-        Document(
-            document_id="doc-pins",
-            sha256="b" * 64,
-            source_name="pins.pdf",
-            source_path=tmp_path / "pins.pdf",
-            source_type="application/pdf",
-            chunks_path=chunks_path,
-            status=DocumentStatus.READY,
-            created_at=now,
-            updated_at=now,
-        )
-    )
-    state.repository.create_alias("legacy:pins", "doc-pins")
-    catalog = ChunkCatalog(database)
-    catalog.initialize()
-    state.reading_service = ReadingService(state.repository, catalog)
-    hit = SimpleNamespace(
-        node=SimpleNamespace(
-            node_id="pin-3",
-            metadata={"page": 1, "element_type": "table_row"},
-            get_content=lambda: "Pin 3",
-        )
-    )
-    search = AsyncMock(return_value=[[hit]])
-    state.retrieval_service = SimpleNamespace(search_batch=search)
-    async with Client(create_mcp_server(fixed_state=state)) as session:
-        result = await session.call_tool_mcp(
-            "search_evidence",
-            {"document_id": "legacy:pins", "queries": [{"query_id": "pin", "query": "pin 3"}]},
-        )
-        assert not result.is_error
-        result = result.structured_content
-        assert result["document_id"] == search.await_args.args[0] == "doc-pins"
-        section_id = result["results"][0]["evidence"][0]["section_id"]
-        assert section_id and section_id != "page-local-parent"
-        section = await session.call_tool_mcp(
-            "read_document_sections",
-            {"document_id": "doc-pins", "section_ids": [section_id]},
-        )
-        assert not section.is_error
-        row = section.structured_content["blocks"][3]
-        assert (row["chunk_id"], row["row_index"], row["row_count"]) == ("pin-3", 3, 7)
-        assert row["column_headers"] == ["Pin", "Name"]
-        assert row["footnotes"] == ["When OE is low"]
-        args = {"chunk_id": "pin-3", "expected_document_id": "doc-pins"}
-        detail = await session.call_tool_mcp("get_evidence", args)
-        assert not detail.is_error
-        assert detail.structured_content["artifact_version"] == result["artifact_version"]
-        table = detail.structured_content["evidence"]["table"]
-        assert (table["row_index"], table["row_count"], table["truncated"]) == (3, 7, True)
-        assert [r["chunk_id"] for r in table["rows"]] == [f"pin-{pin}" for pin in range(1, 6)]
-        neighbor = await session.call_tool_mcp(
-            "get_evidence", {**args, "chunk_id": table["rows"][0]["chunk_id"], "max_table_rows": 0}
-        )
-        assert not neighbor.is_error
-        content = neighbor.structured_content["evidence"]
-        assert content["content"] == table["rows"][0]["row_text"]
-        assert content.get("table") is None
-        hit.node.node_id = "removed-row"
-        stale = await session.call_tool_mcp(
-            "search_evidence",
-            {"document_id": "doc-pins", "queries": [{"query_id": "p", "query": "pin 3"}]},
-        )
-        assert stale.is_error and json.loads(stale.content[0].text)["code"] == "STALE_ARTIFACT"
-
-
-@pytest.mark.asyncio
-async def test_http_srm_identity_comes_from_request_headers(tmp_path: Path, database) -> None:
-    auth = await _auth(
-        _state(tmp_path, database),
-        Headers(
-            {
-                "coclaw-empno": "100001",
-                "coclaw-token": "delegated-token",
-                "coclaw-appcode": "agent",
-            }
-        ),
-    )
-
-    assert auth.employee_number == "100001"
-    assert auth.token == "delegated-token"
-    assert auth.app_code == "agent"
 
 
 @pytest.mark.asyncio
@@ -153,22 +43,69 @@ async def test_tools_list_matches_yaml_contract(tmp_path: Path, database) -> Non
 
 
 @pytest.mark.asyncio
-async def test_unsupported_search_options_are_domain_error(tmp_path: Path, database) -> None:
-    server = create_mcp_server(fixed_state=_state(tmp_path, database))
+async def test_unsupported_search_options_are_not_advertised() -> None:
+    from mcp.shared.exceptions import MCPError
+
+    server = create_mcp_server(fixed_state=object())
     async with Client(server) as session:
-        result = await session.call_tool_mcp(
-            "search_evidence",
-            {
-                "document_id": "doc-1",
-                "queries": [{"query_id": "q1", "query": "voltage", "cursor": "opaque"}],
-            },
+        tools = await session.list_tools()
+        search = next(tool for tool in tools if tool.name == "search_evidence")
+        schema = search.input_schema
+        query_schema = schema["properties"]["queries"]["items"]["properties"]
+        assert "filters" not in query_schema and "cursor" not in query_schema
+        with pytest.raises(MCPError) as error:
+            await session.call_tool_mcp(
+                "search_evidence",
+                {
+                    "document_id": "doc-1",
+                    "queries": [
+                        {"query_id": "q1", "query": "voltage", "cursor": "opaque"},
+                    ],
+                },
+            )
+        assert error.value.error.code == -32602
+
+
+@pytest.mark.parametrize("tool", ["get_document_outline", "read_document_sections"])
+async def test_empty_cursor_reads_first_page(tool):
+    calls = []
+
+    def page(document_id, *, cursor=None, **kwargs):
+        calls.append(cursor)
+        return SimpleNamespace(
+            document=SimpleNamespace(document_id=document_id, revision=None),
+            artifact_version="test",
+            sections=[],
+            blocks=[],
+            truncated=False,
+            next_cursor=None,
         )
 
-    assert result.is_error is True
-    assert result.structured_content is None
-    error = json.loads(result.content[0].text)  # type: ignore[union-attr]
-    assert error["code"] == "INVALID_REQUEST"
-    assert error["trace_id"]
+    state = SimpleNamespace(reading_service=SimpleNamespace(get_outline=page, read_sections=page))
+    async with Client(create_mcp_server(fixed_state=state)) as session:
+        args = {"document_id": "doc-1", "cursor": ""}
+        if tool == "read_document_sections":
+            args["section_ids"] = ["section-1"]
+        result = await session.call_tool_mcp(tool, args)
+    assert not result.is_error
+    assert calls == [None]
+
+
+async def test_old_search_option_is_rejected_before_state_access(tmp_path: Path, database) -> None:
+    from mcp.shared.exceptions import MCPError
+
+    server = create_mcp_server(fixed_state=_state(tmp_path, database))
+    async with Client(server) as session:
+        with pytest.raises(MCPError):
+            await session.call_tool_mcp(
+                "search_evidence",
+                {
+                    "document_id": "doc-1",
+                    "queries": [
+                        {"query_id": "q1", "query": "voltage", "filters": {"page_from": 1}}
+                    ],
+                },
+            )
 
 
 @pytest.mark.asyncio
@@ -266,6 +203,7 @@ async def test_generated_contract_is_current_and_retains_metadata():
 
 
 async def test_stdio_transport_discovers_tools(tmp_path):
+    import os
     import sys
 
     from fastmcp.client.transports import StdioTransport
@@ -277,78 +215,9 @@ async def test_stdio_transport_discovers_tools(tmp_path):
         "create_mcp_server(fixed_state=object()).run(transport='stdio', show_banner=False)\n",
         encoding="utf-8",
     )
-    async with Client(StdioTransport(sys.executable, [str(script)]), timeout=10) as client:
+    # 子进程显式加载本次checkout，避免虚拟环境editable路径指向旧版8工具代码。
+    source_root = str(Path(__file__).resolve().parents[2] / "src")
+    env = {**os.environ, "PYTHONPATH": source_root + os.pathsep + os.getenv("PYTHONPATH", "")}
+    async with Client(StdioTransport(sys.executable, [str(script)], env=env), timeout=10) as client:
         tools = await client.list_tools()
     assert {tool.name for tool in tools} == {tool["name"] for tool in load_contract()["tools"]}
-
-
-@pytest.mark.parametrize("environment", ["development", "test", "production"])
-async def test_http_auth_fallback_is_development_only(tmp_path, monkeypatch, environment, database):
-    from datasheet_agent.adapters.zte_sso import LocalSSOCredentials
-    from datasheet_agent.errors import AppError
-
-    monkeypatch.delenv("coclaw_empno", raising=False)
-    monkeypatch.delenv("coclaw_token", raising=False)
-    calls = []
-
-    class LocalSSO:
-        async def get_credentials(self):
-            calls.append("local")
-            return LocalSSOCredentials("local-user", "local-token", "local-app")
-
-    state = _state(tmp_path, database)
-    state.settings.environment = environment
-    state.local_sso_client = LocalSSO()
-    if environment == "development":
-        auth = await _auth(state, Headers({}))
-        assert (auth.employee_number, auth.token, auth.app_code) == (
-            "local-user",
-            "local-token",
-            "local-app",
-        )
-        assert calls == ["local"]
-    else:
-        with pytest.raises(AppError) as error:
-            await _auth(state, Headers({}))
-        assert error.value.status_code == 401
-        assert calls == []
-
-    # Complete explicit identity wins; partial identity never triggers fallback.
-    auth = await _auth(
-        state, Headers({"coclaw-empno": "explicit-user", "coclaw-token": "explicit-token"})
-    )
-    assert auth.employee_number == "explicit-user"
-    with pytest.raises(AppError) as error:
-        await _auth(state, Headers({"coclaw-empno": "explicit-user"}))
-    assert error.value.status_code == 401
-    assert len(calls) == (1 if environment == "development" else 0)
-
-
-async def test_http_development_auth_prefers_environment(tmp_path, monkeypatch, database):
-    monkeypatch.setenv("coclaw_empno", "environment-user")
-    monkeypatch.setenv("coclaw_token", "environment-token")
-    state = _state(tmp_path, database)
-    state.settings.environment = "development"
-    state.local_sso_client = None
-    auth = await _auth(state, Headers({}))
-    assert (auth.employee_number, auth.token) == ("environment-user", "environment-token")
-
-
-async def test_http_local_sso_failure_is_auth_error(tmp_path, monkeypatch, database):
-    from datasheet_agent.adapters.zte_sso import LocalSSOError
-    from datasheet_agent.errors import AppError
-
-    monkeypatch.delenv("coclaw_empno", raising=False)
-    monkeypatch.delenv("coclaw_token", raising=False)
-
-    class LocalSSO:
-        async def get_credentials(self):
-            raise LocalSSOError("connection refused")
-
-    state = _state(tmp_path, database)
-    state.settings.environment = "development"
-    state.local_sso_client = LocalSSO()
-    with pytest.raises(AppError) as error:
-        await _auth(state, Headers({}))
-    assert error.value.status_code == 401
-    assert "local SSO" in error.value.message

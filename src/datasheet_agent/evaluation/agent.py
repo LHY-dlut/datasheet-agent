@@ -19,31 +19,13 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from datasheet_agent.agent import chat
 from datasheet_agent.config import get_settings
 from datasheet_agent.domain import Answer, AnswerConfidence, Evidence
-from datasheet_agent.evaluation.judge import OpenAICompatibleJudge, aggregate_judgments
+from datasheet_agent.evaluation.judge import (
+    OpenAICompatibleJudge,
+    _evidence_limit,
+    aggregate_judgments,
+)
 from datasheet_agent.evaluation.loader import load_golden_dataset
 from datasheet_agent.evaluation.models import GoldenCase, JudgeResult
-
-_PAGE_REFERENCE = re.compile(
-    r"第\s*([0-9]+)\s*页|(?<![a-z0-9_])(?:page\s+|p\.\s*)([0-9]+)(?![a-z0-9_]|\.[0-9])",
-    re.IGNORECASE | re.ASCII,
-)
-
-
-def cited_evidence(answer: str, available: list[Evidence], document_id: str) -> list[Evidence]:
-    """只从本题实际取得的工具证据中选取答案明确标注的块、完整章节或页码。"""
-    pages = {
-        (chinese or english).lstrip("0") for chinese, english in _PAGE_REFERENCE.findall(answer)
-    }
-    return [
-        e
-        for e in available
-        if e.document_id == document_id
-        and (
-            e.chunk_id in answer
-            or (e.section_title and e.section_title in answer)
-            or (e.page is not None and str(e.page) in pages)
-        )
-    ]
 
 
 def tool_payloads(content: Any) -> list[dict[str, Any]]:
@@ -91,6 +73,7 @@ def _merge_evidence(existing: Evidence | None, incoming: Evidence) -> Evidence:
             "section_title": full,
             "section_leaf": leaf,
             "source": existing.source or incoming.source,
+            "footnotes": list(dict.fromkeys([*existing.footnotes, *incoming.footnotes])),
         }
     )
 
@@ -119,6 +102,7 @@ def collected_evidence(messages: list[Any], document_id: str) -> list[Evidence]:
                         page=item.get("page"),
                         section_title=item.get("section_title"),
                         source=getattr(message, "name", None),
+                        footnotes=item.get("footnotes", []),
                     )
                     evidence[item["chunk_id"]] = _merge_evidence(
                         evidence.get(item["chunk_id"]), incoming
@@ -147,6 +131,14 @@ def section_title_variants(title: str | None) -> list[str]:
     return variants
 
 
+_PAGE_REF = re.compile(r"(?:p\.?|page|第)\s*(\d{1,3})", re.IGNORECASE)
+
+
+def page_references(answer: str) -> set[int]:
+    """从答案里抽取页码引用，如 p.13 / page 13 / 第13页。"""
+    return {int(value) for value in _PAGE_REF.findall(answer or "")}
+
+
 def evidence_relevance(answer: str, evidence: Evidence) -> float:
     """答案与证据的粗相关度：共享数字权重最高，其次共享词。
 
@@ -158,7 +150,27 @@ def evidence_relevance(answer: str, evidence: Evidence) -> float:
     answer_tokens = set(re.findall(r"[A-Za-z_]{3,}", (answer or "").lower()))
     text_tokens = set(re.findall(r"[A-Za-z_]{3,}", (evidence.text or "").lower()))
     shared_tokens = len(answer_tokens & text_tokens)
-    return shared_numbers * 10 + shared_tokens
+    # 答案显式写了 chunk_id 的证据必须排在前面，避免被法官 20 条窗口截掉；
+    # 答案里提到的页码也加权，用于同名章节的消歧（仅影响排序，不删证据）。
+    explicit = 1000 if evidence.chunk_id and evidence.chunk_id in (answer or "") else 0
+    page_bonus = 500 if evidence.page and evidence.page in page_references(answer) else 0
+    return explicit + page_bonus + shared_numbers * 10 + shared_tokens
+
+
+def ambiguous_sections(evidence: list[Evidence]) -> list[str]:
+    """同一叶子章节名跨多个页码时，提示可能存在同名章节（供审计，不影响选证）。"""
+    pages: dict[str, set[int | None]] = {}
+    for item in evidence:
+        leaf = item.section_leaf or (item.section_title or "").split(">")[-1].strip()
+        if not leaf:
+            continue
+        pages.setdefault(leaf, set()).add(item.page)
+    ambiguous = [
+        leaf
+        for leaf, values in pages.items()
+        if len({page for page in values if page is not None}) > 1
+    ]
+    return sorted(ambiguous)
 
 
 def cites_evidence(answer: str, evidence: Evidence) -> bool:
@@ -174,6 +186,21 @@ def cites_evidence(answer: str, evidence: Evidence) -> bool:
         if candidate and normalize_citation_text(candidate) in answer_norm:
             return True
     return False
+
+
+def audit_chunk_ids(answer: str, evidence: list[Evidence], *, requires_id: bool) -> dict[str, Any]:
+    """引用ID必须完整存在于本册工具证据池；拒答不强制配无关引用。"""
+    mentioned = list(dict.fromkeys(re.findall(r"(?<![\w-])chunk-[A-Za-z0-9_-]+", answer)))
+    known = {item.chunk_id for item in evidence}
+    valid = [identity for identity in mentioned if identity in known]
+    unknown = [identity for identity in mentioned if identity not in known]
+    return {
+        "valid": not unknown and (bool(valid) or not requires_id),
+        "valid_ids": valid,
+        "unknown_ids": unknown,
+        "missing_required_ids": requires_id and not valid,
+        "requires_id": requires_id,
+    }
 
 
 async def evaluate_case(
@@ -210,6 +237,8 @@ async def evaluate_case(
             for state in update.values():
                 if isinstance(state, dict):
                     messages.extend(state.get("messages", []))
+                    if state.get("field_trace") is not None:
+                        row["field_workflow"] = state["field_trace"]
 
     try:
         await asyncio.wait_for(collect(), timeout=timeout)
@@ -217,6 +246,16 @@ async def evaluate_case(
         if final is None or final.tool_calls or not final.text:
             raise ValueError("agent did not produce a final answer")
         row["answer"] = re.sub(r"<think>.*?</think>", "", final.text, flags=re.S).strip()
+        # 截断/退化答案续答一次：finish_reason=length或正文短于阈值时，
+        # 用已检索证据请求续答；失败保留原答案并如实记录，不静默替换。
+        if chat.is_degenerate_answer(row["answer"], final):
+            row["degenerate_answer"] = row["answer"]
+            resumed = await chat.resume_truncated_answer(graph, messages, row["answer"])
+            if resumed:
+                row["answer"] = resumed
+                row["resumed_from_degenerate"] = True
+            else:
+                row["resumed_from_degenerate"] = False
     except Exception as exc:
         row["agent_error"] = f"{type(exc).__name__}: {exc}"
     row["agent_seconds"] = round(time.monotonic() - started, 3)
@@ -227,17 +266,32 @@ async def evaluate_case(
     available = collected_evidence(messages, case.document_id)
     row["retrieved_evidence"] = [e.model_dump(mode="json") for e in available]
     if row["answer"]:
-        cited = cited_evidence(row["answer"], available, case.document_id)
+        # Cite only source IDs or chapter names explicitly present in the final answer.
+        id_mode = os.getenv("DATASHEET_REQUIRE_CHUNK_IDS", "0") == "1"
+        audit = audit_chunk_ids(
+            row["answer"], available, requires_id=case.expected_response.value == "answer"
+        )
+        row["chunk_id_contract"] = audit
+        row["chunk_id_mode"] = id_mode
+        # 显式启用时只按已存在的ID绑定，不再用标题替缺失/错误ID兜底；旧模式不变。
+        cited = (
+            [e for e in available if e.chunk_id in audit["valid_ids"]]
+            if id_mode
+            else [e for e in available if cites_evidence(row["answer"], e)]
+        )
         cited.sort(key=lambda e: evidence_relevance(row["answer"], e), reverse=True)
         # 报告里分开记录"取到的证据"和"真正送进裁判的证据"，便于审计漏送。
         row["cited_evidence_ids"] = [e.chunk_id for e in cited]
         row["retrieved_evidence_count"] = len(available)
         row["cited_evidence_count"] = len(cited)
-        # 裁判实际只收到前 20 条、每条正文最多 3000 字符；把截断情况一并记录。
-        row["judge_evidence_ids"] = [e.chunk_id for e in cited[:20]]
-        row["judge_evidence_dropped"] = max(0, len(cited) - 20)
-        row["judge_evidence_text_truncated"] = sum(1 for e in cited[:20] if len(e.text) > 3000)
+        # 审计和真正构造 Judge 请求使用同一配置，防止默认值或覆盖值变化后漏记引用。
+        limit = _evidence_limit()
+        row["judge_evidence_limit"] = limit
+        row["judge_evidence_ids"] = [e.chunk_id for e in cited[:limit]]
+        row["judge_evidence_dropped"] = max(0, len(cited) - limit)
+        row["judge_evidence_text_truncated"] = sum(1 for e in cited[:limit] if len(e.text) > 3000)
         cited_ids = {e.chunk_id for e in cited}
+        row["ambiguous_sections"] = ambiguous_sections(cited)
         row["unmatched_evidence_ids"] = [
             e.chunk_id for e in available if e.chunk_id not in cited_ids
         ][:50]
@@ -351,9 +405,9 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
         f"Agent 完成：{report['agent_completed']}/{len(rows)}；"
         f"全量通过率：{report['pass_rate_all_attempted']:.1%}",
         "",
-        f"跳过的题目：{report['skipped_ids']}",
+        f"跳过（runnable=false）：{report['skipped_ids']}",
         "",
-        "裁判使用本轮答案关联的真实工具证据；"
+        "裁判仅使用答案明确引用的 chunk_id/章节对应工具证据；"
         "同模型裁判和未经人工终审的黄金集限制了结论可信度。",
         "",
         "| ID | 类型 | 结果 | 工具次数 | Agent 秒 | 错误/裁判说明 |",
@@ -370,11 +424,9 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
         verdict = row["judge"]["verdict"] if row["judge"] else "error"
         reason = row["agent_error"] or row["judge_error"] or row["judge"]["rationale"]
         reason = reason.replace("|", "/").replace("\n", " ")
-        calls = row.get("tool_calls")
-        count = str(len(calls)) if calls is not None else "未采集"
         lines.append(
             f"| {row['id']} | {row['category']} | {verdict} | "
-            f"{count} | {row['agent_seconds']} | {reason} |"
+            f"{len(row['tool_calls'])} | {row['agent_seconds']} | {reason} |"
         )
     path.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -398,7 +450,10 @@ async def run_evaluation(args: argparse.Namespace) -> None:
             ]
         ),
         "code_fingerprint": _code_fingerprint(),
-        "strict_answer": os.getenv("DATASHEET_STRICT_ANSWER") == "1",
+        "strict_answer": os.getenv("DATASHEET_STRICT_ANSWER", "1") != "0",
+        "chunk_id_mode": os.getenv("DATASHEET_REQUIRE_CHUNK_IDS", "0") == "1",
+        "field_workflow_enabled": settings.field_workflow_enabled,
+        "judge_evidence_limit": _evidence_limit(),
         "judge_code_sha": _sha256_file(Path("src/datasheet_agent/evaluation/judge.py")),
         "split": args.split,
         "model": settings.llm_model,
@@ -415,12 +470,13 @@ async def run_evaluation(args: argparse.Namespace) -> None:
                     "llm_max",
                     "llm_request",
                     "judge_llm_",
+                    "field_workflow_",
                 )
             )
             and "key" not in name
         },
-        "system_prompt": chat.SYSTEM_PROMPT,
-        "prompt_sha256": hashlib.sha256(chat.SYSTEM_PROMPT.encode()).hexdigest(),
+        "system_prompt": chat.system_prompt(),
+        "prompt_sha256": hashlib.sha256(chat.system_prompt().encode()).hexdigest(),
         "golden_sha256": hashlib.sha256(args.golden.read_bytes()).hexdigest(),
         "mcp_url": str(settings.agent_mcp_url) if settings.agent_mcp_url else "local-stdio",
         "timeout": args.timeout,

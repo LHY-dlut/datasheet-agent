@@ -1,18 +1,16 @@
-import logging
 from datetime import datetime
 from typing import Annotated, cast
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from datasheet_agent.domain import Document, DocumentStatus
 from datasheet_agent.errors import AppError, ErrorCode
 from datasheet_agent.ingestion.repository import IngestionJob
-from datasheet_agent.ingestion.service import IngestionService
+from datasheet_agent.ingestion.service import IngestionService, ReprocessConflictError
 from datasheet_agent.ingestion.storage import UploadLimitExceededError, UploadValidationError
 
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
-logger = logging.getLogger(__name__)
 
 
 class ArtifactAvailability(BaseModel):
@@ -94,11 +92,19 @@ def response_for(
 async def upload_document(
     file: Annotated[UploadFile, File(description="PDF or DOCX datasheet")],
     service: Annotated[IngestionService, Depends(get_ingestion_service)],
+    force_reparse: Annotated[bool, Form(description="显式重解析/升级legacy")] = False,
 ) -> DocumentResponse:
     try:
         document, reused = await service.ingest_document(
-            file.filename or "upload.pdf", file.content_type, file.file
+            file.filename or "upload.pdf",
+            file.content_type,
+            file.file,
+            force_reparse=force_reparse,
         )
+    except ReprocessConflictError as exc:
+        raise AppError(
+            code=ErrorCode.CONFLICT, message=str(exc), status_code=409
+        ) from exc
     except UploadValidationError as exc:
         message = str(exc)
         code = (
@@ -111,14 +117,6 @@ async def upload_document(
     finally:
         await file.close()
     job = await service.get_job(document.document_id)
-    logger.info(
-        "Document accepted",
-        extra={
-            "stage": "upload",
-            "event": "accepted",
-            "document_id": document.document_id,
-        },
-    )
     return response_for(document, reused=reused, job=job)
 
 

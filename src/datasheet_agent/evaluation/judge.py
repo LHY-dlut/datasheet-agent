@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections import defaultdict
+import os
+import re
 from collections.abc import Sequence
 from itertools import islice, zip_longest
-from typing import Any, Literal, Protocol
+from typing import Any, Protocol
 
 import httpx
+from pydantic import ValidationError
 
 from datasheet_agent.config import Settings
 from datasheet_agent.domain import Answer, Evidence
@@ -55,10 +57,23 @@ Required JSON keys: case_id, verdict, response_correct, semantic_correctness,
 numeric_correctness, unit_correctness, qualifier_correctness, condition_completeness,
 citation_groundedness, errors, rationale, confidence. Each non-null dimension is an object
 with integer score and short reason. Do not copy or wrap the input case object.
+response_correct must be a JSON boolean. confidence must be a JSON number from
+0 to 1, never a label such as low/medium/high or the candidate's confidence label.
+errors must be an array of strings; rationale must be a nonempty string.
 
 Return one JSON object matching the requested schema. Give only concise outcome reasons;
 do not reveal private chain-of-thought or reproduce the full input."""
 JUDGE_RUBRIC_VERSION = "datasheet-answer-judge-v1"
+
+
+def _validation_details(error: Exception) -> str:
+    if isinstance(error, ValidationError):
+        # 不把模型原始输入或异常context回灌；只反馈实际字段、类型与约束错误。
+        return json.dumps(
+            error.errors(include_input=False, include_context=False, include_url=False),
+            ensure_ascii=False,
+        )[:1200]
+    return type(error).__name__
 
 
 class AnswerJudge(Protocol):
@@ -84,18 +99,12 @@ class OpenAICompatibleJudge:
         max_retries: int = 2,
         transport: httpx.AsyncBaseTransport | None = None,
         retry_base_seconds: float = 1.0,
-        extra_body: dict[str, Any] | None = None,
-        max_tokens_parameter: Literal["max_tokens", "max_completion_tokens"] = "max_tokens",
-        send_temperature: bool = True,
     ) -> None:
         self.model = model
         self.rubric_version = JUDGE_RUBRIC_VERSION
         self._max_tokens = max_tokens
         self._max_retries = max_retries
         self._retry_base_seconds = retry_base_seconds
-        self._extra_body = dict(extra_body or {})
-        self._max_tokens_parameter = max_tokens_parameter
-        self._send_temperature = send_temperature
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/") + "/",
             timeout=timeout_seconds,
@@ -116,9 +125,6 @@ class OpenAICompatibleJudge:
             timeout_seconds=settings.judge_llm_request_timeout_seconds,
             max_tokens=settings.judge_llm_max_tokens,
             max_retries=settings.judge_llm_max_retries,
-            extra_body=settings.judge_llm_extra_body,
-            max_tokens_parameter=settings.judge_llm_max_tokens_parameter,
-            send_temperature=settings.judge_llm_send_temperature,
         )
 
     async def aclose(self) -> None:
@@ -130,22 +136,13 @@ class OpenAICompatibleJudge:
             {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ]
-        # 长度字段只能保留一种，温度由显式配置控制，避免 GPT 推理模型拒绝请求。
-        request: dict[str, Any] = dict(self._extra_body)
-        request.pop("max_tokens", None)
-        request.pop("max_completion_tokens", None)
-        request.pop("temperature", None)
-        request.update(
-            {
-                # 服务商扩展参数不能覆盖题目、裁判模型或必需的 JSON 输出约束。
-                "model": self.model,
-                self._max_tokens_parameter: self._max_tokens,
-                "response_format": {"type": "json_object"},
-                "messages": messages,
-            }
-        )
-        if self._send_temperature:
-            request["temperature"] = 0
+        request: dict[str, Any] = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": self._max_tokens,
+            "response_format": {"type": "json_object"},
+            "messages": messages,
+        }
         last_error: Exception | None = None
         last_content: str | None = None
         for attempt in range(self._max_retries + 1):
@@ -188,6 +185,7 @@ class OpenAICompatibleJudge:
                                 "consistency check. Return a corrected JSON object only. Remember: "
                                 "response_correct=false requires verdict=fail, and verdict=pass "
                                 "requires every applicable dimension score to be at least 3."
+                                f" Validation details: {_validation_details(exc)}"
                             ),
                         },
                     ]
@@ -195,13 +193,26 @@ class OpenAICompatibleJudge:
                 await asyncio.sleep(min(self._retry_base_seconds * 2**attempt, 8))
         assert last_error is not None
         # 保留裁判原始输出与失败类型，供复判/排障；不再只留一个异常类名。
-        from pydantic import ValidationError
-
-        kind = "schema_violation" if isinstance(last_error, ValidationError) else "json_error"
-        raw = (last_content or "")[-2000:]
+        status = ""
+        if isinstance(last_error, httpx.HTTPStatusError):
+            kind = "http_error"
+            status = f"; http_status={last_error.response.status_code}"
+            raw = last_error.response.text
+        elif isinstance(last_error, httpx.TransportError):
+            kind = "transport_error"
+            raw = ""
+        else:
+            kind = "schema_violation" if isinstance(last_error, ValidationError) else "json_error"
+            raw = last_content or ""
+        # 先脱敏再截断，防止HTTP错误中的认证信息泄露或只剩半段凭据。
+        key = self._client.headers.get("Authorization", "").removeprefix("Bearer ")
+        if key:
+            raw = raw.replace(key, "[redacted]")
+        raw = re.sub(r"(?i)(Bearer\s+)\S+", r"\1[redacted]", raw)[-2000:]
         raise RuntimeError(
-            f"judge failed after {self._max_retries + 1} attempt(s): "
-            f"{type(last_error).__name__} ({kind}); raw={raw!r}"
+            f"judge failed after {attempt + 1} attempt(s): "
+            f"{type(last_error).__name__} ({kind}){status}; "
+            f"validation={_validation_details(last_error)}; raw={raw!r}"
         ) from last_error
 
 
@@ -243,27 +254,30 @@ def aggregate_judgments(
     )
 
 
-def judge_evidence_window(evidence: Sequence[Evidence]) -> tuple[list[Evidence], dict[str, Any]]:
-    """选出裁判实际可见的证据，同时保留截断范围供报告审计。"""
-    limit = 20
+def _evidence_limit() -> int:
+    """法官可见证据条数上限，默认 24；可用 DATASHEET_JUDGE_EVIDENCE_LIMIT 调整。
+
+    20 条窗口会截掉引用较多的题（实测 90 题里 2 题超窗），提到 24 后
+    case 76 的 citation 从 3 升到 4，其余题目 payload 不变。
+    """
+    try:
+        return max(1, int(os.environ.get("DATASHEET_JUDGE_EVIDENCE_LIMIT", "24")))
+    except ValueError:
+        return 24
+
+
+def judge_evidence_window(evidence: Sequence[Evidence]) -> list[Evidence]:
+    limit = _evidence_limit()
     if len(evidence) <= limit:
-        selected = list(evidence)
-    else:
-        # 每轮从每份手册取一条，保留各手册内部的顺序，避免先处理的大手册独占额度。
-        groups: dict[str, list[Evidence]] = defaultdict(list)
-        for item in evidence:
-            groups[item.document_id].append(item)
-        rounds = zip_longest(*groups.values())
-        selected = list(islice((e for row in rounds for e in row if e is not None), limit))
-    clipped = [e.chunk_id for e in selected if len(e.text) > 3000]
-    return selected, {
-        "policy": "document_round_robin_v1",
-        "total": len(evidence),
-        "included": len(selected),
-        "included_chunk_ids": [e.chunk_id for e in selected],
-        "text_truncated_chunk_ids": clipped,
-        "truncated": len(selected) < len(evidence) or bool(clipped),
-    }
+        return list(evidence)
+    by_document: dict[str, list[Evidence]] = {}
+    for item in evidence:
+        by_document.setdefault(item.document_id, []).append(item)
+    # 逐册轮取，防止排序靠前的长手册占满窗口。每册内部原有顺序保留。
+    interleaved = (
+        item for group in zip_longest(*by_document.values()) for item in group if item is not None
+    )
+    return list(islice(interleaved, limit))
 
 
 def _judge_payload(
@@ -284,14 +298,12 @@ def _judge_payload(
         ],
     }
     if isinstance(answer, Answer):
-        selected, window = judge_evidence_window(answer.evidence)
         candidate: dict[str, Any] = {
             "conclusion": answer.conclusion,
             "parameter_values": [item.model_dump(mode="json") for item in answer.parameter_values],
             "conditions": answer.conditions,
             "warnings": answer.warnings,
             "confidence": answer.confidence.value,
-            "evidence_window": window,
             "cited_evidence": [
                 {
                     "chunk_id": item.chunk_id,
@@ -299,8 +311,9 @@ def _judge_payload(
                     "page": item.page,
                     "section": item.section_title,
                     "text": item.text[:3000],
+                    "footnotes": item.footnotes,
                 }
-                for item in selected
+                for item in judge_evidence_window(answer.evidence)
             ],
         }
     else:

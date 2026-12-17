@@ -46,7 +46,11 @@ def pdf_page_count(path: Path) -> int | None:
     except (OSError, subprocess.CalledProcessError):
         try:
             reader = PdfReader(path)
-            return None if reader.is_encrypted else len(reader.pages)
+            if reader.is_encrypted:
+                result = reader.decrypt("")
+                if not result or result < 1:
+                    return None
+            return len(reader.pages)
         except (OSError, PyPdfError):
             return None
     else:

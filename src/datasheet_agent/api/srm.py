@@ -1,14 +1,11 @@
+import asyncio
 from typing import Annotated, cast
 
-from fastapi import APIRouter, Depends, Header, Path, Request, status
+from fastapi import APIRouter, Depends, Path, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from datasheet_agent.adapters.srm import SRMAuth, SRMClient
-from datasheet_agent.adapters.zte_sso import (
-    LocalSSOError,
-    LocalSSOProvider,
-    credentials_from_environment,
-)
+from datasheet_agent.adapters.zte_robot_auth import get_robot_credentials
 from datasheet_agent.api.documents import (
     DocumentResponse,
     get_ingestion_service,
@@ -35,6 +32,7 @@ class SRMIngestRequest(BaseModel):
 
     component_code: str = Field(pattern=r"^\d{12}$")
     file_name: str | None = Field(default=None, min_length=1, max_length=500)
+    force_reparse: bool = Field(default=False, description="显式重解析/升级legacy")
 
 
 def get_srm_client(request: Request) -> SRMGateway:
@@ -48,56 +46,16 @@ def get_srm_client(request: Request) -> SRMGateway:
     return cast(SRMClient, client)
 
 
-def get_local_sso_provider(request: Request) -> LocalSSOProvider | None:
-    return cast(LocalSSOProvider | None, getattr(request.app.state, "local_sso_client", None))
-
-
-async def get_srm_auth(
-    request: Request,
-    local_sso: Annotated[LocalSSOProvider | None, Depends(get_local_sso_provider)],
-    employee_number: Annotated[str | None, Header(alias="coclaw-empno")] = None,
-    token: Annotated[str | None, Header(alias="coclaw-token")] = None,
-    app_code: Annotated[str | None, Header(alias="coclaw-appcode")] = None,
-) -> SRMAuth:
-    if employee_number and token:
-        return SRMAuth(employee_number=employee_number, token=token, app_code=app_code or "")
-    if employee_number or token:
+async def get_srm_auth() -> SRMAuth:
+    try:
+        employee_number, token = await asyncio.to_thread(get_robot_credentials)
+    except RuntimeError as exc:
         raise AppError(
-            code=ErrorCode.UNAUTHORIZED,
-            message="coclaw-empno and coclaw-token headers must be provided together",
-            status_code=401,
-        )
-
-    if request.app.state.settings.environment == "development":
-        environment_credentials = credentials_from_environment()
-        if environment_credentials is not None:
-            return SRMAuth(
-                employee_number=environment_credentials.employee_number,
-                token=environment_credentials.token,
-                app_code=environment_credentials.app_code,
-            )
-        if local_sso is not None:
-            try:
-                credentials = await local_sso.get_credentials()
-            except LocalSSOError as exc:
-                raise AppError(
-                    code=ErrorCode.UNAUTHORIZED,
-                    message=(
-                        "SRM credentials are unavailable from headers, environment, or local SSO"
-                    ),
-                    status_code=401,
-                ) from exc
-            return SRMAuth(
-                employee_number=credentials.employee_number,
-                token=credentials.token,
-                app_code=credentials.app_code,
-            )
-
-    raise AppError(
-        code=ErrorCode.UNAUTHORIZED,
-        message="coclaw-empno and coclaw-token headers are required",
-        status_code=401,
-    )
+            code=ErrorCode.CONFIGURATION_ERROR,
+            message="SRM robot credentials unavailable",
+            status_code=503,
+        ) from exc
+    return SRMAuth(employee_number=employee_number, token=token)
 
 
 @router.get(
@@ -136,5 +94,6 @@ async def ingest_srm_document(
         ingestion=ingestion,
         auth=auth,
         max_bytes=request.app.state.settings.upload_max_bytes,
+        force_reparse=payload.force_reparse,
     )
     return response_for(result.document, reused=result.reused, job=result.job)

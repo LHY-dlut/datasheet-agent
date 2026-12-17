@@ -1,12 +1,95 @@
 # Datasheet Agent
 
+12月11日最新[广覆盖回归与上线前验收](reports/acceptance/company-release-2026-12-11/README.md)
+区分模型质量、工程链路与公司现场；公司合并/部署见本次补充指南（过程材料已归档）。
+
+公司侧接手与合并请先阅读12月1日至12月10日交接指南（过程材料已归档），
+其中包含源码锚点、完整差异清单、问题/代码位置、参数抽取模块、新Skill、合并顺序和现场验证要求。
+
+面向DeepSeek Harness的“器件手册解读 Skill”位于
+[.agents/skills/datasheet-reader](.agents/skills/datasheet-reader/SKILL.md)，仅通过REST调用本服务，
+覆盖物料代码/上传两种入口，以及局部问答、章节/全文阅读、参数抽取和多手册比较。
+已补齐与参数抽取模块文档对齐的[参数抽取专项参考](.agents/skills/datasheet-reader/references/parameters.md)，
+并完成两册真实模型抽取、缓存与引用的小范围[链路验证](reports/skills/extraction-smoke-2026-12-10/README.md)。
+在本项目目录启动Harness即可通过默认项目技能目录发现；其他项目可安装完整目录包。
+
+```bash
+uv run python deployment/export_skill_openapi.py --check
+uv run python deployment/package_datasheet_skill.py /tmp/datasheet-reader.zip
+```
+
+包内脚本仅需 Python 3.10+ 标准库，无需安装项目依赖或设置环境变量；按 Skill 文档直接调用默认应用地址。
+Skill包完成及REST验证不等同于130服务器部署或公司Harness触发已验收。
+
+已集成参数抽取模块的[参数抽取模块](doc/参数抽取实现合入说明.md)，来源
+`参数抽取模块/datasheet-agent@64912d9`（抽取实现至`7a71d48`）。提供6套模板、29个标准参数、
+自由参数名抽取、条件/单位归一化、原文证据及版本缓存。集成范围和兼容修复见
+[合入记录](doc/参数抽取集成验证.md)。
+
+安装继续使用 `uv sync --frozen`，环境和数据库沿用下文及`.env.example`。
+服务启动自动创建抽取任务/事实表，无需删除已有数据。复用`DATASHEET_LLM_*`，启动不调用模型；
+无LLM配置仍可读取模板，首次抽取需要配置模型。示例：
+
+```bash
+curl http://127.0.0.1:8000/v1/parameter-profiles
+curl -X POST http://127.0.0.1:8000/v1/parameter-extractions \
+  -H 'Content-Type: application/json' \
+  -d '{"document_ids":["<ready-document-id>"],"parameter_keys":["voh","vol"],"wait":false}'
+curl http://127.0.0.1:8000/v1/parameter-extractions/<job_id>
+```
+
+新MCP工具`extract_datasheet_parameters`支持提交及按job_id轮询，工具数由8变9。
+原Review四个检索/阅读工具白名单保持原状；普通Chat可看到新增工具，重新评测需记录工具契约版本。
+同版本内置参数支持持久化缓存；目标型号限定及自定义规格暂按请求抽取，不复用键不完整的通用缓存。
+同步等待超时后继续轮询同一个job_id，避免重复提交。正常关停标记未完成任务失败；
+进程强杀/机器掉电后的自动任务恢复尚不支持，不能把持久化记录理解为持久化执行队列。
+
 器件手册证据问答服务。已实现 PDF 入库、MinerU 解析、结构化切块、Elasticsearch
 混合检索、Xinference 重排和通过 Agent 工具调用完成的手册问答，以及 Evidence 详情、文档目录与
 章节分页读取接口。阶段 3～5 统一使用 LlamaIndex
 的 `TextNode`、`BaseRetriever` 和 Node Postprocessor；答案由 `agent/chat.py` 的 Agent 生成。
 
-2026-12-04 评测优化交付：[问题、修改策略、实测效果与升级步骤](doc/变更说明/2026-12-04-评测优化说明.md) ·
-[逐题结果与追踪归档](reports/eval20/2026-12-04-autodl/README.md)。说明中区分已修复问题、配置实验和待验收事项。
+内部 gold20 拆分后的固定49题诊断、75题范围及缺件审查见
+内部单册诊断报告（过程材料已归档）。
+当前75个候选尚未完成原件/参考终审，不作为正式75题成绩。
+
+可选单手册字段计划、完整性核验与后续子图并行设计见
+[字段工作流与子图设计](doc/复杂问题字段工作流与子图并行设计.md)。
+设置 `DATASHEET_FIELD_WORKFLOW_ENABLED=true` 可对明确单册ID启用试验路径；默认关闭。
+复用原Chat入口和既有MCP，提供原文回填及缺项展示。明确单册ID且启用字段工作流时，可设置
+`DATASHEET_FIELD_WORKFLOW_CONCURRENCY=2` 使用独立字段子图。
+原理图评审入口支持 `DATASHEET_REVIEW_DOCUMENT_CONCURRENCY=2`，每册独立查证后汇总。两个并发配置均默认1。
+设置 `DATASHEET_REVIEW_PLANNING_ENABLED=1` 可试用按册必答项计划、证据组查证与已完成结果保留。
+该计划路径默认关闭：常规多册和q017尚有未解决的证据读取/电气覆盖问题，不能根据单册收益直接推广。
+同一器件代码下对各册提出相同问题时，规划只返回一份问题模板，程序为每册展开独立ID和依赖，
+减少重复规划输出；各册事实、证据和执行额度仍隔离。不同问题或跨册推导继续使用逐册明确计划。
+多册路径在每册内部按已就绪的依赖层合并查证，关键前置项在剩余额度内至少分配4次工具/模型调用，
+并预留完整原文读取；各层共用本册截止时间与总额度。单册字段并行仍按证据组执行。
+请求内复用完整原文，模型与工具调用分别受查证/收尾截止时间约束。
+计划只保留真正决定业务分支的硬依赖，独立事实可附适用条件返回。明确要求的跨册推导单独绑定
+前提任务与引用；同单位、同口径区间交集由程序计算，定性比较使用有界模型调用。
+明确的Min/Max或单一区间直接从已查证事实生成操作数，不额外调用模型抄写；
+无法唯一定位的表达再进入有界归纳。推导记录保存操作数、引文和程序/模型路径。
+数值与单位需能在来源事实中定位，条件是否语义可比仍需查证，不能把格式验证视为正确性证明。
+`DATASHEET_REVIEW_PLANNING_ENABLED=0` 沿用逐册查证路径；原Chat入口不受这个开关影响。
+首轮开发小样及退步记录见[字段工作流试验报告](reports/agent/internal-fields-pilot-2026-12-09/README.md)。
+固定语料的逐题回归可使用 `deployment/evaluate_workflow_case.py`：先 `uv sync --frozen`，
+通过未跟踪的 `.env` 配置现有LLM/MCP依赖，再执行：
+
+```bash
+uv run python deployment/evaluate_workflow_case.py \
+  --input <归档输入.json> \
+  --case M03 --arm after --commit <实际源码提交> \
+  --mcp http://127.0.0.1:8006 --output /tmp/M03-after.json
+```
+
+脚本先核对文档SHA和块数，拒绝覆盖已有结果。比较两个源码版本时使用两个独立进程和同一输入，
+复杂题两侧均启用字段路径，M题两侧均重新查证；它与历史“固定查证结果仅比较合成”的实验口径不同。
+原理图评审场景的验证、逐册结果及料号来源复核见
+[场景验证报告](reports/agent/schematic-review-followup/README.md)。
+本轮完整对照（过程材料已归档）已完成24题与q017的50条记录。
+复杂单册字段图有明确收益；多册仍有读取缺口，q017电气覆盖未达标，因此新多册计划保持显式启用。
+当前同6题第二版为3 pass / 1 partial / 2 fail，存在适用性阻断和耗时开销，质量准入未通过。
 
 ## 代码架构
 
@@ -141,6 +224,12 @@ src/datasheet_agent/
 
 ## 环境
 
+PDF合并数值列校正复用Poppler的原文坐标定位，Docker镜像已包含`poppler-utils`。
+裸机Ubuntu部署安装`sudo apt-get install poppler-utils`，用`pdftohtml -v`确认可用；
+无新增Python依赖。只在原PDF的行锚、表头和数值位置唯一且未超出原colspan时校正，
+不把所有跨列数值改成Max。缺工具、扫描PDF无原文或位置不唯一时保留原解析并记录日志，
+不应据此宣称该表列属性已经核验通过。原始PDF/HTML保持不变，新分块才应用校正。
+
 - Python 3.10+
 - uv
 
@@ -173,12 +262,12 @@ Elasticsearch 分配 2 GiB 容器内存和 1 GiB JVM 堆；宿主机建议至少
 - `/health/ready`：检查 PostgreSQL 和 Elasticsearch；未就绪返回 503。
 - `/health`：报告存储及外部解析/模型服务状态。存储就绪不代表外部模型已配置可用。
 
-可用 `DATASHEET_HTTP_PORT` 修改宿主机端口，用 `DATASHEET_BIND_ADDRESS` 修改监听地址。
+可用 `DATASHEET_HTTP_PORT` 修改宿主机端口，用 `DATASHEET_BIND_ADDRESS` 修改默认监听地址。
+只需对外提供 REST/MCP 时，单独设置 `DATASHEET_APP_BIND_ADDRESS`，无需开放数据库和 Elasticsearch。
 PostgreSQL 和 Elasticsearch 在两种运行方式中都发布宿主机端口，默认仅绑定
-`127.0.0.1:5432` 和 `127.0.0.1:9200`，监听地址由 `DATASHEET_BIND_ADDRESS` 控制。
+`127.0.0.1:15433` 和 `127.0.0.1:9200`，监听地址由 `DATASHEET_BIND_ADDRESS` 控制。
 容器中的主服务使用内部服务地址，本地主服务使用本机端口。
-Elasticsearch 在内部网络关闭认证。主服务按 production 环境运行，调用 SRM 的 REST/MCP
-接口须传入 `coclaw-empno`、`coclaw-token`，不会访问宿主机 UDS。
+Elasticsearch 在内部网络关闭认证。主服务按 production 环境运行，REST/MCP 的 SRM 操作仅使用服务端 robot 账号。
 容器配置中的 `127.0.0.1` 指向容器自身，外部模型和 MinerU 请配置为容器能访问的地址。
 
 若使用另一个配置文件，在该文件中设置 `DATASHEET_ENV_FILE` 为其路径，再运行
@@ -234,9 +323,6 @@ ES 索引是可重建数据；恢复数据库和解析产物后，通过
 
 ## 本地安装与运行
 
-使用 AutoDL 容器部署时，按 [AutoDL 服务部署与复核](deployment/autodl/README.md)
-配置独立解析/模型环境及原生数据库服务。
-
 本地调试时可以只启动依赖服务，主服务通过 `uv` 或 IDE 运行：
 
 ```bash
@@ -256,7 +342,7 @@ docker compose -f docker-compose-base.yaml up -d --wait
 
 ```dotenv
 DATASHEET_ENVIRONMENT=development
-DATASHEET_DATABASE_URL=postgresql://datasheet:你的数据库密码@127.0.0.1:5432/datasheet
+DATASHEET_DATABASE_URL=postgresql://datasheet:你的数据库密码@127.0.0.1:15433/datasheet
 DATASHEET_ELASTICSEARCH_URL=http://127.0.0.1:9200
 DATASHEET_ELASTICSEARCH_USERNAME=
 DATASHEET_ELASTICSEARCH_PASSWORD=
@@ -297,10 +383,7 @@ uv run datasheet-agent-mcp
 uv run datasheet-agent-mcp --transport streamable-http --host 127.0.0.1 --port 8002
 ```
 
-HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具时优先使用
-`coclaw-empno` 和 `coclaw-token` 请求头，可选 `coclaw-appcode`；前两个必须成对传递。
-`development` 环境下，HTTP 和 stdio 在未携带身份时先读取凭据环境变量，再尝试本地 SSO。
-`test` / `production` 环境下，HTTP 仍要求显式身份请求头。
+HTTP MCP 地址为 `http://127.0.0.1:8002/mcp`。调用 SRM 工具不需要传入个人身份；HTTP 和 stdio 均使用服务端 robot 账号。
 
 `DATASHEET_ENVIRONMENT` 是服务运行环境配置，默认 `development`，也可设置为 `test` 或
 `production`。可以在项目根目录 `.env` 中配置（环境变量优先于 `.env`）：
@@ -335,49 +418,6 @@ CI 检查 YAML 与 Python 接口一致性。按照现有契约约定，导出文
 说明与传输测试为准。
 
 ### LangGraph Agent 与官方 UI
-
-Agent 和 Judge 可使用 OpenAI-compatible 服务的独立模型名。使用 DeepSeek V4.1 Flash
-时，在本地 `.env` 设置以下配置，并单独填写 `DATASHEET_LLM_API_KEY`：
-
-```dotenv
-DATASHEET_LLM_URL=https://api.deepseek.com
-DATASHEET_LLM_MODEL=deepseek-flash
-DATASHEET_JUDGE_LLM_MODEL=deepseek-flash
-DATASHEET_LLM_EXTRA_BODY='{"thinking":{"type":"disabled"}}'
-DATASHEET_JUDGE_LLM_EXTRA_BODY='{"thinking":{"type":"disabled"}}'
-```
-
-两个 `EXTRA_BODY` 配置使用 JSON 对象，可分别控制 Agent 与 Judge 的服务商扩展参数。
-未配置时 Agent 沿用 `reasoning_split=true`，Judge 不添加扩展字段。
-DeepSeek 先使用非思考模式，通用 ChatOpenAI 接入不会回传其思考内容，开启思考的工具续轮
-需要额外适配。官方模型 ID、思考模式和工具调用约定见
-[DeepSeek 文档](https://api-docs.deepseek.com/guides/tool_calls/)。
-运行 eval20 时显式指定 `--agent-model deepseek-flash --judge-model deepseek-flash`，
-避免 runner 默认选择 GLM。模型与裁判变更后另存新基线，并抽样人工复核裁判结果。
-
-OpenAI 官方 API 可在本地 `.env` 使用下列配置，并单独填写 `DATASHEET_LLM_API_KEY`：
-
-```dotenv
-DATASHEET_LLM_URL=https://api.openai.com/v1
-DATASHEET_LLM_HEALTH_PATH=/models
-DATASHEET_LLM_MODEL=gpt-6.2-sol
-DATASHEET_JUDGE_LLM_MODEL=gpt-6.2-sol
-DATASHEET_LLM_EXTRA_BODY='{}'
-DATASHEET_JUDGE_LLM_EXTRA_BODY='{"reasoning_effort":"medium"}'
-DATASHEET_JUDGE_LLM_MAX_TOKENS_PARAMETER=max_completion_tokens
-DATASHEET_JUDGE_LLM_SEND_TEMPERATURE=false
-DATASHEET_LLM_MAX_TOKENS=8192
-DATASHEET_JUDGE_LLM_MAX_TOKENS=8192
-```
-
-Agent 通过锁定版本的 LangChain 对 GPT-6 工具调用自动使用 Responses API，Judge 使用
-Chat Completions 的 JSON 输出。清空 Agent 的服务商扩展字段，Judge 省略温度并使用
-`max_completion_tokens`；原有服务默认仍使用 `max_tokens` 和温度 0。
-长度预算包含可见输出和推理 token。`/models` 探测只确认鉴权和连通性，目标模型访问权限、
-工具调用和真实质量还需小样本验收。eval20 显式传入
-`--agent-model gpt-6.2-sol --judge-model gpt-6.2-sol`，并另存报告。
-模型可用性和参数要求见 [官方模型指南](https://developers.openai.com/api/docs/guides/latest-model)
-及 [Chat Completions 参数](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)。
 
 Agent 按 MCP 实际工具 Schema 在调用前校验参数。参数错误以工具反馈交给模型纠正，
 每个用户问题最多两轮；同一批并行调用的错误算一轮。初次错误和两轮纠正均失败时终止，
@@ -469,13 +509,10 @@ curl -X POST http://127.0.0.1:8001/v1/documents/<document_id>/retry
 MCP 返回 `DOCUMENT_COMPONENT_CONFLICT`，不覆盖归属或启动失败重试。
 旧文档通过数据库初始化自动增加可空字段，未经过 SRM 入库的记录保持为空。
 
-SRM 接入优先沿用调用方身份：请求头传入 `coclaw-empno`、`coclaw-token`，可选传入
-`coclaw-appcode`。服务不会保存凭证。先查询候选文档：
+SRM 查询和入库只使用服务端 robot 账号，不接收个人凭据。先查询候选文档：
 
 ```bash
-curl -H 'coclaw-empno: <employee-number>' \
-  -H 'coclaw-token: <token>' \
-  http://127.0.0.1:8001/v1/components/002010300023/documents
+curl http://127.0.0.1:8001/v1/components/002010300023/documents
 ```
 
 选定 PDF 后下载并进入现有入库状态机；有多个 PDF 时必须指定 `file_name`：
@@ -483,8 +520,6 @@ curl -H 'coclaw-empno: <employee-number>' \
 ```bash
 curl -X POST \
   -H 'Content-Type: application/json' \
-  -H 'coclaw-empno: <employee-number>' \
-  -H 'coclaw-token: <token>' \
   -d '{"component_code":"002010300023","file_name":"manual.pdf"}' \
   http://127.0.0.1:8001/v1/srm/documents:ingest
 ```
@@ -493,12 +528,6 @@ SRM 地址、签名地址、租户和超时可分别通过 `DATASHEET_SRM_MATERI
 `DATASHEET_SRM_SIGNATURE_URL`、`DATASHEET_SRM_TENANT_ID` 和
 `DATASHEET_SRM_REQUEST_TIMEOUT_SECONDS` 覆盖。当前入库解析链仅支持 PDF；DOC/DOCX 会在
 候选列表中展示为不可入库。
-
-本地调试且 `DATASHEET_ENVIRONMENT=development` 时，如果请求没有携带认证头，服务会先
-读取 `coclaw_empno`、`coclaw_token`、`coclaw_appcode` 环境变量；前两个仍缺失时，再访问
-本机 UDS `https://127.0.0.1:19996/requestToken?appId=1000000000` 获取认证。UDS 地址和超时
-可通过 `DATASHEET_LOCAL_SSO_URL`、`DATASHEET_LOCAL_SSO_TIMEOUT_SECONDS` 覆盖。该回退在
-`test` 和 `production` 环境禁用。
 
 文档元数据和章节目录保存在 PostgreSQL；文件默认保存在下列目录，Compose 中根目录为 `/data`：
 
@@ -563,11 +592,6 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 `supported` 必须包含有效证据引用；引用不存在或缺少引用的项标记为 `failed`，
 其他有效项继续保留。`evidence` 仅收录各项实际引用、且由工具返回的原文或检索摘要，
 按文档和 chunk 去重，不包含全部检索命中。`answer` 由逐项结果生成。
-单册失败时，正文保留对应型号、文件名及失败原因；跨册合成失败时返回完整逐册结果，
-其中成功项的事实、条件及结构化证据继续保留。
-诊断日志的 `stage` 区分 `agent`（单册模型查证）、`hydrate`（原文回填）、
-`tool`（程序工具调用）、`investigate`（单册查证失败）及 `aggregate`（跨册合成）。
-日志保留 `document_id`、`duration_ms` 及可捕获的 `error_type`，用于区分合成异常与查证超时。
 所有项均已证实或不适用、且没有覆盖遗漏时为 `answered`；部分完成为 `partial`；
 没有明确结果但存在查证失败时为 `failed`，否则为 `unresolved`。
 设置 `DATASHEET_AGENT_MCP_URL` 可复用 HTTP MCP；模型配置与 `/v1/ask` 相同。
@@ -583,7 +607,7 @@ curl -X POST http://127.0.0.1:8001/v1/datasheet-agent/ask \
 首版框架的无外部服务测试：
 
 ```bash
-uv run pytest tests/integration/test_review_agent.py tests/integration/test_review_synthesis.py
+uv run pytest tests/integration/test_review_agent.py
 ```
 
 完整设计见 [首版实现方案](doc/原理图评审器件手册Agent首版实现方案.md)。
@@ -652,63 +676,6 @@ Markdown 而跳过结构化产物生成。
 
 ## 开发检查
 
-### 阶段追溯
-
-默认将应用阶段事件追加到 `DATASHEET_STORAGE_ROOT/traces.jsonl`，可用
-`DATASHEET_TRACE_ENABLED=false` 关闭文件记录。事件包含请求 ID、文档 ID、MinerU 任务 ID、
-解析档位、阶段、墙钟耗时及失败类型。`parse_total` 包含提交、远端排队/处理等待、下载与产物整理，
-首次加载模型也可能计入等待。模型供应商报告的实际计算耗时应单独读取，不能用总等待代替。
-服务重启恢复后按本次执行分别计时。日志文件应由部署环境定期归档。
-
-```bash
-uv run datasheet-agent-trace --document-id <document_id> --output runtime/document-trace.html
-uv run datasheet-agent-trace --request-id <request_id> --output runtime/request-trace.html
-```
-
-HTML 按时间列出关联阶段并标红失败。MCP 返回的 trace_id 与 Agent 工具结果相连。
-阶段日志覆盖解析提交、状态变化、下载、产物整理、规范化、向量化、索引、召回、重排和 Agent 工具调用。
-单册记录还包含停止原因、模型/工具/结果提交次数以及实际获得证据的工具次数，
-可区分未取得材料、查证超时和结果提交超时；取得材料不等于已经完成事实校验。
-阅读错误另有受控的 `error_kind`，区分参数无效、索引过期、文档未找到和未就绪。
-JSONL 不保存题目、证据原文或凭据，HTML 只导出固定的定位字段。
-
-### 多手册时间分配与表格补读
-
-`DATASHEET_REVIEW_DOCUMENT_CONCURRENCY` 默认为 1，可设为 2 做有限并发实验。
-已就绪手册按剩余批次分配时间，`DATASHEET_REVIEW_SYNTHESIS_RESERVE_SECONDS` 默认预留
-30 秒给跨册合成，短请求自动缩减。每册软截止控制新查证轮的启动，已经发出的模型轮
-可以在单册硬截止内完成，避免中断正在生成的结果再重复提交。已有本册证据时，若剩余
-查证时间短于上一模型轮耗时，则提前提交。之后按实际结果回填引用，输出仍按输入
-手册顺序排列。提交仍未完成时明确返回失败，不把候选证据算作已回答事实。
-并发上限控制单请求内的文档数，题间并发和服务商配额需要另行控制。
-首次 SRM 文档准备仍会消耗请求总预算，冷入库与已有文档问答应分开测量。
-
-`DATASHEET_REVIEW_SYNTHESIS_ENABLED` 默认是 `true`。需要跨册归纳、比较极值或提示同型号来源冲突时，
-保留此设置。按型号逐项读取结果的服务可以设置为 `false` 并重启进程。此时省去跨册模型调用，
-合成预留时间可用于逐册查证，仍保留最终响应的时间。正文按手册顺序列出事实、条件及未完成项；
-调用方可通过 `items[].evidence_ids` 关联 `evidence[]` 中的文件、页码及原文。关闭后不执行跨册
-冲突判定，也不生成合成模式下的正文页码汇总。这个设置作用于该进程的所有评审请求。
-
-MCP `get_evidence` 默认返回最多 5 行同表窗口，`max_table_rows` 支持 0～25；
-0 表示仅回填当前块，超出窗口时用目录和章节分页读取。窗口携带真实行 chunk_id、
-列头、脚注及截断标记。搜索命中的 section_id 来自阅读目录，可直接用于章节读取。
-索引命中已不存在于当前产物时返回 STALE_ARTIFACT，需重建该文档索引。
-
-表格首行是全宽说明、后面有明确 Min/Typ/Max 列时，规范化保留说明并采用真正列名。
-该变化只在重新规范化/索引后生效，旧证据映射需随新产物版本更新。
-
-PDF 图块保留原图片，并用已有 pypdf 按图框补读原生文字层，附加证据标明“PDF 图内文字层”。
-这能恢复部分订购码图的文字，但不能识别扫描图、推断连线或从曲线读数。仅处理坐标和
-字体宽度可核对的未旋转页面；未知字体、复杂坐标、裁剪区与过大内容流跳过补读。
-每图最多附加 4,000 字符，截断会标明；同页多图复用提取结果。字体宽度读取使用锁文件中
-pypdf 6.18.0 的接口，升级后需重跑规范化测试；接口不可用时保留原 MinerU 图块。
-
-MinerU 的 middle JSON 可能省略真实空白页的 `blocks`。只有原 PDF 哈希与文档身份一致、
-两份产物按页完整覆盖、对应 structured 页明确为空，而且源页既无内容流也无批注时，
-校验器才在内存中补齐空数组。保留原始 ZIP/JSON；非空页缺块、错误类型或无法确认原件时
-仍会失败。任务已经完成却在产物校验失败时，可用现有重试接口复用同一 MinerU 任务恢复。
-
-
 ```bash
 uv run ruff format --check .
 uv run ruff check .
@@ -728,9 +695,7 @@ uv run datasheet-agent-evaluate-chat --split test --report reports/agent/test.js
 
 每题使用独立消息上下文，仅提供原始问题和已入库的 `document_id`，不向 Agent 提供标准答案
 或黄金证据。JSON/Markdown 报告逐题保存最终答案、工具轨迹、实际取回的证据、耗时、错误和
-现有 LLM Judge 的判定。单册评测按答案中明确的 chunk_id、完整章节名或页码
-（如“第 99 页”、`page 99`、`p. 99`）选取本次工具实际返回的同文档证据交给 Judge。
-此规则只用于关联裁判证据，不修改原回答。
+现有 LLM Judge 的判定。裁判仅使用答案明确引用的 chunk_id 或章节对应的工具证据。
 默认并发 2、单题 Agent 超时 600 秒，支持 `--case-ids` 小范围检查。
 `runnable=false` 明确列为跳过，Agent/裁判失败计入全量通过率分母。
 
@@ -837,7 +802,7 @@ verdict、七个评分
 ## 当前边界
 
 黄金证据目前是 AI 复核，仍需工程师对照 PDF 终审。复杂全管脚审查、跨行条件表和图中
-曲线仍是主要漏召回来源；图片可补充可靠的 PDF 原生文字层，不会从像素推断数值。外部 LLM
+曲线仍是主要漏召回来源；图片/曲线只索引标题和脚注，不会从像素推断数值。外部 LLM
 延迟波动明显，最新 answer P50 约 9.4 秒、P95 约 71.8 秒，Judge P50 约 8.0 秒、P95
 约 17.7 秒。ES 账号仍需管理员补充模板管理
 权限，或预先安装 `deployment/elasticsearch/index-template.json`。
@@ -870,6 +835,18 @@ API Key 可选；当前服务匿名访问，无需配置 `DATASHEET_MINERU_API_K
 PDF 坐标从 0～1 按页面尺寸换算为 points；API/MCP 产物类型为 `structured_content`。
 新入库必须有完整的新版结构产物，不回退为纯 Markdown。
 
+解析查询与下载遇到瞬时网络错误、408/429 或常见 5xx 时，对同一个 GET 最多尝试三次，
+退避 0.5/1 秒；404 保留原有作业丢失处理。创建作业请求不做网络层自动重试。
+若创建请求已发送但响应丢失，作业标记 `submission_unknown` 并停止自动/手动盲目重提；
+需先在 MinerU 核对远端作业再恢复，避免重复解析。已知 `mineru_task_id` 的查询/下载失败，
+重试沿用原作业。该保护尚不能自动恢复“创建成功但未收到 ID”的远端关联。
+
+MCP 的 `search_evidence` 仅公布已实现的查询、limit、mode 和 rerank，不再公布预留的
+filters/cursor；章节读取仍支持 element_types 与分页，空字符串 cursor 视为首页。
+依赖旧预留字段的客户端应移除这些参数。更新后执行 `uv run datasheet-agent-mcp-export --check`
+核对契约，`uv run pytest tests/unit/test_mineru_recovery.py tests/normalization/test_table_groups.py`
+验证网络恢复和表格上下文；数据库验证方式见下节。
+
 本次部署使用新的 PostgreSQL 数据库、文件目录和 Elasticsearch 索引，从原始 PDF 重新入库。
 不迁移旧 SQLite 数据；旧数据库、运行产物、`dataset/`、评测集和历史报告不删除。
 启动只做幂等建表，不自动清理数据；resources 独立脚本不在本次升级范围内。
@@ -897,3 +874,36 @@ DATASHEET_TEST_DATABASE_URL=postgresql://postgres:datasheet-test-only@127.0.0.1:
 uv run ruff check src tests
 uv run mypy
 ```
+
+## 单手册显式chunk ID验证（独立开关）
+
+原外部90题仍使用 `datasheet-agent-evaluate-chat`，不切换其他Agent实现。
+默认 `DATASHEET_REQUIRE_CHUNK_IDS=0` 保留原提示词；启用为1时，仅增加事实结论必须附
+工具原始chunk ID的输出要求，页码/章节不能替代ID；未找到项不附无关引用。
+不调整参数、Min/Typ/Max、工况范围或Gold。
+
+```bash
+DATASHEET_REQUIRE_CHUNK_IDS=1 uv run datasheet-agent-evaluate-chat \
+  --golden dataset/external/datasheet-rag/eval_golden.yaml --split test \
+  --report <报告.json>
+```
+
+启用时Judge证据只按已存在ID绑定；`chunk_id_contract`单列完整ID、未知ID和缺失情况。
+裁判原始verdict与引用契约验收应分别报告，不能把空引用池的pass当作引用链通过。
+本轮保留旧章名兼容作为关闭开关时的历史复现行为，不扩大页码匹配。
+
+Judge仅补充原有JSON Schema字段类型提示和实际校验错误反馈，不更改评分维度、阈值、参考答案。
+新提示词/代码哈希须单独记录，不能将其分数混入开关关闭的基线。
+
+`DATASHEET_SINGLE_PARAM_GUARD=1`为独立查证约束实验：只答题目点名的数值属性，先核表头默认条件及同参数条件行，
+2026-12-11的source-context-v2继续补核表格脚注，并区分“指定手册的系列事实”与“订货后缀特有性能尚未确认”；
+不改写型号或假定后缀只表示包装。该显式配置的提示词指纹已变化，对比必须分别记录版本，旧90题成绩保持冻结。
+不将候选数值作为确认检索的必需前提；对未提供/不适用字段不得按器件类别或框图推成零。
+默认关闭，不变更原90提示词；该实验不含任何型号、题号或目标答案值，须另记提示词哈希。
+
+## 相邻修订章节层级修复
+
+对同主题、相邻整数编号章节，仅当MinerU字体级别使后章被嵌入前章时校正为平级，
+例如revision V章节不再继承revision Y祖先。保留标题原文，不猜修订号，也不改变数值文本。
+旧索引不会因git更新自动变化，需在独立命名空间重新归一化/重索引；已有PDF与MinerU产物可直接复用。
+完整90题报告的旧分数保持不变，修复后的单题影子验证单独存档，不混算成新的90题成绩。

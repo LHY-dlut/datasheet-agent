@@ -30,6 +30,7 @@ def settings():
         environment="test",
         llm_url="http://model.test/v1",
         llm_model="test",
+        review_planning_enabled=False,
         ingestion_poll_interval_seconds=0.001,
     )
 
@@ -176,71 +177,7 @@ async def test_investigate_failure_reports_failed_item(settings):
     result = await runtime.investigate(investigation_documents())
     assert result["items"][0].status == "failed"
     assert result["warnings"]
-    assert "查证失败" in result["answer"]
-    assert result["items"][0].conclusion == "查证失败"
-    assert "model unavailable" not in result["answer"]
-
-
-@pytest.mark.parametrize("failure", [RuntimeError("upstream private detail"), TimeoutError()])
-@pytest.mark.parametrize("synthesis_fails", [True, False])
-async def test_full_graph_renders_every_document_when_investigation_fails(
-    settings, monkeypatch, caplog, failure, synthesis_fails
-):
-    from datasheet_agent.agent import review
-
-    runtime = runtime_with_evidence(settings)
-    documents = [
-        {
-            "document_id": f"d{i}",
-            "file_name": f"{i}.pdf",
-            "sources": [{"brand_style": f"MODEL-{i}"}],
-        }
-        for i in range(1, 4)
-    ]
-    runtime.prepare = AsyncMock(
-        return_value={"documents": documents, "warnings": [], "preparation_failed": False}
-    )
-    if synthesis_fails:
-        runtime.agent = StubAgent(
-            side_effect=[
-                agent_result(search_message("c1"), answer="第一册已证实"),
-                failure,
-                agent_result(search_message("c1", document_id="d3"), answer="第三册已证实"),
-            ]
-        )
-        monkeypatch.setattr(
-            review,
-            "create_agent",
-            lambda **kwargs: StubAgent(side_effect=RuntimeError("synthesis")),
-        )
-    else:
-        # 全部查证失败时主图直接使用程序生成的答案，不再调用合成模型。
-        runtime.agent = StubAgent(side_effect=failure)
-        monkeypatch.setattr(
-            review, "create_agent", lambda **kwargs: pytest.fail("unexpected model")
-        )
-    response = (await runtime.graph().ainvoke(initial()))["response"]
-    assert [item.document_ids for item in response.items] == [["d1"], ["d2"], ["d3"]]
-    positions = [response.answer.index(f"MODEL-{i}") for i in range(1, 4)]
-    assert positions == sorted(positions)
-    reason = "查证超时" if isinstance(failure, TimeoutError) else "查证失败"
-    assert reason in response.answer
-    assert response.items[1].status == "failed"
-    assert response.items[1].conclusion == reason
-    assert "upstream private detail" not in response.answer
-    errors = [
-        record for record in caplog.records if getattr(record, "stage", None) == "investigate"
-    ]
-    assert len(errors) == (1 if synthesis_fails else 3)
-    assert all(record.error_type == type(failure).__name__ for record in errors)
-    assert all(record.duration_ms >= 0 and record.document_id for record in errors)
-    if synthesis_fails:
-        assert response.status == "partial"
-        assert "第一册已证实" in response.answer and "第三册已证实" in response.answer
-        assert {entry.id for entry in response.evidence} == {"d1:c1", "d3:c1"}
-    else:
-        assert response.status == "failed"
-        assert response.evidence == []
+    assert result["answer"] == ""
 
 
 async def test_investigate_merges_multiple_documents(settings):
@@ -369,34 +306,6 @@ async def test_api_missing_config(settings):
     ) as c:
         result = await c.post("/v1/datasheet-agent/ask", json={"question": "030000000001 查参数"})
     assert result.status_code == 503
-
-
-async def test_review_builder_uses_configured_model_options(settings, monkeypatch):
-    from datasheet_agent.agent import review
-
-    class Adapter:
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *args):
-            return None
-
-        async def list_tools(self):
-            return []
-
-    captured = {}
-
-    def init_model(**kwargs):
-        captured.update(kwargs)
-        return None
-
-    settings.llm_model = "deepseek-flash"
-    settings.llm_extra_body = {"thinking": {"type": "disabled"}}
-    monkeypatch.setattr(review, "MCPAdapter", lambda target: Adapter())
-    monkeypatch.setattr(review, "init_chat_model", init_model)
-    await review.build_graph(settings)
-    assert captured["model"] == "deepseek-flash"
-    assert captured["extra_body"] == {"thinking": {"type": "disabled"}}
 
 
 async def test_real_mcp_adapter_preserves_structured_result_and_validates_input(settings):

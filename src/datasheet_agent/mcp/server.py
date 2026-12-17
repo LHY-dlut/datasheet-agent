@@ -7,7 +7,6 @@ import json
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from dataclasses import asdict
 from functools import wraps
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -21,31 +20,36 @@ from mcp import types
 from pydantic import BaseModel, Field
 from starlette.applications import Starlette
 
-from datasheet_agent.adapters.srm import SRMAuth
-from datasheet_agent.adapters.zte_sso import LocalSSOError, credentials_from_environment
 from datasheet_agent.api.documents import response_for
+from datasheet_agent.api.srm import get_srm_auth
 from datasheet_agent.datasheets import ingest_datasheet, resolve_datasheet
 from datasheet_agent.domain import ElementType
 from datasheet_agent.errors import AppError, ErrorCode
+from datasheet_agent.extraction.models import (
+    ParameterDimension,
+    ParameterSpec,
+    SectionDomain,
+)
+from datasheet_agent.extraction.service import ExtractionService
 from datasheet_agent.ingestion.repository import DocumentRepository
 from datasheet_agent.mcp.models import (
     DocumentArtifactResult,
     DocumentOutlineResult,
     EvidenceDetailResult,
+    ExtractDatasheetParametersResult,
     IngestDatasheetResult,
     IngestionStatusResult,
     ResolveDatasheetResult,
     SearchEvidenceResult,
     SectionReadResult,
 )
-from datasheet_agent.observability import request_id_context, trace_stage
 from datasheet_agent.reading import ReadingError
 from datasheet_agent.reading.catalog import element_block_kind
 from datasheet_agent.reading.service import section_title_for
 from datasheet_agent.retrieval import RetrievalMode
 from datasheet_agent.retrieval.service import SearchBatchQuery
 
-from .inputs import EvidenceQueryInput
+from .inputs import CustomParameterInput, EvidenceQueryInput
 from .metadata import TOOL_METADATA
 from .validation import ContractValidation
 
@@ -89,43 +93,37 @@ def _repository(state: Any) -> DocumentRepository:
     return cast(DocumentRepository, state.repository)
 
 
-async def _auth(state: Any, headers: Any | None = None) -> SRMAuth:
-    if headers is not None:
-        employee_number = headers.get("coclaw-empno")
-        token = headers.get("coclaw-token")
-        if employee_number and token:
-            return SRMAuth(employee_number, token, headers.get("coclaw-appcode", ""))
-        if employee_number or token:
-            raise AppError(
-                code=ErrorCode.UNAUTHORIZED,
-                message="coclaw-empno and coclaw-token headers must be provided together",
-                status_code=401,
-            )
-        if state.settings.environment != "development":
-            raise AppError(
-                code=ErrorCode.UNAUTHORIZED,
-                message="coclaw-empno and coclaw-token headers are required",
-                status_code=401,
-            )
-    credentials = credentials_from_environment()
-    if (
-        credentials is None
-        and state.settings.environment == "development"
-        and state.local_sso_client
-    ):
-        try:
-            credentials = await state.local_sso_client.get_credentials()
-        except LocalSSOError as exc:
-            raise AppError(
-                code=ErrorCode.UNAUTHORIZED,
-                message="SRM credentials are unavailable from headers, environment, or local SSO",
-                status_code=401,
-            ) from exc
-    if credentials is None:
+def _extraction_service(state: Any) -> ExtractionService:
+    service = getattr(state, "extraction_service", None)
+    if service is None:
         raise AppError(
-            code=ErrorCode.UNAUTHORIZED, message="SRM credentials are required", status_code=401
+            code=ErrorCode.DEPENDENCY_UNAVAILABLE,
+            message="parameter extraction service is not configured",
+            status_code=503,
         )
-    return SRMAuth(credentials.employee_number, credentials.token, credentials.app_code)
+    return cast(ExtractionService, service)
+
+
+def _to_parameter_specs(
+    custom_parameters: list[CustomParameterInput] | None,
+) -> list[ParameterSpec] | None:
+    if not custom_parameters:
+        return None
+    return [
+        ParameterSpec(
+            key=item.key,
+            display_name=item.display_name,
+            symbols=list(item.symbols or []),
+            aliases=list(item.aliases or []),
+            allowed_domains=[SectionDomain(d) for d in (item.allowed_domains or [])],
+            excluded_domains=[SectionDomain(d) for d in (item.excluded_domains or [])],
+            dimension=ParameterDimension(item.dimension),
+            canonical_unit=item.canonical_unit,
+            key_conditions=list(item.key_conditions or []),
+            description=item.description,
+        )
+        for item in custom_parameters
+    ]
 
 
 def _artifact_path(document: Any, artifact_type: str) -> Path:
@@ -148,11 +146,7 @@ def _headers() -> Any | None:
 
 
 def _trace_id(headers: Any | None) -> str:
-    return (
-        (headers.get("x-request-id") if headers is not None else None)
-        or request_id_context.get()
-        or uuid.uuid4().hex
-    )
+    return (headers.get("x-request-id") if headers is not None else None) or uuid.uuid4().hex
 
 
 # Registration happens per server; these functions define the Python interface.
@@ -164,14 +158,9 @@ def _tool(name: str, output: type[BaseModel]) -> Callable[..., Any]:
         @wraps(fn)
         async def invoke(*args: Any, **kwargs: Any) -> Any:
             trace_id = _trace_id(_headers())
-            token = request_id_context.set(trace_id)
             try:
-                with trace_stage(
-                    "mcp." + name,
-                    document_id=kwargs.get("document_id") or kwargs.get("expected_document_id"),
-                ):
-                    result = await fn(*args, **kwargs)
-                    output.model_validate(result)
+                result = await fn(*args, **kwargs)
+                output.model_validate(result)
                 return result
             except ReadingError as exc:
                 code = {
@@ -198,8 +187,6 @@ def _tool(name: str, output: type[BaseModel]) -> Callable[..., Any]:
                 return _error(code, exc.message, trace_id, exc.details)
             except Exception:
                 return _error("INTERNAL_ERROR", "internal MCP adapter error", trace_id)
-            finally:
-                request_id_context.reset(token)
 
         _TOOLS.append((name, output, invoke))
         return invoke
@@ -215,12 +202,12 @@ async def resolve_datasheet_tool(
     ],
     ctx: Context,
 ) -> dict[str, Any]:
-    """根据公司 12 位器件代码查找当前用户可访问的 SRM 手册候选。 当前不支持按 MPN、Revision 或文档类型查询。"""  # noqa: E501
+    """根据公司 12 位器件代码查找 robot 账号可访问的 SRM 手册候选。当前不支持按 MPN、Revision 或文档类型查询。"""  # noqa: E501
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
     candidates = await resolve_datasheet(
-        component_code, client=state.srm_client, auth=await _auth(state, headers)
+        component_code, client=state.srm_client, auth=await get_srm_auth()
     )
     return {
         "trace_id": trace_id,
@@ -237,7 +224,7 @@ async def ingest_datasheet_tool(
     file_name: Annotated[str, Field(min_length=1, max_length=500)] = None,  # type: ignore[assignment]
     ctx: Context,
 ) -> dict[str, Any]:
-    """根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 resolve_datasheet 返回的 file_name。根据文件 SHA-256 复用已有文档：处理中或成功时返回当前状态，失败时自动启动重试并保留 document_id；reused 表示复用文档记录。 用户上传文件目前仍通过 REST POST /v1/documents 处理。"""  # noqa: E501
+    """根据公司 12 位器件代码从 SRM 下载 PDF 并发起入库。候选多于一个时必须传入 resolve_datasheet 返回的 file_name。根据文件 SHA-256 复用已有文档：处理中、成功或失败时都返回当前状态，不自动重试（失败请用 REST POST /v1/documents/{id}/retry 或显式 force_reparse）；reused 表示复用文档记录。 用户上传文件目前仍通过 REST POST /v1/documents 处理。"""  # noqa: E501
     state = ctx.lifespan_context["state"]
     headers = _headers()
     trace_id = _trace_id(headers)
@@ -246,7 +233,7 @@ async def ingest_datasheet_tool(
         file_name=file_name,
         client=state.srm_client,
         ingestion=state.ingestion_service,
-        auth=await _auth(state, headers),
+        auth=await get_srm_auth(),
         max_bytes=state.settings.upload_max_bytes,
     )
     return {
@@ -311,9 +298,7 @@ async def search_evidence_tool(
     headers = _headers()
     trace_id = _trace_id(headers)
     reading = state.reading_service
-    if any(query.filters or query.cursor for query in queries):
-        raise ReadingError(kind="invalid", message="search filters and cursors are not implemented")
-    document, catalog = await asyncio.to_thread(reading.document_catalog, document_id)
+    page = await asyncio.to_thread(reading.get_outline, document_id, limit=1)
     batch_queries = [SearchBatchQuery(q.query_id, q.query, q.limit) for q in queries]
     if state.retrieval_service is None:
         raise AppError(
@@ -322,23 +307,23 @@ async def search_evidence_tool(
             status_code=503,
         )
     ranked = await state.retrieval_service.search_batch(
-        document.document_id,
+        document_id,
         batch_queries,
         mode=RetrievalMode(mode),
         rerank=rerank,
+    )
+    sections = await asyncio.to_thread(
+        reading.locate_sections,
+        document_id,
+        [node.node.node_id for nodes in ranked for node in nodes],
+        artifact_version=page.artifact_version,
     )
     results = []
     for query, nodes in zip(batch_queries, ranked, strict=True):
         evidence = []
         for node in nodes:
             metadata = node.node.metadata
-            # 章节读取使用目录生成的 section_id，ES 的 parent_id 沿页面划分，不能替代。
-            entry = catalog.chunk_by_id.get(node.node.node_id)
-            if entry is None:
-                raise ReadingError(
-                    kind="stale", message="search hit is absent from current catalog"
-                )
-            section = catalog.section_by_id.get(entry.section_id)
+            section = sections.get(node.node.node_id)
             text = node.node.get_content()
             excerpt = text[:1200]
             evidence.append(
@@ -346,8 +331,10 @@ async def search_evidence_tool(
                     "chunk_id": node.node.node_id,
                     "excerpt": excerpt,
                     "page": metadata.get("page"),
-                    "section_id": entry.section_id,
-                    "section_title": section_title_for(section),
+                    "section_id": section.section_id if section else None,
+                    "section_title": section.title
+                    if section
+                    else (metadata.get("heading_path") or [None])[-1],
                     "element_type": element_block_kind(
                         ElementType(metadata.get("element_type", "paragraph"))
                     ),
@@ -368,9 +355,9 @@ async def search_evidence_tool(
         )
     return {
         "trace_id": trace_id,
-        "document_id": document.document_id,
-        "revision": document.revision,
-        "artifact_version": catalog.fingerprint,
+        "document_id": page.document.document_id,
+        "revision": page.document.revision,
+        "artifact_version": page.artifact_version,
         "results": results,
     }
 
@@ -380,9 +367,6 @@ async def get_evidence_tool(
     *,
     chunk_id: Annotated[str, Field(min_length=1)],
     expected_document_id: Annotated[str, Field(min_length=1)] = None,  # type: ignore[assignment]
-    max_table_rows: Annotated[
-        int, Field(ge=0, le=25, description="表格行窗口上限，0 表示只取当前块的原文。")
-    ] = 5,
     ctx: Context,
 ) -> dict[str, Any]:
     """按 chunk_id 展开完整原文、条件、表格上下文、页码和 bbox，用于核对检索摘要和引用定位。"""
@@ -394,7 +378,6 @@ async def get_evidence_tool(
         reading.get_evidence,
         chunk_id,
         expected_document_id=expected_document_id,
-        max_table_rows=max_table_rows,
     )
     chunk = detail.chunk
     return {
@@ -405,6 +388,7 @@ async def get_evidence_tool(
         "evidence": {
             "chunk_id": chunk.chunk_id,
             "content": chunk.text,
+            "footnotes": chunk.footnotes,
             "conditions": {str(i): value for i, value in enumerate(chunk.conditions)},
             "page": chunk.page,
             "bbox": _bbox(chunk.bbox),
@@ -413,7 +397,6 @@ async def get_evidence_tool(
             "element_type": element_block_kind(chunk.element_type),
             "applicable_mpn": chunk.applicable_mpn,
             "source_uri": None,
-            **({"table": asdict(detail.table)} if detail.table else {}),
         },
     }
 
@@ -434,7 +417,7 @@ async def get_document_outline_tool(
     page = await asyncio.to_thread(
         reading.get_outline,
         document_id,
-        cursor=cursor,
+        cursor=cursor or None,
         limit=limit,
     )
     return {
@@ -488,7 +471,7 @@ async def read_document_sections_tool(
         document_id,
         section_ids=section_ids,
         element_types=element_types,
-        cursor=cursor,
+        cursor=cursor or None,
         limit=limit,
     )
     return {
@@ -505,19 +488,9 @@ async def read_document_sections_tool(
                 "sequence": b.entry.seq,
                 "element_type": element_block_kind(b.chunk.element_type),
                 "content": b.chunk.text,
+                "footnotes": b.chunk.footnotes,
                 "page": b.chunk.page,
                 "bbox": _bbox(b.chunk.bbox),
-                **(
-                    {
-                        "table_title": b.chunk.table_title,
-                        "column_headers": b.chunk.column_headers,
-                        "footnotes": b.chunk.footnotes,
-                        "row_index": b.row_index,
-                        "row_count": b.row_count,
-                    }
-                    if b.chunk.element_type is ElementType.TABLE_ROW
-                    else {}
-                ),
             }
             for b in page.blocks
         ],
@@ -560,6 +533,72 @@ async def get_document_artifact_tool(
             "sha256": digest,
             "expires_at": None,
         },
+    }
+
+
+@_tool("extract_datasheet_parameters", ExtractDatasheetParametersResult)
+async def extract_datasheet_parameters_tool(
+    *,
+    job_id: Annotated[str, Field(min_length=1, max_length=64)] = None,  # type: ignore[assignment]
+    document_ids: Annotated[
+        list[Annotated[str, Field(min_length=1)]],
+        Field(min_length=1, max_length=20, json_schema_extra={"uniqueItems": True}),
+    ] = None,  # type: ignore[assignment]
+    component_code: Annotated[str, Field(pattern="^[0-9]{12}$")] = None,  # type: ignore[assignment]
+    profile_id: Annotated[str, Field(min_length=1, max_length=64)] = None,  # type: ignore[assignment]
+    parameter_keys: Annotated[
+        list[Annotated[str, Field(min_length=1, max_length=128)]],
+        Field(min_length=1, max_length=50, json_schema_extra={"uniqueItems": True}),
+    ] = None,  # type: ignore[assignment]
+    parameter_names: Annotated[
+        list[Annotated[str, Field(min_length=1, max_length=128)]],
+        Field(min_length=1, max_length=50, json_schema_extra={"uniqueItems": True}),
+    ] = None,  # type: ignore[assignment]
+    custom_parameters: Annotated[
+        list[CustomParameterInput],
+        Field(min_length=1, max_length=30),
+    ] = None,  # type: ignore[assignment]
+    target_mpn: Annotated[str, Field(min_length=1, max_length=128)] = None,  # type: ignore[assignment]
+    force_refresh: bool = False,
+    wait_timeout_seconds: Annotated[float, Field(gt=0, le=300)] = 60.0,
+    ctx: Context,
+) -> dict[str, Any]:
+    """对指定一份或多份已就绪手册抽取结构化参数，支持按模板、标准参数 key、自由参数名或自定义参数定义抽取，优先复用同版本缓存。传入 job_id 时改为查询已有任务状态与结果。"""  # noqa: E501
+    state = ctx.lifespan_context["state"]
+    trace_id = _trace_id(_headers())
+    service = _extraction_service(state)
+    if job_id is not None:
+        job = await service.get_job(job_id)
+        if job is None:
+            raise AppError(
+                code=ErrorCode.NOT_FOUND,
+                message="parameter extraction job not found",
+                status_code=404,
+                details={"job_id": job_id},
+            )
+    else:
+        job = await service.start_extraction(
+            document_ids=document_ids,
+            component_code=component_code,
+            profile_id=profile_id,
+            parameter_keys=parameter_keys,
+            parameter_names=parameter_names,
+            custom_parameters=_to_parameter_specs(custom_parameters),
+            target_mpn=target_mpn,
+            force_refresh=force_refresh,
+            wait=True,
+            wait_timeout_seconds=wait_timeout_seconds,
+        )
+    return {
+        "trace_id": trace_id,
+        "job_id": job.job_id,
+        "status": job.status.value,
+        "document_ids": job.document_ids,
+        "profile_id": job.profile_id,
+        "parameter_keys": job.parameter_keys,
+        "results": [item.model_dump(mode="json") for item in job.results],
+        "warnings": job.warnings,
+        "error": job.error,
     }
 
 

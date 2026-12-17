@@ -4,11 +4,12 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from datasheet_agent.config import Settings
+from datasheet_agent.domain import Evidence
 from datasheet_agent.evaluation.judge import (
     OpenAICompatibleJudge,
     _last_json_object,
     aggregate_judgments,
+    judge_evidence_window,
 )
 from datasheet_agent.evaluation.models import (
     AnswerPrediction,
@@ -24,6 +25,15 @@ from datasheet_agent.evaluation.models import (
     ReviewStatus,
     SourceReview,
 )
+
+
+def test_evidence_window_keeps_each_manual_visible_when_truncating(monkeypatch):
+    monkeypatch.setenv("DATASHEET_JUDGE_EVIDENCE_LIMIT", "4")
+    first = [Evidence(chunk_id=f"a{i}", document_id="a", text="source") for i in range(8)]
+    last = Evidence(chunk_id="b1", document_id="b", text="source")
+    assert judge_evidence_window([*first, last]) == [first[0], last, first[1], first[2]]
+    assert judge_evidence_window(first) == first[:4]
+    assert judge_evidence_window([*first[:2], last]) == [*first[:2], last]
 
 
 def _result(case_id: int, verdict: str, score: int, *, numeric: bool = True) -> JudgeResult:
@@ -80,28 +90,13 @@ def test_judge_result_accepts_scored_response_correctness() -> None:
     assert JudgeResult.model_validate(raw).response_correct is False
 
 
-@pytest.mark.parametrize("extra_body", [{}, {"thinking": {"type": "disabled"}}])
-@pytest.mark.parametrize("modern_parameters", [False, True])
-async def test_openai_judge_retries_rate_limit_and_validates_json(
-    extra_body, modern_parameters, monkeypatch
-) -> None:
+async def test_openai_judge_retries_rate_limit_and_validates_json() -> None:
     requests = 0
 
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal requests
         requests += 1
         assert request.url.path == "/v1/chat/completions"
-        body = json.loads(request.content)
-        assert body["model"] == "judge-model"
-        assert body["response_format"] == {"type": "json_object"}
-        if modern_parameters:
-            assert body["max_completion_tokens"] == 2048
-            assert "max_tokens" not in body and "temperature" not in body
-        else:
-            assert body["max_tokens"] == 2048 and body["temperature"] == 0
-            assert "max_completion_tokens" not in body
-        for key, value in extra_body.items():
-            assert body[key] == value
         if requests == 1:
             return httpx.Response(429, json={"error": {"code": 1310}})
         if requests == 2:
@@ -148,26 +143,14 @@ async def test_openai_judge_retries_rate_limit_and_validates_json(
         ],
         source_review=SourceReview(status=ReviewStatus.HUMAN_VERIFIED, notes="checked"),
     )
-    client_type = httpx.AsyncClient
-    monkeypatch.setattr(
-        httpx,
-        "AsyncClient",
-        lambda **kwargs: client_type(**{**kwargs, "transport": httpx.MockTransport(handler)}),
+    judge = OpenAICompatibleJudge(
+        base_url="https://judge.example/v1",
+        api_key="test",
+        model="judge-model",
+        max_retries=2,
+        retry_base_seconds=0,
+        transport=httpx.MockTransport(handler),
     )
-    judge = OpenAICompatibleJudge.from_settings(
-        Settings(
-            _env_file=None,
-            llm_url="https://judge.example/v1",
-            llm_api_key="test",
-            judge_llm_model="judge-model",
-            judge_llm_extra_body=extra_body,
-            judge_llm_send_temperature=not modern_parameters,
-            judge_llm_max_tokens_parameter=(
-                "max_completion_tokens" if modern_parameters else "max_tokens"
-            ),
-        )
-    )
-    judge._retry_base_seconds = 0
     try:
         result = await judge.evaluate(
             case,
@@ -180,3 +163,103 @@ async def test_openai_judge_retries_rate_limit_and_validates_json(
     assert result.verdict == "pass"
     assert result.judge_model == "judge-model"
     assert result.rubric_version == "datasheet-answer-judge-v1"
+
+
+@pytest.mark.parametrize("status,attempts", [(400, 1), (401, 1), (429, 3)])
+async def test_judge_http_failure_preserves_status_actual_attempts_and_redacts_key(
+    status, attempts
+):
+    calls = 0
+    key = "private-test-credential"
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        return httpx.Response(
+            status, json={"error": {"message": "Unsupported parameter: temperature; " + key}}
+        )
+
+    case = GoldenCase.model_validate(
+        {
+            "id": 1,
+            "difficulty": "easy",
+            "data_source": "Generated",
+            "datasheet_name": "manual",
+            "document_page_count": 1,
+            "document_id": "legacy:manual",
+            "split": "test",
+            "category": "parameter_lookup",
+            "runnable": True,
+            "question": "Value?",
+            "gold_answer": "1 V",
+            "expected_response": "answer",
+            "evidence": [{"evidence_id": "ev", "type": "text", "section": "EC", "quote": "1 V"}],
+            "source_review": {"status": "ai_verified", "notes": "controlled fixture"},
+        }
+    )
+    judge = OpenAICompatibleJudge(
+        base_url="https://judge.example/v1",
+        api_key=key,
+        model="judge",
+        max_retries=2,
+        retry_base_seconds=0,
+        transport=httpx.MockTransport(handler),
+    )
+    try:
+        with pytest.raises(RuntimeError) as failure:
+            await judge.evaluate(case, AnswerPrediction(id=1, response=ExpectedResponse.ANSWER))
+    finally:
+        await judge.aclose()
+    message = str(failure.value)
+    assert calls == attempts
+    assert f"after {attempts} attempt(s)" in message and f"http_status={status}" in message
+    assert "http_error" in message and "json_error" not in message
+    assert "temperature" in message and "[redacted]" in message and key not in message
+
+
+async def test_judge_schema_retry_identifies_confidence_type_without_coercing_labels():
+    requests = []
+
+    def handler(request):
+        requests.append(json.loads(request.content))
+        raw = _result(1, "pass", 4).model_dump(mode="json")
+        raw["confidence"] = "high" if len(requests) == 1 else 0.9
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(raw)}}]})
+
+    case = GoldenCase.model_validate(
+        {
+            "id": 1,
+            "difficulty": "easy",
+            "data_source": "Generated",
+            "datasheet_name": "manual",
+            "document_page_count": 1,
+            "document_id": "legacy:manual",
+            "split": "test",
+            "category": "parameter_lookup",
+            "runnable": True,
+            "question": "Value?",
+            "gold_answer": "1 V",
+            "expected_response": "answer",
+            "evidence": [{"evidence_id": "ev", "type": "text", "section": "EC", "quote": "1 V"}],
+            "source_review": {"status": "ai_verified", "notes": "controlled fixture"},
+        }
+    )
+    judge = OpenAICompatibleJudge(
+        base_url="https://judge.example/v1",
+        api_key="test",
+        model="judge",
+        max_retries=1,
+        retry_base_seconds=0,
+        transport=httpx.MockTransport(handler),
+    )
+    try:
+        result = await judge.evaluate(
+            case, AnswerPrediction(id=1, response=ExpectedResponse.ANSWER)
+        )
+    finally:
+        await judge.aclose()
+    assert len(requests) == 2 and result.confidence == 0.9
+    feedback = requests[1]["messages"][-1]["content"]
+    assert "Validation details:" in feedback and '"confidence"' in feedback
+    assert "float_parsing" in feedback and '"input"' not in feedback
+    assert "JSON number" in requests[0]["messages"][0]["content"]

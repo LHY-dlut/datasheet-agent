@@ -28,7 +28,8 @@ from datasheet_agent.main import create_app
 from datasheet_agent.mcp.server import create_mcp_server
 
 COMPONENT_CODE = "002010300023"
-AUTH_HEADERS = {"coclaw-empno": "000001", "coclaw-token": "delegated-token"}
+ROBOT_ID = "000001"
+ROBOT_TOKEN = "robot-test-token"
 
 
 def attachment(file_name: str = "manual.pdf", file_type: str = "PDF") -> SRMAttachment:
@@ -63,8 +64,8 @@ class FakeSRM:
 
     async def query_documents(self, material_codes, auth):
         assert material_codes == [COMPONENT_CODE]
-        assert auth.employee_number == AUTH_HEADERS["coclaw-empno"]
-        assert auth.token == AUTH_HEADERS["coclaw-token"]
+        assert auth.employee_number == ROBOT_ID
+        assert auth.token == ROBOT_TOKEN
         if self.query_error:
             raise self.query_error
         return self.documents
@@ -83,7 +84,14 @@ class FakeIngestion:
         self.calls = 0
 
     async def ingest_pdf(
-        self, source_name, content_type, stream, *, component_code=None, srm_sources=None
+        self,
+        source_name,
+        content_type,
+        stream,
+        *,
+        component_code=None,
+        srm_sources=None,
+        force_reparse=False,
     ):
         assert component_code == COMPONENT_CODE
         assert content_type == "application/pdf"
@@ -135,7 +143,7 @@ class IntakeHarness:
         )
 
     def download(self, request):
-        assert request.headers["X-Auth-Value"] == AUTH_HEADERS["coclaw-token"]
+        assert request.headers["X-Auth-Value"] == ROBOT_TOKEN
         return httpx.Response(self.download_status, content=self.body)
 
     async def call(self, adapter: str, *, resolve: bool = False, file_name: str | None = None):
@@ -147,16 +155,12 @@ class IntakeHarness:
                 transport=httpx.ASGITransport(app), base_url="http://test"
             ) as client:
                 if resolve:
-                    response = await client.get(
-                        f"/v1/components/{COMPONENT_CODE}/documents", headers=AUTH_HEADERS
-                    )
+                    response = await client.get(f"/v1/components/{COMPONENT_CODE}/documents")
                 else:
                     payload = {"component_code": COMPONENT_CODE}
                     if file_name is not None:
                         payload["file_name"] = file_name
-                    response = await client.post(
-                        "/v1/srm/documents:ingest", json=payload, headers=AUTH_HEADERS
-                    )
+                    response = await client.post("/v1/srm/documents:ingest", json=payload)
             return response.status_code, response.json()
 
         state = SimpleNamespace(
@@ -182,8 +186,9 @@ class IntakeHarness:
 @pytest.fixture(params=["rest", "mcp"])
 def adapter(request, monkeypatch):
     # The in-memory MCP transport uses the existing stdio credential fallback.
-    monkeypatch.setenv("coclaw_empno", AUTH_HEADERS["coclaw-empno"])
-    monkeypatch.setenv("coclaw_token", AUTH_HEADERS["coclaw-token"])
+    monkeypatch.setattr(
+        "datasheet_agent.api.srm.get_robot_credentials", lambda: (ROBOT_ID, ROBOT_TOKEN)
+    )
     return request.param
 
 
@@ -237,7 +242,7 @@ async def test_submit_returns_current_status_and_reuse_without_waiting(adapter, 
         assert value.srm.downloads == ["manual.pdf"]
 
 
-async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path, database):
+async def test_failed_intake_is_not_restarted_by_reupload(adapter, tmp_path, database):
     class PendingMinerU:
         def __init__(self):
             self.submit_calls = 0
@@ -281,15 +286,17 @@ async def test_failed_intake_restarts_without_rest_retry(adapter, tmp_path, data
             assert outcome == (202 if adapter == "rest" else "ok")
             assert payload["document_id"] == "doc-failed"
             assert payload["component_code"] == COMPONENT_CODE
-            assert payload["status"] == "uploaded"
+            # 重复入库不再自动重启 failed 文档，需显式 retry
+            assert payload["status"] == "failed"
             assert payload["reused"] is True
-            assert payload["mineru_task_id"] is None
-            await asyncio.wait_for(mineru.started.wait(), timeout=5)
+            # 保留原失败任务信息，不提交新任务
+            assert payload["mineru_task_id"] == "old-task"
+            assert mineru.submit_calls == 0
 
             _, duplicate = await value.call(adapter)
             assert duplicate["document_id"] == "doc-failed"
-            assert duplicate["status"] == "parsing"
-            assert mineru.submit_calls == 1
+            assert duplicate["status"] == "failed"
+            assert mineru.submit_calls == 0
         finally:
             await value.ingestion.close()
 

@@ -10,7 +10,7 @@ from datasheet_agent.main import create_app
 
 
 class UploadService:
-    async def ingest_document(self, source_name, _content_type, stream):
+    async def ingest_document(self, source_name, _content_type, stream, *, force_reparse=False):
         content = stream.read()
         if not content.startswith(b"%PDF-"):
             from datasheet_agent.ingestion.storage import UploadValidationError

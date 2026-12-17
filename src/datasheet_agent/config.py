@@ -1,6 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import AliasChoices, Field, HttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,7 +20,6 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
-    trace_enabled: bool = True
     host: str = "127.0.0.1"
     port: int = Field(default=8001, ge=1, le=65535)
     health_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
@@ -51,8 +50,6 @@ class Settings(BaseSettings):
     )
     srm_tenant_id: str = "ifckxwyk"
     srm_request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
-    local_sso_url: HttpUrl = HttpUrl("https://127.0.0.1:19996/requestToken?appId=1000000000")
-    local_sso_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
 
     elasticsearch_url: HttpUrl | None = None
     elasticsearch_health_path: str = "/"
@@ -89,7 +86,6 @@ class Settings(BaseSettings):
     llm_health_path: str = "/health"
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
-    llm_extra_body: dict[str, Any] = Field(default_factory=lambda: {"reasoning_split": True})
     llm_context_window: int | None = Field(default=None, gt=0)
     llm_max_tokens: int = Field(default=2048, ge=256, le=16384)
     llm_request_timeout_seconds: float = Field(default=120.0, gt=0, le=1800)
@@ -100,9 +96,6 @@ class Settings(BaseSettings):
     judge_llm_max_tokens: int = Field(default=2048, ge=256, le=16384)
     judge_llm_request_timeout_seconds: float = Field(default=120.0, gt=0, le=1800)
     judge_llm_max_retries: int = Field(default=2, ge=0, le=5)
-    judge_llm_extra_body: dict[str, Any] = Field(default_factory=dict)
-    judge_llm_max_tokens_parameter: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
-    judge_llm_send_temperature: bool = True
     retrieval_bm25_top_k: int = Field(default=50, ge=1, le=200)
     retrieval_vector_top_k: int = Field(default=50, ge=1, le=200)
     retrieval_num_candidates: int = Field(default=300, ge=1, le=2000)
@@ -115,13 +108,25 @@ class Settings(BaseSettings):
 
     # Optional remote MCP; otherwise the agent starts the local stdio server.
     agent_mcp_url: HttpUrl | None = None
+    field_workflow_enabled: bool = False
+    field_workflow_timeout_seconds: float = Field(default=300.0, gt=5, le=1800)
+    field_workflow_max_tool_calls: int = Field(default=24, ge=1, le=100)
+    field_workflow_max_model_calls: int = Field(default=16, ge=1, le=100)
+    field_workflow_concurrency: int = Field(default=1, ge=1, le=4)
     review_timeout_seconds: float = Field(default=300.0, gt=5, le=3600)
-    review_document_concurrency: int = Field(default=1, ge=1, le=16)
-    review_synthesis_enabled: bool = True
-    review_synthesis_reserve_seconds: float = Field(default=30.0, ge=0, le=600)
+    review_document_concurrency: int = Field(default=1, ge=1, le=8)
+    review_planning_enabled: bool = False
     review_max_tool_calls: int = Field(default=12, ge=1, le=100)
     review_max_model_calls: int = Field(default=16, ge=1, le=200)
     tool_input_max_corrections: int = Field(default=4, ge=0, le=20)
+
+    # Parameter extraction configuration
+    extraction_max_concurrency: int = Field(default=3, ge=1, le=16)
+    extraction_batch_max_chars: int = Field(default=8_000, ge=2_000, le=100_000)
+    extraction_max_retries: int = Field(default=2, ge=0, le=5)
+    extraction_default_wait_seconds: float = Field(default=60.0, gt=0, le=600)
+    extraction_schema_version: str = "1.0.0"
+    extraction_extractor_version: str = "1.0.0"
 
 
 @lru_cache

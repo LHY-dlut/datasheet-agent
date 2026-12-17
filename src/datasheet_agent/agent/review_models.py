@@ -19,6 +19,7 @@ class Evidence(ReviewModel):
     page: int | None = None
     section: str | None = None
     quote: str
+    footnotes: list[str] = Field(default_factory=list)
 
 
 class Item(ReviewModel):
